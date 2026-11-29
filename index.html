@@ -4025,8 +4025,8 @@
       text-align: center;
     }
     .sh-start-overlay {
-      background: rgba(26, 22, 19, 0.90);
-      backdrop-filter: blur(6px);
+      background: rgba(26, 22, 19, 0.42);
+      backdrop-filter: blur(2px);
     }
     .sh-start-card {
       background: var(--bg-surface);
@@ -12685,6 +12685,8 @@
         ytReady: false,
         ytPlayer: null,
         ytErrorCode: null,
+        ytMountSeq: 0,
+        pendingPlay: false,
         pollTimer: null,
         autoPausedLineIdx: -1,
         ttsRunId: 0,
@@ -12727,13 +12729,17 @@
       let _ytApiPromise = null;
       function loadYouTubeIframeApi() {
         if (location.protocol === "file:") return Promise.resolve(false);
-        if (window.YT && window.YT.Player) return Promise.resolve(true);
+        if (window.YT && typeof window.YT.Player === "function") return Promise.resolve(true);
         if (_ytApiPromise) return _ytApiPromise;
         _ytApiPromise = new Promise((resolve) => {
           let settled = false;
           const finish = (ok) => {
             if (settled) return;
             settled = true;
+            if (!ok) {
+              _ytApiPromise = null;
+              document.querySelectorAll('script[data-yt-api-script="1"]').forEach((el) => el.remove());
+            }
             resolve(ok);
           };
           const prevReady = window.onYouTubeIframeAPIReady;
@@ -12741,14 +12747,15 @@
             if (typeof prevReady === "function") {
               try { prevReady(); } catch (err) {}
             }
-            finish(true);
+            finish(Boolean(window.YT && typeof window.YT.Player === "function"));
           };
           const s = document.createElement("script");
+          s.dataset.ytApiScript = "1";
           s.src = "https://www.youtube.com/iframe_api";
           s.async = true;
           s.onerror = () => finish(false);
           document.head.appendChild(s);
-          setTimeout(() => finish(Boolean(window.YT && window.YT.Player)), 8000);
+          setTimeout(() => finish(Boolean(window.YT && typeof window.YT.Player === "function")), 12000);
         });
         return _ytApiPromise;
       }
@@ -12823,6 +12830,10 @@
         if (shadowingState.recAudioEl) {
           try { shadowingState.recAudioEl.pause(); } catch (e) {}
         }
+        if (destroyPlayer) {
+          shadowingState.ytMountSeq += 1;
+          shadowingState.pendingPlay = false;
+        }
         if (shadowingState.ytPlayer) {
           try {
             if (typeof shadowingState.ytPlayer.pauseVideo === "function") {
@@ -12841,6 +12852,7 @@
       }
 
       function openShadowingView(targetVideoId) {
+        const hadData = getShadowingVideos().length > 0 && Boolean(window.HANVIET_CHAR_MAP);
         if (targetVideoId) {
           shadowingState.lastOpenedVideoId = targetVideoId;
           if (shadowingState.videoId !== targetVideoId) {
@@ -12851,6 +12863,11 @@
             shadowingState.started = false;
             shadowingState.autoPausedLineIdx = -1;
             resetShadowingDictation();
+          }
+          if (location.protocol !== "file:") {
+            shadowingState.useTtsFallback = false;
+            shadowingState.ytErrorCode = null;
+            shadowingState.pendingPlay = false;
           }
           shadowingState.subView = "studio";
           const syncVid = getActiveShadowingVideo();
@@ -12867,7 +12884,12 @@
                 shadowingState.currentTime = v.lines[0].start || 0;
               }
             }
-            renderShadowingView(true);
+            const needsMount = shadowingState.subView === "studio"
+              ? !document.getElementById("shPlayerShell")
+              : !document.querySelector("#viewShadowing .sh-lib-card");
+            if (!hadData || needsMount) {
+              renderShadowingView(true);
+            }
           }
         });
       }
@@ -12898,23 +12920,47 @@
           shadowingState.mountedVideoId = video.id;
           shadowingState.useTtsFallback = true;
           shadowingState.ytReady = false;
+          shadowingState.pendingPlay = false;
           syncShadowingPlayerOverlays();
           return;
         }
-        if (shadowingState.ytPlayer && shadowingState.mountedVideoId === video.id) return;
+        const liveIframe = mountEl.tagName === "IFRAME" ? mountEl : mountEl.querySelector("iframe");
+        if (shadowingState.ytPlayer && shadowingState.mountedVideoId === video.id && liveIframe && !shadowingState.useTtsFallback) {
+          return;
+        }
         teardownShadowingPlayback(true);
+        shadowingState.useTtsFallback = false;
+        shadowingState.ytErrorCode = null;
+        shadowingState.ytReady = false;
+        shadowingState.pendingPlay = false;
         shadowingState.mountedVideoId = video.id;
+        const mySeq = ++shadowingState.ytMountSeq;
+        syncShadowingPlayerOverlays();
+
         loadYouTubeIframeApi().then((ok) => {
-          if (state.view !== "shadowing" || shadowingState.subView !== "studio" || shadowingState.videoId !== video.id) return;
-          if (!ok || !window.YT || !window.YT.Player) {
-            shadowingState.useTtsFallback = true;
-            syncShadowingPlayerOverlays();
+          if (mySeq !== shadowingState.ytMountSeq || state.view !== "shadowing" || shadowingState.subView !== "studio" || shadowingState.videoId !== video.id) {
             return;
           }
-          const playerHost = document.getElementById("shYtPlayerMount");
+          if (!ok || !window.YT || typeof window.YT.Player !== "function") {
+            shadowingState.useTtsFallback = true;
+            shadowingState.pendingPlay = false;
+            syncShadowingPlayerOverlays();
+            syncShadowingControlsUi();
+            return;
+          }
+          let playerHost = document.getElementById("shYtPlayerMount");
           if (!playerHost) return;
+          if (playerHost.tagName === "IFRAME") {
+            const freshDiv = document.createElement("div");
+            freshDiv.id = "shYtPlayerMount";
+            freshDiv.className = "sh-yt-mount";
+            playerHost.replaceWith(freshDiv);
+            playerHost = freshDiv;
+          } else {
+            playerHost.innerHTML = "";
+          }
           try {
-            shadowingState.ytPlayer = new window.YT.Player("shYtPlayerMount", {
+            shadowingState.ytPlayer = new window.YT.Player(playerHost, {
               videoId: video.youtubeId,
               width: "100%",
               height: "100%",
@@ -12927,22 +12973,39 @@
                 origin: window.location.origin,
               },
               events: {
-                onReady: () => {
+                onReady: (ev) => {
+                  if (mySeq !== shadowingState.ytMountSeq) return;
                   shadowingState.ytReady = true;
                   shadowingState.useTtsFallback = false;
+                  shadowingState.ytErrorCode = null;
+                  const target = (ev && ev.target) || shadowingState.ytPlayer;
                   try {
-                    if (typeof shadowingState.ytPlayer.setPlaybackRate === "function") {
-                      shadowingState.ytPlayer.setPlaybackRate(shadowingState.rate || 1);
+                    if (target && typeof target.setPlaybackRate === "function") {
+                      target.setPlaybackRate(shadowingState.rate || 1);
+                    }
+                    if (shadowingState.pendingPlay && target && typeof target.playVideo === "function") {
+                      shadowingState.pendingPlay = false;
+                      if (typeof target.seekTo === "function") {
+                        target.seekTo(shadowingState.currentTime || 0, true);
+                      }
+                      target.playVideo();
+                      shadowingState.playing = true;
+                      shadowingState.started = true;
+                      startShadowingPoll();
                     }
                   } catch (e) {}
                   syncShadowingPlayerOverlays();
+                  syncShadowingControlsUi();
                 },
                 onStateChange: (ev) => {
+                  if (mySeq !== shadowingState.ytMountSeq) return;
                   const YTState = window.YT && window.YT.PlayerState;
                   if (!YTState) return;
                   if (ev.data === YTState.PLAYING) {
                     shadowingState.playing = true;
                     shadowingState.started = true;
+                    shadowingState.pendingPlay = false;
+                    shadowingState.useTtsFallback = false;
                     startShadowingPoll();
                     syncShadowingPlayerOverlays();
                     syncShadowingControlsUi();
@@ -12956,8 +13019,10 @@
                   }
                 },
                 onError: (ev) => {
+                  if (mySeq !== shadowingState.ytMountSeq) return;
                   shadowingState.ytErrorCode = ev && ev.data;
                   shadowingState.useTtsFallback = true;
+                  shadowingState.pendingPlay = false;
                   shadowingState.playing = false;
                   syncShadowingPlayerOverlays();
                   syncShadowingControlsUi();
@@ -12966,7 +13031,9 @@
             });
           } catch (err) {
             shadowingState.useTtsFallback = true;
+            shadowingState.pendingPlay = false;
             syncShadowingPlayerOverlays();
+            syncShadowingControlsUi();
           }
         });
       }
@@ -13140,8 +13207,19 @@
             shadowingState.currentTime = video.lines[shadowingState.activeIdx].start;
           }
         }
-        if (shadowingState.useTtsFallback || !shadowingState.ytReady || !shadowingState.ytPlayer) {
+        if (shadowingState.useTtsFallback) {
           shSpeakLineTts(shadowingState.activeIdx);
+          return;
+        }
+        if (!shadowingState.ytReady || !shadowingState.ytPlayer || typeof shadowingState.ytPlayer.playVideo !== "function") {
+          shadowingState.pendingPlay = true;
+          const mountCheck = document.getElementById("shYtPlayerMount");
+          if (!mountCheck || (mountCheck.tagName !== "IFRAME" && !mountCheck.querySelector("iframe"))) {
+            mountShadowingPlayer(video);
+            shadowingState.pendingPlay = true;
+          }
+          syncShadowingPlayerOverlays();
+          syncShadowingControlsUi();
           return;
         }
         try {
@@ -13156,6 +13234,8 @@
           syncShadowingControlsUi();
         } catch (err) {
           shadowingState.useTtsFallback = true;
+          shadowingState.pendingPlay = false;
+          syncShadowingPlayerOverlays();
           shSpeakLineTts(shadowingState.activeIdx);
         }
       }
@@ -13194,8 +13274,17 @@
         if (seekEl) seekEl.value = String(clamped);
         if (clockEl) clockEl.textContent = `${formatShClock(clamped)} / ${video.durationLabel}`;
 
-        if (shadowingState.useTtsFallback || !shadowingState.ytReady || !shadowingState.ytPlayer) {
+        if (shadowingState.useTtsFallback) {
           if (keepPlaying) shSpeakLineTts(idx);
+          return;
+        }
+        if (!shadowingState.ytReady || !shadowingState.ytPlayer || typeof shadowingState.ytPlayer.seekTo !== "function") {
+          if (keepPlaying) {
+            shadowingState.started = true;
+            shadowingState.pendingPlay = true;
+          }
+          syncShadowingPlayerOverlays();
+          syncShadowingControlsUi();
           return;
         }
         try {
@@ -13257,7 +13346,9 @@
         if (playBtn) {
           playBtn.innerHTML = shadowingState.playing
             ? "⏸ Tạm dừng"
-            : (shadowingState.started ? "▶ Phát tiếp" : "▶ Bắt đầu");
+            : (shadowingState.pendingPlay && !shadowingState.useTtsFallback
+              ? "⏳ Đang kết nối YouTube..."
+              : (shadowingState.started ? "▶ Phát tiếp" : "▶ Bắt đầu"));
           playBtn.setAttribute("aria-pressed", String(shadowingState.playing));
         }
         const apBtn = document.getElementById("shBtnAutoPause");
@@ -13879,7 +13970,10 @@
                 </div>
                 <div id="shFallbackBanner" class="sh-fallback-banner ${shadowingState.useTtsFallback ? "" : "hidden"}">
                   <span>ℹ️ Đang phát bằng <strong>giọng đọc AI tiếng Trung</strong> (khi mở file ngoại tuyến hoặc mạng chặn YouTube, web tự chuyển để bạn vẫn học đầy đủ).</span>
-                  <a class="sh-text-link" href="https://www.youtube.com/watch?v=${escapeHtml(video.youtubeId)}" target="_blank" rel="noopener noreferrer">Mở video gốc trên YouTube ↗</a>
+                  <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    ${location.protocol !== "file:" ? '<button type="button" class="sh-toggle-pill" data-sh-action="retry-yt">🔄 Tải lại video YouTube</button>' : ""}
+                    <a class="sh-text-link" href="https://www.youtube.com/watch?v=${escapeHtml(video.youtubeId)}" target="_blank" rel="noopener noreferrer">Mở video gốc trên YouTube ↗</a>
+                  </span>
                 </div>
                 <div class="sh-seek-row">
                   <input type="range" id="shSeekRange" class="sh-seek-range" min="0" max="${video.durationSec}" step="0.1" value="${shadowingState.currentTime}" aria-label="Thanh tua tiến độ video" />
@@ -15638,6 +15732,14 @@
             shadowingState.showVi = !shadowingState.showVi;
             syncShadowingControlsUi();
             renderShadowingRightPane();
+          } else if (act === "retry-yt") {
+            if (!(window.YT && typeof window.YT.Player === "function")) _ytApiPromise = null;
+            shadowingState.useTtsFallback = false;
+            shadowingState.ytErrorCode = null;
+            teardownShadowingPlayback(true);
+            mountShadowingPlayer(getActiveShadowingVideo());
+            syncShadowingPlayerOverlays();
+            syncShadowingControlsUi();
           } else if (act === "record-toggle") {
             toggleShadowingRecord();
           } else if (act === "record-clear") {

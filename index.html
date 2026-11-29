@@ -5934,7 +5934,7 @@
             <span class="book-cover-badge">Thực chiến · HSK 1–3</span>
           </div>
           <div class="book-cover-footer">
-            <div class="book-cover-meta"><span>15 video · HSK 1–3</span><span>0/15 xong</span></div>
+            <div class="book-cover-meta"><span>25 video · HSK 1–3</span><span>0/25 xong</span></div>
             <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
           </div>
         </button>
@@ -6217,7 +6217,7 @@
       const curriculum = window.HSK_CURRICULUM = window.HSK_CURRICULUM || {};
 
       /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-      const DATA_ASSET_VER = "20261129c";
+      const DATA_ASSET_VER = "20261129d";
       const _lazyScriptCache = {};
       function loadDataScriptOnce(src) {
         if (_lazyScriptCache[src]) return _lazyScriptCache[src];
@@ -7957,7 +7957,7 @@
         const grid = document.getElementById("bookshelfGrid");
         if (grid) {
           const shList = getShadowingVideos();
-          const shTotal = shList.length || 15;
+          const shTotal = shList.length || 25;
           const shProgMap = (state.shadowingProgress && typeof state.shadowingProgress === "object") ? state.shadowingProgress : {};
           const shDoneCount = Object.values(shProgMap).filter((p) => p && typeof p.bestScorePct === "number").length;
           const shPct = shTotal ? Math.round((shDoneCount / shTotal) * 100) : 0;
@@ -12690,6 +12690,9 @@
         playbackLineIdx: 0,
         seekTargetSec: 0,
         seekGuardUntil: 0,
+        awaitingYtPlay: false,
+        playKickCount: 0,
+        lastPlayKickAt: 0,
         pollTimer: null,
         autoPausedLineIdx: -1,
         ttsRunId: 0,
@@ -12828,6 +12831,9 @@
           shadowingState.pollTimer = null;
         }
         shadowingState.playing = false;
+        shadowingState.awaitingYtPlay = false;
+        shadowingState.playKickCount = 0;
+        shadowingState.lastPlayKickAt = 0;
         stopShadowingTts();
         stopShadowingRecorder();
         if (shadowingState.recAudioEl) {
@@ -12918,6 +12924,21 @@
         shadowingState.pollTimer = setInterval(onShTimeTick, 50);
       }
 
+      function shIssueYtPlay(player, sec) {
+        if (!player) return;
+        const targetSec = Math.max(0, Number(sec) || 0);
+        shadowingState.seekTargetSec = targetSec;
+        shadowingState.seekGuardUntil = Date.now() + 1000;
+        shadowingState.awaitingYtPlay = true;
+        shadowingState.playKickCount = 0;
+        shadowingState.lastPlayKickAt = Date.now();
+        const pState = typeof player.getPlayerState === "function" ? player.getPlayerState() : -1;
+        if (targetSec > 0.1 || (pState !== -1 && pState !== 5)) {
+          if (typeof player.seekTo === "function") player.seekTo(targetSec, true);
+        }
+        if (typeof player.playVideo === "function") player.playVideo();
+      }
+
       function mountShadowingPlayer(video) {
         if (!video) return;
         const mountEl = document.getElementById("shYtPlayerMount");
@@ -12991,12 +13012,7 @@
                     }
                     if (shadowingState.pendingPlay && target && typeof target.playVideo === "function") {
                       shadowingState.pendingPlay = false;
-                      shadowingState.seekTargetSec = shadowingState.currentTime || 0;
-                      shadowingState.seekGuardUntil = Date.now() + 900;
-                      if (typeof target.seekTo === "function") {
-                        target.seekTo(shadowingState.currentTime || 0, true);
-                      }
-                      target.playVideo();
+                      shIssueYtPlay(target, shadowingState.currentTime || 0);
                       shadowingState.playing = true;
                       shadowingState.started = true;
                       startShadowingPoll();
@@ -13014,11 +13030,20 @@
                     shadowingState.started = true;
                     shadowingState.pendingPlay = false;
                     shadowingState.useTtsFallback = false;
+                    shadowingState.awaitingYtPlay = false;
+                    shadowingState.playKickCount = 0;
+                    if (shadowingState.seekTargetSec > 1.0 && typeof ev.target?.getCurrentTime === "function") {
+                      const curYt = Number(ev.target.getCurrentTime()) || 0;
+                      if (Math.abs(curYt - shadowingState.seekTargetSec) > 1.8) {
+                        shadowingState.seekGuardUntil = Date.now() + 900;
+                        try { ev.target.seekTo(shadowingState.seekTargetSec, true); } catch (e) {}
+                      }
+                    }
                     startShadowingPoll();
                     syncShadowingPlayerOverlays();
                     syncShadowingControlsUi();
                   } else if (ev.data === YTState.PAUSED || ev.data === YTState.ENDED) {
-                    if (ev.data === YTState.PAUSED && shadowingState.playing && Date.now() < shadowingState.seekGuardUntil) {
+                    if (ev.data === YTState.PAUSED && shadowingState.playing && (shadowingState.awaitingYtPlay || Date.now() < shadowingState.seekGuardUntil)) {
                       return;
                     }
                     shadowingState.playing = false;
@@ -13063,6 +13088,27 @@
         if (!video || !video.lines || !video.lines.length) return;
         let t = shadowingState.currentTime;
         if (!shadowingState.useTtsFallback && shadowingState.ytPlayer && typeof shadowingState.ytPlayer.getCurrentTime === "function") {
+          if (shadowingState.playing && shadowingState.awaitingYtPlay && typeof shadowingState.ytPlayer.getPlayerState === "function") {
+            const pState = shadowingState.ytPlayer.getPlayerState();
+            if (pState === 1) {
+              shadowingState.awaitingYtPlay = false;
+              shadowingState.playKickCount = 0;
+            } else if (Date.now() - shadowingState.lastPlayKickAt >= 1200 && shadowingState.playKickCount < 4) {
+              shadowingState.playKickCount += 1;
+              shadowingState.lastPlayKickAt = Date.now();
+              shadowingState.seekGuardUntil = Date.now() + 1000;
+              if (pState !== 3) {
+                try {
+                  if (shadowingState.seekTargetSec > 0.1 && typeof shadowingState.ytPlayer.seekTo === "function") {
+                    shadowingState.ytPlayer.seekTo(shadowingState.seekTargetSec, true);
+                  }
+                  if (typeof shadowingState.ytPlayer.playVideo === "function") {
+                    shadowingState.ytPlayer.playVideo();
+                  }
+                } catch (e) {}
+              }
+            }
+          }
           t = Number(shadowingState.ytPlayer.getCurrentTime()) || 0;
         }
 
@@ -13275,10 +13321,7 @@
           if (typeof shadowingState.ytPlayer.setPlaybackRate === "function") {
             shadowingState.ytPlayer.setPlaybackRate(shadowingState.rate || 1);
           }
-          shadowingState.seekTargetSec = shadowingState.currentTime;
-          shadowingState.seekGuardUntil = Date.now() + 900;
-          shadowingState.ytPlayer.seekTo(shadowingState.currentTime, true);
-          shadowingState.ytPlayer.playVideo();
+          shIssueYtPlay(shadowingState.ytPlayer, shadowingState.currentTime);
           shadowingState.playing = true;
           startShadowingPoll();
           syncShadowingPlayerOverlays();
@@ -13295,6 +13338,8 @@
         shadowingState.playing = false;
         shadowingState.pendingPlay = false;
         shadowingState.seekGuardUntil = 0;
+        shadowingState.awaitingYtPlay = false;
+        shadowingState.playKickCount = 0;
         if (shadowingState.pollTimer) {
           clearInterval(shadowingState.pollTimer);
           shadowingState.pollTimer = null;
@@ -13357,14 +13402,15 @@
           return;
         }
         try {
-          shadowingState.seekTargetSec = clamped;
-          shadowingState.seekGuardUntil = Date.now() + 900;
-          shadowingState.ytPlayer.seekTo(clamped, true);
           if (keepPlaying) {
+            shIssueYtPlay(shadowingState.ytPlayer, clamped);
             shadowingState.started = true;
-            shadowingState.ytPlayer.playVideo();
             shadowingState.playing = true;
             startShadowingPoll();
+          } else {
+            shadowingState.seekTargetSec = clamped;
+            shadowingState.seekGuardUntil = Date.now() + 900;
+            shadowingState.ytPlayer.seekTo(clamped, true);
           }
           syncShadowingPlayerOverlays();
           syncShadowingControlsUi();

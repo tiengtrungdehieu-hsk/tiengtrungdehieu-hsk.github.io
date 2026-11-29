@@ -1,4 +1,4 @@
-/* Dữ liệu Video Shadowing & Chính tả (15 video phân cấp HSK 1–3) — Tiếng Trung Dễ Hiểu */
+/* Dữ liệu Video Shadowing & Chính tả (25 video phân cấp HSK 1–3) — Tiếng Trung Dễ Hiểu */
 window.SHADOWING_VIDEOS = [
   {
     "id": "vid_kkq6mopwMYE",
@@ -1015,6 +1015,820 @@ window.SHADOWING_VIDEOS = [
         "hanzi": "如果一直出血或者伤口比较深，就要赶紧去看医生。",
         "pinyin": "Rúguǒ yìzhí chūxiě huòzhě shāngkǒu bǐjiào shēn, jiù yào gǎnjǐn qù kàn yīshēng.",
         "vi": "3) Nếu máu vẫn chảy không ngừng hoặc vết thương khá sâu thì phải đi khám bác sĩ ngay."
+      }
+    ]
+  },
+  {
+    "id": "vid_3zg9lXinf8E",
+    "youtubeId": "3zg9lXinf8E",
+    "titleZh": "专心吃饭",
+    "titlePinyin": "Zhuānxīn chīfàn",
+    "titleVi": "Tập Trung Khi Ăn Cơm",
+    "level": "HSK 1",
+    "durationSec": 100,
+    "durationLabel": "1:40",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Thói quen tốt",
+      "Sức khỏe",
+      "Hội thoại mẹ con"
+    ],
+    "summary": "Câu chuyện về bạn Soái Soái Bánh vừa ăn cơm vừa muốn đọc sách, qua lời giải thích của mẹ về chứng khó tiêu đã hiểu vì sao cần tập trung khi ăn uống.",
+    "keyVocab": [
+      {
+        "hanzi": "专心",
+        "pinyin": "zhuānxīn",
+        "vi": "tập trung, chuyên tâm"
+      },
+      {
+        "hanzi": "慢吞吞",
+        "pinyin": "màntūntūn",
+        "vi": "chậm rì rì, lề mề"
+      },
+      {
+        "hanzi": "碗筷",
+        "pinyin": "wǎnkuài",
+        "vi": "bát đũa"
+      },
+      {
+        "hanzi": "消化不良",
+        "pinyin": "xiāohuà bù liáng",
+        "vi": "khó tiêu, tiêu hóa kém"
+      },
+      {
+        "hanzi": "食物",
+        "pinyin": "shíwù",
+        "vi": "thức ăn, thực phẩm"
+      },
+      {
+        "hanzi": "营养",
+        "pinyin": "yíngyǎng",
+        "vi": "chất dinh dưỡng"
+      },
+      {
+        "hanzi": "吸收",
+        "pinyin": "xīshōu",
+        "vi": "hấp thụ"
+      },
+      {
+        "hanzi": "愉快",
+        "pinyin": "yúkuài",
+        "vi": "vui vẻ, dễ chịu"
+      }
+    ],
+    "lines": [
+      {
+        "start": 9.22,
+        "end": 10.5,
+        "hanzi": "专心吃饭",
+        "pinyin": "Zhuānxīn chīfàn",
+        "vi": "Tập trung khi ăn cơm"
+      },
+      {
+        "start": 10.92,
+        "end": 13.52,
+        "hanzi": "吃饭时不做其他事",
+        "pinyin": "Chīfàn shí bú zuò qítā shì",
+        "vi": "Khi ăn cơm không làm việc khác"
+      },
+      {
+        "start": 14.6,
+        "end": 16.53,
+        "hanzi": "帅帅饼，吃饭喽！",
+        "pinyin": "Shuàishuàibǐng, chīfàn lou!",
+        "vi": "Soái Soái Bánh, ăn cơm nào!"
+      },
+      {
+        "start": 17.1,
+        "end": 23.6,
+        "hanzi": "妈妈叫了好几声，帅帅饼才慢吞吞地捧着书从房间里走出来。",
+        "pinyin": "Māma jiào le hǎo jǐ shēng, Shuàishuàibǐng cái màntūntūn de pěngzhe shū cóng fángjiān lǐ zǒu chūlái.",
+        "vi": "Mẹ gọi mấy tiếng liền, Soái Soái Bánh mới chậm chạp ôm sách từ trong phòng bước ra."
+      },
+      {
+        "start": 24.28,
+        "end": 27.68,
+        "hanzi": "该吃饭了，快把书放下，吃完再看吧！",
+        "pinyin": "Gāi chīfàn le, kuài bǎ shū fàngxià, chīwán zài kàn ba!",
+        "vi": "Đến giờ ăn cơm rồi, mau đặt sách xuống đi, ăn xong rồi đọc tiếp nhé!"
+      },
+      {
+        "start": 28.35,
+        "end": 31.08,
+        "hanzi": "妈妈一边摆碗筷一边说。",
+        "pinyin": "Māma yìbiān bǎi wǎnkuài yìbiān shuō.",
+        "vi": "Mẹ vừa bày bát đũa vừa nói."
+      },
+      {
+        "start": 31.75,
+        "end": 36.8,
+        "hanzi": "妈妈，这本书太有趣了，我能一边吃饭一边看吗？",
+        "pinyin": "Māma, zhè běn shū tài yǒuqù le, wǒ néng yìbiān chīfàn yìbiān kàn ma?",
+        "vi": "Mẹ ơi, cuốn sách này thú vị quá đi, con có thể vừa ăn cơm vừa đọc được không ạ?"
+      },
+      {
+        "start": 37.27,
+        "end": 38.52,
+        "hanzi": "帅帅饼问。",
+        "pinyin": "Shuàishuàibǐng wèn.",
+        "vi": "Soái Soái Bánh hỏi."
+      },
+      {
+        "start": 39.23,
+        "end": 40.44,
+        "hanzi": "当然不行啦！",
+        "pinyin": "Dāngrán bù xíng la!",
+        "vi": "Tất nhiên là không được rồi!"
+      },
+      {
+        "start": 40.63,
+        "end": 46.6,
+        "hanzi": "如果一边吃饭一边做其他的事情，容易消化不良。妈妈说。",
+        "pinyin": "Rúguǒ yìbiān chīfàn yìbiān zuò qítā de shìqing, róngyì xiāohuà bù liáng. Māma shuō.",
+        "vi": "Nếu vừa ăn cơm vừa làm việc khác thì rất dễ bị khó tiêu đấy. Mẹ nói."
+      },
+      {
+        "start": 47.38,
+        "end": 51.34,
+        "hanzi": "什么是消化不良啊？帅帅饼不明白。",
+        "pinyin": "Shénme shì xiāohuà bù liáng a? Shuàishuàibǐng bù míngbai.",
+        "vi": "Khó tiêu là gì thế ạ? Soái Soái Bánh chưa hiểu."
+      },
+      {
+        "start": 51.96,
+        "end": 54.88,
+        "hanzi": "就是吃进肚子里的食物很难消化，",
+        "pinyin": "Jiùshì chī jìn dùzi lǐ de shíwù hěn nán xiāohuà,",
+        "vi": "Tức là thức ăn đưa vào trong bụng rất khó tiêu hóa,"
+      },
+      {
+        "start": 55.26,
+        "end": 58.76,
+        "hanzi": "这样肚子会不舒服，可能还会痛呢！",
+        "pinyin": "zhèyàng dùzi huì bù shūfu, kěnéng hái huì tòng ne!",
+        "vi": "như vậy bụng sẽ thấy khó chịu, có khi còn bị đau nữa đấy!"
+      },
+      {
+        "start": 59.21,
+        "end": 65.73,
+        "hanzi": "听妈妈这么一说，帅帅饼连忙放下书，专心地吃起饭来。",
+        "pinyin": "Tīng māma zhème yì shuō, Shuàishuàibǐng liánmáng fàngxià shū, zhuānxīn de chīqǐ fàn lái.",
+        "vi": "Nghe mẹ nói vậy, Soái Soái Bánh vội vàng đặt sách xuống, tập trung ăn cơm."
+      },
+      {
+        "start": 66.82,
+        "end": 68.65,
+        "hanzi": "拉钩小约定",
+        "pinyin": "Lāgōu xiǎo yuēdìng",
+        "vi": "Lời hứa ngoắc tay nho nhỏ"
+      },
+      {
+        "start": 69.38,
+        "end": 71.98,
+        "hanzi": "吃饭是一件很重要的事",
+        "pinyin": "Chīfàn shì yí jiàn hěn zhòngyào de shì",
+        "vi": "Ăn cơm là một việc rất quan trọng"
+      },
+      {
+        "start": 72.34,
+        "end": 75.8,
+        "hanzi": "只有专心吃饭，营养才会被吸收",
+        "pinyin": "Zhǐyǒu zhuānxīn chīfàn, yíngyǎng cái huì bèi xīshōu",
+        "vi": "Chỉ khi tập trung ăn cơm, chất dinh dưỡng mới được hấp thụ"
+      },
+      {
+        "start": 76.07,
+        "end": 79.02,
+        "hanzi": "我们才能健康茁壮地成长。",
+        "pinyin": "Wǒmen cái néng jiànkāng zhuózhuàng de chéngzhǎng.",
+        "vi": "chúng ta mới có thể lớn lên khỏe mạnh được."
+      },
+      {
+        "start": 80.38,
+        "end": 85.64,
+        "hanzi": "吃饭的时候要保持愉快的心情，这样吃饭才会更香。",
+        "pinyin": "Chīfàn de shíhou yào bǎochí yúkuài de xīnqíng, zhèyàng chīfàn cái huì gèng xiāng.",
+        "vi": "1) Khi ăn cơm phải giữ tâm trạng vui vẻ, như vậy ăn cơm mới thấy ngon miệng hơn."
+      },
+      {
+        "start": 87.15,
+        "end": 89.85,
+        "hanzi": "吃饭的时候不能做其他事情，",
+        "pinyin": "Chīfàn de shíhou bù néng zuò qítā shìqing,",
+        "vi": "2) Khi ăn cơm không được làm việc khác,"
+      },
+      {
+        "start": 90.04,
+        "end": 95.25,
+        "hanzi": "不然饭菜容易变凉，吃下去肚子可能会不舒服。",
+        "pinyin": "bùrán fàncài róngyì biàn liáng, chī xiàqù dùzi kěnéng huì bù shūfu.",
+        "vi": "nếu không thức ăn dễ bị nguội, ăn vào bụng có thể sẽ bị khó chịu."
+      }
+    ]
+  },
+  {
+    "id": "vid_j0DBW7X7sag",
+    "youtubeId": "j0DBW7X7sag",
+    "titleZh": "该去睡觉啦",
+    "titlePinyin": "Gāi qù shuìjiào la",
+    "titleVi": "Đến Giờ Đi Ngủ Rồi",
+    "level": "HSK 1",
+    "durationSec": 111,
+    "durationLabel": "1:51",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Thói quen tốt",
+      "Giấc ngủ",
+      "Hội thoại mẹ con"
+    ],
+    "summary": "Câu chuyện về bạn Hoa Hoa Bánh mải xem phim hoạt hình quên giờ đi ngủ lúc 9 giờ tối, được mẹ nhắc nhở lợi ích của việc ngủ đúng giờ và những mẹo giúp dễ vào giấc.",
+    "keyVocab": [
+      {
+        "hanzi": "睡觉",
+        "pinyin": "shuìjiào",
+        "vi": "đi ngủ"
+      },
+      {
+        "hanzi": "按时",
+        "pinyin": "ànshí",
+        "vi": "đúng giờ"
+      },
+      {
+        "hanzi": "动画片",
+        "pinyin": "dònghuàpiàn",
+        "vi": "phim hoạt hình"
+      },
+      {
+        "hanzi": "打瞌睡",
+        "pinyin": "dǎ kēshuì",
+        "vi": "ngủ gật"
+      },
+      {
+        "hanzi": "兴奋",
+        "pinyin": "xīngfèn",
+        "vi": "hưng phấn, phấn khích"
+      },
+      {
+        "hanzi": "精神",
+        "pinyin": "jīngshén",
+        "vi": "tinh thần, tỉnh táo"
+      },
+      {
+        "hanzi": "数数",
+        "pinyin": "shǔshù",
+        "vi": "đếm số"
+      }
+    ],
+    "lines": [
+      {
+        "start": 8.6,
+        "end": 10.5,
+        "hanzi": "该去睡觉啦",
+        "pinyin": "Gāi qù shuìjiào la",
+        "vi": "Đến giờ đi ngủ rồi"
+      },
+      {
+        "start": 10.92,
+        "end": 12.82,
+        "hanzi": "要按时睡觉",
+        "pinyin": "Yào ànshí shuìjiào",
+        "vi": "Phải đi ngủ đúng giờ"
+      },
+      {
+        "start": 13.82,
+        "end": 18.77,
+        "hanzi": "每天晚上九点一到，花花饼就要上床睡觉啦。",
+        "pinyin": "Měitiān wǎnshang jiǔ diǎn yí dào, Huāhuabǐng jiù yào shàngchuáng shuìjiào la.",
+        "vi": "Tối nào cũng vậy, cứ đúng 9 giờ là Hoa Hoa Bánh phải lên giường đi ngủ."
+      },
+      {
+        "start": 19.38,
+        "end": 23.72,
+        "hanzi": "可是，今晚花花饼看动画片看得着了迷，",
+        "pinyin": "Kěshì, jīnwǎn Huāhuabǐng kàn dònghuàpiàn kàn de zháo le mí,",
+        "vi": "Thế nhưng, tối nay Hoa Hoa Bánh xem phim hoạt hình mê mẩn quá,"
+      },
+      {
+        "start": 24.07,
+        "end": 26.9,
+        "hanzi": "九点钟到了还不肯去睡觉。",
+        "pinyin": "Jiǔ diǎnzhōng dào le hái bù kěn qù shuìjiào.",
+        "vi": "9 giờ rồi mà vẫn không chịu đi ngủ."
+      },
+      {
+        "start": 27.35,
+        "end": 31.5,
+        "hanzi": "花花饼，该去睡觉啦！妈妈催促道。",
+        "pinyin": "Huāhuabǐng, gāi qù shuìjiào la! Māma cuīcù dào.",
+        "vi": "Hoa Hoa Bánh, đến giờ đi ngủ rồi con! Mẹ thúc giục."
+      },
+      {
+        "start": 32.04,
+        "end": 36.53,
+        "hanzi": "妈妈，我可以看完再睡吗？花花饼问。",
+        "pinyin": "Māma, wǒ kěyǐ kànwán zài shuì ma? Huāhuabǐng wèn.",
+        "vi": "Mẹ ơi, con có thể xem xong rồi đi ngủ được không ạ? Hoa Hoa Bánh hỏi."
+      },
+      {
+        "start": 37.33,
+        "end": 41.6,
+        "hanzi": "动画片播完得到十一点呢！你明天还要上学，",
+        "pinyin": "Dònghuàpiàn bōwán děi dào shíyī diǎn ne! Nǐ míngtiān hái yào shàngxué,",
+        "vi": "Phim hoạt hình chiếu hết phải tới tận 11 giờ đấy! Ngày mai con còn phải đi học,"
+      },
+      {
+        "start": 41.86,
+        "end": 46.65,
+        "hanzi": "晚上睡不好，上课打瞌睡怎么办呢？妈妈说。",
+        "pinyin": "wǎnshang shuì bù hǎo, shàngkè dǎ kēshuì zěnmebàn ne? Māma shuō.",
+        "vi": "buổi tối ngủ không ngon, đi học lại ngủ gật thì làm sao đây? Mẹ nói."
+      },
+      {
+        "start": 47.29,
+        "end": 54.0,
+        "hanzi": "可是，今天不看完，明天就看不到了。花花饼低声说。",
+        "pinyin": "Kěshì, jīntiān bú kànwán, míngtiān jiù kàn bú dào le. Huāhuabǐng dīshēng shuō.",
+        "vi": "Nhưng mà, hôm nay không xem hết thì ngày mai sẽ không xem được nữa. Hoa Hoa Bánh nhỏ giọng nói."
+      },
+      {
+        "start": 54.9,
+        "end": 59.24,
+        "hanzi": "电脑上有，我们明天在电脑上继续看，好不好？",
+        "pinyin": "Diànnǎo shàng yǒu, wǒmen míngtiān zài diànnǎo shàng jìxù kàn, hǎo bu hǎo?",
+        "vi": "Trên máy tính có mà, ngày mai chúng ta xem tiếp trên máy tính, được không?"
+      },
+      {
+        "start": 59.88,
+        "end": 64.91,
+        "hanzi": "听妈妈这么一说，花花饼这才乖乖去睡觉了。",
+        "pinyin": "Tīng māma zhème yì shuō, Huāhuabǐng zhè cái guāiguāi qù shuìjiào le.",
+        "vi": "Nghe mẹ nói vậy, Hoa Hoa Bánh mới ngoan ngoãn đi ngủ."
+      },
+      {
+        "start": 66.7,
+        "end": 68.47,
+        "hanzi": "拉钩小约定：",
+        "pinyin": "Lāgōu xiǎo yuēdìng:",
+        "vi": "Lời hứa ngoắc tay nho nhỏ:"
+      },
+      {
+        "start": 69.22,
+        "end": 74.82,
+        "hanzi": "只有晚上按时睡觉，第二天才有精神学习和玩耍。",
+        "pinyin": "Zhǐyǒu wǎnshang ànshí shuìjiào, dì èr tiān cái yǒu jīngshén xuéxí hé wánshuǎ.",
+        "vi": "Chỉ có buổi tối đi ngủ đúng giờ thì ngày hôm sau mới có tinh thần học tập và vui chơi."
+      },
+      {
+        "start": 75.26,
+        "end": 77.58,
+        "hanzi": "因此我们要约定好：",
+        "pinyin": "Yīncǐ wǒmen yào yuēdìng hǎo:",
+        "vi": "Bởi vậy chúng ta hãy cùng hứa nhé:"
+      },
+      {
+        "start": 79.34,
+        "end": 85.65,
+        "hanzi": "睡觉之前的半个小时，不能玩得太兴奋，这样会很难睡着。",
+        "pinyin": "Shuìjiào zhīqián de bàn gè xiǎoshí, bù néng wán de tài xīngfèn, zhèyàng huì hěn nán shuìzháo.",
+        "vi": "1) Nửa tiếng trước khi đi ngủ, không được chơi quá phấn khích, như vậy sẽ rất khó vào giấc."
+      },
+      {
+        "start": 87.71,
+        "end": 89.32,
+        "hanzi": "坚持按时睡觉，",
+        "pinyin": "Jiānchí ànshí shuìjiào,",
+        "vi": "2) Kiên trì đi ngủ đúng giờ,"
+      },
+      {
+        "start": 89.6,
+        "end": 96.26,
+        "hanzi": "这样第二天才会有好精神，而且早睡觉还会长得更快呢！",
+        "pinyin": "zhèyàng dì èr tiān cái huì yǒu hǎo jīngshén, érqiě zǎo shuìjiào hái huì zhǎng de gèng kuài ne!",
+        "vi": "như vậy hôm sau mới có tinh thần tốt, hơn nữa đi ngủ sớm còn giúp cơ thể phát triển nhanh hơn đấy!"
+      },
+      {
+        "start": 98.15,
+        "end": 104.85,
+        "hanzi": "实在睡不着的话，可以闭上眼睛数数，这样很快就能睡着啦！",
+        "pinyin": "Shízài shuìbuzháo de huà, kěyǐ bì shàng yǎnjing shǔshù, zhèyàng hěn kuài jiù néng shuìzháo la!",
+        "vi": "3) Nếu thực sự khó ngủ, có thể nhắm mắt lại đếm số, như vậy rất nhanh sẽ chìm vào giấc ngủ thôi!"
+      }
+    ]
+  },
+  {
+    "id": "vid_C28m1fyYB3I",
+    "youtubeId": "C28m1fyYB3I",
+    "titleZh": "爸爸和女儿的节日",
+    "titlePinyin": "Bàba hé nǚ'ér de jiérì",
+    "titleVi": "Ngày Của Cha Và Con Gái",
+    "level": "HSK 1",
+    "durationSec": 106,
+    "durationLabel": "1:46",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Gia đình",
+      "Ngày Quốc tế Phụ nữ",
+      "Hội thoại hài hước"
+    ],
+    "summary": "Vào ngày Quốc tế Phụ nữ 8/3, ba chuẩn bị hoa tươi, quà và bữa tối thịnh soạn nhưng bé Diệu Diệu lại hồn nhiên hiểu nhầm “Phụ nữ tiết” là ngày lễ của cha và con gái.",
+    "keyVocab": [
+      {
+        "hanzi": "节日",
+        "pinyin": "jiérì",
+        "vi": "ngày lễ, ngày hội"
+      },
+      {
+        "hanzi": "鲜花",
+        "pinyin": "xiānhuā",
+        "vi": "hoa tươi"
+      },
+      {
+        "hanzi": "礼物",
+        "pinyin": "lǐwù",
+        "vi": "món quà"
+      },
+      {
+        "hanzi": "丰盛",
+        "pinyin": "fēngshèng",
+        "vi": "thịnh soạn, phong phú"
+      },
+      {
+        "hanzi": "特别",
+        "pinyin": "tèbié",
+        "vi": "đặc biệt"
+      },
+      {
+        "hanzi": "打断",
+        "pinyin": "dǎduàn",
+        "vi": "ngắt lời, cắt ngang"
+      },
+      {
+        "hanzi": "祝福",
+        "pinyin": "zhùfú",
+        "vi": "chúc phúc, chúc mừng"
+      }
+    ],
+    "lines": [
+      {
+        "start": 15.15,
+        "end": 17.35,
+        "hanzi": "爸爸和女儿的节日",
+        "pinyin": "Bàba hé nǚ'ér de jiérì",
+        "vi": "Ngày của cha và con gái"
+      },
+      {
+        "start": 22.22,
+        "end": 23.92,
+        "hanzi": "三八妇女节到了。",
+        "pinyin": "Sānbā Fùnǚjié dào le.",
+        "vi": "Ngày Quốc tế Phụ nữ 8/3 đã đến rồi."
+      },
+      {
+        "start": 24.34,
+        "end": 27.3,
+        "hanzi": "爸爸早早地买了鲜花和礼物，",
+        "pinyin": "Bàba zǎozǎo de mǎi le xiānhuā hé lǐwù,",
+        "vi": "Ba đã mua hoa tươi và quà từ rất sớm,"
+      },
+      {
+        "start": 27.68,
+        "end": 29.98,
+        "hanzi": "还准备了丰盛的晚餐。",
+        "pinyin": "hái zhǔnbèi le fēngshèng de wǎncān.",
+        "vi": "còn chuẩn bị cả một bữa tối thịnh soạn."
+      },
+      {
+        "start": 30.1,
+        "end": 33.35,
+        "hanzi": "妙妙看了看鲜花，摸了摸礼物，",
+        "pinyin": "Miàomiao kàn le kàn xiānhuā, mō le mō lǐwù,",
+        "vi": "Diệu Diệu ngắm nhìn những bông hoa, sờ thử những món quà,"
+      },
+      {
+        "start": 33.65,
+        "end": 37.12,
+        "hanzi": "吃着美味的晚餐，别提多高兴了。",
+        "pinyin": "chīzhe měiwèi de wǎncān, bié tí duō gāoxìng le.",
+        "vi": "và ăn bữa tối ngon lành, vô cùng thích thú."
+      },
+      {
+        "start": 39.78,
+        "end": 43.45,
+        "hanzi": "我喜欢今天这个特别的节日，真开心！",
+        "pinyin": "Wǒ xǐhuan jīntiān zhège tèbié de jiérì, zhēn kāixīn!",
+        "vi": "Diệu Diệu: Con rất thích ngày lễ đặc biệt hôm nay, thật là vui!"
+      },
+      {
+        "start": 43.68,
+        "end": 48.18,
+        "hanzi": "诶，妙妙，你知道今天是什么节日吗？",
+        "pinyin": "Éi, Miàomiao, nǐ zhīdào jīntiān shì shénme jiérì ma?",
+        "vi": "Mẹ: Vậy Diệu Diệu, con có biết hôm nay là ngày lễ gì không?"
+      },
+      {
+        "start": 48.2,
+        "end": 54.82,
+        "hanzi": "那当然，这可难不倒我，今天是妇女节呀。",
+        "pinyin": "Nà dāngrán, zhè kě nánbudǎo wǒ, jīntiān shì Fùnǚjié ya.",
+        "vi": "Diệu Diệu: Tất nhiên rồi, chuyện này làm sao làm khó được con chứ, hôm nay là ngày Quốc tế Phụ nữ ạ."
+      },
+      {
+        "start": 55.1,
+        "end": 56.18,
+        "hanzi": "嗯，妙妙真棒！",
+        "pinyin": "Ǹg, Miàomiao zhēn bàng!",
+        "vi": "Mẹ: Ừ, Diệu Diệu giỏi lắm!"
+      },
+      {
+        "start": 56.52,
+        "end": 58.26,
+        "hanzi": "对，对，我也知道，",
+        "pinyin": "Duì, duì, wǒ yě zhīdào,",
+        "vi": "Kỳ Kỳ: Đúng, đúng, con cũng biết,"
+      },
+      {
+        "start": 58.28,
+        "end": 61.1,
+        "hanzi": "今天是妇女节，是妈妈的节日。",
+        "pinyin": "jīntiān shì Fùnǚjié, shì māma de jiérì.",
+        "vi": "hôm nay là ngày Quốc tế Phụ nữ, là ngày của mẹ."
+      },
+      {
+        "start": 61.38,
+        "end": 64.05,
+        "hanzi": "嗯，奇奇和妙妙真厉害。",
+        "pinyin": "Ǹg, Qíqi hé Miàomiao zhēn lìhai.",
+        "vi": "Ba: Ừ, Kỳ Kỳ và Diệu Diệu giỏi thật đấy."
+      },
+      {
+        "start": 64.58,
+        "end": 67.68,
+        "hanzi": "那我们一起祝妈妈节日快乐，好不好？",
+        "pinyin": "Nà wǒmen yìqǐ zhù māma jiérì kuàilè, hǎobuhǎo?",
+        "vi": "Vậy chúng ta hãy cùng nhau chúc mẹ ngày lễ vui vẻ, được không nào?"
+      },
+      {
+        "start": 68.05,
+        "end": 70.35,
+        "hanzi": "好，妈妈节日快乐！",
+        "pinyin": "Hǎo, māma jiérì kuàilè!",
+        "vi": "Kỳ Kỳ: Dạ được ạ, chúc mẹ ngày lễ vui vẻ!"
+      },
+      {
+        "start": 70.5,
+        "end": 73.32,
+        "hanzi": "嗯，奇奇真乖。",
+        "pinyin": "Ǹg, Qíqi zhēn guāi.",
+        "vi": "Mẹ: Ừ, Kỳ Kỳ ngoan lắm."
+      },
+      {
+        "start": 73.75,
+        "end": 77.15,
+        "hanzi": "这时，妙妙突然打断了大家。",
+        "pinyin": "Zhè shí, Miàomiao tūrán dǎduàn le dàjiā.",
+        "vi": "Lúc này, Diệu Diệu đột nhiên ngắt lời mọi người."
+      },
+      {
+        "start": 77.32,
+        "end": 84.25,
+        "hanzi": "什么？妇女节怎么是妈妈的节日呢？不对，不对！",
+        "pinyin": "Shénme? Fùnǚjié zěnme shì māma de jiérì ne? Búduì, búduì!",
+        "vi": "Diệu Diệu: Gì cơ? Ngày Quốc tế Phụ nữ sao lại là ngày của mẹ chứ? Không đúng, không đúng!"
+      },
+      {
+        "start": 85.25,
+        "end": 87.58,
+        "hanzi": "妙妙怎么不对啦？",
+        "pinyin": "Miàomiao zěnme búduì la?",
+        "vi": "Mẹ: Diệu Diệu, sao lại không đúng hả con?"
+      },
+      {
+        "start": 87.65,
+        "end": 91.9,
+        "hanzi": "妇女节：父亲的父，女儿的女，",
+        "pinyin": "Fùnǚjié: fùqīn de fù, nǚ'ér de nǚ,",
+        "vi": "Diệu Diệu: Phụ nữ tiết: “phụ” trong phụ thân (cha), “nữ” trong nữ nhi (con gái),"
+      },
+      {
+        "start": 91.93,
+        "end": 94.15,
+        "hanzi": "明明是我和爸爸的节日，",
+        "pinyin": "míngmíng shì wǒ hé bàba de jiérì,",
+        "vi": "rõ ràng là ngày của con với ba,"
+      },
+      {
+        "start": 94.18,
+        "end": 97.73,
+        "hanzi": "妈妈和奇奇该祝福爸爸和我才对嘛。",
+        "pinyin": "māma hé Qíqi gāi zhùfú bàba hé wǒ cái duì ma.",
+        "vi": "mẹ và Kỳ Kỳ lẽ ra phải chúc ba với con mới đúng chứ."
+      }
+    ]
+  },
+  {
+    "id": "vid_tY3AW_iYj0A",
+    "youtubeId": "tY3AW_iYj0A",
+    "titleZh": "剪指甲",
+    "titlePinyin": "Jiǎn zhǐjia",
+    "titleVi": "Cắt Móng Tay",
+    "level": "HSK 1",
+    "durationSec": 110,
+    "durationLabel": "1:50",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Sức khỏe",
+      "Vệ sinh cá nhân",
+      "Hội thoại gia đình"
+    ],
+    "summary": "Bé Kỳ Kỳ không chịu cắt móng tay vì sợ đau, nhưng sau khi được mẹ giải thích về vi khuẩn gây bệnh và tế bào thần kinh, bé đã vui vẻ nghe lời.",
+    "keyVocab": [
+      {
+        "hanzi": "剪指甲",
+        "pinyin": "jiǎn zhǐjia",
+        "vi": "cắt móng tay"
+      },
+      {
+        "hanzi": "欺负",
+        "pinyin": "qīfu",
+        "vi": "bắt nạt"
+      },
+      {
+        "hanzi": "弄痛",
+        "pinyin": "nòngtòng",
+        "vi": "làm đau"
+      },
+      {
+        "hanzi": "病菌",
+        "pinyin": "bìngjūn",
+        "vi": "vi khuẩn gây bệnh"
+      },
+      {
+        "hanzi": "肚子疼",
+        "pinyin": "dùzi téng",
+        "vi": "đau bụng"
+      },
+      {
+        "hanzi": "指甲剪",
+        "pinyin": "zhǐjiajiǎn",
+        "vi": "bấm móng tay"
+      },
+      {
+        "hanzi": "神经细胞",
+        "pinyin": "shénjīng xìbāo",
+        "vi": "tế bào thần kinh"
+      }
+    ],
+    "lines": [
+      {
+        "start": 7.28,
+        "end": 8.38,
+        "hanzi": "剪指甲",
+        "pinyin": "Jiǎn zhǐjia",
+        "vi": "Cắt móng tay"
+      },
+      {
+        "start": 13.75,
+        "end": 17.25,
+        "hanzi": "妈妈，奇奇欺负我，呜呜呜。",
+        "pinyin": "Māma, Qíqi qīfu wǒ, wū wū wū.",
+        "vi": "Diệu Diệu: Mẹ ơi, Kỳ Kỳ bắt nạt con, hu hu hu."
+      },
+      {
+        "start": 18.55,
+        "end": 21.1,
+        "hanzi": "奇奇，不可以欺负妹妹哦。",
+        "pinyin": "Qíqi, bù kěyǐ qīfu mèimei o.",
+        "vi": "Mẹ: Kỳ Kỳ, không được bắt nạt em gái đâu nhé."
+      },
+      {
+        "start": 22.02,
+        "end": 26.4,
+        "hanzi": "我没有欺负妙妙，我也不知道她为什么哭。",
+        "pinyin": "Wǒ méiyǒu qīfu Miàomiao, wǒ yě bù zhīdào tā wèishénme kū.",
+        "vi": "Kỳ Kỳ: Con không bắt nạt Diệu Diệu, con cũng chẳng hiểu sao em ấy lại khóc."
+      },
+      {
+        "start": 27.42,
+        "end": 30.72,
+        "hanzi": "妙妙，你告诉妈妈，为什么要哭呀？",
+        "pinyin": "Miàomiao, nǐ gàosu māma, wèishénme yào kū ya?",
+        "vi": "Mẹ: Diệu Diệu, con nói cho mẹ nghe, tại sao con lại khóc thế?"
+      },
+      {
+        "start": 31.45,
+        "end": 35.3,
+        "hanzi": "奇奇的指甲上长了个尖尖的东西，",
+        "pinyin": "Qíqi de zhǐjia shàng zhǎng le gè jiānjiān de dōngxi,",
+        "vi": "Diệu Diệu: Trên móng tay của Kỳ Kỳ mọc ra thứ gì đó nhọn nhọn,"
+      },
+      {
+        "start": 35.58,
+        "end": 38.92,
+        "hanzi": "他用那个尖尖的东西弄痛我了。",
+        "pinyin": "tā yòng nàge jiānjiān de dōngxi nòngtòng wǒ le.",
+        "vi": "anh ấy dùng cái thứ nhọn nhọn đó làm con đau."
+      },
+      {
+        "start": 39.88,
+        "end": 43.78,
+        "hanzi": "妈妈，我没有长尖尖的东西，你看。",
+        "pinyin": "Māma, wǒ méiyǒu zhǎng jiānjiān de dōngxi, nǐ kàn.",
+        "vi": "Kỳ Kỳ: Mẹ ơi, con đâu có mọc thứ gì nhọn nhọn đâu, mẹ xem này."
+      },
+      {
+        "start": 44.72,
+        "end": 49.05,
+        "hanzi": "哦，原来是奇奇的指甲长长了呀！",
+        "pinyin": "Ò, yuánlái shì Qíqi de zhǐjia zhǎng cháng le ya!",
+        "vi": "Mẹ: Ồ, hóa ra là móng tay của Kỳ Kỳ đã mọc dài rồi à!"
+      },
+      {
+        "start": 49.35,
+        "end": 54.58,
+        "hanzi": "这么长的指甲，不仅会弄痛妙妙，还会伤到自己。",
+        "pinyin": "Zhème cháng de zhǐjia, bùjǐn huì nòngtòng Miàomiao, hái huì shāngdào zìjǐ.",
+        "vi": "Móng tay dài như vậy, không chỉ làm đau Diệu Diệu mà còn làm bản thân bị thương nữa."
+      },
+      {
+        "start": 55.1,
+        "end": 58.62,
+        "hanzi": "而且，指甲里还有很多小病菌，",
+        "pinyin": "Érqiě, zhǐjia lǐ hái yǒu hěnduō xiǎo bìngjūn,",
+        "vi": "Hơn nữa, trong móng tay còn chứa rất nhiều vi khuẩn gây bệnh nhỏ xíu,"
+      },
+      {
+        "start": 59.02,
+        "end": 63.92,
+        "hanzi": "病菌如果跑进肚子里去，那奇奇就会肚子疼了。",
+        "pinyin": "bìngjūn rúguǒ pǎo jìn dùzi lǐ qù, nà Qíqi jiù huì dùzi téng le.",
+        "vi": "nếu vi khuẩn chui vào trong bụng thì Kỳ Kỳ sẽ bị đau bụng đấy."
+      },
+      {
+        "start": 64.72,
+        "end": 69.78,
+        "hanzi": "啊！我不想肚子疼，妈妈，那我该怎么办啊？",
+        "pinyin": "Á! Wǒ bù xiǎng dùzi téng, māma, nà wǒ gāi zěnme bàn a?",
+        "vi": "Kỳ Kỳ: Á! Con không muốn bị đau bụng đâu, mẹ ơi, vậy con phải làm sao bây giờ?"
+      },
+      {
+        "start": 70.88,
+        "end": 74.72,
+        "hanzi": "妈妈用指甲剪剪掉就好了，不要动哦。",
+        "pinyin": "Māma yòng zhǐjiajiǎn jiǎndiào jiù hǎo le, búyào dòng o.",
+        "vi": "Mẹ: Mẹ dùng bấm móng tay cắt đi là được rồi, đừng nhúc nhích nhé."
+      },
+      {
+        "start": 75.38,
+        "end": 78.45,
+        "hanzi": "不，不行，我不想剪。",
+        "pinyin": "Bù, bù xíng, wǒ bù xiǎng jiǎn.",
+        "vi": "Kỳ Kỳ: Không, không được, con không muốn cắt."
+      },
+      {
+        "start": 79.18,
+        "end": 80.05,
+        "hanzi": "为什么呢？",
+        "pinyin": "Wèishénme ne?",
+        "vi": "Mẹ: Tại sao thế?"
+      },
+      {
+        "start": 80.82,
+        "end": 84.78,
+        "hanzi": "用剪刀剪我的指甲，我会很痛的。",
+        "pinyin": "Yòng jiǎndāo jiǎn wǒ de zhǐjia, wǒ huì hěn tòng de.",
+        "vi": "Kỳ Kỳ: Dùng kéo cắt móng tay của con, con sẽ đau lắm đấy."
+      },
+      {
+        "start": 87.6,
+        "end": 92.68,
+        "hanzi": "哈哈哈哈哈，小傻瓜，剪指甲是不会痛的哦。",
+        "pinyin": "Hā hā hā hā hā, xiǎo shǎguā, jiǎn zhǐjia shì bú huì tòng de o.",
+        "vi": "Mẹ: Ha ha ha ha ha, đồ ngốc nhỏ này, cắt móng tay sẽ không bị đau đâu nhé."
+      },
+      {
+        "start": 93.62,
+        "end": 94.68,
+        "hanzi": "为什么啊？",
+        "pinyin": "Wèishénme a?",
+        "vi": "Kỳ Kỳ: Tại sao ạ?"
+      },
+      {
+        "start": 95.42,
+        "end": 100.32,
+        "hanzi": "因为呀，指甲上没有感觉疼痛的神经细胞啊。",
+        "pinyin": "Yīnwèi ya, zhǐjia shàng méiyǒu gǎnjué téngtòng de shénjīng xìbāo a.",
+        "vi": "Mẹ: Bởi vì trên móng tay không có tế bào thần kinh cảm nhận cơn đau đâu con à."
+      },
+      {
+        "start": 101.3,
+        "end": 104.82,
+        "hanzi": "哦，那妈妈，你赶快给我剪吧。",
+        "pinyin": "Ò, nà māma, nǐ gǎnkuài gěi wǒ jiǎn ba.",
+        "vi": "Kỳ Kỳ: Ồ, vậy mẹ mau cắt giúp con đi."
       }
     ]
   },
@@ -2197,6 +3011,700 @@ window.SHADOWING_VIDEOS = [
         "hanzi": "不到万不得已，不能真的打狗哟！",
         "pinyin": "bú dào wànbùdéyǐ, bù néng zhēn de dǎ gǒu yo!",
         "vi": "chưa đến bước bất đắc dĩ thì không được đánh chó thật đâu nhé!"
+      }
+    ]
+  },
+  {
+    "id": "vid_XL2rttkTIuU",
+    "youtubeId": "XL2rttkTIuU",
+    "titleZh": "散步真有趣",
+    "titlePinyin": "Sànbù zhēn yǒuqù",
+    "titleVi": "Đi Bộ Thật Thú Vị",
+    "level": "HSK 2",
+    "durationSec": 116,
+    "durationLabel": "1:56",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Gia đình",
+      "Sức khỏe",
+      "Đời sống hằng ngày"
+    ],
+    "summary": "Buổi tối sau bữa ăn, Bánh Ngọt cùng bố mẹ đi dạo ở công viên gần nhà, quan sát những chú chó đáng yêu và hiểu thêm nhiều lợi ích của việc đi bộ sau bữa tối.",
+    "keyVocab": [
+      {
+        "hanzi": "散步",
+        "pinyin": "sànbù",
+        "vi": "đi dạo, tản bộ"
+      },
+      {
+        "hanzi": "热闹",
+        "pinyin": "rènao",
+        "vi": "náo nhiệt, đông vui"
+      },
+      {
+        "hanzi": "分辨",
+        "pinyin": "fēnbiàn",
+        "vi": "phân biệt"
+      },
+      {
+        "hanzi": "稳定性",
+        "pinyin": "wěndìngxìng",
+        "vi": "tính ổn định"
+      },
+      {
+        "hanzi": "消化",
+        "pinyin": "xiāohuà",
+        "vi": "tiêu hóa"
+      },
+      {
+        "hanzi": "放松",
+        "pinyin": "fàngsōng",
+        "vi": "thư giãn, thả lỏng"
+      },
+      {
+        "hanzi": "亲密",
+        "pinyin": "qīnmì",
+        "vi": "thân thiết, gần gũi"
+      }
+    ],
+    "lines": [
+      {
+        "start": 9.04,
+        "end": 10.75,
+        "hanzi": "散步真有趣",
+        "pinyin": "Sànbù zhēn yǒuqù",
+        "vi": "Đi bộ thật thú vị"
+      },
+      {
+        "start": 11.16,
+        "end": 12.99,
+        "hanzi": "坚持饭后散步",
+        "pinyin": "Jiānchí fànhòu sànbù",
+        "vi": "Kiên trì đi bộ sau bữa ăn"
+      },
+      {
+        "start": 14.06,
+        "end": 19.25,
+        "hanzi": "吃完晚饭，甜甜饼一家来到附近的小公园里散步。",
+        "pinyin": "Chīwán wǎnfàn, Tiántiánbǐng yìjiā láidào fùjìn de xiǎo gōngyuán lǐ sànbù.",
+        "vi": "Ăn tối xong, cả gia đình Bánh Ngọt đến công viên nhỏ gần nhà đi dạo."
+      },
+      {
+        "start": 19.9,
+        "end": 21.77,
+        "hanzi": "公园里好热闹啊，",
+        "pinyin": "Gōngyuán lǐ hǎo rènao a,",
+        "vi": "Trong công viên thật đông vui náo nhiệt,"
+      },
+      {
+        "start": 22.18,
+        "end": 24.93,
+        "hanzi": "广场上还有几只小狗在玩，",
+        "pinyin": "Guǎngchǎng shàng hái yǒu jǐ zhī xiǎo gǒu zài wán,",
+        "vi": "trên quảng trường còn có vài chú chó nhỏ đang chơi đùa,"
+      },
+      {
+        "start": 25.38,
+        "end": 29.01,
+        "hanzi": "有贵宾犬，博美犬，腊肠犬……",
+        "pinyin": "Yǒu guìbīnquǎn, bóměiquǎn, làchángquǎn……",
+        "vi": "có chó Poodle (chó săn vịt), chó Phốc Sóc (Pomeranian), chó lạp xưởng (Dachshund)……"
+      },
+      {
+        "start": 29.5,
+        "end": 31.49,
+        "hanzi": "这些狗狗可爱极了。",
+        "pinyin": "Zhèxiē gǒugou kě'ài jíle.",
+        "vi": "Những chú chó này đáng yêu vô cùng."
+      },
+      {
+        "start": 32.38,
+        "end": 37.79,
+        "hanzi": "妈妈问甜甜饼：“你知道为什么狗狗见面要闻屁股吗？”",
+        "pinyin": "Māma wèn Tiántiánbǐng: “Nǐ zhīdào wèishénme gǒugou jiànmiàn yào wén pìgu ma?”",
+        "vi": "Mẹ hỏi Bánh Ngọt: “Con có biết vì sao chó gặp nhau lại ngửi mông không?”"
+      },
+      {
+        "start": 38.6,
+        "end": 45.89,
+        "hanzi": "“我想，它们可能是在分辨对方是公还是母吧！”甜甜饼说。",
+        "pinyin": "“Wǒ xiǎng, tāmen kěnéng shì zài fēnbiàn duìfāng shì gōng háishi mǔ ba!” Tiántiánbǐng shuō.",
+        "vi": "“Con nghĩ có thể là chúng đang phân biệt đối phương là đực hay cái đấy!” Bánh Ngọt nói."
+      },
+      {
+        "start": 46.8,
+        "end": 53.83,
+        "hanzi": "“那为什么狗狗尿尿时要抬起一条腿，用另外三条腿站着呢？”爸爸问。",
+        "pinyin": "“Nà wèishénme gǒugou niàoniào shí yào táiqǐ yì tiáo tuǐ, yòng lìngwài sān tiáo tuǐ zhànzhe ne?” Bàba wèn.",
+        "vi": "“Vậy tại sao khi đi tè, chó lại nhấc một chân lên và đứng bằng ba chân còn lại thế nhỉ?” Bố hỏi."
+      },
+      {
+        "start": 54.44,
+        "end": 56.85,
+        "hanzi": "“因为三角形具有稳定性！”",
+        "pinyin": "“Yīnwèi sānjiǎoxíng jùyǒu wěndìngxìng!”",
+        "vi": "“Bởi vì hình tam giác có tính ổn định đấy!”"
+      },
+      {
+        "start": 57.62,
+        "end": 60.57,
+        "hanzi": "妈妈的回答把大家都逗乐了！",
+        "pinyin": "Māma de huídá bǎ dàjiā dōu dòulè le!",
+        "vi": "Câu trả lời của mẹ khiến cả nhà bật cười thích thú!"
+      },
+      {
+        "start": 61.3,
+        "end": 68.19,
+        "hanzi": "“散步真有趣，以后我们每天都来公园散步好吗？”甜甜饼问。",
+        "pinyin": "“Sànbù zhēn yǒuqù, yǐhòu wǒmen měitiān dōu lái gōngyuán sànbù hǎo ma?” Tiántiánbǐng wèn.",
+        "vi": "“Đi bộ thật thú vị, sau này ngày nào nhà mình cũng đến công viên đi dạo được không ạ?” Bánh Ngọt hỏi."
+      },
+      {
+        "start": 69.2,
+        "end": 72.55,
+        "hanzi": "“当然好呀！”妈妈笑着说。",
+        "pinyin": "“Dāngrán hǎo ya!” Māma xiàozhe shuō.",
+        "vi": "“Tất nhiên là được rồi!” Mẹ mỉm cười nói."
+      },
+      {
+        "start": 74.22,
+        "end": 75.95,
+        "hanzi": "拉钩小约定：",
+        "pinyin": "Lāgōu xiǎo yuēdìng:",
+        "vi": "Lời hứa ngoắc tay nho nhỏ:"
+      },
+      {
+        "start": 76.64,
+        "end": 82.75,
+        "hanzi": "吃过晚饭，一家人一起散散步，真是一件令人愉快的事情。",
+        "pinyin": "Chīguò wǎnfàn, yìjiā rén yìqǐ sàn sànbù, zhēn shì yí jiàn lìngrén yúkuài de shìqing.",
+        "vi": "Ăn cơm tối xong, cả gia đình cùng nhau đi dạo, quả thật là một việc vô cùng vui vẻ."
+      },
+      {
+        "start": 83.32,
+        "end": 87.57,
+        "hanzi": "坚持饭后散步能带给我们很多好处哟！",
+        "pinyin": "Jiānchí fànhòu sànbù néng dài gěi wǒmen hěnduō hǎochù yo!",
+        "vi": "Kiên trì đi bộ sau bữa ăn có thể mang lại cho chúng ta rất nhiều lợi ích đấy nhé!"
+      },
+      {
+        "start": 89.62,
+        "end": 93.51,
+        "hanzi": "饭后散散步，肚子里的食物会消化得更快，",
+        "pinyin": "Fànhòu sàn sànbù, dùzi lǐ de shíwù huì xiāohuà de gèng kuài,",
+        "vi": "1) Đi bộ sau bữa ăn, thức ăn trong bụng sẽ tiêu hóa nhanh hơn,"
+      },
+      {
+        "start": 93.66,
+        "end": 95.99,
+        "hanzi": "我们的身体也会更健康。",
+        "pinyin": "wǒmen de shēntǐ yě huì gèng jiànkāng.",
+        "vi": "cơ thể của chúng ta cũng sẽ khỏe mạnh hơn."
+      },
+      {
+        "start": 97.66,
+        "end": 103.57,
+        "hanzi": "学习了一天，晚饭后散散步，可以让我们的精神好好地放松一下。",
+        "pinyin": "Xuéxí le yìtiān, wǎnfàn hòu sàn sànbù, kěyǐ ràng wǒmen de jīngshén hǎohǎo de fàngsōng yíxià.",
+        "vi": "2) Học tập cả một ngày dài, đi bộ sau bữa tối sẽ giúp tinh thần chúng ta được thư giãn thoải mái."
+      },
+      {
+        "start": 105.16,
+        "end": 110.43,
+        "hanzi": "经常跟爸爸妈妈一起去散步，还能使一家人更亲密呢！",
+        "pinyin": "Jīngcháng gēn bàba māma yìqǐ qù sànbù, hái néng shǐ yìjiā rén gèng qīnmì ne!",
+        "vi": "3) Thường xuyên đi bộ cùng bố mẹ còn giúp cả gia đình gắn bó thân thiết với nhau hơn nữa đấy!"
+      }
+    ]
+  },
+  {
+    "id": "vid__KzTgfkKtgM",
+    "youtubeId": "_KzTgfkKtgM",
+    "titleZh": "不小心走散了",
+    "titlePinyin": "Bù xiǎoxīn zǒusàn le",
+    "titleVi": "Không Cẩn Thận Bị Đi Lạc",
+    "level": "HSK 2",
+    "durationSec": 115,
+    "durationLabel": "1:55",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "An toàn nơi công cộng",
+      "Gia đình",
+      "Kỹ năng sống"
+    ],
+    "summary": "Chiều Chủ nhật đi mua sắm cùng mẹ ở phố thương mại, Bánh Hoa mải ngắm đôi giày nhỏ nên bị lạc mất mẹ và qua đó học được ba cách xử trí bình tĩnh khi đi lạc.",
+    "keyVocab": [
+      {
+        "hanzi": "走散",
+        "pinyin": "zǒusàn",
+        "vi": "đi lạc nhau"
+      },
+      {
+        "hanzi": "慌张",
+        "pinyin": "huāngzhāng",
+        "vi": "hoảng hốt, bối rối"
+      },
+      {
+        "hanzi": "商业街",
+        "pinyin": "shāngyèjiē",
+        "vi": "khu phố thương mại"
+      },
+      {
+        "hanzi": "合适",
+        "pinyin": "héshì",
+        "vi": "phù hợp, vừa vặn"
+      },
+      {
+        "hanzi": "舍不得",
+        "pinyin": "shěbude",
+        "vi": "không nỡ, luyến tiếc"
+      },
+      {
+        "hanzi": "引起",
+        "pinyin": "yǐnqǐ",
+        "vi": "gây ra, thu hút"
+      },
+      {
+        "hanzi": "求助",
+        "pinyin": "qiúzhù",
+        "vi": "cầu cứu, nhờ giúp đỡ"
+      }
+    ],
+    "lines": [
+      {
+        "start": 9.22,
+        "end": 11.31,
+        "hanzi": "不小心走散了",
+        "pinyin": "Bù xiǎoxīn zǒusàn le",
+        "vi": "Không cẩn thận bị đi lạc"
+      },
+      {
+        "start": 11.82,
+        "end": 14.57,
+        "hanzi": "和大人走散时别慌张",
+        "pinyin": "Hé dàrén zǒusàn shí bié huāngzhāng",
+        "vi": "Đừng hoảng sợ khi bị lạc khỏi người lớn"
+      },
+      {
+        "start": 15.76,
+        "end": 20.43,
+        "hanzi": "星期天下午，花花饼和妈妈去商业街买东西。",
+        "pinyin": "Xīngqītiān xiàwǔ, Huāhuabǐng hé māma qù shāngyèjiē mǎi dōngxi.",
+        "vi": "Chiều Chủ nhật, Bánh Hoa và mẹ ra phố thương mại mua đồ."
+      },
+      {
+        "start": 21.2,
+        "end": 23.91,
+        "hanzi": "妈妈想给爸爸买一双鞋子，",
+        "pinyin": "Māma xiǎng gěi bàba mǎi yì shuāng xiézi,",
+        "vi": "Mẹ muốn mua cho bố một đôi giày,"
+      },
+      {
+        "start": 24.28,
+        "end": 27.33,
+        "hanzi": "可是挑来挑去也挑不到合适的。",
+        "pinyin": "Kěshì tiāo lái tiāo qù yě tiāo bú dào héshì de.",
+        "vi": "nhưng chọn tới chọn lui mãi vẫn không tìm được đôi nào vừa ý."
+      },
+      {
+        "start": 27.98,
+        "end": 31.83,
+        "hanzi": "花花饼在旁边看看这个，又看看那个。",
+        "pinyin": "Huāhuabǐng zài pángbiān kànkan zhège, yòu kànkan nàge.",
+        "vi": "Bánh Hoa đứng bên cạnh ngắm đôi này rồi lại ngắm đôi kia."
+      },
+      {
+        "start": 32.82,
+        "end": 37.07,
+        "hanzi": "突然，她看到不远处摆着一双可爱的小鞋子。",
+        "pinyin": "Tūrán, tā kàndào bùyuǎnchù bǎizhe yì shuāng kě'ài de xiǎo xiézi.",
+        "vi": "Đột nhiên, cô bé nhìn thấy cách đó không xa có bày một đôi giày nhỏ rất xinh."
+      },
+      {
+        "start": 37.68,
+        "end": 41.15,
+        "hanzi": "“不如过去看看吧，反正离得也不太远，",
+        "pinyin": "“Bùrú guòqù kànkan ba, fǎnzhèng lí de yě bú tài yuǎn,",
+        "vi": "“Hay là qua đó xem thử đi, dù sao cũng cách đây không xa lắm,"
+      },
+      {
+        "start": 41.32,
+        "end": 45.05,
+        "hanzi": "一回头就能看到妈妈。”花花饼心想。",
+        "pinyin": "yì huítóu jiù néng kàndào māma.” Huāhuabǐng xīnxiǎng.",
+        "vi": "quay đầu lại là thấy mẹ ngay thôi.” Bánh Hoa nghĩ thầm."
+      },
+      {
+        "start": 45.72,
+        "end": 48.63,
+        "hanzi": "于是，花花饼偷偷跑了过去。",
+        "pinyin": "Yúshì, Huāhuabǐng tōutōu pǎo le guòqù.",
+        "vi": "Thế là Bánh Hoa lén chạy qua đó."
+      },
+      {
+        "start": 49.32,
+        "end": 53.59,
+        "hanzi": "“哇！真可爱！一会儿让妈妈给我买一双吧！”",
+        "pinyin": "“Wa! Zhēn kě'ài! Yíhuìr ràng māma gěi wǒ mǎi yì shuāng ba!”",
+        "vi": "“Oa! Dễ thương quá! Lát nữa bảo mẹ mua cho mình một đôi mới được!”"
+      },
+      {
+        "start": 54.28,
+        "end": 57.53,
+        "hanzi": "花花饼看着看着，都舍不得走了。",
+        "pinyin": "Huāhuabǐng kànzhe kànzhe, dōu shěbude zǒu le.",
+        "vi": "Bánh Hoa mải mê ngắm nghía đến mức chẳng nỡ rời đi."
+      },
+      {
+        "start": 58.04,
+        "end": 63.47,
+        "hanzi": "等她回头找妈妈的时候，却发现妈妈不在原来的地方了。",
+        "pinyin": "Děng tā huítóu zhǎo māma de shíhou, què fāxiàn māma bú zài yuánlái de dìfang le.",
+        "vi": "Đến khi cô bé quay lại tìm mẹ thì phát hiện mẹ không còn ở chỗ cũ nữa."
+      },
+      {
+        "start": 63.96,
+        "end": 65.89,
+        "hanzi": "这下应该怎么办啊？",
+        "pinyin": "Zhè xià yīnggāi zěnmebàn a?",
+        "vi": "Bây giờ phải làm sao đây?"
+      },
+      {
+        "start": 67.54,
+        "end": 69.35,
+        "hanzi": "拉钩小约定：",
+        "pinyin": "Lāgōu xiǎo yuēdìng:",
+        "vi": "Lời hứa ngoắc tay nho nhỏ:"
+      },
+      {
+        "start": 70.22,
+        "end": 74.39,
+        "hanzi": "一些热闹的街道和商场人总是特别多，",
+        "pinyin": "Yìxiē rènao de jiēdào hé shāngchǎng rén zǒngshì tèbié duō,",
+        "vi": "Một số con phố và trung tâm thương mại náo nhiệt lúc nào cũng rất đông người,"
+      },
+      {
+        "start": 74.82,
+        "end": 78.93,
+        "hanzi": "如果不小心和爸爸妈妈走散了也别慌张。",
+        "pinyin": "rúguǒ bù xiǎoxīn hé bàba māma zǒusàn le yě bié huāngzhāng.",
+        "vi": "nếu chẳng may bị lạc khỏi bố mẹ thì cũng đừng hoảng sợ."
+      },
+      {
+        "start": 79.3,
+        "end": 81.15,
+        "hanzi": "可以试着这样做：",
+        "pinyin": "Kěyǐ shìzhe zhèyàng zuò:",
+        "vi": "Có thể thử làm như sau:"
+      },
+      {
+        "start": 83.24,
+        "end": 86.79,
+        "hanzi": "留在原地等爸爸妈妈回来找自己。",
+        "pinyin": "Liú zài yuándì děng bàba māma huílái zhǎo zìjǐ.",
+        "vi": "1) Ở yên tại chỗ đợi bố mẹ quay lại tìm mình."
+      },
+      {
+        "start": 87.12,
+        "end": 91.15,
+        "hanzi": "不要哭，不然容易引起坏人的注意。",
+        "pinyin": "Búyào kū, bùrán róngyì yǐnqǐ huàirén de zhùyì.",
+        "vi": "Đừng khóc, kẻo dễ thu hút sự chú ý của kẻ xấu."
+      },
+      {
+        "start": 93.04,
+        "end": 97.89,
+        "hanzi": "可以向附近的警察叔叔或者商场的工作人员求助。",
+        "pinyin": "Kěyǐ xiàng fùjìn de jǐngchá shūshu huòzhě shāngchǎng de gōngzuò rényuán qiúzhù.",
+        "vi": "2) Có thể nhờ chú cảnh sát gần đó hoặc nhân viên của trung tâm thương mại giúp đỡ."
+      },
+      {
+        "start": 99.64,
+        "end": 102.53,
+        "hanzi": "一定要记住爸爸妈妈的名字，",
+        "pinyin": "Yídìng yào jìzhù bàba māma de míngzi,",
+        "vi": "3) Nhất định phải ghi nhớ tên của bố mẹ,"
+      },
+      {
+        "start": 102.76,
+        "end": 107.35,
+        "hanzi": "电话号码以及家里的地址等重要信息。",
+        "pinyin": "diànhuà hàomǎ yǐjí jiālǐ de dìzhǐ děng zhòngyào xìnxī.",
+        "vi": "số điện thoại cũng như địa chỉ nhà và các thông tin quan trọng khác."
+      }
+    ]
+  },
+  {
+    "id": "vid_YrDLuDZM8h0",
+    "youtubeId": "YrDLuDZM8h0",
+    "titleZh": "换牙",
+    "titlePinyin": "Huàn yá",
+    "titleVi": "Thay Răng",
+    "level": "HSK 2",
+    "durationSec": 140,
+    "durationLabel": "2:20",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Gia đình",
+      "Sức khỏe răng miệng",
+      "Hội thoại đáng yêu"
+    ],
+    "summary": "Bé Diệu Diệu tưởng răng cửa bị bệnh vì thấy răng lung lay nên định đi đổi răng với bạn Thỏ và Chuột; may nhờ mẹ và anh Kỳ Kỳ giải thích mới hiểu ra quy luật thay răng sữa.",
+    "keyVocab": [
+      {
+        "hanzi": "换牙",
+        "pinyin": "huànyá",
+        "vi": "thay răng"
+      },
+      {
+        "hanzi": "牙齿",
+        "pinyin": "yáchǐ",
+        "vi": "răng"
+      },
+      {
+        "hanzi": "摇摇晃晃",
+        "pinyin": "yáoyáo huànghuàng",
+        "vi": "lung lay, lắc lư"
+      },
+      {
+        "hanzi": "难受",
+        "pinyin": "nánshòu",
+        "vi": "khó chịu"
+      },
+      {
+        "hanzi": "大门牙",
+        "pinyin": "dà ményá",
+        "vi": "răng cửa to"
+      },
+      {
+        "hanzi": "长大",
+        "pinyin": "zhǎngdà",
+        "vi": "lớn lên, trưởng thành"
+      },
+      {
+        "hanzi": "重新",
+        "pinyin": "chóngxīn",
+        "vi": "lại từ đầu, mọc lại mới"
+      },
+      {
+        "hanzi": "掉下来",
+        "pinyin": "diào xiàlái",
+        "vi": "rụng xuống, rơi xuống"
+      }
+    ],
+    "lines": [
+      {
+        "start": 29.45,
+        "end": 30.88,
+        "hanzi": "换牙",
+        "pinyin": "Huàn yá",
+        "vi": "Thay răng"
+      },
+      {
+        "start": 35.52,
+        "end": 39.88,
+        "hanzi": "哎哟……",
+        "pinyin": "Āiyō……",
+        "vi": "Diệu Diệu: Ái da……"
+      },
+      {
+        "start": 40.14,
+        "end": 41.68,
+        "hanzi": "哎，妙妙，怎么了？",
+        "pinyin": "Éi, Miàomiao, zěnme le?",
+        "vi": "Mẹ: Ơ, Diệu Diệu, sao vậy con?"
+      },
+      {
+        "start": 41.74,
+        "end": 44.92,
+        "hanzi": "妈妈，我牙齿生病了！",
+        "pinyin": "Māma, wǒ yáchǐ shēngbìng le!",
+        "vi": "Diệu Diệu: Mẹ ơi, răng của con bị bệnh rồi!"
+      },
+      {
+        "start": 45.08,
+        "end": 47.74,
+        "hanzi": "你看它摇摇晃晃的，",
+        "pinyin": "Nǐ kàn tā yáoyáo huànghuàng de,",
+        "vi": "Mẹ xem, nó cứ lung lay thế này,"
+      },
+      {
+        "start": 47.84,
+        "end": 52.4,
+        "hanzi": "我还觉得痒痒的，好难受啊！",
+        "pinyin": "Wǒ hái juéde yǎngyǎng de, hǎo nánshòu a!",
+        "vi": "con còn thấy ngứa ngứa nữa, khó chịu quá!"
+      },
+      {
+        "start": 52.44,
+        "end": 56.8,
+        "hanzi": "妙妙张开嘴巴，露出大门牙。",
+        "pinyin": "Miàomiao zhāngkāi zuǐba, lùchū dà ményá.",
+        "vi": "Diệu Diệu há to miệng, để lộ chiếc răng cửa to."
+      },
+      {
+        "start": 58.02,
+        "end": 59.52,
+        "hanzi": "妙妙，你的牙齿没有生病。",
+        "pinyin": "Miàomiao, nǐ de yáchǐ méiyǒu shēngbìng.",
+        "vi": "Mẹ: Diệu Diệu à, răng của con không bị bệnh đâu."
+      },
+      {
+        "start": 59.64,
+        "end": 62.48,
+        "hanzi": "啊？那是怎么回事啊？",
+        "pinyin": "Á? Nà shì zěnme huíshì a?",
+        "vi": "Diệu Diệu: Hả? Vậy thì là làm sao thế ạ?"
+      },
+      {
+        "start": 63.2,
+        "end": 65.78,
+        "hanzi": "妙妙长大了，要换牙喽！",
+        "pinyin": "Miàomiao zhǎngdà le, yào huànyá lou!",
+        "vi": "Mẹ: Diệu Diệu lớn rồi, sắp thay răng rồi đấy!"
+      },
+      {
+        "start": 65.94,
+        "end": 67.82,
+        "hanzi": "啊？换牙？",
+        "pinyin": "Á? Huànyá?",
+        "vi": "Diệu Diệu: Hả? Thay răng ạ?"
+      },
+      {
+        "start": 69.14,
+        "end": 70.86,
+        "hanzi": "谁要跟我换牙呢？",
+        "pinyin": "Shéi yào gēn wǒ huànyá ne?",
+        "vi": "Ai muốn đổi răng với mình thế nhỉ?"
+      },
+      {
+        "start": 70.9,
+        "end": 75.54,
+        "hanzi": "妙妙一边摸着摇摇晃晃的大门牙，一边说：",
+        "pinyin": "Miàomiao yìbiān mōzhe yáoyáo huànghuàng de dà ményá, yìbiān shuō:",
+        "vi": "Diệu Diệu vừa sờ chiếc răng cửa to đang lung lay vừa nói:"
+      },
+      {
+        "start": 75.82,
+        "end": 78.46,
+        "hanzi": "兔一一的门牙超级大，",
+        "pinyin": "Tù Yīyī de ményá chāojí dà,",
+        "vi": "“Răng cửa của Thỏ Nhất Nhất siêu to,"
+      },
+      {
+        "start": 78.66,
+        "end": 80.44,
+        "hanzi": "我要跟她换牙！",
+        "pinyin": "wǒ yào gēn tā huànyá!",
+        "vi": "mình muốn đổi răng với bạn ấy!”"
+      },
+      {
+        "start": 82.52,
+        "end": 84.42,
+        "hanzi": "小老鼠皮皮的牙齿也很厉害呢，",
+        "pinyin": "Xiǎo lǎoshǔ Pípi de yáchǐ yě hěn lìhai ne,",
+        "vi": "“Răng của Chuột nhỏ Pippi cũng rất lợi hại đấy chứ,"
+      },
+      {
+        "start": 85.04,
+        "end": 87.4,
+        "hanzi": "我还是跟他换牙吧！",
+        "pinyin": "wǒ háishi gēn tā huànyá ba!",
+        "vi": "mình vẫn nên đổi răng với cậu ấy thôi!”"
+      },
+      {
+        "start": 88.26,
+        "end": 90.76,
+        "hanzi": "奇奇听到了，哈哈大笑。",
+        "pinyin": "Qíqi tīngdào le, hāhā dàxiào.",
+        "vi": "Kỳ Kỳ nghe thấy liền cười phá lên."
+      },
+      {
+        "start": 91.14,
+        "end": 93.48,
+        "hanzi": "他哒哒哒地跑过来。",
+        "pinyin": "Tā dādādā de pǎo guòlái.",
+        "vi": "Cậu ấy chạy lộc cộc tới đây."
+      },
+      {
+        "start": 93.9,
+        "end": 98.3,
+        "hanzi": "妙妙，换牙才不是和别人换呢，",
+        "pinyin": "Miàomiao, huànyá cái bú shì hé biérén huàn ne,",
+        "vi": "Kỳ Kỳ: Diệu Diệu à, thay răng đâu phải là đổi răng với người khác đâu,"
+      },
+      {
+        "start": 98.3,
+        "end": 103.06,
+        "hanzi": "是你自己旧的牙齿掉了之后，会重新长出来新的牙齿啦！",
+        "pinyin": "shì nǐ zìjǐ jiù de yáchǐ diào le zhīhòu, huì chóngxīn zhǎng chūlái xīn de yáchǐ la!",
+        "vi": "mà là sau khi răng cũ của em rụng đi, sẽ mọc lại chiếc răng mới đấy!"
+      },
+      {
+        "start": 103.66,
+        "end": 108.82,
+        "hanzi": "啊？原来是我自己跟自己换牙齿啊！",
+        "pinyin": "Á? Yuánlái shì wǒ zìjǐ gēn zìjǐ huàn yáchǐ a!",
+        "vi": "Diệu Diệu: Hả? Hóa ra là em tự đổi răng với chính mình à!"
+      },
+      {
+        "start": 109.12,
+        "end": 112.74,
+        "hanzi": "那我的这颗牙齿什么时候才能掉呀？",
+        "pinyin": "Nà wǒ de zhè kē yáchǐ shénme shíhou cái néng diào ya?",
+        "vi": "Vậy chiếc răng này của em khi nào mới rụng được ạ?"
+      },
+      {
+        "start": 112.74,
+        "end": 115.5,
+        "hanzi": "我真想换上新牙齿呢！",
+        "pinyin": "Wǒ zhēn xiǎng huànshàng xīn yáchǐ ne!",
+        "vi": "Em muốn thay chiếc răng mới lắm rồi!"
+      },
+      {
+        "start": 115.5,
+        "end": 120.04,
+        "hanzi": "嗯……这个……我也不知道。",
+        "pinyin": "Ǹg…… zhège…… wǒ yě bù zhīdào.",
+        "vi": "Kỳ Kỳ: Ừm…… cái này…… anh cũng không biết nữa."
+      },
+      {
+        "start": 120.42,
+        "end": 125.3,
+        "hanzi": "反正，我的这颗上门牙是吃苹果的时候掉下来的，",
+        "pinyin": "Fǎnzhèng, wǒ de zhè kē shàng ményá shì chī píngguǒ de shíhou diào xiàlái de,",
+        "vi": "Dù sao thì chiếc răng cửa hàm trên này của anh là rụng lúc đang ăn táo đấy,"
+      },
+      {
+        "start": 125.4,
+        "end": 127.38,
+        "hanzi": "我的下门牙是……",
+        "pinyin": "wǒ de xià ményá shì……",
+        "vi": "còn răng cửa hàm dưới của anh thì……"
+      },
+      {
+        "start": 128.22,
+        "end": 129.84,
+        "hanzi": "哎？妙妙，你去哪里啊？",
+        "pinyin": "Éi? Miàomiao, nǐ qù nǎlǐ a?",
+        "vi": "Ơ? Diệu Diệu, em đi đâu đấy?"
+      },
+      {
+        "start": 129.92,
+        "end": 132.84,
+        "hanzi": "我去吃大苹果，",
+        "pinyin": "Wǒ qù chī dà píngguǒ,",
+        "vi": "Diệu Diệu: Em đi ăn táo to đây,"
+      },
+      {
+        "start": 132.92,
+        "end": 134.65,
+        "hanzi": "我要换新牙！",
+        "pinyin": "wǒ yào huàn xīn yá!",
+        "vi": "em muốn thay răng mới!"
       }
     ]
   },
@@ -3812,6 +5320,899 @@ window.SHADOWING_VIDEOS = [
         "hanzi": "才能像安宝一样茁壮成长哦！",
         "pinyin": "cáinéng xiàng Ānbǎo yíyàng zhuózhuàng chéngzhǎng o!",
         "vi": "mới có thể lớn lên khỏe mạnh như bạn An Bảo đấy nhé!"
+      }
+    ]
+  },
+  {
+    "id": "vid_5eGgedBogq0",
+    "youtubeId": "5eGgedBogq0",
+    "titleZh": "突然晕倒后",
+    "titlePinyin": "Tūrán yūndǎo hòu",
+    "titleVi": "Đột Nhiên Bị Ngất Xỉu",
+    "level": "HSK 3",
+    "durationSec": 130,
+    "durationLabel": "2:10",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Sơ cứu khẩn cấp",
+      "Sức khỏe",
+      "Kỹ năng sống"
+    ],
+    "summary": "Trong giờ thể dục buổi sáng, Bánh Hoa bỗng thấy chóng mặt, toát mồ hôi rồi ngất xỉu do hạ đường huyết; qua tình huống này bài học hướng dẫn 3 bước sơ cứu đúng cách khi gặp người bị ngất.",
+    "keyVocab": [
+      {
+        "hanzi": "晕倒",
+        "pinyin": "yūndǎo",
+        "vi": "ngất xỉu"
+      },
+      {
+        "hanzi": "体操",
+        "pinyin": "tǐcāo",
+        "vi": "thể dục nhịp điệu"
+      },
+      {
+        "hanzi": "浑身",
+        "pinyin": "húnshēn",
+        "vi": "khắp người, toàn thân"
+      },
+      {
+        "hanzi": "冒汗",
+        "pinyin": "màohàn",
+        "vi": "toát mồ hôi, vã mồ hôi"
+      },
+      {
+        "hanzi": "低血糖",
+        "pinyin": "dīxuètáng",
+        "vi": "hạ đường huyết"
+      },
+      {
+        "hanzi": "中暑",
+        "pinyin": "zhòngshǔ",
+        "vi": "say nắng, cảm nắng"
+      },
+      {
+        "hanzi": "意识",
+        "pinyin": "yìshí",
+        "vi": "ý thức, tỉnh táo"
+      },
+      {
+        "hanzi": "求助",
+        "pinyin": "qiúzhù",
+        "vi": "cầu cứu, nhờ giúp đỡ"
+      }
+    ],
+    "lines": [
+      {
+        "start": 33.3,
+        "end": 34.86,
+        "hanzi": "突然晕倒后",
+        "pinyin": "Tūrán yūndǎo hòu",
+        "vi": "Sau khi đột nhiên ngất xỉu"
+      },
+      {
+        "start": 35.48,
+        "end": 37.42,
+        "hanzi": "晕倒后该怎么做？",
+        "pinyin": "Yūndǎo hòu gāi zěnme zuò?",
+        "vi": "Nên làm gì khi bị ngất xỉu?"
+      },
+      {
+        "start": 38.8,
+        "end": 44.3,
+        "hanzi": "早操时间，大家都在操场上认真地做着广播体操。",
+        "pinyin": "Zǎocāo shíjiān, dàjiā dōu zài cāochǎng shàng rènzhēn de zuòzhe guǎngbō tǐcāo.",
+        "vi": "Giờ thể dục buổi sáng, mọi người đều đang nghiêm túc tập bài thể dục giữa giờ trên sân vận động."
+      },
+      {
+        "start": 45.02,
+        "end": 50.04,
+        "hanzi": "可是，做着做着，花花饼觉得身子软绵绵的。",
+        "pinyin": "Kěshì, zuòzhe zuòzhe, Huāhuabǐng juéde shēnzi ruǎnmiánmián de.",
+        "vi": "Thế nhưng, đang tập dở thì Bánh Hoa cảm thấy cơ thể bủn rủn, mềm nhũn ra."
+      },
+      {
+        "start": 50.76,
+        "end": 54.12,
+        "hanzi": "早操结束后，在回教室的路上，",
+        "pinyin": "Zǎocāo jiéshù hòu, zài huí jiàoshì de lùshang,",
+        "vi": "Sau khi giờ thể dục kết thúc, trên đường quay về lớp học,"
+      },
+      {
+        "start": 54.32,
+        "end": 58.64,
+        "hanzi": "花花饼开始浑身冒汗，心还怦怦直跳，",
+        "pinyin": "Huāhuabǐng kāishǐ húnshēn màohàn, xīn hái pēngpēng zhí tiào,",
+        "vi": "Bánh Hoa bắt đầu vã mồ hôi khắp người, tim còn đập thình thịch,"
+      },
+      {
+        "start": 59.1,
+        "end": 61.14,
+        "hanzi": "就对旁边的甜甜饼说：",
+        "pinyin": "jiù duì pángbiān de Tiántiánbǐng shuō:",
+        "vi": "liền nói với Bánh Ngọt ở bên cạnh:"
+      },
+      {
+        "start": 61.92,
+        "end": 63.22,
+        "hanzi": "“我有点儿……”",
+        "pinyin": "“Wǒ yǒudiǎnr……”",
+        "vi": "“Tớ thấy hơi……”"
+      },
+      {
+        "start": 63.92,
+        "end": 68.08,
+        "hanzi": "话还没有说完，花花饼就突然倒了下去。",
+        "pinyin": "Huà hái méiyǒu shuōwán, Huāhuabǐng jiù tūrán dǎo le xiàqù.",
+        "vi": "Lời còn chưa nói dứt câu thì Bánh Hoa đã đột nhiên ngã xuống ngất đi."
+      },
+      {
+        "start": 68.54,
+        "end": 70.14,
+        "hanzi": "“啊？你怎么啦？”",
+        "pinyin": "“Á? Nǐ zěnme la?”",
+        "vi": "“Á? Cậu làm sao thế?”"
+      },
+      {
+        "start": 70.62,
+        "end": 74.42,
+        "hanzi": "甜甜饼被吓坏了，连忙扶起花花饼。",
+        "pinyin": "Tiántiánbǐng bèi xiàhuài le, liánmáng fúqǐ Huāhuabǐng.",
+        "vi": "Bánh Ngọt hoảng sợ vô cùng, vội vàng đỡ Bánh Hoa dậy."
+      },
+      {
+        "start": 75.32,
+        "end": 78.36,
+        "hanzi": "“先给她喝口水吧！”兜兜饼说。",
+        "pinyin": "“Xiān gěi tā hē kǒu shuǐ ba!” Dōudoubǐng shuō.",
+        "vi": "“Cho cậu ấy uống ngụm nước trước đã!” Đâu Đâu Bánh nói."
+      },
+      {
+        "start": 78.84,
+        "end": 80.34,
+        "hanzi": "“她可能是低血糖，",
+        "pinyin": "“Tā kěnéng shì dīxuètáng,",
+        "vi": "“Có thể cậu ấy bị hạ đường huyết đấy,"
+      },
+      {
+        "start": 80.46,
+        "end": 85.16,
+        "hanzi": "去年我妈妈就这样突然昏倒过。”甜甜饼说。",
+        "pinyin": "qùnián wǒ māma jiù zhèyàng tūrán hūndǎo guo.” Tiántiánbǐng shuō.",
+        "vi": "năm ngoái mẹ tớ cũng từng đột nhiên ngất xỉu như thế này.” Bánh Ngọt nói."
+      },
+      {
+        "start": 85.74,
+        "end": 87.68,
+        "hanzi": "“那我们赶紧去找老师吧！”",
+        "pinyin": "“Nà wǒmen gǎnjǐn qù zhǎo lǎoshī ba!”",
+        "vi": "“Vậy chúng mình mau đi tìm cô giáo ngay đi!”"
+      },
+      {
+        "start": 88.26,
+        "end": 92.3,
+        "hanzi": "帅帅饼说完，就向老师的办公室跑去。",
+        "pinyin": "Shuàishuaibǐng shuōwán, jiù xiàng lǎoshī de bàngōngshì pǎoqù.",
+        "vi": "Nói xong, Soái Soái Bánh liền chạy về phía văn phòng giáo viên."
+      },
+      {
+        "start": 93.86,
+        "end": 95.66,
+        "hanzi": "拉钩小约定",
+        "pinyin": "Lāgōu xiǎo yuēdìng",
+        "vi": "Lời hứa ngoắc tay nho nhỏ"
+      },
+      {
+        "start": 96.42,
+        "end": 100.4,
+        "hanzi": "低血糖，中暑……这些都有可能让人晕倒。",
+        "pinyin": "Dīxuètáng, zhòngshǔ…… zhèxiē dōu yǒu kěnéng ràng rén yūndǎo.",
+        "vi": "Hạ đường huyết, say nắng…… những trường hợp này đều có thể khiến người ta ngất xỉu."
+      },
+      {
+        "start": 100.72,
+        "end": 104.42,
+        "hanzi": "如果看到有人晕倒了，我们可以这样做：",
+        "pinyin": "Rúguǒ kàndào yǒurén yūndǎo le, wǒmen kěyǐ zhèyàng zuò:",
+        "vi": "Nếu nhìn thấy có người bị ngất xỉu, chúng ta có thể làm như sau:"
+      },
+      {
+        "start": 105.12,
+        "end": 109.48,
+        "hanzi": "一、可以大声叫一叫晕倒的人，看看他有没有意识。",
+        "pinyin": "Yī, kěyǐ dàshēng jiào yi jiào yūndǎo de rén, kànkan tā yǒu méiyǒu yìshí.",
+        "vi": "1) Có thể gọi lớn người bị ngất để xem người đó còn ý thức hay không."
+      },
+      {
+        "start": 110.26,
+        "end": 116.16,
+        "hanzi": "二、试着掐一下他的人中，也就是鼻子和上嘴唇之间凹下去的部位。",
+        "pinyin": "Èr, shìzhe qiā yíxià tā de rénzhōng, yě jiùshì bízi hé shàng zuǐchún zhījiān āo xiàqù de bùwèi.",
+        "vi": "2) Thử bấm vào huyệt nhân trung của người đó, tức là chỗ lõm nằm giữa mũi và môi trên."
+      },
+      {
+        "start": 116.76,
+        "end": 120.9,
+        "hanzi": "三、如果还是没有醒过来，就赶紧向旁边的大人求助。",
+        "pinyin": "Sān, rúguǒ háishi méiyǒu xǐng guòlái, jiù gǎnjǐn xiàng pángbiān de dàrén qiúzhù.",
+        "vi": "3) Nếu vẫn chưa tỉnh lại, hãy mau chóng nhờ người lớn ở bên cạnh giúp đỡ."
+      }
+    ]
+  },
+  {
+    "id": "vid_vAMrx2oWo4g",
+    "youtubeId": "vAMrx2oWo4g",
+    "titleZh": "不在床上吃东西",
+    "titlePinyin": "Bú zài chuáng shàng chī dōngxi",
+    "titleVi": "Không Ăn Trên Giường",
+    "level": "HSK 3",
+    "durationSec": 191,
+    "durationLabel": "3:11",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Thói quen vệ sinh",
+      "Câu bị động 被",
+      "Hội thoại hoạt hình"
+    ],
+    "summary": "Câu chuyện dí dỏm về chú gấu Kỳ Kỳ vì ăn bánh quy trên giường làm rơi vụn bánh khiến côn trùng kéo đến cắn ngứa ngáy, qua đó nhắc nhở thói quen giữ gìn vệ sinh.",
+    "keyVocab": [
+      {
+        "hanzi": "收拾",
+        "pinyin": "shōushi",
+        "vi": "dọn dẹp, thu dọn"
+      },
+      {
+        "hanzi": "干净",
+        "pinyin": "gānjìng",
+        "vi": "sạch sẽ"
+      },
+      {
+        "hanzi": "卫生",
+        "pinyin": "wèishēng",
+        "vi": "vệ sinh"
+      },
+      {
+        "hanzi": "虫子",
+        "pinyin": "chóngzi",
+        "vi": "côn trùng, sâu bọ"
+      },
+      {
+        "hanzi": "饼干屑",
+        "pinyin": "bǐnggānxiè",
+        "vi": "vụn bánh quy"
+      },
+      {
+        "hanzi": "引来",
+        "pinyin": "yǐnlái",
+        "vi": "thu hút, dẫn tới"
+      },
+      {
+        "hanzi": "行为",
+        "pinyin": "xíngwéi",
+        "vi": "hành vi, cách cư xử"
+      },
+      {
+        "hanzi": "严重",
+        "pinyin": "yánzhòng",
+        "vi": "nghiêm trọng"
+      }
+    ],
+    "lines": [
+      {
+        "start": 11.9,
+        "end": 14.4,
+        "hanzi": "不在床上吃东西",
+        "pinyin": "Bú zài chuáng shàng chī dōngxi",
+        "vi": "Không ăn trên giường"
+      },
+      {
+        "start": 33.95,
+        "end": 36.95,
+        "hanzi": "奇奇，你又在床上吃东西！",
+        "pinyin": "Qíqi, nǐ yòu zài chuáng shàng chī dōngxi!",
+        "vi": "Diệu Diệu: Kỳ Kỳ, anh lại ăn trên giường rồi!"
+      },
+      {
+        "start": 37.05,
+        "end": 40.3,
+        "hanzi": "没事的，等下我弄干净就好。",
+        "pinyin": "Méishì de, děngxià wǒ nòng gānjìng jiù hǎo.",
+        "vi": "Kỳ Kỳ: Không sao đâu, lát nữa anh dọn sạch là được mà."
+      },
+      {
+        "start": 40.45,
+        "end": 42.35,
+        "hanzi": "弄得到处都是脏脏的！",
+        "pinyin": "Nòng de dàochù dōu shì zāngzāng de!",
+        "vi": "Diệu Diệu: Anh làm bẩn hết khắp nơi rồi đấy này!"
+      },
+      {
+        "start": 42.45,
+        "end": 44.05,
+        "hanzi": "我一会儿就收拾啦！",
+        "pinyin": "Wǒ yíhuìr jiù shōushi la!",
+        "vi": "Kỳ Kỳ: Tí nữa anh dọn ngay mà!"
+      },
+      {
+        "start": 44.1,
+        "end": 45.85,
+        "hanzi": "你这样做不卫生啦！",
+        "pinyin": "Nǐ zhèyàng zuò bú wèishēng la!",
+        "vi": "Diệu Diệu: Anh làm như vậy không hợp vệ sinh chút nào!"
+      },
+      {
+        "start": 45.95,
+        "end": 48.35,
+        "hanzi": "小心小虫子咬你哦！",
+        "pinyin": "Xiǎoxīn xiǎo chóngzi yǎo nǐ o!",
+        "vi": "Coi chừng bọ nhỏ cắn anh đấy nhé!"
+      },
+      {
+        "start": 48.45,
+        "end": 50.45,
+        "hanzi": "我才不怕虫子！",
+        "pinyin": "Wǒ cái bú pà chóngzi!",
+        "vi": "Kỳ Kỳ: Anh chẳng thèm sợ sâu bọ đâu!"
+      },
+      {
+        "start": 50.55,
+        "end": 52.7,
+        "hanzi": "哼！不管你啦！",
+        "pinyin": "Hēng! Bù guǎn nǐ la!",
+        "vi": "Diệu Diệu: Hừm! Mặc kệ anh đấy!"
+      },
+      {
+        "start": 76.95,
+        "end": 81.9,
+        "hanzi": "啊……啊……啊！",
+        "pinyin": "À…… à…… à!",
+        "vi": "Kỳ Kỳ: Á…… á…… á!"
+      },
+      {
+        "start": 85.55,
+        "end": 86.75,
+        "hanzi": "怎么了？",
+        "pinyin": "Zěnme le?",
+        "vi": "Diệu Diệu: Làm sao thế?"
+      },
+      {
+        "start": 94.5,
+        "end": 95.85,
+        "hanzi": "奇奇，你怎么了？",
+        "pinyin": "Qíqi, nǐ zěnme le?",
+        "vi": "Kỳ Kỳ, anh bị làm sao vậy?"
+      },
+      {
+        "start": 95.9,
+        "end": 102.8,
+        "hanzi": "我也不知道，身上又痒又痛……",
+        "pinyin": "Wǒ yě bù zhīdào, shēn shàng yòu yǎng yòu tòng……",
+        "vi": "Kỳ Kỳ: Anh cũng không biết nữa, khắp người vừa ngứa vừa đau……"
+      },
+      {
+        "start": 104.7,
+        "end": 106.6,
+        "hanzi": "呀，是虫子！",
+        "pinyin": "Ya, shì chóngzi!",
+        "vi": "Diệu Diệu: Á, là con bọ kìa!"
+      },
+      {
+        "start": 106.7,
+        "end": 111.35,
+        "hanzi": "啊……啊……啊！",
+        "pinyin": "À…… à…… à!",
+        "vi": "Kỳ Kỳ: Á…… á…… á!"
+      },
+      {
+        "start": 111.8,
+        "end": 114.25,
+        "hanzi": "为什么我的床上会有虫子呀？",
+        "pinyin": "Wèishénme wǒ de chuáng shàng huì yǒu chóngzi ya?",
+        "vi": "Tại sao trên giường của anh lại có bọ thế này?"
+      },
+      {
+        "start": 114.4,
+        "end": 116.55,
+        "hanzi": "一定是饼干屑引来的！",
+        "pinyin": "Yídìng shì bǐnggānxiè yǐnlái de!",
+        "vi": "Diệu Diệu: Nhất định là do vụn bánh quy dụ chúng đến đấy!"
+      },
+      {
+        "start": 116.75,
+        "end": 119.9,
+        "hanzi": "好痒好痛，怎么办？",
+        "pinyin": "Hǎo yǎng hǎo tòng, zěnme bàn?",
+        "vi": "Kỳ Kỳ: Ngứa quá đau quá, phải làm sao đây?"
+      },
+      {
+        "start": 120.15,
+        "end": 122.3,
+        "hanzi": "我想嘟嘟一定能帮你，",
+        "pinyin": "Wǒ xiǎng Dūdu yídìng néng bāng nǐ,",
+        "vi": "Diệu Diệu: Em nghĩ Đô Đô nhất định có thể giúp được anh,"
+      },
+      {
+        "start": 122.3,
+        "end": 123.6,
+        "hanzi": "我们找嘟嘟来吧！",
+        "pinyin": "Wǒmen zhǎo Dūdu lái ba!",
+        "vi": "chúng ta mau đi tìm Đô Đô đến nhé!"
+      },
+      {
+        "start": 123.6,
+        "end": 124.25,
+        "hanzi": "好！",
+        "pinyin": "Hǎo!",
+        "vi": "Kỳ Kỳ: Được!"
+      },
+      {
+        "start": 125.3,
+        "end": 131.1,
+        "hanzi": "宝宝巴士，嘟嘟嘟，小小魔法闪亮亮！",
+        "pinyin": "Bǎobao Bāshì, Dū Dū Dū, xiǎoxiǎo mófǎ shǎnliàngliàng!",
+        "vi": "BabyBus, tu tu tu, phép thuật nhỏ sáng lấp lánh!"
+      },
+      {
+        "start": 132.1,
+        "end": 133.5,
+        "hanzi": "小朋友们好！",
+        "pinyin": "Xiǎopéngyǒumen hǎo!",
+        "vi": "Đô Đô: Xin chào các bạn nhỏ!"
+      },
+      {
+        "start": 133.85,
+        "end": 136.4,
+        "hanzi": "嘟嘟，奇奇被虫子咬了，",
+        "pinyin": "Dūdu, Qíqi bèi chóngzi yǎo le,",
+        "vi": "Diệu Diệu: Đô Đô ơi, Kỳ Kỳ bị con bọ cắn rồi,"
+      },
+      {
+        "start": 136.4,
+        "end": 139.5,
+        "hanzi": "你能帮帮他吗？",
+        "pinyin": "Nǐ néng bāngbang tā ma?",
+        "vi": "cậu có thể giúp anh ấy không?"
+      },
+      {
+        "start": 139.65,
+        "end": 140.7,
+        "hanzi": "没问题！",
+        "pinyin": "Méi wèntí!",
+        "vi": "Đô Đô: Không thành vấn đề!"
+      },
+      {
+        "start": 155.15,
+        "end": 160.45,
+        "hanzi": "哈哈，噢耶，不痒啦！",
+        "pinyin": "Hāhā, ō yē, bù yǎng la!",
+        "vi": "Kỳ Kỳ: Haha, ồ yeah, hết ngứa rồi!"
+      },
+      {
+        "start": 160.5,
+        "end": 164.5,
+        "hanzi": "奇奇，在床上吃东西是不卫生的行为，",
+        "pinyin": "Qíqi, zài chuáng shàng chī dōngxi shì bú wèishēng de xíngwéi,",
+        "vi": "Đô Đô: Kỳ Kỳ à, ăn uống trên giường là hành vi rất mất vệ sinh,"
+      },
+      {
+        "start": 164.75,
+        "end": 167.1,
+        "hanzi": "很容易引来小虫子哦，",
+        "pinyin": "hěn róngyì yǐnlái xiǎo chóngzi o,",
+        "vi": "rất dễ thu hút bọn sâu bọ đến đấy nhé,"
+      },
+      {
+        "start": 167.1,
+        "end": 170.5,
+        "hanzi": "严重的话还会让人生病的。",
+        "pinyin": "yánzhòng de huà hái huì ràng rén shēngbìng de.",
+        "vi": "nếu nghiêm trọng còn có thể khiến con người bị bệnh nữa đấy."
+      },
+      {
+        "start": 171.0,
+        "end": 172.95,
+        "hanzi": "嗯，我现在就收拾干净，",
+        "pinyin": "Ǹg, wǒ xiànzài jiù shōushi gānjìng,",
+        "vi": "Kỳ Kỳ: Ừ, anh sẽ dọn dẹp sạch sẽ ngay bây giờ,"
+      },
+      {
+        "start": 173.05,
+        "end": 175.75,
+        "hanzi": "我以后再也不在床上吃东西了。",
+        "pinyin": "wǒ yǐhòu zài yě bú zài chuáng shàng chī dōngxi le.",
+        "vi": "sau này anh sẽ không bao giờ ăn uống trên giường nữa đâu."
+      },
+      {
+        "start": 175.8,
+        "end": 177.85,
+        "hanzi": "嗯嗯！",
+        "pinyin": "Ńg ǹg!",
+        "vi": "Diệu Diệu: Ừ ừ!"
+      },
+      {
+        "start": 178.05,
+        "end": 180.65,
+        "hanzi": "小朋友们，不能在床上吃东西，",
+        "pinyin": "Xiǎopéngyǒumen, bù néng zài chuáng shàng chī dōngxi,",
+        "vi": "Các bạn nhỏ không được ăn uống trên giường nhé,"
+      },
+      {
+        "start": 180.7,
+        "end": 182.85,
+        "hanzi": "你们记住了吗？",
+        "pinyin": "nǐmen jìzhù le ma?",
+        "vi": "các bạn đã nhớ chưa nào?"
+      }
+    ]
+  },
+  {
+    "id": "vid_nD4R1eOTufg",
+    "youtubeId": "nD4R1eOTufg",
+    "titleZh": "三个小和尚",
+    "titlePinyin": "Sān gè xiǎo héshang",
+    "titleVi": "Ba Tiểu Hòa Thượng",
+    "level": "HSK 3",
+    "durationSec": 212,
+    "durationLabel": "3:32",
+    "channel": "An Khả Hy",
+    "playlistUrl": "https://youtube.com/playlist?list=PL8kITySeJdCDCxfOuh0uvMvla7BCxtFRx",
+    "tags": [
+      "Truyện ngụ ngôn",
+      "Tinh thần hợp tác",
+      "Luyện nghe 44 câu"
+    ],
+    "summary": "Câu chuyện ngụ ngôn kinh điển về ba vị hòa thượng đùn đẩy trách nhiệm gánh nước dẫn đến chùa cạn nước và hỏa hoạn, giúp người học rút ra bài học đoàn kết, cùng chia sẻ công việc.",
+    "keyVocab": [
+      {
+        "hanzi": "和尚",
+        "pinyin": "héshang",
+        "vi": "hòa thượng, nhà sư"
+      },
+      {
+        "hanzi": "挑水",
+        "pinyin": "tiāoshuǐ",
+        "vi": "gánh nước"
+      },
+      {
+        "hanzi": "抬水",
+        "pinyin": "táishuǐ",
+        "vi": "khiêng nước"
+      },
+      {
+        "hanzi": "有意无意",
+        "pinyin": "yǒuyì wúyì",
+        "vi": "vô tình hay cố ý"
+      },
+      {
+        "hanzi": "摆手",
+        "pinyin": "bǎishǒu",
+        "vi": "xua tay"
+      },
+      {
+        "hanzi": "枯萎",
+        "pinyin": "kūwěi",
+        "vi": "khô héo"
+      },
+      {
+        "hanzi": "扑灭",
+        "pinyin": "pūmiè",
+        "vi": "dập tắt"
+      },
+      {
+        "hanzi": "轮流",
+        "pinyin": "lúnliú",
+        "vi": "luân phiên, thay phiên nhau"
+      }
+    ],
+    "lines": [
+      {
+        "start": 6.6,
+        "end": 9.4,
+        "hanzi": "三个小和尚",
+        "pinyin": "Sān gè xiǎo héshang",
+        "vi": "Ba chú tiểu hòa thượng"
+      },
+      {
+        "start": 9.9,
+        "end": 14.8,
+        "hanzi": "从前有座山，山上有座小庙。",
+        "pinyin": "Cóngqián yǒu zuò shān, shān shàng yǒu zuò xiǎo miào.",
+        "vi": "Ngày xửa ngày xưa có một ngọn núi, trên núi có một ngôi chùa nhỏ."
+      },
+      {
+        "start": 14.9,
+        "end": 19.35,
+        "hanzi": "有一天庙里来了个小和尚。",
+        "pinyin": "Yǒu yìtiān miào lǐ lái le gè xiǎo héshang.",
+        "vi": "Một ngày nọ, có một tiểu hòa thượng đến chùa."
+      },
+      {
+        "start": 19.45,
+        "end": 23.65,
+        "hanzi": "他每天挑水、念经、敲木鱼，",
+        "pinyin": "Tā měitiān tiāoshuǐ, niànjīng, qiāo mùyú,",
+        "vi": "Hằng ngày cậu ấy gánh nước, tụng kinh, gõ mõ,"
+      },
+      {
+        "start": 23.75,
+        "end": 26.2,
+        "hanzi": "给菩萨净瓶添水。",
+        "pinyin": "gěi púsà jìngpíng tiānshuǐ.",
+        "vi": "thay nước vào bình Thanh Tịnh của Bồ Tát."
+      },
+      {
+        "start": 26.25,
+        "end": 29.55,
+        "hanzi": "夜里不让老鼠来偷东西，",
+        "pinyin": "Yèlǐ bú ràng lǎoshǔ lái tōu dōngxi,",
+        "vi": "ban đêm không để chuột đến trộm đồ,"
+      },
+      {
+        "start": 29.65,
+        "end": 32.8,
+        "hanzi": "每天过得很开心。",
+        "pinyin": "měitiān guò de hěn kāixīn.",
+        "vi": "mỗi ngày trôi qua đều rất vui vẻ."
+      },
+      {
+        "start": 34.3,
+        "end": 39.2,
+        "hanzi": "几天之后，庙里又来了个瘦和尚。",
+        "pinyin": "Jǐtiān zhīhòu, miào lǐ yòu lái le gè shòu héshang.",
+        "vi": "Vài ngày sau, trong chùa lại có thêm một vị hòa thượng gầy đến."
+      },
+      {
+        "start": 46.05,
+        "end": 50.2,
+        "hanzi": "他一来就喝掉半缸水。",
+        "pinyin": "Tā yì lái jiù hēdiào bàn gāng shuǐ.",
+        "vi": "Anh ta vừa mới đến đã uống cạn nửa chum nước."
+      },
+      {
+        "start": 50.3,
+        "end": 54.25,
+        "hanzi": "小和尚看到后很不高兴，",
+        "pinyin": "Xiǎo héshang kàndào hòu hěn bù gāoxìng,",
+        "vi": "Tiểu hòa thượng nhìn thấy vậy liền rất không vui,"
+      },
+      {
+        "start": 54.45,
+        "end": 57.0,
+        "hanzi": "于是跟瘦和尚说：",
+        "pinyin": "yúshì gēn shòu héshang shuō:",
+        "vi": "bèn nói với hòa thượng gầy rằng:"
+      },
+      {
+        "start": 57.2,
+        "end": 60.1,
+        "hanzi": "以前每天都是我挑水喝，",
+        "pinyin": "Yǐqián měitiān dōu shì wǒ tiāoshuǐ hē,",
+        "vi": "Trước đây ngày nào cũng là tôi đi gánh nước uống,"
+      },
+      {
+        "start": 60.15,
+        "end": 62.75,
+        "hanzi": "现在也该你挑水了。",
+        "pinyin": "xiànzài yě gāi nǐ tiāoshuǐ le.",
+        "vi": "bây giờ cũng đến lượt anh đi gánh nước rồi đấy."
+      },
+      {
+        "start": 63.95,
+        "end": 68.0,
+        "hanzi": "于是瘦和尚开始挑水。",
+        "pinyin": "Yúshì shòu héshang kāishǐ tiāoshuǐ.",
+        "vi": "Thế là hòa thượng gầy bắt đầu đi gánh nước."
+      },
+      {
+        "start": 70.85,
+        "end": 77.8,
+        "hanzi": "没过几天，瘦和尚也不想挑了，于是对小和尚说：",
+        "pinyin": "Méi guò jǐtiān, shòu héshang yě bù xiǎng tiāo le, yúshì duì xiǎo héshang shuō:",
+        "vi": "Chẳng qua được mấy hôm, hòa thượng gầy cũng không muốn gánh nữa, bèn nói với tiểu hòa thượng:"
+      },
+      {
+        "start": 77.85,
+        "end": 81.85,
+        "hanzi": "我也挑累了，以后咱们俩一起抬水喝吧。",
+        "pinyin": "Wǒ yě tiāolèi le, yǐhòu zánmen liǎ yìqǐ táishuǐ hē ba.",
+        "vi": "Tôi cũng gánh mệt rồi, sau này hai đứa mình cùng khiêng nước uống nhé."
+      },
+      {
+        "start": 83.9,
+        "end": 89.35,
+        "hanzi": "两个人一起抬水，虽然轻松多了，",
+        "pinyin": "Liǎng gè rén yìqǐ táishuǐ, suīrán qīngsōng duō le,",
+        "vi": "Hai người cùng khiêng nước, tuy nhẹ nhàng hơn nhiều,"
+      },
+      {
+        "start": 89.4,
+        "end": 93.15,
+        "hanzi": "但是每次只能抬一桶水。",
+        "pinyin": "dànshì měicì zhǐ néng tái yì tǒng shuǐ.",
+        "vi": "nhưng mỗi lần chỉ khiêng được một thùng nước."
+      },
+      {
+        "start": 93.25,
+        "end": 100.55,
+        "hanzi": "在抬水的时候，他们经常有意无意地把水桶滑向对方，",
+        "pinyin": "Zài táishuǐ de shíhou, tāmen jīngcháng yǒuyì wúyì de bǎ shuǐtǒng huáxiàng duìfāng,",
+        "vi": "Lúc khiêng nước, họ thường vô tình hay cố ý đẩy thùng nước trượt về phía đối phương,"
+      },
+      {
+        "start": 100.65,
+        "end": 104.5,
+        "hanzi": "都想办法让自己轻松点。",
+        "pinyin": "dōu xiǎng bànfǎ ràng zìjǐ qīngsōng diǎn.",
+        "vi": "đều tìm cách để bản thân được nhàn hạ hơn chút."
+      },
+      {
+        "start": 104.75,
+        "end": 109.55,
+        "hanzi": "又过了几天，庙里来了个胖和尚。",
+        "pinyin": "Yòu guò le jǐtiān, miào lǐ lái le gè pàng héshang.",
+        "vi": "Lại qua vài ngày nữa, trong chùa lại có một vị hòa thượng béo đến."
+      },
+      {
+        "start": 109.65,
+        "end": 116.3,
+        "hanzi": "小和尚和瘦和尚都不想抬水了，对胖和尚说：",
+        "pinyin": "Xiǎo héshang hé shòu héshang dōu bù xiǎng táishuǐ le, duì pàng héshang shuō:",
+        "vi": "Tiểu hòa thượng và hòa thượng gầy đều không muốn khiêng nước nữa, bèn nói với hòa thượng béo:"
+      },
+      {
+        "start": 116.4,
+        "end": 119.2,
+        "hanzi": "我们俩天天都抬水喝，",
+        "pinyin": "Wǒmen liǎ tiāntiān dōu táishuǐ hē,",
+        "vi": "Hai chúng tôi ngày nào cũng khiêng nước uống,"
+      },
+      {
+        "start": 119.25,
+        "end": 121.85,
+        "hanzi": "现在该你去抬水了。",
+        "pinyin": "xiànzài gāi nǐ qù táishuǐ le.",
+        "vi": "bây giờ đến lượt cậu đi khiêng nước rồi đấy."
+      },
+      {
+        "start": 121.9,
+        "end": 125.45,
+        "hanzi": "好啊，那我跟谁一起去抬水喝呢？",
+        "pinyin": "Hǎo a, nà wǒ gēn shéi yìqǐ qù táishuǐ hē ne?",
+        "vi": "Được thôi, thế tôi đi khiêng nước uống cùng với ai đây?"
+      },
+      {
+        "start": 125.5,
+        "end": 126.55,
+        "hanzi": "是你吗？",
+        "pinyin": "Shì nǐ ma?",
+        "vi": "Hòa thượng béo: Là cậu phải không?"
+      },
+      {
+        "start": 126.85,
+        "end": 129.8,
+        "hanzi": "胖和尚问小和尚。",
+        "pinyin": "Pàng héshang wèn xiǎo héshang.",
+        "vi": "Hòa thượng béo hỏi tiểu hòa thượng."
+      },
+      {
+        "start": 129.9,
+        "end": 135.1,
+        "hanzi": "小和尚摆摆手，并悄悄指向瘦和尚。",
+        "pinyin": "Xiǎo héshang bǎibai shǒu, bìng qiāoqiāo zhǐxiàng shòu héshang.",
+        "vi": "Tiểu hòa thượng xua xua tay, rồi lặng lẽ chỉ về phía hòa thượng gầy."
+      },
+      {
+        "start": 135.15,
+        "end": 136.35,
+        "hanzi": "是你吗？",
+        "pinyin": "Shì nǐ ma?",
+        "vi": "Hòa thượng béo: Là cậu phải không?"
+      },
+      {
+        "start": 136.45,
+        "end": 138.9,
+        "hanzi": "胖和尚问瘦和尚。",
+        "pinyin": "Pàng héshang wèn shòu héshang.",
+        "vi": "Hòa thượng béo hỏi hòa thượng gầy."
+      },
+      {
+        "start": 139.0,
+        "end": 144.85,
+        "hanzi": "瘦和尚也摆摆手，悄悄指向小和尚。",
+        "pinyin": "Shòu héshang yě bǎibai shǒu, qiāoqiāo zhǐxiàng xiǎo héshang.",
+        "vi": "Hòa thượng gầy cũng xua xua tay, lặng lẽ chỉ về phía tiểu hòa thượng."
+      },
+      {
+        "start": 144.95,
+        "end": 149.4,
+        "hanzi": "你们都不去抬水，那我也不去了。",
+        "pinyin": "Nǐmen dōu bú qù táishuǐ, nà wǒ yě bú qù le.",
+        "vi": "Hòa thượng béo: Các cậu đều không đi khiêng nước, vậy tôi cũng chẳng đi nữa."
+      },
+      {
+        "start": 149.5,
+        "end": 154.45,
+        "hanzi": "从此以后，三个和尚再也没有水喝了。",
+        "pinyin": "Cóngcǐ yǐhòu, sān gè héshang zài yě méiyǒu shuǐ hē le.",
+        "vi": "Từ đó về sau, ba vị hòa thượng không còn nước để uống nữa."
+      },
+      {
+        "start": 154.65,
+        "end": 159.7,
+        "hanzi": "他们各念各的经，各敲各的木鱼，",
+        "pinyin": "Tāmen gè niàn gè de jīng, gè qiāo gè de mùyú,",
+        "vi": "Họ mạnh ai nấy tụng kinh, mạnh ai nấy gõ mõ,"
+      },
+      {
+        "start": 159.75,
+        "end": 165.75,
+        "hanzi": "最后还把菩萨净水瓶里的水抢着喝干了。",
+        "pinyin": "zuìhòu hái bǎ púsà jìngshuǐpíng lǐ de shuǐ qiǎngzhe hēgān le.",
+        "vi": "cuối cùng còn tranh nhau uống cạn cả nước trong bình Thanh Tịnh của Bồ Tát."
+      },
+      {
+        "start": 165.8,
+        "end": 169.25,
+        "hanzi": "庙里的花草枯萎了。",
+        "pinyin": "Miào lǐ de huācǎo kūwěi le.",
+        "vi": "Hoa cỏ trong chùa đều khô héo hết cả."
+      },
+      {
+        "start": 169.45,
+        "end": 175.6,
+        "hanzi": "夜里老鼠也出来偷东西了，谁也不去管。",
+        "pinyin": "Yèlǐ lǎoshǔ yě chūlái tōu dōngxi le, shéi yě bú qù guǎn.",
+        "vi": "Ban đêm chuột cũng chui ra trộm đồ, nhưng chẳng ai thèm quan tâm."
+      },
+      {
+        "start": 175.6,
+        "end": 180.65,
+        "hanzi": "结果老鼠打翻了烛台，酿成大火。",
+        "pinyin": "Jiéguǒ lǎoshǔ dǎfān le zhútái, niàngchéng dàhuǒ.",
+        "vi": "Kết quả là chuột làm đổ chân nến, gây ra hỏa hoạn lớn."
+      },
+      {
+        "start": 180.7,
+        "end": 184.85,
+        "hanzi": "三个和尚这时才开始着急，",
+        "pinyin": "Sān gè héshang zhèshí cái kāishǐ zháojí,",
+        "vi": "Ba vị hòa thượng lúc này mới bắt đầu cuống cuồng lo lắng,"
+      },
+      {
+        "start": 184.9,
+        "end": 187.9,
+        "hanzi": "纷纷跑去挑水灭火。",
+        "pinyin": "fēnfēn pǎo qù tiāoshuǐ mièhuǒ.",
+        "vi": "vội vàng chạy đi gánh nước dập lửa."
+      },
+      {
+        "start": 188.1,
+        "end": 191.35,
+        "hanzi": "每个人都跑了好几趟，",
+        "pinyin": "Měi gè rén dōu pǎo le hǎojǐ tàng,",
+        "vi": "Mỗi người đều chạy liền mấy lượt,"
+      },
+      {
+        "start": 191.45,
+        "end": 195.4,
+        "hanzi": "大火才终于被扑灭了。",
+        "pinyin": "dàhuǒ cái zhōngyú bèi pūmiè le.",
+        "vi": "ngọn lửa lớn cuối cùng mới được dập tắt."
+      },
+      {
+        "start": 197.2,
+        "end": 201.6,
+        "hanzi": "从此以后，他们三个轮流挑水喝，",
+        "pinyin": "Cóngcǐ yǐhòu, tāmen sān gè lúnliú tiāoshuǐ hē,",
+        "vi": "Từ đó về sau, ba người họ thay phiên nhau đi gánh nước uống,"
+      },
+      {
+        "start": 202.0,
+        "end": 205.85,
+        "hanzi": "庙里再也没有断过水了。",
+        "pinyin": "miào lǐ zài yě méiyǒu duànguò shuǐ le.",
+        "vi": "trong chùa cũng không bao giờ bị cạn nước nữa."
       }
     ]
   }

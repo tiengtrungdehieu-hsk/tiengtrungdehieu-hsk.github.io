@@ -2967,3 +2967,1479 @@ window.HSK_EXAMS_DATA["hsk3_t2"] = {
     }
   ]
 };
+
+window.HSK_EXAMS_DATA["hsk3_t3"] = {
+  "id": "hsk3_t3",
+  "sections": [
+    {
+      "id": "listening",
+      "title": "一、听力 · Nghe hiểu",
+      "parts": [
+        {
+          "id": "l1a",
+          "title": "第一部分（1–5题）· Nghe đối chiếu tranh (1–5)",
+          "type": "match",
+          "instruction": "Nghe mỗi đoạn hội thoại 2 lần và chọn bức tranh A–F phù hợp nhất.",
+          "sharedImage": "assets/exams/hsk3_t3_l1a_pool.jpg",
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 1,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你这次买的西瓜真甜。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "冰箱里还有，你爱吃就多吃几块。"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Người nữ khen dưa hấu (西瓜) lần này mua rất ngọt, người nam bảo trong tủ lạnh vẫn còn, thích thì ăn thêm vài miếng -> khớp với tranh B (cô gái đang ăn dưa hấu)."
+            },
+            {
+              "num": 2,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "姐姐，这是你的新耳机吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "对，我买来听音乐的。"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Người nam hỏi tai nghe mới (新耳机) của chị gái, người nữ đáp mua về để nghe nhạc -> khớp với tranh C (cô gái đeo tai nghe nghe nhạc)."
+            },
+            {
+              "num": 3,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你觉得这件衬衫怎么样？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "你试一下吧，穿上才知道合不合适。"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Người nữ hỏi ý kiến về chiếc áo sơ mi (这件衬衫), người nam khuyên mặc thử mới biết có vừa không -> khớp với tranh A (hai người đang xem quần áo trên giá)."
+            },
+            {
+              "num": 4,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "你今年过年怎么回家？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我坐高铁，上周刚买好车票。"
+                }
+              ],
+              "answer": "E",
+              "explainVi": "Người nữ cho biết Tết năm nay sẽ đi tàu cao tốc (坐高铁) về nhà -> khớp với tranh E (đoàn tàu cao tốc)."
+            },
+            {
+              "num": 5,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "哥哥，下午去看电影吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "我发烧了，不太舒服，今天应该不能出门了。"
+                }
+              ],
+              "answer": "F",
+              "explainVi": "Người anh nói mình bị sốt (发烧了), không được khỏe nên hôm nay chắc không ra ngoài được -> khớp với tranh F (người đàn ông đắp khăn trán nằm trên sofa)."
+            }
+          ]
+        },
+        {
+          "id": "l1b",
+          "title": "第一部分（6–10题）· Nghe đối chiếu tranh (6–10)",
+          "type": "match",
+          "instruction": "Nghe mỗi đoạn hội thoại 2 lần và chọn bức tranh A–E phù hợp nhất.",
+          "sharedImage": "assets/exams/hsk3_t3_l1b_pool.jpg",
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "items": [
+            {
+              "num": 6,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "大熊猫在哪儿呢？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "你向上看，它在那边的树上休息呢。"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Người nữ chỉ lên trên bảo gấu trúc lớn (大熊猫) đang nghỉ ngơi trên cây đằng kia -> khớp với tranh B (gấu trúc trên cành cây)."
+            },
+            {
+              "num": 7,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "雨越下越大了，我没带伞，怎么办？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "没关系，我有伞，我送你去公交车站。"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Người nữ không mang ô khi trời mưa ngày càng to, người nam bảo mình có ô (我有伞) và sẽ đưa cô ấy ra trạm xe buýt -> khớp với tranh A (hai người che chung một chiếc ô)."
+            },
+            {
+              "num": 8,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "生日快乐，这是我送你的生日礼物。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "谢谢爸爸，我早就想换一辆新自行车了。"
+                }
+              ],
+              "answer": "E",
+              "explainVi": "Bố tặng quà sinh nhật cho con gái và cô bé nói đã muốn đổi một chiếc xe đạp mới (新自行车) từ lâu -> khớp với tranh E (chiếc xe đạp màu đỏ)."
+            },
+            {
+              "num": 9,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "喂，请问我的外卖什么时候能到？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "您好，我已经进小区了，马上给您送过去。"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Người nữ gọi hỏi đồ ăn giao tận nơi (外卖) bao giờ tới, nhân viên giao hàng nói đã vào khu dân cư và sẽ mang tới ngay -> khớp với tranh C (anh giao đồ ăn mặc áo vàng vừa nghe điện thoại vừa giơ túi đồ)."
+            },
+            {
+              "num": 10,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "屋子里有点黑，把沙发旁边的灯打开吧。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "好，我去开。"
+                }
+              ],
+              "answer": "D",
+              "explainVi": "Người nam bảo trong phòng hơi tối, hãy bật chiếc đèn bên cạnh ghế sofa (沙发旁边的灯) -> khớp với tranh D (ghế sofa và cây đèn đứng bên cạnh)."
+            }
+          ]
+        },
+        {
+          "id": "l2",
+          "title": "第二部分（11–20题）· Nghe hội thoại chọn đáp án",
+          "type": "mcq",
+          "instruction": "Nghe đoạn hội thoại và câu hỏi, sau đó chọn đáp án đúng A, B hoặc C.",
+          "items": [
+            {
+              "num": 11,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "你准备在晚会上表演什么节目？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我打算讲个故事。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的要表演什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "跳舞"
+                },
+                {
+                  "id": "B",
+                  "text": "讲故事"
+                },
+                {
+                  "id": "C",
+                  "text": "唱中文歌"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Người nữ trả lời: '我打算讲个故事' (Tôi dự định kể một câu chuyện) -> chọn B (讲故事)."
+            },
+            {
+              "num": 12,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你最近在忙什么？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "我奶奶住院了，我每天一下班就去医院照顾她。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的的奶奶怎么了？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "住院了"
+                },
+                {
+                  "id": "B",
+                  "text": "变胖了"
+                },
+                {
+                  "id": "C",
+                  "text": "太累了"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Người nam nói rõ: '我奶奶住院了' (Bà nội tôi nhập viện rồi) -> chọn A (住院了)."
+            },
+            {
+              "num": 13,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "十点一刻了，该睡觉了，别打游戏了。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我再玩儿五分钟就睡。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "现在几点了？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "9:05"
+                },
+                {
+                  "id": "B",
+                  "text": "10:15"
+                },
+                {
+                  "id": "C",
+                  "text": "10:30"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Người nam nhắc '十点一刻了' (10 giờ 15 phút rồi, trong đó 一刻 = 15 phút) -> chọn B (10:15)."
+            },
+            {
+              "num": 14,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "奇怪，我的笔记本电脑突然不能开机了。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "是不是没电了？"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的遇到了什么问题？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "手表坏了"
+                },
+                {
+                  "id": "B",
+                  "text": "书包丢了"
+                },
+                {
+                  "id": "C",
+                  "text": "电脑不能开机"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Người nữ nói chiếc máy tính xách tay đột nhiên không bật lên được ('突然不能开机了') -> chọn C (电脑不能开机)."
+            },
+            {
+              "num": 15,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "你好，请问东方宾馆怎么走？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "就在前面的路口，你往前走几百米就到了。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的想去哪里？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "宾馆"
+                },
+                {
+                  "id": "B",
+                  "text": "球场"
+                },
+                {
+                  "id": "C",
+                  "text": "卫生间"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Người nam hỏi đường đến Khách sạn Đông Phương ('请问东方宾馆怎么走') -> anh ấy muốn đến khách sạn (宾馆), chọn A."
+            },
+            {
+              "num": 16,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你在读什么书？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "《上下五千年》，是介绍中国历史的，很有意思。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "能不能借我看看？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "那你要等几天，我还没看完呢。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于那本书，可以知道什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "是电子书"
+                },
+                {
+                  "id": "B",
+                  "text": "和历史有关"
+                },
+                {
+                  "id": "C",
+                  "text": "有五千多页"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Người nam giới thiệu cuốn sách '《上下五千年》，是介绍中国历史的' (giới thiệu về lịch sử Trung Quốc) -> liên quan đến lịch sử (和历史有关), chọn B. '五千年' là tên sách, không phải số trang."
+            },
+            {
+              "num": 17,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "我周末想去银行办一张信用卡。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "那你得早点去，银行周末四点半就关门了。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "那我星期六上午去，你要和我一起吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我那天在外地开会，你自己去吧。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的决定什么时候去办卡？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "今天"
+                },
+                {
+                  "id": "B",
+                  "text": "周六"
+                },
+                {
+                  "id": "C",
+                  "text": "星期天"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Người nam nói: '那我星期六上午去' (Vậy sáng thứ Bảy tôi đi). 星期六 tương ứng với 周六 -> chọn B."
+            },
+            {
+              "num": 18,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "这个房子很干净，附近环境也好，门口就是地铁站和商场。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "嗯，是挺好的，但是太贵了。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "便宜的房子就没那么方便了。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "我再想想吧。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "那个房子怎么样？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "太旧了"
+                },
+                {
+                  "id": "B",
+                  "text": "离药店远"
+                },
+                {
+                  "id": "C",
+                  "text": "附近环境好"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Người nữ nhận xét: '这个房子很干净，附近环境也好' (căn nhà rất sạch sẽ, môi trường xung quanh cũng tốt) và người nam đồng tình -> chọn C (附近环境好)."
+            },
+            {
+              "num": 19,
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "妈，我得去机场了。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "别急，护照和钱包带了没？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "放心，都在行李箱里。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "好，你一定要注意安全，下飞机了告诉我一声。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于女的，可以知道什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "在检票"
+                },
+                {
+                  "id": "B",
+                  "text": "担心儿子"
+                },
+                {
+                  "id": "C",
+                  "text": "要出国留学"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Người mẹ liên tục dặn dò con trai mang hộ chiếu, ví tiền, chú ý an toàn và xuống máy bay thì báo một tiếng -> thể hiện bà rất lo lắng/quan tâm con trai (担心儿子), chọn B."
+            },
+            {
+              "num": 20,
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "这个水果蛋糕看上去很好吃。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "太小了，咱们这次请了不少客人。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "那这个三层的大蛋糕呢？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "可以，就买它吧。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "他们最后选了什么样的蛋糕？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "三层的"
+                },
+                {
+                  "id": "B",
+                  "text": "红色的"
+                },
+                {
+                  "id": "C",
+                  "text": "水果的"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Họ chê chiếc bánh hoa quả quá nhỏ vì mời nhiều khách, cuối cùng đồng ý mua chiếc bánh lớn 3 tầng ('三层的大蛋糕') -> chọn A (三层的)."
+            }
+          ]
+        },
+        {
+          "id": "l3",
+          "title": "第三部分（21–30题）· Nghe đoạn văn ngắn chọn đáp án",
+          "type": "mcq",
+          "instruction": "Nghe đoạn văn ngắn và câu hỏi, sau đó chọn đáp án đúng A, B hoặc C.",
+          "items": [
+            {
+              "num": 21,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "同学们，这个题其实挺简单的，大家先看清楚要求再做。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人让同学们怎么做？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "不做难题"
+                },
+                {
+                  "id": "B",
+                  "text": "复习汉字"
+                },
+                {
+                  "id": "C",
+                  "text": "看清楚要求"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Người nói dặn các bạn học sinh: '大家先看清楚要求再做' (mọi người hãy đọc kỹ yêu cầu trước rồi mới làm) -> chọn C (看清楚要求)."
+            },
+            {
+              "num": 22,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "我在草地上发现了一只瘦瘦的小猫，它看上去很饿，我就给它拿了一些吃的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人在什么地方发现的小猫？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "河边"
+                },
+                {
+                  "id": "B",
+                  "text": "街上"
+                },
+                {
+                  "id": "C",
+                  "text": "草地上"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đoạn văn nêu rõ: '我在草地上发现了一只瘦瘦的小猫' (Tôi phát hiện một chú mèo con gầy gò trên bãi cỏ) -> chọn C (草地上)."
+            },
+            {
+              "num": 23,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "老李的生活习惯很不好，平时几乎不打扫自己的房间。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于老李，可以知道什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "习惯差"
+                },
+                {
+                  "id": "B",
+                  "text": "每晚扫地"
+                },
+                {
+                  "id": "C",
+                  "text": "正在洗碗"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Câu đầu nói rõ: '老李的生活习惯很不好' (Thói quen sinh hoạt của ông Lý rất kém = 习惯差) -> chọn A."
+            },
+            {
+              "num": 24,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "这里的夏天没那么热，春天和秋天很凉快，冬天也不太冷，一年四季都很舒服。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "那里秋季的天气怎么样？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "凉快"
+                },
+                {
+                  "id": "B",
+                  "text": "刮大风"
+                },
+                {
+                  "id": "C",
+                  "text": "晴天少"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Đoạn văn nói '春天和秋天很凉快' (mùa xuân và mùa thu rất mát mẻ). 秋季 = 秋天 -> chọn A (凉快)."
+            },
+            {
+              "num": 25,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "弟弟，你每次刷牙的时间太短了，得刷两分钟以上才行，一直不好好刷牙的话，以后会牙疼的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人认为弟弟哪儿做得不对？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "经常哭"
+                },
+                {
+                  "id": "B",
+                  "text": "总是吃糖"
+                },
+                {
+                  "id": "C",
+                  "text": "刷牙时间短"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Người nói nhắc nhở em trai: '你每次刷牙的时间太短了' (Mỗi lần em đánh răng thời gian quá ngắn) -> chọn C (刷牙时间短)."
+            },
+            {
+              "num": 26,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "黄阿姨是我以前的邻居，和我们一家关系很好，虽然她已经搬家了，但我们还是会经常打电话。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于黄阿姨，可以知道什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "出院了"
+                },
+                {
+                  "id": "B",
+                  "text": "要来做客"
+                },
+                {
+                  "id": "C",
+                  "text": "已经搬家了"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đoạn văn nêu rõ: '虽然她已经搬家了，但我们还是会经常打电话' (Tuy cô Hoàng đã chuyển nhà rồi nhưng chúng tôi vẫn thường xuyên gọi điện) -> chọn C (已经搬家了)."
+            },
+            {
+              "num": 27,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "小雪从小就害怕水，所以直到今天，她也没学会游泳。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "小雪为什么没学会游泳？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "害怕水"
+                },
+                {
+                  "id": "B",
+                  "text": "没人教她"
+                },
+                {
+                  "id": "C",
+                  "text": "练习不认真"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Câu văn nêu rõ nguyên nhân: '小雪从小就害怕水' (Tiểu Tuyết từ nhỏ đã sợ nước) -> chọn A (害怕水)."
+            },
+            {
+              "num": 28,
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "我的叔叔是中学校长，受到他的影响，我长大后也想去学校工作，做一名老师。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人被谁影响了？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "叔叔"
+                },
+                {
+                  "id": "B",
+                  "text": "名人"
+                },
+                {
+                  "id": "C",
+                  "text": "女朋友"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Người nói kể chú của mình ('我的叔叔') là hiệu trưởng trường trung học và mình chịu ảnh hưởng từ chú ('受到他的影响') -> chọn A (叔叔)."
+            },
+            {
+              "num": 29,
+              "passageGroupId": "29-30",
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "过去的一年，我去了中国的几十个城市，认识了很多可爱的人，遇到了很多新鲜的事。明年，我想去其他国家旅游，了解一下不同的文化。如果问我为什么爱好旅游，我会这样回答：世界这么大，我想去看看。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人明年要去哪儿旅游？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "北京市"
+                },
+                {
+                  "id": "B",
+                  "text": "中国东北"
+                },
+                {
+                  "id": "C",
+                  "text": "其他国家"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đoạn văn nói: '明年，我想去其他国家旅游，了解一下不同的文化' (Năm sau tôi muốn đi du lịch các quốc gia khác để tìm hiểu các nền văn hóa khác nhau) -> chọn C (其他国家)."
+            },
+            {
+              "num": 30,
+              "passageGroupId": "29-30",
+              "audioLines": [
+                {
+                  "speaker": "旁白",
+                  "text": "过去的一年，我去了中国的几十个城市，认识了很多可爱的人，遇到了很多新鲜的事。明年，我想去其他国家旅游，了解一下不同的文化。如果问我为什么爱好旅游，我会这样回答：世界这么大，我想去看看。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人为什么爱好旅游？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "假期长"
+                },
+                {
+                  "id": "B",
+                  "text": "想看世界"
+                },
+                {
+                  "id": "C",
+                  "text": "能学外语"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Câu cuối giải thích lý do thích du lịch: '世界这么大，我想去看看' (Thế giới rộng lớn như vậy, tôi muốn đi xem/khám phá thế giới) -> chọn B (想看世界)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "二、阅读 · Đọc hiểu",
+      "parts": [
+        {
+          "id": "r1a",
+          "title": "第一部分（31–35题）· Ghép câu đối thoại (31–35)",
+          "type": "match",
+          "instruction": "Chọn câu đáp A–F phù hợp nhất với mỗi câu 31–35.",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "那我们还是买别的衣服吧。"
+            },
+            {
+              "id": "B",
+              "text": "您刚才坐几号桌？我让服务员找一下。"
+            },
+            {
+              "id": "C",
+              "text": "我会在里面加菜和肉，其实挺健康的。"
+            },
+            {
+              "id": "D",
+              "text": "小矮马，它们个子比较小，可爱极了。"
+            },
+            {
+              "id": "E",
+              "text": "当然。我们先坐公交车，然后换地铁。"
+            },
+            {
+              "id": "F",
+              "text": "我水平不高，怕影响大家。"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 31,
+              "text": "这条裙子很漂亮，但是我有一条几乎一样的。",
+              "answer": "A",
+              "explainVi": "Nói chiếc váy này đẹp nhưng đã có một chiếc gần giống vậy rồi -> A đáp: 'Vậy chúng ta mua bộ quần áo khác đi.'"
+            },
+            {
+              "num": 32,
+              "text": "你为什么不参加后天的篮球比赛？",
+              "answer": "F",
+              "explainVi": "Hỏi tại sao không tham gia trận đấu bóng rổ ngày kia -> F trả lời: 'Trình độ của mình không cao, sợ làm ảnh hưởng đến mọi người.'"
+            },
+            {
+              "num": 33,
+              "text": "我把一个本子忘在这儿了，是黑色的，大概这么大。",
+              "answer": "B",
+              "explainVi": "Nói để quên một quyển sổ màu đen ở đây -> B hỏi lại: 'Quý khách vừa ngồi bàn số mấy ạ? Để tôi bảo nhân viên phục vụ tìm xem.'"
+            },
+            {
+              "num": 34,
+              "text": "你不能每天只吃方便面，会生病的。",
+              "answer": "C",
+              "explainVi": "Khuyên không thể ngày nào cũng chỉ ăn mì ăn liền, sẽ bị ốm -> C giải thích: 'Mình sẽ cho thêm rau và thịt vào trong đó, thực ra khá lành mạnh đấy.'"
+            },
+            {
+              "num": 35,
+              "text": "你喜欢动物园里的哪种动物？",
+              "answer": "D",
+              "explainVi": "Hỏi thích loài động vật nào trong sở thú -> D trả lời: 'Ngựa lùn (小矮马), dáng chúng khá nhỏ, cực kỳ đáng yêu.'"
+            }
+          ]
+        },
+        {
+          "id": "r1b",
+          "title": "第一部分（36–40题）· Ghép câu đối thoại (36–40)",
+          "type": "match",
+          "instruction": "Chọn câu đáp A–E phù hợp nhất với mỗi câu 36–40.",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "您好！我是李冰，是您妻子的同事。"
+            },
+            {
+              "id": "B",
+              "text": "八元五角。要不要来点儿？"
+            },
+            {
+              "id": "C",
+              "text": "经理怎么不在办公室？"
+            },
+            {
+              "id": "D",
+              "text": "你到哪儿了？表演快开始了。"
+            },
+            {
+              "id": "E",
+              "text": "我上节数学课没来，能看看你的笔记吗？明天还你。"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "items": [
+            {
+              "num": 36,
+              "text": "没问题，有不明白的问我就行。",
+              "answer": "E",
+              "explainVi": "Đáp lại: 'Không vấn đề, có chỗ nào không hiểu cứ hỏi mình là được' -> khớp với E (mượn vở ghi chép vì tiết toán trước nghỉ học)."
+            },
+            {
+              "num": 37,
+              "text": "这位是我爱人张南，他在图书馆上班。",
+              "answer": "A",
+              "explainVi": "Giới thiệu chồng/vợ mình là Trương Nam, làm ở thư viện -> khớp với A chào hỏi: 'Xin chào! Tôi là Lý Băng, đồng nghiệp của vợ anh.'"
+            },
+            {
+              "num": 38,
+              "text": "他休假了，你有事可以给他发邮件。",
+              "answer": "C",
+              "explainVi": "Giải thích anh ấy nghỉ phép rồi, có việc có thể gửi email -> khớp với câu hỏi C: 'Sao giám đốc không ở trong văn phòng?'"
+            },
+            {
+              "num": 39,
+              "text": "别急，我已经上电梯了。",
+              "answer": "D",
+              "explainVi": "Trấn an 'Đừng vội, mình đã lên thang máy rồi' -> khớp với D hỏi giục: 'Bạn tới đâu rồi? Buổi biểu diễn sắp bắt đầu rồi.'"
+            },
+            {
+              "num": 40,
+              "text": "请问香蕉多少钱一公斤？",
+              "answer": "B",
+              "explainVi": "Hỏi giá chuối bao nhiêu tiền một cân -> khớp với B báo giá: '8 tệ 5 hào. Có muốn lấy một ít không?'"
+            }
+          ]
+        },
+        {
+          "id": "r2a",
+          "title": "第二部分（41–45题）· Điền từ vào câu (41–45)",
+          "type": "match",
+          "instruction": "Chọn từ A–F thích hợp điền vào chỗ trống ( ).",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "地方"
+            },
+            {
+              "id": "B",
+              "text": "迟到"
+            },
+            {
+              "id": "C",
+              "text": "封"
+            },
+            {
+              "id": "D",
+              "text": "学期"
+            },
+            {
+              "id": "E",
+              "text": "鞋"
+            },
+            {
+              "id": "F",
+              "text": "终于"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 41,
+              "text": "女儿下 ( ) 要上初中三年级了。",
+              "answer": "D",
+              "explainVi": "Con gái học kỳ sau (下学期) sẽ lên lớp 9 (lớp 3 cấp THCS) -> chọn D (学期)."
+            },
+            {
+              "num": 42,
+              "text": "那个男孩儿这个月一共 ( ) 七回了。",
+              "answer": "B",
+              "explainVi": "Cậu bé đó tháng này tổng cộng đã đi muộn (迟到) 7 lần rồi -> chọn B (迟到)."
+            },
+            {
+              "num": 43,
+              "text": "这儿有一 ( ) 信，好像是给你的。",
+              "answer": "C",
+              "explainVi": "Lượng từ đi với '信' (bức thư) là '封' (一封信) -> chọn C (封)."
+            },
+            {
+              "num": 44,
+              "text": "洗手间 ( ) 小，放不下那么大的洗衣机。",
+              "answer": "A",
+              "explainVi": "Không gian/diện tích phòng vệ sinh nhỏ (地方小), không đặt vừa máy giặt lớn như vậy -> chọn A (地方)."
+            },
+            {
+              "num": 45,
+              "text": "在大人的帮助下，妹妹 ( ) 学会了用筷子吃饭。",
+              "answer": "F",
+              "explainVi": "Với sự giúp đỡ của người lớn, em gái cuối cùng cũng (终于) học được cách dùng đũa ăn cơm -> chọn F (终于)."
+            }
+          ]
+        },
+        {
+          "id": "r2b",
+          "title": "第二部分（46–50题）· Điền từ vào hội thoại (46–50)",
+          "type": "match",
+          "instruction": "Chọn từ A–F thích hợp điền vào chỗ trống trong đoạn hội thoại.",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "或者"
+            },
+            {
+              "id": "B",
+              "text": "一块儿"
+            },
+            {
+              "id": "C",
+              "text": "以上"
+            },
+            {
+              "id": "D",
+              "text": "护照"
+            },
+            {
+              "id": "E",
+              "text": "马路"
+            },
+            {
+              "id": "F",
+              "text": "感冒"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 46,
+              "text": "A: 你的声音怎么变成这样了？\nB: 我昨天开了一晚上空调，早上起来就 ( ) 了。",
+              "answer": "F",
+              "explainVi": "Hôm qua bật điều hòa cả đêm nên sáng dậy bị cảm (感冒) khiến giọng khàn đi -> chọn F (感冒)."
+            },
+            {
+              "num": 47,
+              "text": "A: 您口渴了吧？要不要喝杯茶 ( ) 咖啡？\nB: 不用了，我喝矿泉水就行。",
+              "answer": "A",
+              "explainVi": "Câu hỏi lựa chọn trong câu trần thuật/lời mời: uống trà hay là (或者) cà phê -> chọn A (或者)."
+            },
+            {
+              "num": 48,
+              "text": "A: 别一边过 ( )，一边玩手机，小心路上的车！\nB: 对不起，我以后不这样了。",
+              "answer": "E",
+              "explainVi": "Đừng vừa sang đường (过马路) vừa nghịch điện thoại, coi chừng xe trên đường -> chọn E (马路)."
+            },
+            {
+              "num": 49,
+              "text": "A: 等我一下，我去洗个澡，然后跟你们 ( ) 聊天儿。\nB: 好，快去吧。",
+              "answer": "B",
+              "explainVi": "Đợi chút, tôi đi tắm rồi cùng nhau (一块儿) trò chuyện với mọi người -> chọn B (一块儿)."
+            },
+            {
+              "num": 50,
+              "text": "A: 你网球为什么打得这么好？\nB: 因为我去年一半 ( ) 的时间都在练习打球。",
+              "answer": "C",
+              "explainVi": "Hơn một nửa thời gian (一半以上的时间) năm ngoái đều dùng để tập đánh bóng -> chọn C (以上)."
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "title": "第三部分（51–60题）· Đọc hiểu đoạn văn (51–60)",
+          "type": "mcq",
+          "instruction": "Đọc đoạn văn ngắn và chọn đáp án đúng A, B hoặc C.",
+          "items": [
+            {
+              "num": 51,
+              "passage": "小海刚来中国生活，除了我以外，没什么认识的人。快要到春节了，我想请他来咱们家过节，一起包饺子、看电视。",
+              "question": "小海：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "是游客"
+                },
+                {
+                  "id": "B",
+                  "text": "打算请客"
+                },
+                {
+                  "id": "C",
+                  "text": "来中国不久"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Câu đầu nêu rõ '小海刚来中国生活' (Tiểu Hải mới đến Trung Quốc sinh sống, tức là đến chưa lâu = 来中国不久) -> chọn C. Người mời khách là người nói ('我'), không phải Tiểu Hải."
+            },
+            {
+              "num": 52,
+              "passage": "难过的时候，我会选择做一些运动，比如出去跑跑步、骑会儿车。每次不需要锻炼太久，只要让身体动起来，我心里就会觉得舒服很多。",
+              "question": "他难过时会怎么做？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "笑一笑"
+                },
+                {
+                  "id": "B",
+                  "text": "锻炼身体"
+                },
+                {
+                  "id": "C",
+                  "text": "喝几瓶饮料"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Đoạn văn nói khi buồn sẽ chọn vận động một chút như chạy bộ, đạp xe -> rèn luyện thân thể (锻炼身体), chọn B."
+            },
+            {
+              "num": 53,
+              "passage": "那个公园非常有名，它有个好听的名字，叫“城市花园”，因为里面到处都开着漂亮的花。",
+              "question": "那个公园：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "在山上"
+                },
+                {
+                  "id": "B",
+                  "text": "花特别多"
+                },
+                {
+                  "id": "C",
+                  "text": "可以坐船"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Công viên có tên 'Vườn hoa thành phố' vì bên trong khắp nơi đều nở hoa đẹp ('里面到处都开着漂亮的花') -> rất nhiều hoa (花特别多), chọn B."
+            },
+            {
+              "num": 54,
+              "passage": "爷爷在一个小学旁边开了家饭店，只卖面条儿、鸡腿和羊肉包子，孩子们放学后都会去那儿买吃的。",
+              "question": "关于那家饭店，可以知道什么？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "没有菜单"
+                },
+                {
+                  "id": "B",
+                  "text": "在校园里"
+                },
+                {
+                  "id": "C",
+                  "text": "受小学生欢迎"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Quán ăn mở bên cạnh trường tiểu học (小学旁边, không phải trong sân trường), các em nhỏ tan học đều đến mua đồ ăn -> được học sinh tiểu học yêu thích (受小学生欢迎), chọn C."
+            },
+            {
+              "num": 55,
+              "passage": "我把名单发给大家了，请再检查一下自己的姓名、电话、邮箱，如果有问题，请在星期日中午前找我。",
+              "question": "他让大家检查：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "电话号码"
+                },
+                {
+                  "id": "B",
+                  "text": "上衣大小"
+                },
+                {
+                  "id": "C",
+                  "text": "银行卡号"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Người nói yêu cầu kiểm tra lại họ tên, điện thoại và email của mình ('姓名、电话、邮箱') -> chọn A (电话号码)."
+            },
+            {
+              "num": 56,
+              "passage": "为了让班里的学生看得更清楚，我会用不同颜色的笔在黑板上写字：黄色的是常用的字词和句子，白色的是课文，蓝色的是作业。",
+              "question": "他用什么颜色的笔写常用字词？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "绿色"
+                },
+                {
+                  "id": "B",
+                  "text": "蓝色"
+                },
+                {
+                  "id": "C",
+                  "text": "黄色"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đoạn văn nêu rõ: '黄色的是常用的字词和句子' (màu vàng là các chữ, từ và câu thường dùng) -> chọn C (黄色)."
+            },
+            {
+              "num": 57,
+              "passageGroupId": "57-58",
+              "passage": "兴趣是最好的老师。如果对一件事情很感兴趣，人们一般会花更多时间学习，也更容易坚持。比如我对照相很感兴趣，为了提高自己的水平，我常常去外边拍照，还会在网上学习不同的拍照方法。",
+              "question": "根据这段话，感兴趣的事情：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "不难坚持"
+                },
+                {
+                  "id": "B",
+                  "text": "可能变化"
+                },
+                {
+                  "id": "C",
+                  "text": "必须是有用的"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Đoạn văn nói: '如果对一件事情很感兴趣，人们一般会花更多时间学习，也更容易坚持' (càng dễ kiên trì = 不难坚持) -> chọn A."
+            },
+            {
+              "num": 58,
+              "passageGroupId": "57-58",
+              "passage": "兴趣是最好的老师。如果对一件事情很感兴趣，人们一般会花更多时间学习，也更容易坚持。比如我对照相很感兴趣，为了提高自己的水平，我常常去外边拍照，还会在网上学习不同的拍照方法。",
+              "question": "为了提高拍照水平，他：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "去大学上课"
+                },
+                {
+                  "id": "B",
+                  "text": "常出门拍照"
+                },
+                {
+                  "id": "C",
+                  "text": "买不同的相机"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Đoạn văn nêu rõ: '为了提高自己的水平，我常常去外边拍照' (thường ra ngoài chụp ảnh = 常出门拍照) và học các cách chụp trên mạng -> chọn B."
+            },
+            {
+              "num": 59,
+              "passageGroupId": "59-60",
+              "passage": "我过去一直不快乐，因为我总是在努力让别人满意，以为这样才能得到大家的关注和喜爱。后来我慢慢懂得了：让自己满意才是最重要的。我开始学会对别人说“不”，开始认真地关心和照顾自己。这不但让我感到快乐，而且也让我和家人、朋友的关系越来越近了。",
+              "question": "他过去：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "非常爱生气"
+                },
+                {
+                  "id": "B",
+                  "text": "希望别人满意"
+                },
+                {
+                  "id": "C",
+                  "text": "不相信身边的人"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Câu đầu nêu rõ: '我过去一直不快乐，因为我总是在努力让别人满意' (trước kia luôn cố gắng làm người khác hài lòng) -> chọn B (希望别人满意)."
+            },
+            {
+              "num": 60,
+              "passageGroupId": "59-60",
+              "passage": "我过去一直不快乐，因为我总是在努力让别人满意，以为这样才能得到大家的关注和喜爱。后来我慢慢懂得了：让自己满意才是最重要的。我开始学会对别人说“不”，开始认真地关心和照顾自己。这不但让我感到快乐，而且也让我和家人、朋友的关系越来越近了。",
+              "question": "他现在学会了：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "关心自己"
+                },
+                {
+                  "id": "B",
+                  "text": "照顾老人"
+                },
+                {
+                  "id": "C",
+                  "text": "怎样养小孩儿"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Đoạn văn nói: '开始认真地关心和照顾自己' (bắt đầu nghiêm túc quan tâm và chăm sóc bản thân) -> chọn A (关心自己)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writing",
+      "title": "三、书写 · Viết",
+      "parts": [
+        {
+          "id": "w1",
+          "title": "第一部分（61–65题）· Nhìn Pinyin viết chữ Hán",
+          "type": "fill_char",
+          "instruction": "Dựa vào Pinyin gợi ý phía trên chỗ trống ( ), viết 1 chữ Hán đúng.",
+          "items": [
+            {
+              "num": 61,
+              "text": "听说这些鸟是从北（ ）飞过来的。",
+              "targetPinyin": "fāng",
+              "answer": "方",
+              "explainVi": "北方 (běifāng): phương Bắc."
+            },
+            {
+              "num": 62,
+              "text": "没有经过我的同意，你不（ ）动我的东西。",
+              "targetPinyin": "gāi",
+              "answer": "该",
+              "explainVi": "不该 (bù gāi): không nên (cả câu: Chưa có sự đồng ý của tôi, bạn không nên đụng vào đồ của tôi)."
+            },
+            {
+              "num": 63,
+              "text": "这里一个鸡蛋只要八（ ）钱。",
+              "targetPinyin": "máo",
+              "answer": "毛",
+              "explainVi": "毛 (máo): hào (đơn vị tiền tệ trong khẩu ngữ, 八毛钱 = 8 hào)."
+            },
+            {
+              "num": 64,
+              "text": "小东这次中文考试考了第一，（ ）绩比上次高十分。",
+              "targetPinyin": "chéng",
+              "answer": "成",
+              "explainVi": "成绩 (chéngjì): thành tích, điểm số."
+            },
+            {
+              "num": 65,
+              "text": "牛先生认为这个办（ ）不能解决问题。",
+              "targetPinyin": "fǎ",
+              "answer": "法",
+              "explainVi": "办法 (bànfǎ): biện pháp, cách giải quyết."
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "title": "第二部分（66–70题）· Nhìn tranh và từ gợi ý đặt câu",
+          "type": "make_sentence",
+          "instruction": "Quan sát tranh và dùng từ gợi ý để đặt một câu hoàn chỉnh.",
+          "items": [
+            {
+              "num": 66,
+              "img": "assets/exams/hsk3_t3_w2_q66.jpg",
+              "keyword": "羽毛球",
+              "sampleAnswer": "姐姐羽毛球打得很好。",
+              "explainVi": "Câu mẫu tham khảo từ đáp án chính thức (Tranh: cô gái mặc áo thể thao cầm vợt cầu lông)."
+            },
+            {
+              "num": 67,
+              "img": "assets/exams/hsk3_t3_w2_q67.jpg",
+              "keyword": "饱",
+              "sampleAnswer": "我已经饱了，不吃了。",
+              "explainVi": "Câu mẫu tham khảo từ đáp án chính thức (Tranh: người đàn ông ngồi trước bát cơm đã ăn xong, xoa bụng no)."
+            },
+            {
+              "num": 68,
+              "img": "assets/exams/hsk3_t3_w2_q68.jpg",
+              "keyword": "爬",
+              "sampleAnswer": "我周末常常去爬山。",
+              "explainVi": "Câu mẫu tham khảo từ đáp án chính thức (Tranh: người đàn ông đeo ba lô đang leo núi đá)."
+            },
+            {
+              "num": 69,
+              "img": "assets/exams/hsk3_t3_w2_q69.jpg",
+              "keyword": "结婚",
+              "sampleAnswer": "他们两个今天结婚了。",
+              "explainVi": "Câu mẫu tham khảo từ đáp án chính thức (Tranh: cô dâu chú rể mặc váy cưới và vest)."
+            },
+            {
+              "num": 70,
+              "img": "assets/exams/hsk3_t3_w2_q70.jpg",
+              "keyword": "地图",
+              "sampleAnswer": "根据地图，我们应该向那边走。",
+              "explainVi": "Câu mẫu tham khảo từ đáp án chính thức (Tranh: hai người đang cầm bản đồ chỉ đường)."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};

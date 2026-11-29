@@ -3852,3 +3852,1922 @@ window.HSK_EXAMS_DATA["hsk4_t2"] = {
     }
   ]
 };
+
+window.HSK_EXAMS_DATA["hsk4_t3"] = {
+  "id": "hsk4_t3",
+  "sections": [
+    {
+      "id": "listening",
+      "title": "一、听力 · Nghe hiểu",
+      "parts": [
+        {
+          "id": "l1",
+          "title": "第一部分 · Phần 1 (Câu 1–14)",
+          "instruction": "Nghe hội thoại và chọn đáp án đúng (mỗi câu nghe 1 lần).",
+          "type": "mcq",
+          "items": [
+            {
+              "num": 1,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "地点"
+                },
+                {
+                  "id": "B",
+                  "text": "方式"
+                },
+                {
+                  "id": "C",
+                  "text": "时间"
+                },
+                {
+                  "id": "D",
+                  "text": "人员"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "大家注意，明早九点的会改到了四楼的大会议室举行。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "好的，我们一定准时参加。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "会议的哪项安排发生了变化？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nam thông báo cuộc họp lúc 9 giờ sáng mai “改到了四楼的大会议室举行” (đổi sang tổ chức tại phòng họp lớn tầng 4), tức là thay đổi về địa điểm (地点)."
+            },
+            {
+              "num": 2,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "做生意"
+                },
+                {
+                  "id": "B",
+                  "text": "弹钢琴"
+                },
+                {
+                  "id": "C",
+                  "text": "演话剧"
+                },
+                {
+                  "id": "D",
+                  "text": "写文章"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "听说你最近开始学弹钢琴了，在哪儿学的？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "我没找老师，我是看网站上的教学视频自学的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的最近在学什么？"
+                }
+              ],
+              "explainVi": "Đáp án B. Người nữ hỏi “听说你最近开始学弹钢琴了” (nghe nói gần đây bạn bắt đầu học đánh đàn piano), người nam xác nhận là tự học qua video trên mạng."
+            },
+            {
+              "num": 3,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "推迟了"
+                },
+                {
+                  "id": "B",
+                  "text": "任务复杂"
+                },
+                {
+                  "id": "C",
+                  "text": "没订旅馆"
+                },
+                {
+                  "id": "D",
+                  "text": "由小周负责"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "经理，这趟出差只有我一个人去吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "这次的任务有些复杂，小周会和你一起去。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于那趟出差，可以知道什么？"
+                }
+              ],
+              "explainVi": "Đáp án B. Người nữ (giám đốc) giải thích “这次的任务有些复杂” (nhiệm vụ lần này hơi phức tạp) nên Tiểu Châu sẽ đi cùng người nam (chứ không phải do Tiểu Châu phụ trách thay, loại D)."
+            },
+            {
+              "num": 4,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "讲笑话"
+                },
+                {
+                  "id": "B",
+                  "text": "擦窗户"
+                },
+                {
+                  "id": "C",
+                  "text": "买白酒"
+                },
+                {
+                  "id": "D",
+                  "text": "选沙发"
+                }
+              ],
+              "answer": "D",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你看这个白色的沙发怎么样，适合放在咱家客厅吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "样子挺好看的，大小也合适，就是白色太容易脏了。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "他们在干什么？"
+                }
+              ],
+              "explainVi": "Đáp án D. Hai người đang bàn luận kiểu dáng, kích thước và màu sắc của chiếc sofa màu trắng xem có hợp đặt trong phòng khách không, tức là đang chọn sofa (选沙发)."
+            },
+            {
+              "num": 5,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "还没有想法"
+                },
+                {
+                  "id": "B",
+                  "text": "准备回老家"
+                },
+                {
+                  "id": "C",
+                  "text": "计划去北京"
+                },
+                {
+                  "id": "D",
+                  "text": "后悔留校了"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "马上就要放暑假了，你有什么打算？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我计划去北京旅游，不过还没跟父母商量，不知道他们同不同意呢。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的是什么意思？"
+                }
+              ],
+              "explainVi": "Đáp án C. Người nữ nói rõ “我计划去北京旅游” (tôi dự định đi Bắc Kinh du lịch), chỉ là chưa bàn bạc với bố mẹ."
+            },
+            {
+              "num": 6,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "放松一下"
+                },
+                {
+                  "id": "B",
+                  "text": "批评儿子"
+                },
+                {
+                  "id": "C",
+                  "text": "祝贺小方"
+                },
+                {
+                  "id": "D",
+                  "text": "转发消息"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "快看，这学期获得奖学金的名单出来了，小方是第一。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "小方真厉害，我们赶快去祝贺他吧。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "他们准备做什么？"
+                }
+              ],
+              "explainVi": "Đáp án C. Thấy Tiểu Phương đứng đầu danh sách nhận học bổng, người nam đề nghị “我们赶快去祝贺他吧” (chúng ta mau đi chúc mừng cậu ấy thôi)."
+            },
+            {
+              "num": 7,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "性格好"
+                },
+                {
+                  "id": "B",
+                  "text": "很细心"
+                },
+                {
+                  "id": "C",
+                  "text": "有点儿懒"
+                },
+                {
+                  "id": "D",
+                  "text": "非常骄傲"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "妹妹旁边的那个男生，是她男朋友吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "对，我们之前见过一次，他长得帅，性格也好，而且很懂礼貌。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的觉得妹妹的男朋友怎么样？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nữ nhận xét bạn trai của em gái “长得帅，性格也好，而且很懂礼貌” (đẹp trai, tính tình tốt và rất lễ phép)."
+            },
+            {
+              "num": 8,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "半小时内"
+                },
+                {
+                  "id": "B",
+                  "text": "大概一小时"
+                },
+                {
+                  "id": "C",
+                  "text": "两小时左右"
+                },
+                {
+                  "id": "D",
+                  "text": "至少三小时"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "请问，理发需要等多久？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "您前面还有四五位客人，大概要等两个小时。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "这么久啊！"
+                },
+                {
+                  "speaker": "男",
+                  "text": "不好意思，周末顾客较多，您可以先坐椅子上休息一下。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "现在理发要等多久？"
+                }
+              ],
+              "explainVi": "Đáp án C. Nhân viên nói phía trước còn 4–5 vị khách nữa nên “大概要等两个小时” (chắc phải đợi khoảng hai tiếng), khớp với “两小时左右”."
+            },
+            {
+              "num": 9,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "袜子破了"
+                },
+                {
+                  "id": "B",
+                  "text": "特别吃惊"
+                },
+                {
+                  "id": "C",
+                  "text": "误会女的了"
+                },
+                {
+                  "id": "D",
+                  "text": "忘带钥匙了"
+                }
+              ],
+              "answer": "D",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "喂，你在家吗？我忘带单位钥匙了，你能不能帮我送过来？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "没问题，我正好要出去。你把它放哪儿了？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "估计放桌子上了，如果没有就在我那个黑色的背包里。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "行，我找到了就给你送过去。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的怎么了？"
+                }
+              ],
+              "explainVi": "Đáp án D. Người nam gọi về nhà nói “我忘带单位钥匙了” (anh quên mang chìa khóa cơ quan rồi) và nhờ người nữ mang sang giúp."
+            },
+            {
+              "num": 10,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "厕所对面"
+                },
+                {
+                  "id": "B",
+                  "text": "院子里面"
+                },
+                {
+                  "id": "C",
+                  "text": "大厅旁边"
+                },
+                {
+                  "id": "D",
+                  "text": "餐厅后面"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "抱歉，先生，这里禁止吸烟。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "对不起，我马上离开。这附近哪里能吸烟？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "吸烟室在洗手间对面，从这里走到头，左转就能看见。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "好的，谢谢。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "吸烟室在哪儿？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nữ chỉ đường “吸烟室在洗手间对面” (phòng hút thuốc ở đối diện nhà vệ sinh). “洗手间” đồng nghĩa với “厕所”."
+            },
+            {
+              "num": 11,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "学费"
+                },
+                {
+                  "id": "B",
+                  "text": "车牌号"
+                },
+                {
+                  "id": "C",
+                  "text": "门的密码"
+                },
+                {
+                  "id": "D",
+                  "text": "租车的价格"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "门已经装好了，你想个密码吧，四位数字。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "就用门牌号吧，1502。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "这样太简单了，很容易被人猜到。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "那就用你的出生日期吧，1124。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "他们在讨论什么？"
+                }
+              ],
+              "explainVi": "Đáp án C. Người nam nói “门已经装好了，你想个密码吧” (cửa đã lắp xong rồi, em nghĩ một mật khẩu đi), sau đó hai người bàn nên đặt số 1502 hay 1124 làm mật khẩu cửa."
+            },
+            {
+              "num": 12,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "他的孙子"
+                },
+                {
+                  "id": "B",
+                  "text": "他的同事"
+                },
+                {
+                  "id": "C",
+                  "text": "他的兄弟"
+                },
+                {
+                  "id": "D",
+                  "text": "他的爱人"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你还记得以前的邻居黄叔叔吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "记得啊，但从他搬走后好像就再也没见过了，怎么了？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我今天在公园遇见他了，当时他正陪孙子玩呢。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "没想到黄叔叔都当爷爷了，时间过得真快啊！"
+                },
+                {
+                  "speaker": "问",
+                  "text": "当时黄叔叔在陪谁玩？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nữ kể hôm nay gặp chú Hoàng ở công viên, “当时他正陪孙子玩呢” (lúc đó chú ấy đang chơi cùng cháu nội)."
+            },
+            {
+              "num": 13,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "工厂"
+                },
+                {
+                  "id": "B",
+                  "text": "食堂"
+                },
+                {
+                  "id": "C",
+                  "text": "加油站"
+                },
+                {
+                  "id": "D",
+                  "text": "健身房"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "你好，你们这里加油打折吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "现在满200减20，再送一包纸巾。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "麻烦帮我把油加满，谢谢。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "不客气。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "对话最可能发生在哪儿？"
+                }
+              ],
+              "explainVi": "Đáp án C. Người nam hỏi “加油打折吗” (đổ xăng có giảm giá không) và nhờ “把油加满” (đổ đầy bình xăng), chứng tỏ hội thoại diễn ra tại trạm xăng (加油站)."
+            },
+            {
+              "num": 14,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "堵车了"
+                },
+                {
+                  "id": "B",
+                  "text": "雨太大了"
+                },
+                {
+                  "id": "C",
+                  "text": "错过了公交"
+                },
+                {
+                  "id": "D",
+                  "text": "身份证丢了"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你怎么来得这么晚，差点儿没赶上高铁。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "今天是中秋假期第一天，路上太堵了。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "节假日堵车肯定严重，你没早点儿出门吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "我提前一个小时就出发了，结果时间还是不太够用。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的为什么差点儿没赶上高铁？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nam giải thích do ngày đầu nghỉ lễ Trung thu nên “路上太堵了” (trên đường kẹt xe quá), dù đã đi sớm trước một tiếng vẫn suýt lỡ tàu cao tốc."
+            }
+          ]
+        },
+        {
+          "id": "l2",
+          "title": "第二部分 · Phần 2 (Câu 15–32)",
+          "instruction": "Nghe đoạn văn ngắn và chọn đáp án đúng (mỗi câu nghe 1 lần).",
+          "type": "mcq",
+          "items": [
+            {
+              "num": 15,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "洗毛衣"
+                },
+                {
+                  "id": "B",
+                  "text": "点外卖"
+                },
+                {
+                  "id": "C",
+                  "text": "寄快递"
+                },
+                {
+                  "id": "D",
+                  "text": "买酸奶"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "弟弟，我今天要给爷爷寄点儿茶叶，已经跟快递员约好了上门取件，不过一会儿我要出去一趟，要是快递员来了，你直接把东西给他就行。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人让弟弟帮忙做什么？"
+                }
+              ],
+              "explainVi": "Đáp án C. Người nói muốn gửi trà cho ông nội, đã hẹn nhân viên chuyển phát đến nhà lấy hàng và dặn em trai nếu shipper đến thì đưa đồ giúp, tức là giúp gửi chuyển phát nhanh (寄快递)."
+            },
+            {
+              "num": 16,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "休假一天"
+                },
+                {
+                  "id": "B",
+                  "text": "举办活动"
+                },
+                {
+                  "id": "C",
+                  "text": "安排参观"
+                },
+                {
+                  "id": "D",
+                  "text": "请客庆祝"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "世界视力日是每年10月的第二个星期四，这一天，全球很多国家都会举办各种活动，目的是提醒人们重视保护眼睛。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "在世界视力日那天，一些国家会怎么做？"
+                }
+              ],
+              "explainVi": "Đáp án B. Đoạn văn nêu rõ vào Ngày Thị giác Thế giới, “全球很多国家都会举办各种活动” (nhiều quốc gia trên thế giới đều tổ chức các hoạt động khác nhau)."
+            },
+            {
+              "num": 17,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "十分精彩"
+                },
+                {
+                  "id": "B",
+                  "text": "绿队赢了"
+                },
+                {
+                  "id": "C",
+                  "text": "有球员受伤"
+                },
+                {
+                  "id": "D",
+                  "text": "是网球比赛"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "这场排球赛实在太精彩了，目前还剩最后三分钟，绿队和黄队只差了两分。接下来两队运动员的表现非常关键，每一次发球、接球都将直接决定整场比赛的输赢。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于那场比赛，下列哪项正确？"
+                }
+              ],
+              "explainVi": "Đáp án A. Câu đầu nhận xét “这场排球赛实在太精彩了” (trận bóng chuyền này thực sự quá gay cấn/xuất sắc). Trận đấu chưa kết thúc (loại B), là bóng chuyền chứ không phải quần vợt (loại D)."
+            },
+            {
+              "num": 18,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "咳嗽"
+                },
+                {
+                  "id": "B",
+                  "text": "胳膊痛"
+                },
+                {
+                  "id": "C",
+                  "text": "流鼻血"
+                },
+                {
+                  "id": "D",
+                  "text": "体温过高"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "我今早醒了之后就一直咳嗽，于是赶紧去了医院，大夫给我做了详细的检查，说我的咳嗽是由流行性感冒引起的，需要打一针。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人今天为什么去医院？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nói kể sáng nay tỉnh dậy là “一直咳嗽，于是赶紧去了医院” (ho liên tục nên vội đến bệnh viện)."
+            },
+            {
+              "num": 19,
+              "options": [
+                {
+                  "id": "A",
+                  "text": "打开手机"
+                },
+                {
+                  "id": "B",
+                  "text": "放好行李"
+                },
+                {
+                  "id": "C",
+                  "text": "收拾垃圾"
+                },
+                {
+                  "id": "D",
+                  "text": "不能用耳机"
+                }
+              ],
+              "answer": "D",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "在飞机起飞和降落前，工作人员一般会提醒乘客将耳机取下，这是为了保证每位乘客都能及时听到广播通知，尤其在遇到危险情况的时候。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "在飞机起飞和降落前，工作人员会提醒什么？"
+                }
+              ],
+              "explainVi": "Đáp án D. Trước khi máy bay cất và hạ cánh, nhân viên sẽ nhắc hành khách “将耳机取下” (tháo tai nghe ra), tương ứng với “不能用耳机”."
+            },
+            {
+              "num": 20,
+              "passageGroupId": "20-21",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "很感人"
+                },
+                {
+                  "id": "B",
+                  "text": "很流行"
+                },
+                {
+                  "id": "C",
+                  "text": "非常难听"
+                },
+                {
+                  "id": "D",
+                  "text": "缺点很多"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "《是妈妈是女儿》这首歌我听过很多遍，每次都会让我非常感动。特别是自己做了母亲以后，我才真正理解了歌里面唱的内容，明白了妈妈的辛苦与不容易，也终于懂得了她那份深深的爱。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "说话人觉得那首歌怎么样？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nói chia sẻ mỗi lần nghe bài hát này “都会让我非常感动” (đều khiến tôi vô cùng cảm động), tương ứng với “很感人”."
+            },
+            {
+              "num": 21,
+              "passageGroupId": "20-21",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "赚钱不容易"
+                },
+                {
+                  "id": "B",
+                  "text": "家庭的重要"
+                },
+                {
+                  "id": "C",
+                  "text": "母亲很辛苦"
+                },
+                {
+                  "id": "D",
+                  "text": "怎样照顾儿童"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "《是妈妈是女儿》这首歌我听过很多遍，每次都会让我非常感动。特别是自己做了母亲以后，我才真正理解了歌里面唱的内容，明白了妈妈的辛苦与不容易，也终于懂得了她那份深深的爱。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "通过听那首歌，说话人明白了什么？"
+                }
+              ],
+              "explainVi": "Đáp án C. Người nói nêu rõ sau khi làm mẹ mới “明白了妈妈的辛苦与不容易” (hiểu được nỗi vất vả và sự chẳng dễ dàng của mẹ)."
+            },
+            {
+              "num": 22,
+              "passageGroupId": "22-23",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "进水了"
+                },
+                {
+                  "id": "B",
+                  "text": "太旧了"
+                },
+                {
+                  "id": "C",
+                  "text": "不停地响"
+                },
+                {
+                  "id": "D",
+                  "text": "无法打印"
+                }
+              ],
+              "answer": "D",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "昨晚我在办公室打印资料时，打印机突然坏了，无法打印。我先试着自己修了一下，但发现怎么都弄不好，于是我只好联系技术部专门修理打印机的李师傅，想问问他该怎样修，没想到他很快就来到公司把打印机修好了。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "打印机怎么了？"
+                }
+              ],
+              "explainVi": "Đáp án D. Câu đầu nêu trực tiếp “打印机突然坏了，无法打印” (máy in đột nhiên hỏng, không thể in được)."
+            },
+            {
+              "num": 23,
+              "passageGroupId": "22-23",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "李师傅"
+                },
+                {
+                  "id": "B",
+                  "text": "刘队长"
+                },
+                {
+                  "id": "C",
+                  "text": "王教授"
+                },
+                {
+                  "id": "D",
+                  "text": "赵教练"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "昨晚我在办公室打印资料时，打印机突然坏了，无法打印。我先试着自己修了一下，但发现怎么都弄不好，于是我只好联系技术部专门修理打印机的李师傅，想问问他该怎样修，没想到他很快就来到公司把打印机修好了。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "打印机是谁修好的？"
+                }
+              ],
+              "explainVi": "Đáp án A. Người nói đã liên hệ “技术部专门修理打印机的李师傅” (thợ Lý chuyên sửa máy in ở phòng kỹ thuật) và chú ấy đã nhanh chóng đến công ty sửa xong."
+            },
+            {
+              "num": 24,
+              "passageGroupId": "24-25",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "成都"
+                },
+                {
+                  "id": "B",
+                  "text": "长春"
+                },
+                {
+                  "id": "C",
+                  "text": "南京"
+                },
+                {
+                  "id": "D",
+                  "text": "上海"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "你要是去成都，可以尝尝甜水面，这是成都人很喜欢的一种小吃。这种面像筷子一样粗，吃起来又辣又甜又酸，特别香，保证你吃过之后还想吃。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "甜水面是哪里的美食？"
+                }
+              ],
+              "explainVi": "Đáp án A. Đoạn văn giới thiệu “你要是去成都，可以尝尝甜水面，这是成都人很喜欢的一种小吃” (món ăn vặt đặc sản ở Thành Đô)."
+            },
+            {
+              "num": 25,
+              "passageGroupId": "24-25",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "很香"
+                },
+                {
+                  "id": "B",
+                  "text": "特别咸"
+                },
+                {
+                  "id": "C",
+                  "text": "有些苦"
+                },
+                {
+                  "id": "D",
+                  "text": "一点儿也不辣"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "你要是去成都，可以尝尝甜水面，这是成都人很喜欢的一种小吃。这种面像筷子一样粗，吃起来又辣又甜又酸，特别香，保证你吃过之后还想吃。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "甜水面的味道怎么样？"
+                }
+              ],
+              "explainVi": "Đáp án A. Món mì được miêu tả là “吃起来又辣又甜又酸，特别香” (vừa cay vừa ngọt vừa chua, đặc biệt thơm)."
+            },
+            {
+              "num": 26,
+              "passageGroupId": "26-27",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "开演唱会"
+                },
+                {
+                  "id": "B",
+                  "text": "考上博士"
+                },
+                {
+                  "id": "C",
+                  "text": "成为律师"
+                },
+                {
+                  "id": "D",
+                  "text": "当一名警察"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "姐姐的理想是成为一名律师，但她的高考成绩不太好，没有考上法学院。可是姐姐并没有放弃自己的梦想，努力学习法律知识，大四时成功考上了法律专业的研究生，硕士毕业后终于当上了律师。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "姐姐的理想是什么？"
+                }
+              ],
+              "explainVi": "Đáp án C. Ngay câu đầu nói rõ “姐姐的理想是成为一名律师” (ước mơ của chị gái là trở thành một luật sư)."
+            },
+            {
+              "num": 27,
+              "passageGroupId": "26-27",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "明年入学"
+                },
+                {
+                  "id": "B",
+                  "text": "硕士毕业"
+                },
+                {
+                  "id": "C",
+                  "text": "在广东打工"
+                },
+                {
+                  "id": "D",
+                  "text": "普通话标准"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "姐姐的理想是成为一名律师，但她的高考成绩不太好，没有考上法学院。可是姐姐并没有放弃自己的梦想，努力学习法律知识，大四时成功考上了法律专业的研究生，硕士毕业后终于当上了律师。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于姐姐，下列哪项正确？"
+                }
+              ],
+              "explainVi": "Đáp án B. Cuối đoạn kể chị gái thi đỗ cao học ngành luật và “硕士毕业后终于当上了律师” (sau khi tốt nghiệp thạc sĩ cuối cùng đã trở thành luật sư)."
+            },
+            {
+              "num": 28,
+              "passageGroupId": "28-29",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "力气很大"
+                },
+                {
+                  "id": "B",
+                  "text": "喜欢热闹"
+                },
+                {
+                  "id": "C",
+                  "text": "听力极好"
+                },
+                {
+                  "id": "D",
+                  "text": "速度较慢"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "东北虎主要生活在亚洲的东北部，是世界上最大的老虎之一。东北虎体重可以达到200多千克，体长约2米，力气非常大，跑得也很快。它们经常出现在森林或者深山里，习惯白天休息，晚上再出来活动。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "东北虎有什么特点？"
+                }
+              ],
+              "explainVi": "Đáp án A. Đoạn văn miêu tả hổ Đông Bắc “力气非常大，跑得也很快” (sức rất khỏe và chạy cũng rất nhanh -> loại D)."
+            },
+            {
+              "num": 29,
+              "passageGroupId": "28-29",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "江边"
+                },
+                {
+                  "id": "B",
+                  "text": "森林里"
+                },
+                {
+                  "id": "C",
+                  "text": "中国南方"
+                },
+                {
+                  "id": "D",
+                  "text": "亚洲西部"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "东北虎主要生活在亚洲的东北部，是世界上最大的老虎之一。东北虎体重可以达到200多千克，体长约2米，力气非常大，跑得也很快。它们经常出现在森林或者深山里，习惯白天休息，晚上再出来活动。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "东北虎经常出现在哪里？"
+                }
+              ],
+              "explainVi": "Đáp án B. Đoạn văn nêu rõ “它们经常出现在森林或者深山里” (chúng thường xuất hiện trong rừng rậm hoặc núi sâu)."
+            },
+            {
+              "num": 30,
+              "passageGroupId": "30-32",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "留学"
+                },
+                {
+                  "id": "B",
+                  "text": "工作"
+                },
+                {
+                  "id": "C",
+                  "text": "经济困难"
+                },
+                {
+                  "id": "D",
+                  "text": "给孩子看病"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "由于工作原因，小马这段时间不得不去外地上班，只有周末才能回家和爱人见面，因此两人成了一对“周末夫妻”。虽然平时聚少离多，但两个人的感情特别好，不管每天有多忙，都会打电话互相聊聊一天里发生的事情，无论是工作上的还是生活中的，都会让另一半知道。尽管夫妻俩不能每天都待在一起，但仍能感受到对方的关心，这对他们来说就是最幸福的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "下列哪项是他们成为周末夫妻的原因？"
+                }
+              ],
+              "explainVi": "Đáp án B. Câu mở đầu nêu nguyên nhân trực tiếp: “由于工作原因，小马这段时间不得不去外地上班” (vì lý do công việc nên Tiểu Mã phải đi làm ở tỉnh/nơi khác)."
+            },
+            {
+              "num": 31,
+              "passageGroupId": "30-32",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "写信"
+                },
+                {
+                  "id": "B",
+                  "text": "发邮件"
+                },
+                {
+                  "id": "C",
+                  "text": "发短信"
+                },
+                {
+                  "id": "D",
+                  "text": "打电话"
+                }
+              ],
+              "answer": "D",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "由于工作原因，小马这段时间不得不去外地上班，只有周末才能回家和爱人见面，因此两人成了一对“周末夫妻”。虽然平时聚少离多，但两个人的感情特别好，不管每天有多忙，都会打电话互相聊聊一天里发生的事情，无论是工作上的还是生活中的，都会让另一半知道。尽管夫妻俩不能每天都待在一起，但仍能感受到对方的关心，这对他们来说就是最幸福的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "他们是通过什么方式进行交流的？"
+                }
+              ],
+              "explainVi": "Đáp án D. Đoạn văn cho biết dù bận rộn đến đâu mỗi ngày họ cũng “都会打电话互相聊聊一天里发生的事情” (gọi điện thoại tâm sự với nhau về những chuyện xảy ra trong ngày)."
+            },
+            {
+              "num": 32,
+              "passageGroupId": "30-32",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "兴趣相同"
+                },
+                {
+                  "id": "B",
+                  "text": "感情很好"
+                },
+                {
+                  "id": "C",
+                  "text": "每天都散步"
+                },
+                {
+                  "id": "D",
+                  "text": "结婚十年了"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "独白",
+                  "text": "由于工作原因，小马这段时间不得不去外地上班，只有周末才能回家和爱人见面，因此两人成了一对“周末夫妻”。虽然平时聚少离多，但两个人的感情特别好，不管每天有多忙，都会打电话互相聊聊一天里发生的事情，无论是工作上的还是生活中的，都会让另一半知道。尽管夫妻俩不能每天都待在一起，但仍能感受到对方的关心，这对他们来说就是最幸福的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "关于小马夫妻俩，可以知道什么？"
+                }
+              ],
+              "explainVi": "Đáp án B. Tuy ngày thường ít gặp nhau nhưng “两个人的感情特别好” (tình cảm của hai người đặc biệt tốt đẹp) và luôn cảm nhận được sự quan tâm của đối phương."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "二、阅读 · Đọc hiểu",
+      "parts": [
+        {
+          "id": "r1a",
+          "title": "第一部分 · Điền từ vào câu (Câu 33–37)",
+          "instruction": "Chọn từ thích hợp trong khung A–F để điền vào chỗ trống.",
+          "type": "match",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "之间"
+            },
+            {
+              "id": "B",
+              "text": "打扰"
+            },
+            {
+              "id": "C",
+              "text": "免费"
+            },
+            {
+              "id": "D",
+              "text": "也许"
+            },
+            {
+              "id": "E",
+              "text": "实在"
+            },
+            {
+              "id": "F",
+              "text": "街道"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 33,
+              "text": "（   ）一下，同学，请不要在自习室里大声讨论。",
+              "answer": "B",
+              "explainVi": "Chọn B (打扰 - làm phiền). Cụm giao tiếp lịch sự đứng đầu câu: “打扰一下” (xin phép làm phiền một chút)."
+            },
+            {
+              "num": 34,
+              "text": "从1月1日起，我市60岁以上的老年人可以（   ）乘坐公共汽车。",
+              "answer": "C",
+              "explainVi": "Chọn C (免费 - miễn phí). Phó từ đứng trước động từ “乘坐”: “免费乘坐公共汽车” (đi xe buýt miễn phí)."
+            },
+            {
+              "num": 35,
+              "text": "我父母都很幽默，爱开玩笑，他们（   ）的对话总是十分有趣。",
+              "answer": "A",
+              "explainVi": "Chọn A (之间 - giữa). Phương vị từ đứng sau đại từ “他们”: “他们之间的对话” (những cuộc trò chuyện giữa hai người họ)."
+            },
+            {
+              "num": 36,
+              "text": "如果你当时没那么粗心，（   ）结果会完全不一样。",
+              "answer": "D",
+              "explainVi": "Chọn D (也许 - có lẽ, biết đâu). Phó từ suy đoán đứng ở vế kết quả của câu giả định: “也许结果会完全不一样” (biết đâu kết quả đã hoàn toàn khác)."
+            },
+            {
+              "num": 37,
+              "text": "最近几周天天加班，（   ）辛苦，等到年底我给大家放几天假。",
+              "answer": "E",
+              "explainVi": "Chọn E (实在 - thực sự). Phó từ chỉ mức độ đứng trước tính từ “辛苦”: “实在辛苦” (thực sự vất vả)."
+            }
+          ]
+        },
+        {
+          "id": "r1b",
+          "title": "第一部分 · Điền từ vào hội thoại (Câu 38–42)",
+          "instruction": "Chọn từ thích hợp trong khung A–F để hoàn thành đoạn hội thoại.",
+          "type": "match",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "自信"
+            },
+            {
+              "id": "B",
+              "text": "心情"
+            },
+            {
+              "id": "C",
+              "text": "修理"
+            },
+            {
+              "id": "D",
+              "text": "到底"
+            },
+            {
+              "id": "E",
+              "text": "可惜"
+            },
+            {
+              "id": "F",
+              "text": "倒"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 38,
+              "text": "A: 冰箱里还有我上午做的葡萄汁，给你（   ）一杯？\nB: 不用了，我肚子有点儿难受，喝不了凉的。",
+              "answer": "F",
+              "explainVi": "Chọn F (倒 - rót). Động từ đi với lượng từ đồ uống “一杯”: “给你倒一杯” (rót cho bạn một cốc nhé)."
+            },
+            {
+              "num": 39,
+              "text": "A: 我都睡一觉了，你怎么还在看小说？\nB: 就剩几页了，我想知道最后（   ）怎么样了。",
+              "answer": "D",
+              "explainVi": "Chọn D (到底 - rốt cuộc, cuối cùng). Phó từ nhấn mạnh sự tò mò về kết cục: “最后到底怎么样了” (cuối cùng rốt cuộc ra sao)."
+            },
+            {
+              "num": 40,
+              "text": "A: 明天就要面试了，我感觉自己还没准备好。\nB: 别担心，表现得（   ）点儿，你肯定能行。",
+              "answer": "A",
+              "explainVi": "Chọn A (自信 - tự tin). Tính từ làm bổ ngữ trạng thái sau “表现得”: “表现得自信点儿” (thể hiện tự tin hơn một chút)."
+            },
+            {
+              "num": 41,
+              "text": "A: 昨晚的京剧演出邀请了许多有名的演员，特别好看。\nB: 早知道我就和你一起去了，真是太（   ）了。",
+              "answer": "E",
+              "explainVi": "Chọn E (可惜 - đáng tiếc). Cấu trúc cảm thán tiếc nuối khi bỏ lỡ buổi diễn hay: “真是太可惜了” (thật quá đáng tiếc)."
+            },
+            {
+              "num": 42,
+              "text": "A: 你的小猫脾气真好，可以随便让人抱。\nB: 可能是因为它刚吃饱，（   ）比较好，平时才不这样呢。",
+              "answer": "B",
+              "explainVi": "Chọn B (心情 - tâm trạng). Danh từ làm chủ ngữ cho “比较好”: “心情比较好” (tâm trạng khá tốt)."
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "title": "第二部分 · Đọc hiểu đoạn văn (Câu 43–57)",
+          "instruction": "Đọc đoạn văn và chọn đáp án đúng nhất cho từng câu hỏi.",
+          "type": "mcq",
+          "items": [
+            {
+              "num": 43,
+              "passage": "最近气温变得太快了！昨天最高温度才10℃，我穿着厚外套都觉得冷，今天最高温竟然达到了25℃，虽然我只穿了一件衬衫，但还是热得直出汗。",
+              "question": "★ 最近：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "多云"
+                },
+                {
+                  "id": "B",
+                  "text": "常常下雪"
+                },
+                {
+                  "id": "C",
+                  "text": "气温变化大"
+                },
+                {
+                  "id": "D",
+                  "text": "夜晚降温了"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đáp án C. Đoạn văn nói hôm qua nhiệt độ cao nhất chỉ 10℃ mà hôm nay đã lên tới 25℃, ngay câu đầu nhấn mạnh “最近气温变得太快了” (gần đây nhiệt độ thay đổi quá nhanh/lớn)."
+            },
+            {
+              "num": 44,
+              "passage": "北京大兴国际机场的地铁站内，所有工作人员都有一部外语翻译机。这种翻译机支持34种语言翻译，方便与国际旅客交流，提供有效服务。",
+              "question": "★ 那种翻译机：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "翻译准确"
+                },
+                {
+                  "id": "B",
+                  "text": "每部300元"
+                },
+                {
+                  "id": "C",
+                  "text": "仅售票员有"
+                },
+                {
+                  "id": "D",
+                  "text": "支持多种语言"
+                }
+              ],
+              "answer": "D",
+              "explainVi": "Đáp án D. Đoạn văn nêu rõ “这种翻译机支持34种语言翻译” (máy phiên dịch này hỗ trợ dịch 34 ngôn ngữ), khớp với “支持多种语言”. Tất cả nhân viên đều có (loại C)."
+            },
+            {
+              "num": 45,
+              "passage": "老张，放弃很简单，难的是面对压力还能坚持到底。即使别人都怀疑你、反对你，你也要记住，我会永远在你身边陪着你、鼓励你。",
+              "question": "★ 他认为老张该怎样做？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "改变主意"
+                },
+                {
+                  "id": "B",
+                  "text": "接受道歉"
+                },
+                {
+                  "id": "C",
+                  "text": "坚持到底"
+                },
+                {
+                  "id": "D",
+                  "text": "要有目标"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đáp án C. Người nói khuyên nhủ lão Trương rằng bỏ cuộc thì dễ, cái khó là “面对压力还能坚持到底” (đối mặt áp lực vẫn kiên trì đến cùng) và hứa luôn ủng hộ bên cạnh."
+            },
+            {
+              "num": 46,
+              "passage": "记课堂笔记有很多好处，它不仅可以加强我们对知识内容的理解，还可以帮我们快速弄清学习的重点，便于期末复习。",
+              "question": "★ 记课堂笔记的好处是：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "练习汉字"
+                },
+                {
+                  "id": "B",
+                  "text": "加强理解"
+                },
+                {
+                  "id": "C",
+                  "text": "便于预习"
+                },
+                {
+                  "id": "D",
+                  "text": "能发现错误"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Đáp án B. Lợi ích đầu tiên được nêu trực tiếp: “不仅可以加强我们对知识内容的理解” (tăng cường khả năng hiểu nội dung kiến thức). Lưu ý C sai vì ghi chép giúp “复习” (ôn tập), không phải “预习” (soạn bài trước)."
+            },
+            {
+              "num": 47,
+              "passage": "同学们，明天秋游，大家最好带瓶矿泉水，可以顺便再拿些小零食，比如饼干、巧克力什么的。但是不用带太多东西，学校为每个人都准备了午餐。",
+              "question": "★ 同学们明天最好带上：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "零钱"
+                },
+                {
+                  "id": "B",
+                  "text": "早餐"
+                },
+                {
+                  "id": "C",
+                  "text": "毛巾"
+                },
+                {
+                  "id": "D",
+                  "text": "矿泉水"
+                }
+              ],
+              "answer": "D",
+              "explainVi": "Đáp án D. Thông báo dặn trực tiếp “大家最好带瓶矿泉水” (mọi người tốt nhất mang theo một chai nước khoáng) và ít đồ ăn vặt."
+            },
+            {
+              "num": 48,
+              "passage": "我的家乡有一座山，小时候我经常和朋友们一起去山上，躺在草地上看风景，特别开心。长大后，尽管我去过很多地方，看了很多美景，但那座山的景色一直都是我心中最美好的回忆。",
+              "question": "★ 那座山：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "有很多树"
+                },
+                {
+                  "id": "B",
+                  "text": "路非常难走"
+                },
+                {
+                  "id": "C",
+                  "text": "带给他美好回忆"
+                },
+                {
+                  "id": "D",
+                  "text": "现在是著名景点"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đáp án C. Câu kết khẳng định “那座山的景色一直都是我心中最美好的回忆” (cảnh sắc ngọn núi đó luôn là ký ức đẹp nhất trong lòng tôi)."
+            },
+            {
+              "num": 49,
+              "passage": "遇见认识的人时，打个招呼很正常，但有些人对此却非常紧张。为了不打招呼，他们甚至在看见熟悉的人之后，故意低着头走。如果你遇到了这样的朋友，请不要感到不满，可能他只是比较容易害羞，不敢开口。",
+              "question": "★ 有的人会对什么感到紧张？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "聚会"
+                },
+                {
+                  "id": "B",
+                  "text": "考试"
+                },
+                {
+                  "id": "C",
+                  "text": "打招呼"
+                },
+                {
+                  "id": "D",
+                  "text": "拒绝别人"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đáp án C. Câu đầu viết “遇见认识的人时，打个招呼很正常，但有些人对此却非常紧张” (“对此” thay cho “打个招呼” — việc chào hỏi người quen)."
+            },
+            {
+              "num": 50,
+              "passage": "根据调查，人们从关上灯到睡着一般需要10到20分钟。如果经常超过30分钟还没睡着，就是入睡困难了。但也有人一躺下就能睡着，能够“秒睡”，这是一件让很多人羡慕的事情。",
+              "question": "★ 根据这段话，什么让人羡慕？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "入睡快"
+                },
+                {
+                  "id": "B",
+                  "text": "收入高"
+                },
+                {
+                  "id": "C",
+                  "text": "没有烦恼"
+                },
+                {
+                  "id": "D",
+                  "text": "浪漫的爱情"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Đáp án A. Đoạn văn nói có người vừa nằm xuống đã ngủ ngay, gọi là “秒睡” (ngủ trong tích tắc -> “入睡快”), là điều khiến nhiều người ngưỡng mộ."
+            },
+            {
+              "num": 51,
+              "passageGroupId": "51-52",
+              "passage": "小谢，我了解了一下你目前的情况。考虑到你刚进我们公司，缺少这方面的经验，所以我打算让你去市场部，从基础学起，慢慢积累经验。明天上午，张经理会向你详细介绍市场部的工作内容，你有任何问题都可以问他。",
+              "question": "★ 小谢将去：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "市场部"
+                },
+                {
+                  "id": "B",
+                  "text": "管理部"
+                },
+                {
+                  "id": "C",
+                  "text": "信息部"
+                },
+                {
+                  "id": "D",
+                  "text": "广告部"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Đáp án A. Người nói thông báo “所以我打算让你去市场部” (nên tôi dự định để bạn sang phòng Marketing / Thị trường)."
+            },
+            {
+              "num": 52,
+              "passageGroupId": "51-52",
+              "passage": "小谢，我了解了一下你目前的情况。考虑到你刚进我们公司，缺少这方面的经验，所以我打算让你去市场部，从基础学起，慢慢积累经验。明天上午，张经理会向你详细介绍市场部的工作内容，你有任何问题都可以问他。",
+              "question": "★ 说话人让小谢去那个部门，是为了让他：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "整理文件"
+                },
+                {
+                  "id": "B",
+                  "text": "积累经验"
+                },
+                {
+                  "id": "C",
+                  "text": "招聘新人"
+                },
+                {
+                  "id": "D",
+                  "text": "证明自己"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Đáp án B. Vì Tiểu Tạ mới vào công ty còn thiếu kinh nghiệm nên được sắp xếp học từ cơ bản để “慢慢积累经验” (từ từ tích lũy kinh nghiệm)."
+            },
+            {
+              "num": 53,
+              "passageGroupId": "53-54",
+              "passage": "申请签证时，首先需要在线上填写申请表，接着通过签证申请服务网站选择线下办理时间，然后按时去使馆交护照、照片等材料，并支付费用。同时，在办理签证的过程中，可以通过网站查看办理的情况。申请通过后，使馆会通知申请人的。",
+              "question": "★ 申请签证的第一步是：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "体检"
+                },
+                {
+                  "id": "B",
+                  "text": "答题"
+                },
+                {
+                  "id": "C",
+                  "text": "交费"
+                },
+                {
+                  "id": "D",
+                  "text": "填写申请表"
+                }
+              ],
+              "answer": "D",
+              "explainVi": "Đáp án D. Câu đầu nêu rõ quy trình: “首先需要在线上填写申请表” (trước tiên cần điền đơn đăng ký trực tuyến)."
+            },
+            {
+              "num": 54,
+              "passageGroupId": "53-54",
+              "passage": "申请签证时，首先需要在线上填写申请表，接着通过签证申请服务网站选择线下办理时间，然后按时去使馆交护照、照片等材料，并支付费用。同时，在办理签证的过程中，可以通过网站查看办理的情况。申请通过后，使馆会通知申请人的。",
+              "question": "★ 根据这段话，办理签证时，可以通过什么方式了解情况？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "读报纸"
+                },
+                {
+                  "id": "B",
+                  "text": "查看网站"
+                },
+                {
+                  "id": "C",
+                  "text": "联系使馆"
+                },
+                {
+                  "id": "D",
+                  "text": "查找资料"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Đáp án B. Đoạn văn cho biết trong quá trình làm thị thực, “可以通过网站查看办理的情况” (có thể xem tình trạng xử lý qua trang web)."
+            },
+            {
+              "num": 55,
+              "passageGroupId": "55-57",
+              "passage": "海菜花是一种中国才有的，在水中生活的植物。它喜欢阳光多又暖和的地方，并且对水的要求非常严格，稍微有一点儿污染都会受到影响。所以环保部门往往通过海菜花来判断水是否受到了污染，因此它也被叫作“环保菜”。在过去几十年里，受水、气候条件等影响，海菜花的数量一直在减少，不过近几年，由于云南大理加强环境保护，海菜花的数量不断增加。现在，每年5月到10月，洱海北部20公里全部开满了海菜花，十分美丽。",
+              "question": "★ 海菜花长在：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "树上"
+                },
+                {
+                  "id": "B",
+                  "text": "山脚下"
+                },
+                {
+                  "id": "C",
+                  "text": "深海区"
+                },
+                {
+                  "id": "D",
+                  "text": "暖和的水中"
+                }
+              ],
+              "answer": "D",
+              "explainVi": "Đáp án D. Hai câu đầu giới thiệu hoa hải thái là loài thực vật “在水中生活的植物” và “喜欢阳光多又暖和的地方” (sống trong nước, ưa nơi nhiều nắng và ấm áp)."
+            },
+            {
+              "num": 56,
+              "passageGroupId": "55-57",
+              "passage": "海菜花是一种中国才有的，在水中生活的植物。它喜欢阳光多又暖和的地方，并且对水的要求非常严格，稍微有一点儿污染都会受到影响。所以环保部门往往通过海菜花来判断水是否受到了污染，因此它也被叫作“环保菜”。在过去几十年里，受水、气候条件等影响，海菜花的数量一直在减少，不过近几年，由于云南大理加强环境保护，海菜花的数量不断增加。现在，每年5月到10月，洱海北部20公里全部开满了海菜花，十分美丽。",
+              "question": "★ 关于海菜花，可以知道：",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "叶子很大"
+                },
+                {
+                  "id": "B",
+                  "text": "晚上开花"
+                },
+                {
+                  "id": "C",
+                  "text": "又叫“富菜”"
+                },
+                {
+                  "id": "D",
+                  "text": "对生活环境要求严格"
+                }
+              ],
+              "answer": "D",
+              "explainVi": "Đáp án D. Bài viết nêu rõ loài hoa này “对水的要求非常严格，稍微有一点儿污染都会受到影响” (yêu cầu rất khắt khe với môi trường nước/sống). Nó có tên khác là “环保菜”, không phải “富菜” (loại C)."
+            },
+            {
+              "num": 57,
+              "passageGroupId": "55-57",
+              "passage": "海菜花是一种中国才有的，在水中生活的植物。它喜欢阳光多又暖和的地方，并且对水的要求非常严格，稍微有一点儿污染都会受到影响。所以环保部门往往通过海菜花来判断水是否受到了污染，因此它也被叫作“环保菜”。在过去几十年里，受水、气候条件等影响，海菜花的数量一直在减少，不过近几年，由于云南大理加强环境保护，海菜花的数量不断增加。现在，每年5月到10月，洱海北部20公里全部开满了海菜花，十分美丽。",
+              "question": "★ 这段话最可能出现在下列哪本杂志中？",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "《足球少年》"
+                },
+                {
+                  "id": "B",
+                  "text": "《植物研究》"
+                },
+                {
+                  "id": "C",
+                  "text": "《科技中国》"
+                },
+                {
+                  "id": "D",
+                  "text": "《艺术人生》"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Đáp án B. Toàn đoạn giới thiệu đặc tính sinh trưởng và môi trường sống của một loài thực vật (海菜花), nên phù hợp nhất với tạp chí “《植物研究》” (Nghiên cứu Thực vật)."
+            }
+          ]
+        },
+        {
+          "id": "r3a",
+          "title": "第三部分 · Điền câu vào đoạn văn (Câu 58–60)",
+          "instruction": "Đọc đoạn văn và chọn câu thích hợp A–C điền vào chỗ trống (58)–(60).",
+          "type": "match",
+          "passageTitle": "58—60",
+          "sharedPassage": "一位作家花了四个月的时间，（58）____，去了41个城市的56家动物园，然后根据这段经历，写了一本与动物园有关的书。有人问这位作家为什么要专门去逛动物园，（59）____，一直想把全中国的动物园都逛一遍。他认为只有了解动物，（60）____，才能使我们成为更好的人。",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "他说自己从小就很喜欢动物园"
+            },
+            {
+              "id": "B",
+              "text": "尊重生命"
+            },
+            {
+              "id": "C",
+              "text": "走遍了中国几乎所有的省"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C"
+          ],
+          "items": [
+            {
+              "num": 58,
+              "text": "Chỗ trống (58)",
+              "answer": "C",
+              "explainVi": "Chọn C. Vế trước nêu thời gian “花了四个月的时间”, vế sau liệt kê quy mô “去了41个城市的56家动物园”, nên C (“走遍了中国几乎所有的省” - đi khắp hầu hết các tỉnh của Trung Quốc) nối kết rất tự nhiên."
+            },
+            {
+              "num": 59,
+              "text": "Chỗ trống (59)",
+              "answer": "A",
+              "explainVi": "Chọn A. Vế trước đặt câu hỏi lý do “为什么专门去逛动物园”, nên A (“他说自己从小就很喜欢动物园” - ông ấy nói bản thân từ nhỏ đã rất thích sở thú) trả lời trực tiếp cho câu hỏi đó."
+            },
+            {
+              "num": 60,
+              "text": "Chỗ trống (60)",
+              "answer": "B",
+              "explainVi": "Chọn B. Cụm động-tân song song với “了解动物” trong cấu trúc điều kiện “只有……，才能……” (chỉ có hiểu động vật, tôn trọng sự sống mới có thể giúp chúng ta trở thành người tốt hơn)."
+            }
+          ]
+        },
+        {
+          "id": "r3b",
+          "title": "第三部分 · Điền câu vào đoạn văn (Câu 61–64)",
+          "instruction": "Đọc đoạn văn và chọn câu thích hợp A–D điền vào chỗ trống (61)–(64).",
+          "type": "match",
+          "passageTitle": "61—64",
+          "sharedPassage": "2023年7月，一些喜爱音乐的人在贵阳举行了一场路边音乐会。（61）____，还有不少来自各个职业的普通人。这场音乐会无需门票，人人都能参加，（62）____，同时也引起了许多网友关注，很快就在互联网上火了起来，想要参加的人也越来越多，（63）____。于是，这样的音乐会开始慢慢从路边走进了大学城、商场前、城市路口……到2025年5月，（64）____，参加的总人数超过300万。路边音乐会不但丰富了人们的夜生活，也为有音乐梦想的人提供了一定机会。",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "因此吸引了不少热情的观众"
+            },
+            {
+              "id": "B",
+              "text": "演出的歌手除了专业人员外"
+            },
+            {
+              "id": "C",
+              "text": "贵阳市一共举行了400多场路边音乐会"
+            },
+            {
+              "id": "D",
+              "text": "一场音乐会远远不够"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "items": [
+            {
+              "num": 61,
+              "text": "Chỗ trống (61)",
+              "answer": "B",
+              "explainVi": "Chọn B. Khớp với cấu trúc “除了……外，还有……” ở vế sau (“演出的歌手除了专业人员外，还有不少来自各个职业的普通人”)."
+            },
+            {
+              "num": 62,
+              "text": "Chỗ trống (62)",
+              "answer": "A",
+              "explainVi": "Chọn A. Vế trước nói buổi hòa nhạc không cần vé, ai cũng tham gia được, nên “因此吸引了不少热情的观众” (vì thế thu hút được không ít khán giả nhiệt tình) là kết quả trực tiếp, nối tiếp với “同时也引起了许多网友关注”."
+            },
+            {
+              "num": 63,
+              "text": "Chỗ trống (63)",
+              "answer": "D",
+              "explainVi": "Chọn D. Vì người muốn tham gia ngày càng đông nên “一场音乐会远远不够” (một buổi hòa nhạc hoàn toàn không đủ), dẫn đến câu sau “于是” mở rộng sang nhiều địa điểm khác."
+            },
+            {
+              "num": 64,
+              "text": "Chỗ trống (64)",
+              "answer": "C",
+              "explainVi": "Chọn C. Sau mốc thời gian “到2025年5月”, vế sau nêu tổng số người tham gia hơn 3 triệu lượt, nên C (“贵阳市一共举行了400多场路边音乐会”) cung cấp số liệu tổng số buổi biểu diễn rất ăn khớp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writing",
+      "title": "三、书写 · Viết",
+      "parts": [
+        {
+          "id": "w1",
+          "title": "第一部分 · Nhìn tranh và dùng từ đặt câu (Câu 65–69)",
+          "instruction": "Quan sát hình ảnh và sử dụng từ gợi ý để viết thành một câu hoàn chỉnh.",
+          "type": "make_sentence",
+          "items": [
+            {
+              "num": 65,
+              "img": "assets/exams/hsk4_t3_w1_q65.jpg",
+              "keyword": "结账",
+              "sampleAnswer": "您好，请问能用信用卡结账吗？",
+              "explainVi": "Đáp án tham khảo chính thức: “您好，请问能用信用卡结账吗？” (Xin chào, cho hỏi có thể thanh toán bằng thẻ tín dụng không ạ?). “结账” (thanh toán, tính tiền) là động từ ly hợp, dùng phù hợp với ngữ cảnh khách hàng thanh toán tại quầy thu ngân trong ảnh."
+            },
+            {
+              "num": 66,
+              "img": "assets/exams/hsk4_t3_w1_q66.jpg",
+              "keyword": "幅",
+              "sampleAnswer": "他画了一幅美丽的风景画。",
+              "explainVi": "Đáp án tham khảo chính thức: “他画了一幅美丽的风景画。” (Anh ấy đã vẽ một bức tranh phong cảnh tuyệt đẹp.). “幅” (fú) là lượng từ chuyên dùng cho tranh ảnh, đúng với cảnh người họa sĩ đang vẽ tranh phong cảnh trên giá vẽ."
+            },
+            {
+              "num": 67,
+              "img": "assets/exams/hsk4_t3_w1_q67.jpg",
+              "keyword": "文件",
+              "sampleAnswer": "小张，去把这些文件复印一下。",
+              "explainVi": "Đáp án tham khảo chính thức: “小张，去把这些文件复印一下。” (Tiểu Trương, đi photo những tài liệu này một chút.). Kết hợp câu chữ “把” với từ gợi ý “文件” (tài liệu, văn kiện) khớp với hình ảnh nhân viên văn phòng đang cầm xấp tài liệu."
+            },
+            {
+              "num": 68,
+              "img": "assets/exams/hsk4_t3_w1_q68.jpg",
+              "keyword": "活泼",
+              "sampleAnswer": "我的妹妹是一个活泼可爱的小姑娘。",
+              "explainVi": "Đáp án tham khảo chính thức: “我的妹妹是一个活泼可爱的小姑娘。” (Em gái tôi là một cô bé hoạt bát, đáng yêu.). “活泼” (hoạt bát, lanh lợi) thường ghép cùng “可爱” làm định ngữ miêu tả em nhỏ đang vui vẻ chạy nhảy trong hình."
+            },
+            {
+              "num": 69,
+              "img": "assets/exams/hsk4_t3_w1_q69.jpg",
+              "keyword": "正式",
+              "sampleAnswer": "她今天要拍工作照，所以穿得很正式。",
+              "explainVi": "Đáp án tham khảo chính thức: “她今天要拍工作照，所以穿得很正式。” (Hôm nay cô ấy phải chụp ảnh thẻ công việc nên ăn mặc rất trang trọng/chỉnh tề.). Dùng bổ ngữ trạng thái “穿得很正式” phù hợp với người phụ nữ mặc bộ vest công sở."
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "title": "第二部分 · Viết đoạn văn ngắn (Câu 70)",
+          "instruction": "Viết một đoạn văn ngắn tối thiểu 80 chữ Hán theo yêu cầu đề bài.",
+          "type": "essay",
+          "items": [
+            {
+              "num": 70,
+              "prompt": "请写一篇不少于 80 字的短文，介绍一下你最难忘的一次旅行。",
+              "minChars": 80,
+              "sampleTitle": "最难忘的一次旅行",
+              "sampleAnswer": "去年夏天，我和朋友一起去云南旅行，那是我最难忘的一次经历。虽然出发前我们做了详细计划，但第一天却下了大雨，只好改变安排。于是我们走进一家安静的茶馆休息，意外认识了一位热情的当地老人。他不仅为我们介绍了有趣的风俗习惯，还推荐了许多地道小吃。那次旅行虽然计划被打乱了，却让我收获了最温暖的回忆。",
+              "explainVi": "Bài văn mẫu tham khảo (~133 chữ Hán, vượt chuẩn tối thiểu 80 chữ) triển khai mạch lạc theo cấu trúc Bối cảnh (đi Vân Nam cùng bạn) → Sự cố bất ngờ (mưa lớn làm thay đổi lịch trình) → Trải nghiệm đáng nhớ (gặp cụ già địa phương hiếu khách ở quán trà) → Cảm nghĩ. Vận dụng tốt ngữ pháp & từ vựng HSK 4 như “虽然……，但/却……”, “只好”, “不仅……，还……”, câu bị động chữ “被” (“计划被打乱了”), “详细”, “安排”, “热情”, “风俗习惯”, “收获”, “回忆”."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};

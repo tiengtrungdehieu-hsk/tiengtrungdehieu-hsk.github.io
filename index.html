@@ -6217,7 +6217,7 @@
       const curriculum = window.HSK_CURRICULUM = window.HSK_CURRICULUM || {};
 
       /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-      const DATA_ASSET_VER = "20261129b";
+      const DATA_ASSET_VER = "20261129c";
       const _lazyScriptCache = {};
       function loadDataScriptOnce(src) {
         if (_lazyScriptCache[src]) return _lazyScriptCache[src];
@@ -12687,6 +12687,9 @@
         ytErrorCode: null,
         ytMountSeq: 0,
         pendingPlay: false,
+        playbackLineIdx: 0,
+        seekTargetSec: 0,
+        seekGuardUntil: 0,
         pollTimer: null,
         autoPausedLineIdx: -1,
         ttsRunId: 0,
@@ -12833,6 +12836,7 @@
         if (destroyPlayer) {
           shadowingState.ytMountSeq += 1;
           shadowingState.pendingPlay = false;
+          shadowingState.seekGuardUntil = 0;
         }
         if (shadowingState.ytPlayer) {
           try {
@@ -12859,7 +12863,9 @@
             teardownShadowingPlayback(true);
             shadowingState.videoId = targetVideoId;
             shadowingState.activeIdx = 0;
+            shadowingState.playbackLineIdx = 0;
             shadowingState.currentTime = 0;
+            shadowingState.seekGuardUntil = 0;
             shadowingState.started = false;
             shadowingState.autoPausedLineIdx = -1;
             resetShadowingDictation();
@@ -12909,7 +12915,7 @@
 
       function startShadowingPoll() {
         if (shadowingState.pollTimer) clearInterval(shadowingState.pollTimer);
-        shadowingState.pollTimer = setInterval(onShTimeTick, 120);
+        shadowingState.pollTimer = setInterval(onShTimeTick, 50);
       }
 
       function mountShadowingPlayer(video) {
@@ -12985,6 +12991,8 @@
                     }
                     if (shadowingState.pendingPlay && target && typeof target.playVideo === "function") {
                       shadowingState.pendingPlay = false;
+                      shadowingState.seekTargetSec = shadowingState.currentTime || 0;
+                      shadowingState.seekGuardUntil = Date.now() + 900;
                       if (typeof target.seekTo === "function") {
                         target.seekTo(shadowingState.currentTime || 0, true);
                       }
@@ -13010,6 +13018,9 @@
                     syncShadowingPlayerOverlays();
                     syncShadowingControlsUi();
                   } else if (ev.data === YTState.PAUSED || ev.data === YTState.ENDED) {
+                    if (ev.data === YTState.PAUSED && shadowingState.playing && Date.now() < shadowingState.seekGuardUntil) {
+                      return;
+                    }
                     shadowingState.playing = false;
                     if (shadowingState.pollTimer) {
                       clearInterval(shadowingState.pollTimer);
@@ -13053,39 +13064,64 @@
         let t = shadowingState.currentTime;
         if (!shadowingState.useTtsFallback && shadowingState.ytPlayer && typeof shadowingState.ytPlayer.getCurrentTime === "function") {
           t = Number(shadowingState.ytPlayer.getCurrentTime()) || 0;
-          shadowingState.currentTime = t;
         }
 
+        // Ignore stale pre-seek getCurrentTime() briefly after jumping to a line
+        if (shadowingState.seekGuardUntil > 0) {
+          if (Math.abs(t - shadowingState.seekTargetSec) <= 1.2) {
+            shadowingState.seekGuardUntil = 0;
+          } else if (Date.now() < shadowingState.seekGuardUntil) {
+            return;
+          } else {
+            shadowingState.seekGuardUntil = 0;
+          }
+        }
+
+        shadowingState.currentTime = t;
         const seekEl = document.getElementById("shSeekRange");
         const clockEl = document.getElementById("shTimeClock");
         if (seekEl) seekEl.value = String(Math.min(video.durationSec, t));
         if (clockEl) clockEl.textContent = `${formatShClock(t)} / ${video.durationLabel}`;
 
+        if (shadowingState.mode === "dictation") {
+          const targetIdx = Math.max(0, Math.min(video.lines.length - 1, shadowingState.dictIdx));
+          const targetLine = video.lines[targetIdx];
+          shadowingState.activeIdx = targetIdx;
+          shadowingState.playbackLineIdx = targetIdx;
+          if (shadowingState.playing && targetLine && t >= targetLine.end - 0.10) {
+            shadowingState.currentTime = targetLine.end;
+            if (seekEl) seekEl.value = String(targetLine.end);
+            if (clockEl) clockEl.textContent = `${formatShClock(targetLine.end)} / ${video.durationLabel}`;
+            shPause(false);
+          }
+          return;
+        }
+
+        const lockedIdx = Math.max(0, Math.min(video.lines.length - 1, shadowingState.playbackLineIdx));
+        const lockedLine = video.lines[lockedIdx];
+        if (shadowingState.playing && lockedLine && t >= lockedLine.end - 0.10) {
+          if (shadowingState.loopLine) {
+            shSeekTo(lockedLine.start, true, lockedIdx);
+            return;
+          }
+          if (shadowingState.autoPause && shadowingState.autoPausedLineIdx !== lockedIdx) {
+            shadowingState.activeIdx = lockedIdx;
+            shadowingState.autoPausedLineIdx = lockedIdx;
+            shadowingState.currentTime = lockedLine.end;
+            if (seekEl) seekEl.value = String(lockedLine.end);
+            if (clockEl) clockEl.textContent = `${formatShClock(lockedLine.end)} / ${video.durationLabel}`;
+            highlightShadowingActiveLine(lockedIdx, false);
+            shPause(true);
+            return;
+          }
+        }
+
         const idx = shFindLineIndexAtTime(video, t);
+        shadowingState.playbackLineIdx = idx;
         if (idx !== shadowingState.activeIdx) {
           shadowingState.activeIdx = idx;
           shadowingState.autoPausedLineIdx = -1;
           highlightShadowingActiveLine(idx, true);
-        }
-
-        const curLine = video.lines[shadowingState.activeIdx];
-        if (!curLine || !shadowingState.playing) return;
-
-        // End-of-line handling
-        if (t >= curLine.end - 0.08) {
-          if (shadowingState.mode === "dictation") {
-            shPause();
-            return;
-          }
-          if (shadowingState.loopLine) {
-            shSeekTo(curLine.start, true);
-            return;
-          }
-          if (shadowingState.autoPause && shadowingState.autoPausedLineIdx !== shadowingState.activeIdx) {
-            shadowingState.autoPausedLineIdx = shadowingState.activeIdx;
-            shPause(true);
-            return;
-          }
         }
       }
 
@@ -13196,16 +13232,29 @@
         touchStudyDay();
         const wasStarted = shadowingState.started;
         shadowingState.started = true;
-        if (!wasStarted && video.lines && video.lines.length && shadowingState.currentTime < (video.lines[0].start || 0)) {
-          shadowingState.activeIdx = 0;
-          shadowingState.currentTime = video.lines[0].start || 0;
-        }
-        if (shadowingState.autoPausedLineIdx === shadowingState.activeIdx) {
+        if (shadowingState.mode === "dictation") {
+          const targetIdx = Math.max(0, Math.min(video.lines.length - 1, shadowingState.dictIdx));
+          const targetLine = video.lines[targetIdx];
+          shadowingState.activeIdx = targetIdx;
+          shadowingState.playbackLineIdx = targetIdx;
           shadowingState.autoPausedLineIdx = -1;
-          if (shadowingState.activeIdx + 1 < video.lines.length && shadowingState.currentTime >= video.lines[shadowingState.activeIdx].end - 0.15) {
-            shadowingState.activeIdx += 1;
-            shadowingState.currentTime = video.lines[shadowingState.activeIdx].start;
+          if (targetLine && (shadowingState.currentTime < targetLine.start - 0.05 || shadowingState.currentTime >= targetLine.end - 0.15)) {
+            shadowingState.currentTime = targetLine.start;
           }
+        } else {
+          if (!wasStarted && video.lines && video.lines.length && shadowingState.currentTime < (video.lines[0].start || 0)) {
+            shadowingState.activeIdx = 0;
+            shadowingState.currentTime = video.lines[0].start || 0;
+          }
+          if (shadowingState.autoPausedLineIdx === shadowingState.activeIdx) {
+            shadowingState.autoPausedLineIdx = -1;
+            if (shadowingState.activeIdx + 1 < video.lines.length && shadowingState.currentTime >= video.lines[shadowingState.activeIdx].end - 0.15) {
+              shadowingState.activeIdx += 1;
+              shadowingState.currentTime = video.lines[shadowingState.activeIdx].start;
+              highlightShadowingActiveLine(shadowingState.activeIdx, true);
+            }
+          }
+          shadowingState.playbackLineIdx = shadowingState.activeIdx;
         }
         if (shadowingState.useTtsFallback) {
           shSpeakLineTts(shadowingState.activeIdx);
@@ -13226,6 +13275,8 @@
           if (typeof shadowingState.ytPlayer.setPlaybackRate === "function") {
             shadowingState.ytPlayer.setPlaybackRate(shadowingState.rate || 1);
           }
+          shadowingState.seekTargetSec = shadowingState.currentTime;
+          shadowingState.seekGuardUntil = Date.now() + 900;
           shadowingState.ytPlayer.seekTo(shadowingState.currentTime, true);
           shadowingState.ytPlayer.playVideo();
           shadowingState.playing = true;
@@ -13242,6 +13293,8 @@
 
       function shPause(fromAutoPause = false) {
         shadowingState.playing = false;
+        shadowingState.pendingPlay = false;
+        shadowingState.seekGuardUntil = 0;
         if (shadowingState.pollTimer) {
           clearInterval(shadowingState.pollTimer);
           shadowingState.pollTimer = null;
@@ -13259,14 +13312,30 @@
         else shPlay();
       }
 
-      function shSeekTo(sec, keepPlaying) {
+      function shSeekTo(sec, keepPlaying, explicitIdx) {
         const video = getActiveShadowingVideo();
         if (!video) return;
-        const clamped = Math.max(0, Math.min(video.durationSec, Number(sec) || 0));
+        let clamped = Math.max(0, Math.min(video.durationSec, Number(sec) || 0));
+        let idx;
+        if (shadowingState.mode === "dictation") {
+          idx = Math.max(0, Math.min(video.lines.length - 1, shadowingState.dictIdx));
+          const dl = video.lines[idx];
+          if (dl) {
+            if (keepPlaying && (clamped < dl.start - 0.05 || clamped >= dl.end - 0.15)) {
+              clamped = dl.start;
+            } else {
+              clamped = Math.max(dl.start, Math.min(dl.end, clamped));
+            }
+          }
+        } else {
+          idx = typeof explicitIdx === "number"
+            ? Math.max(0, Math.min(video.lines.length - 1, explicitIdx))
+            : shFindLineIndexAtTime(video, clamped);
+        }
         shadowingState.currentTime = clamped;
         shadowingState.autoPausedLineIdx = -1;
-        const idx = shFindLineIndexAtTime(video, clamped);
         shadowingState.activeIdx = idx;
+        shadowingState.playbackLineIdx = idx;
         highlightShadowingActiveLine(idx, true);
 
         const seekEl = document.getElementById("shSeekRange");
@@ -13288,6 +13357,8 @@
           return;
         }
         try {
+          shadowingState.seekTargetSec = clamped;
+          shadowingState.seekGuardUntil = Date.now() + 900;
           shadowingState.ytPlayer.seekTo(clamped, true);
           if (keepPlaying) {
             shadowingState.started = true;
@@ -13305,15 +13376,43 @@
         if (!video || !video.lines.length) return;
         const clampedIdx = Math.max(0, Math.min(video.lines.length - 1, idx));
         shadowingState.activeIdx = clampedIdx;
+        shadowingState.playbackLineIdx = clampedIdx;
         shadowingState.autoPausedLineIdx = -1;
-        shSeekTo(video.lines[clampedIdx].start, shouldPlay);
+        shSeekTo(video.lines[clampedIdx].start, shouldPlay, clampedIdx);
+      }
+
+      function shStepDictationQuestion(delta) {
+        const video = getActiveShadowingVideo();
+        if (!video || !video.lines.length) return;
+        const nextIdx = Math.max(0, Math.min(video.lines.length - 1, shadowingState.dictIdx + delta));
+        if (nextIdx === shadowingState.dictIdx) {
+          shJumpToLine(nextIdx, true);
+          return;
+        }
+        shadowingState.dictIdx = nextIdx;
+        shadowingState.dictInput = "";
+        shadowingState.dictErrorMsg = "";
+        shadowingState.dictChecked = false;
+        shadowingState.dictHintLevel = 0;
+        if (shadowingState.dictStarted && !shadowingState.dictFinished) {
+          renderShadowingRightPane();
+        }
+        shJumpToLine(nextIdx, true);
       }
 
       function shPrevLine() {
+        if (shadowingState.mode === "dictation") {
+          shStepDictationQuestion(-1);
+          return;
+        }
         shJumpToLine(shadowingState.activeIdx - 1, true);
       }
 
       function shNextLine() {
+        if (shadowingState.mode === "dictation") {
+          shStepDictationQuestion(1);
+          return;
+        }
         shJumpToLine(shadowingState.activeIdx + 1, true);
       }
 
@@ -13670,10 +13769,8 @@
           shadowingState.dictChecked = false;
           shadowingState.dictHintLevel = 0;
           renderShadowingRightPane();
-          setTimeout(() => {
-            document.getElementById("shDictInput")?.focus();
-            shJumpToLine(shadowingState.dictIdx, true);
-          }, 40);
+          shJumpToLine(shadowingState.dictIdx, true);
+          setTimeout(() => document.getElementById("shDictInput")?.focus(), 40);
           return;
         }
         const total = video.lines.length;
@@ -15754,10 +15851,8 @@
             resetShadowingDictation();
             shadowingState.dictStarted = true;
             renderShadowingRightPane();
-            setTimeout(() => {
-              document.getElementById("shDictInput")?.focus();
-              shJumpToLine(0, true);
-            }, 40);
+            shJumpToLine(0, true);
+            setTimeout(() => document.getElementById("shDictInput")?.focus(), 40);
           } else if (act === "dict-play") {
             shadowingState.dictReplays += 1;
             renderShadowingRightPane();

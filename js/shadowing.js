@@ -1,4 +1,4 @@
-// Tiếng Trung Dễ Hiểu · js/shadowing.js — Toàn bộ Shadowing & Chính tả (shadowingState, YouTube IFrame API, ghi âm, chấm chính tả, renderShadowingView).
+// Tiếng Trung Dễ Hiểu · js/shadowing.js — Toàn bộ Shadowing & Chính tả (shadowingState, YouTube IFrame API, ghi âm, chấm chính tả, renderShadowingView). Cuối tệp: xử lý click của mảng này (handleShadowingClick), gọi từ listener click trong main.js.
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
@@ -1481,4 +1481,142 @@ function initShadowing() {
     dictResults: {},
     dictFinished: false,
   };
+}
+
+// ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====
+// Click: Shadowing & Chính tả (chế độ, cấp độ, mở video, lặp câu, các nút [data-sh-action]).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleShadowingClick(e) {
+  const shModeBtn = e.target.closest("[data-sh-mode]");
+  if (shModeBtn) {
+    shPause(false);
+    shadowingState.mode = shModeBtn.dataset.shMode === "dictation" ? "dictation" : "shadowing";
+    syncShadowingControlsUi();
+    renderShadowingRightPane();
+    return true;
+  }
+
+  const shLevelBtn = e.target.closest("[data-sh-level]");
+  if (shLevelBtn) {
+    shadowingState.levelFilter = shLevelBtn.dataset.shLevel || "all";
+    renderShadowingView(true);
+    return true;
+  }
+
+  const shOpenVidBtn = e.target.closest("[data-sh-open-video]");
+  if (shOpenVidBtn) {
+    openShadowingView(shOpenVidBtn.dataset.shOpenVideo);
+    return true;
+  }
+
+  const shLineLoopBtn = e.target.closest("[data-sh-line-loop]");
+  if (shLineLoopBtn) {
+    const lIdx = Number(shLineLoopBtn.dataset.shLineLoop);
+    shadowingState.loopLine = true;
+    syncShadowingControlsUi();
+    shJumpToLine(lIdx, true);
+    return true;
+  }
+
+  const shLineRow = e.target.closest("[data-sh-line]");
+  if (shLineRow && !e.target.closest("[data-inspect-char]")) {
+    shJumpToLine(Number(shLineRow.dataset.shLine), true);
+    return true;
+  }
+
+  const shActionBtn = e.target.closest("[data-sh-action]");
+  if (shActionBtn) {
+    const act = shActionBtn.dataset.shAction;
+    if (act === "library") {
+      shadowingState.subView = "library";
+      renderShadowingView(true);
+    } else if (act === "back-studio") {
+      shadowingState.subView = "studio";
+      renderShadowingView(true);
+    } else if (act === "prev-video" || act === "next-video") {
+      const list = getShadowingVideos();
+      if (list.length > 1) {
+        const curIdx = Math.max(0, list.findIndex((v) => v.id === shadowingState.videoId));
+        const step = act === "next-video" ? 1 : -1;
+        const nextVid = list[(curIdx + step + list.length) % list.length];
+        if (nextVid) openShadowingView(nextVid.id);
+      }
+    } else if (act === "start-play" || act === "play-pause") {
+      shTogglePlay();
+    } else if (act === "prev") {
+      shPrevLine();
+    } else if (act === "next") {
+      shNextLine();
+    } else if (act === "replay") {
+      shReplayCurrentLine();
+    } else if (act === "toggle-autopause") {
+      shadowingState.autoPause = !shadowingState.autoPause;
+      syncShadowingControlsUi();
+    } else if (act === "toggle-loop") {
+      shadowingState.loopLine = !shadowingState.loopLine;
+      syncShadowingControlsUi();
+    } else if (act === "toggle-hide-video") {
+      shadowingState.hideVideo = !shadowingState.hideVideo;
+      syncShadowingPlayerOverlays();
+      syncShadowingControlsUi();
+    } else if (act === "toggle-shortcuts") {
+      shadowingState.showShortcuts = !shadowingState.showShortcuts;
+      const bar = document.getElementById("shShortcutsBar");
+      if (bar) bar.classList.toggle("hidden", !shadowingState.showShortcuts);
+      syncShadowingControlsUi();
+    } else if (act === "cycle-rate") {
+      const rates = [0.75, 1.0, 1.25];
+      const nextRate = rates[(rates.indexOf(shadowingState.rate) + 1) % rates.length];
+      shadowingState.rate = nextRate;
+      if (!shadowingState.useTtsFallback && shadowingState.ytPlayer && typeof shadowingState.ytPlayer.setPlaybackRate === "function") {
+        try { shadowingState.ytPlayer.setPlaybackRate(nextRate); } catch (err) {}
+      }
+      syncShadowingControlsUi();
+    } else if (act === "toggle-pinyin") {
+      shadowingState.showPinyin = !shadowingState.showPinyin;
+      syncShadowingControlsUi();
+      renderShadowingRightPane();
+    } else if (act === "toggle-vi") {
+      shadowingState.showVi = !shadowingState.showVi;
+      syncShadowingControlsUi();
+      renderShadowingRightPane();
+    } else if (act === "retry-yt") {
+      if (!(window.YT && typeof window.YT.Player === "function")) _ytApiPromise = null;
+      shadowingState.useTtsFallback = false;
+      shadowingState.ytErrorCode = null;
+      teardownShadowingPlayback(true);
+      mountShadowingPlayer(getActiveShadowingVideo());
+      syncShadowingPlayerOverlays();
+      syncShadowingControlsUi();
+    } else if (act === "record-toggle") {
+      toggleShadowingRecord();
+    } else if (act === "record-clear") {
+      clearShadowingRecording();
+    } else if (act === "play-self") {
+      playShadowingSelfAudio();
+    } else if (act === "play-compare") {
+      playShadowingCompare();
+    } else if (act === "speech-check") {
+      runShadowingSpeechCheck();
+    } else if (act === "dict-start" || act === "dict-restart") {
+      resetShadowingDictation();
+      shadowingState.dictStarted = true;
+      renderShadowingRightPane();
+      shJumpToLine(0, true);
+      setTimeout(() => document.getElementById("shDictInput")?.focus(), 40);
+    } else if (act === "dict-play") {
+      shadowingState.dictReplays += 1;
+      renderShadowingRightPane();
+      shJumpToLine(shadowingState.dictIdx, true);
+    } else if (act === "dict-hint") {
+      shadowingState.dictHintLevel = (shadowingState.dictHintLevel + 1) % 3;
+      renderShadowingRightPane();
+    } else if (act === "dict-check") {
+      shCheckDictation();
+    } else if (act === "dict-next") {
+      shFinishOrNextDictation();
+    }
+    return true;
+  }
+  return false;
 }

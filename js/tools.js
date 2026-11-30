@@ -1,11 +1,12 @@
-// Tiếng Trung Dễ Hiểu · js/tools.js — Công cụ & cửa sổ: memo vẽ trên bài + listener pointerdown/move/up/cancel (gắn trong initTools), Bảng tra Pinyin/bộ thủ, Tìm kiếm, Sổ tay, tra chữ & từ điển, nét viết động, cửa sổ chữ Hán, Print Studio, Cài đặt, Lộ trình, Tiến độ.
+// Tiếng Trung Dễ Hiểu · js/tools.js — Công cụ & cửa sổ: memo vẽ trên bài + listener pointerdown/move/up/cancel (gắn trong initTools), Bảng tra Pinyin/bộ thủ, Tìm kiếm, Sổ tay, tra chữ & từ điển, nét viết động, cửa sổ chữ Hán, Print Studio, Cài đặt, Lộ trình, Tiến độ. Cuối tệp: xử lý click của mảng này (handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick, handleProgressClick, handleRoadmapClick, handleRefToolsClick, handleSearchClick, handleNotebookClick), gọi từ listener click trong main.js.
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: lessonKey, state, studyTextState, memoStore, memoState, ico … (+23)
-//   - ui.js: UI_LANG_OPTIONS, FONT_VI_OPTIONS, FONT_ZH_OPTIONS
+//   - core.js: lessonKey, state, studyTextState, memoStore, memoState, ico … (+30)
+//   - ui.js: UI_LANG_OPTIONS, FONT_VI_OPTIONS, FONT_ZH_OPTIONS, updateHeaderStats, closeMobileDrawer, applyAppearance … (+1)
 //   - home.js: isWordSaved
 //   - lesson.js: writeDrawing, writeKey, writeStore, canvasPoint, redrawWritePad
+//   - shadowing.js: getActiveShadowingVideo, renderShadowingVocabStripHtml
 "use strict";
 
 /* Study Memo Overlay Drawing */
@@ -1969,4 +1970,513 @@ function initTools() {
   });
   document.addEventListener("pointerup", endWriteStroke);
   document.addEventListener("pointercancel", endWriteStroke);
+}
+
+// ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====
+// Click: ô tra nhanh từ (word peek) và nút tra từ điển; đóng ô tra khi bấm ra ngoài.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleWordPeekClick(e) {
+  if (e.target.closest("#btnCloseWordPeek")) {
+    closeWordPeekPopover();
+    return true;
+  }
+  const dictWordEl = e.target.closest("[data-dict-word]");
+  if (dictWordEl) {
+    e.stopPropagation();
+    openWordPeekPopover(dictWordEl.dataset.dictWord, dictWordEl);
+    return true;
+  }
+  if (!e.target.closest("#wordPeekPopover")) {
+    closeWordPeekPopover();
+  }
+  const searchDictBtn = e.target.closest("[data-search-dict-word]");
+  if (searchDictBtn) {
+    document.getElementById("searchModal").classList.add("hidden");
+    openWordPeekPopover(searchDictBtn.dataset.searchDictWord, null);
+    return true;
+  }
+  return false;
+}
+
+// Click: nút sao lưu từ vào Sổ tay [data-save-word].
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleSaveWordClick(e) {
+  // Save vocab star
+  const starBtn = e.target.closest("[data-save-word]");
+  if (starBtn) {
+    const obj = JSON.parse(starBtn.dataset.saveWord);
+    const idx = state.savedWords.findIndex((w) => w.hanzi === obj.hanzi);
+    if (idx >= 0) state.savedWords.splice(idx, 1);
+    else {
+      state.savedWords.unshift(obj);
+      addXp(5);
+    }
+    saveState();
+    updateHeaderStats();
+    renderTabContent();
+    if (state.view === "shadowing") {
+      const vStrip = document.getElementById("shVocabStripCard");
+      const activeVid = getActiveShadowingVideo();
+      if (vStrip && activeVid) vStrip.innerHTML = renderShadowingVocabStripHtml(activeVid);
+    }
+    if (!document.getElementById("charModal").classList.contains("hidden")) renderCharModalBody();
+    const pop = document.getElementById("wordPeekPopover");
+    if (pop && !pop.classList.contains("hidden") && wordPeekState.word) {
+      pop.innerHTML = renderWordPeekHtml(wordPeekState.word);
+    }
+    return true;
+  }
+  return false;
+}
+
+// Click: memo vẽ trên bài (mở/đóng, chọn bút, hoàn tác, xoá).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleMemoClick(e) {
+  // Study Memo Overlay controls (Floating Right-Edge Dock + Canvas)
+  if (e.target.closest("#btnToggleMemo") || e.target.closest("#btnCloseMemo")) {
+    memoState.open = Boolean(e.target.closest("#btnToggleMemo")) ? !memoState.open : false;
+    renderTabContent();
+    return true;
+  }
+  const memoToolBtn = e.target.closest("[data-memo-tool]");
+  if (memoToolBtn) {
+    memoState.tool = memoToolBtn.dataset.memoTool;
+    renderFloatingMemoDock();
+    const cv = document.getElementById("studyMemoCanvas");
+    if (cv) cv.classList.toggle("cursor-mode", !memoState.open || memoState.tool === "cursor");
+    return true;
+  }
+  if (e.target.closest("#btnMemoUndo")) {
+    const k = memoKey();
+    if (memoStore[k] && memoStore[k].length) {
+      memoStore[k].pop();
+      saveMemoStore();
+      redrawStudyMemo();
+    }
+    return true;
+  }
+  if (e.target.closest("#btnMemoClear")) {
+    delete memoStore[memoKey()];
+    saveMemoStore();
+    redrawStudyMemo();
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ tra chữ Hán (mở, nét viết động, ô viết mini, lưu Sổ tay, nhảy tới bài).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleCharModalClick(e) {
+  // Character Quick Inspector controls
+  const charSpan = e.target.closest("[data-inspect-char]");
+  if (charSpan) {
+    closeWordPeekPopover();
+    openCharModal(charSpan.dataset.inspectChar);
+    return true;
+  }
+  if (e.target.id === "btnCloseCharModal" || e.target.id === "charModal") {
+    stopStrokeAnim();
+    document.getElementById("charModal").classList.add("hidden");
+    return true;
+  }
+  if (e.target.id === "btnCharReplayStroke") {
+    charInspectorState.mode = "stroke";
+    charInspectorState.stepIdx = 0;
+    playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", charInspectorState.char, 0, true);
+    return true;
+  }
+  if (e.target.id === "btnCharStepStroke") {
+    const d = getCharStrokeData(charInspectorState.char);
+    if (d && d.s.length) {
+      const nextIdx = (charInspectorState.stepIdx + 1) % d.s.length;
+      charInspectorState.mode = "stroke";
+      playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", charInspectorState.char, nextIdx, false);
+    }
+    return true;
+  }
+  if (e.target.id === "btnCharToggleMode") {
+    stopStrokeAnim();
+    charInspectorState.mode = charInspectorState.mode === "draw" ? "stroke" : "draw";
+    renderCharModalBody();
+    if (charInspectorState.mode === "stroke") {
+      playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", charInspectorState.char, 0, true);
+    }
+    return true;
+  }
+  const strokeStepBtn = e.target.closest("[data-stroke-step]");
+  if (strokeStepBtn) {
+    const step = Number(strokeStepBtn.dataset.strokeStep);
+    if (charInspectorState.mode !== "stroke") {
+      charInspectorState.mode = "stroke";
+      charInspectorState.stepIdx = step;
+      renderCharModalBody();
+    }
+    playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", charInspectorState.char, step, false);
+    return true;
+  }
+  if (e.target.id === "btnWriteAnimate" || e.target.closest("[data-write-step]")) {
+    const l = getCurrentLesson();
+    const wv = l && l.vocab[vocabLabState.writeIdx % l.vocab.length];
+    const wchars = wv ? Array.from(wv.hanzi).filter((ch) => /[\u4e00-\u9fff]/.test(ch)) : [];
+    const curCh = wchars[vocabLabState.writeCharIdx] || wchars[0];
+    const ov = document.getElementById("writeStrokeOverlay");
+    const stepBtn = e.target.closest("[data-write-step]");
+    if (curCh && ov) {
+      ov.classList.remove("hidden");
+      if (stepBtn) {
+        playStrokeSequence("writeStrokeOverlay", null, "data-write-step", curCh, Number(stepBtn.dataset.writeStep), false, () => ov.classList.add("hidden"));
+      } else {
+        playStrokeSequence("writeStrokeOverlay", null, "data-write-step", curCh, 0, true, () => ov.classList.add("hidden"));
+      }
+    }
+    return true;
+  }
+  if (e.target.id === "btnCharMiniClear") {
+    charInspectorState.strokes = [];
+    redrawCharMiniPad();
+    return true;
+  }
+  if (e.target.id === "btnCharMiniGhost") {
+    charInspectorState.showGhost = !charInspectorState.showGhost;
+    renderCharModalBody();
+    return true;
+  }
+  if (e.target.id === "btnCharSaveNotebook") {
+    const ch = charInspectorState.char;
+    const idxData = getCharIndex();
+    const ex = idxData.wordExact[ch];
+    const rad = idxData.radicalByChar[ch];
+    const py = ex ? ex.pinyin : ((idxData.pinyinHints[ch] && idxData.pinyinHints[ch][0]) || (rad ? rad.py : "—"));
+    const vi = ex ? ex.vi : (rad ? `Bộ ${rad.hv}: ${rad.vi}` : "Chữ Hán tra nhanh");
+    const existingIdx = state.savedWords.findIndex((w) => w.hanzi === ch);
+    if (existingIdx >= 0) state.savedWords.splice(existingIdx, 1);
+    else {
+      state.savedWords.unshift({ hanzi: ch, pinyin: py, vi, source: "Tra chữ nhanh" });
+      addXp(5);
+    }
+    saveState();
+    updateHeaderStats();
+    renderCharModalBody();
+    return true;
+  }
+  if (e.target.id === "btnCharJumpWrite") {
+    const vIdx = Number(e.target.dataset.vidx);
+    const l = getCurrentLesson();
+    if (l && l.vocab[vIdx]) {
+      const wchars = Array.from(l.vocab[vIdx].hanzi).filter((c) => /[\u4e00-\u9fff]/.test(c));
+      const cIdx = Math.max(0, wchars.indexOf(charInspectorState.char));
+      vocabLabState.writeIdx = vIdx;
+      vocabLabState.writeCharIdx = cIdx;
+    }
+    vocabLabState.subMode = "write";
+    state.activeTab = "vocab";
+    document.getElementById("charModal").classList.add("hidden");
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  const charJumpBtn = e.target.closest("[data-char-jump-book]");
+  if (charJumpBtn) {
+    document.getElementById("charModal").classList.add("hidden");
+    selectBook(charJumpBtn.dataset.charJumpBook, Number(charJumpBtn.dataset.charJumpLesson), "lesson");
+    return true;
+  }
+  return false;
+}
+
+// Click: Print Studio A4.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handlePrintStudioClick(e) {
+  // Print Studio A4 controls
+  const openPsBtn = e.target.closest("[data-open-print-studio]");
+  if (openPsBtn) {
+    openPrintStudio(openPsBtn.dataset.openPrintStudio);
+    return true;
+  }
+  if (e.target.id === "btnClosePrintStudio" || e.target.id === "printStudioModal") {
+    document.getElementById("printStudioModal").classList.add("hidden");
+    return true;
+  }
+  if (e.target.id === "btnExecutePrintA4") {
+    executePrintA4();
+    return true;
+  }
+  const psPropBtn = e.target.closest("[data-ps-prop]");
+  if (psPropBtn) {
+    printStudioState[psPropBtn.dataset.psProp] = psPropBtn.dataset.psVal;
+    renderPrintStudioModal();
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ Cài đặt (ngôn ngữ, font, cỡ chữ, giao diện, tốc độ, kiểu, âm hiệu ứng).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleSettingsClick(e) {
+  // Settings Modal controls
+  if (e.target.closest("#btnOpenSettings")) {
+    closeMobileDrawer();
+    renderSettingsModal();
+    document.getElementById("settingsModal").classList.remove("hidden");
+    return true;
+  }
+  if (e.target.id === "btnCloseSettings" || e.target.id === "settingsModal") {
+    document.getElementById("settingsModal").classList.add("hidden");
+    return true;
+  }
+  const setLangBtn = e.target.closest("[data-set-lang]");
+  if (setLangBtn) {
+    state.uiLang = setLangBtn.dataset.setLang;
+    saveState();
+    renderAll();
+    renderSettingsModal();
+    return true;
+  }
+  const setFontViBtn = e.target.closest("[data-set-fontvi]");
+  if (setFontViBtn) {
+    state.fontVi = setFontViBtn.dataset.setFontvi;
+    saveState();
+    applyAppearance();
+    renderSettingsModal();
+    return true;
+  }
+  const setFontZhBtn = e.target.closest("[data-set-fontzh]");
+  if (setFontZhBtn) {
+    state.fontZh = setFontZhBtn.dataset.setFontzh;
+    saveState();
+    applyAppearance();
+    renderSettingsModal();
+    return true;
+  }
+  const setScaleBtn = e.target.closest("[data-set-scale]");
+  if (setScaleBtn) {
+    state.fontScale = Number(setScaleBtn.dataset.setScale);
+    saveState();
+    applyAppearance();
+    renderSettingsModal();
+    return true;
+  }
+  const setThemeBtn = e.target.closest("[data-set-theme]");
+  if (setThemeBtn) {
+    state.theme = setThemeBtn.dataset.setTheme;
+    saveState();
+    applyTheme();
+    renderSettingsModal();
+    return true;
+  }
+  const setRateBtn = e.target.closest("[data-set-rate]");
+  if (setRateBtn) {
+    state.speechRate = Number(setRateBtn.dataset.setRate);
+    saveState();
+    renderSettingsModal();
+    if (state.activeTab === "study") renderTabContent();
+    return true;
+  }
+  const setStyleBtn = e.target.closest("[data-set-style]");
+  if (setStyleBtn) {
+    state.uiStyle = setStyleBtn.dataset.setStyle;
+    saveState();
+    applyAppearance();
+    renderSettingsModal();
+    return true;
+  }
+  const setSfxBtn = e.target.closest("[data-set-sfx]");
+  if (setSfxBtn) {
+    state.sfx = state.sfx === false;
+    if (state.sfx) playSfx("ok");
+    saveState();
+    renderSettingsModal();
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ Tiến độ.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleProgressClick(e) {
+  // Progress Dashboard & Heatmap controls
+  if (e.target.closest("#streakBadge") || e.target.closest("#btnOpenProgressRail")) {
+    closeMobileDrawer();
+    renderProgressModal();
+    document.getElementById("progressModal").classList.remove("hidden");
+    return true;
+  }
+  if (e.target.id === "btnCloseProgress" || e.target.id === "progressModal") {
+    document.getElementById("progressModal").classList.add("hidden");
+    return true;
+  }
+  const progJumpBtn = e.target.closest("[data-prog-jump]");
+  if (progJumpBtn) {
+    document.getElementById("progressModal").classList.add("hidden");
+    selectBook(progJumpBtn.dataset.progJump, 1, "book");
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ Lộ trình.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleRoadmapClick(e) {
+  // Beginner Study Roadmap Modal controls
+  if (e.target.closest("#btnOpenRoadmap")) {
+    closeMobileDrawer();
+    renderRoadmapModal();
+    document.getElementById("roadmapModal").classList.remove("hidden");
+    return true;
+  }
+  if (e.target.id === "btnCloseRoadmap" || e.target.id === "roadmapModal") {
+    document.getElementById("roadmapModal").classList.add("hidden");
+    return true;
+  }
+  const rmActionBtn = e.target.closest("[data-roadmap-action]");
+  if (rmActionBtn) {
+    const act = rmActionBtn.dataset.roadmapAction;
+    document.getElementById("roadmapModal").classList.add("hidden");
+    if (act === "tools") {
+      const thost = document.getElementById("toolsModalBody");
+      if (!window.PINYIN_REF && thost) {
+        thost.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);">Đang tải bảng Pinyin &amp; Bộ thủ...</div>';
+      } else {
+        renderToolsModalBody();
+      }
+      document.getElementById("toolsModal").classList.remove("hidden");
+      if (!window.PINYIN_REF) ensureReferenceData().then(() => renderToolsModalBody());
+    } else {
+      state.activeTab = act;
+      selectBook(state.bookId || "hsk1", state.lessonNum || 1, "lesson");
+    }
+    return true;
+  }
+  const rmBookBtn = e.target.closest("[data-roadmap-book]");
+  if (rmBookBtn) {
+    document.getElementById("roadmapModal").classList.add("hidden");
+    selectBook(rmBookBtn.dataset.roadmapBook, 1, "book");
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ Công cụ (Bảng tra Pinyin, bộ thủ).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleRefToolsClick(e) {
+  // Reference Tools Modal controls
+  if (e.target.closest("#btnOpenTools")) {
+    closeMobileDrawer();
+    const thost = document.getElementById("toolsModalBody");
+    if (!window.PINYIN_REF && thost) {
+      thost.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);">Đang tải bảng Pinyin &amp; Bộ thủ...</div>';
+      document.getElementById("toolsModal").classList.remove("hidden");
+      ensureReferenceData().then(() => renderToolsModalBody());
+    } else {
+      renderToolsModalBody();
+      document.getElementById("toolsModal").classList.remove("hidden");
+    }
+    return true;
+  }
+  if (e.target.id === "btnCloseTools" || e.target.id === "toolsModal") {
+    document.getElementById("toolsModal").classList.add("hidden");
+    return true;
+  }
+  const toolsTabBtn = e.target.closest("[data-tools-tab]");
+  if (toolsTabBtn) {
+    toolsState.tab = toolsTabBtn.dataset.toolsTab;
+    renderToolsModalBody();
+    return true;
+  }
+  const pickSylBtn = e.target.closest("[data-pick-syl]");
+  if (pickSylBtn) {
+    const syl = pickSylBtn.dataset.pickSyl;
+    toolsState.selectedSyl = syl;
+    const insp = document.getElementById("pinyinInspectorHost");
+    if (insp) insp.innerHTML = renderPinyinInspectorHtml();
+    const grid = document.getElementById("pinyinGridHost");
+    if (grid) grid.innerHTML = renderPinyinGridHtml();
+    const entry = getPinyinRef().syllables[syl];
+    const ch = entry ? firstPlayableChar(entry[2]) : "";
+    if (ch) speak(ch);
+    return true;
+  }
+  const pyGrpBtn = e.target.closest("[data-py-group]");
+  if (pyGrpBtn) {
+    toolsState.pinyinGroup = pyGrpBtn.dataset.pyGroup;
+    renderToolsModalBody();
+    return true;
+  }
+  const radStrokeBtn = e.target.closest("[data-rad-stroke]");
+  if (radStrokeBtn) {
+    toolsState.radicalStrokes = radStrokeBtn.dataset.radStroke;
+    document.querySelectorAll("[data-rad-stroke]").forEach((b) => {
+      b.classList.toggle("primary", b.dataset.radStroke === toolsState.radicalStrokes);
+    });
+    const host = document.getElementById("radicalsGridHost");
+    if (host) host.innerHTML = renderRadicalsGridHtml();
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ Tìm kiếm.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleSearchClick(e) {
+  // Search Modal controls
+  if (e.target.closest("#btnOpenSearch")) {
+    closeMobileDrawer();
+    document.getElementById("searchModal").classList.remove("hidden");
+    const sInp = document.getElementById("searchInput");
+    sInp.value = "";
+    renderSearchResults("");
+    sInp.focus();
+    if (!window.EXTENDED_DICT || BOOK_ORDER.some((id) => !curriculum[id])) {
+      Promise.all([ensureExtendedDict(), ensureAllBooksLoaded()]).then(() => {
+        if (!document.getElementById("searchModal").classList.contains("hidden")) {
+          renderSearchResults(sInp.value || "");
+        }
+      });
+    }
+    return true;
+  }
+  if (e.target.id === "btnCloseSearch" || e.target.id === "searchModal") {
+    document.getElementById("searchModal").classList.add("hidden");
+    return true;
+  }
+  const jumpBtn = e.target.closest("[data-jump-book]");
+  if (jumpBtn) {
+    document.getElementById("searchModal").classList.add("hidden");
+    selectBook(jumpBtn.dataset.jumpBook, Number(jumpBtn.dataset.jumpLesson), "lesson");
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ Sổ tay.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleNotebookClick(e) {
+  // Notebook Modal controls
+  if (e.target.closest("#btnOpenNotebook")) {
+    closeMobileDrawer();
+    renderNotebook();
+    document.getElementById("notebookModal").classList.remove("hidden");
+    return true;
+  }
+  if (e.target.id === "btnCloseNotebook" || e.target.id === "notebookModal") {
+    document.getElementById("notebookModal").classList.add("hidden");
+    return true;
+  }
+  if (e.target.id === "btnPrintNotebook") {
+    printNotebookA4();
+    return true;
+  }
+  const delNb = e.target.closest("[data-del-notebook]");
+  if (delNb) {
+    const kind = delNb.dataset.delNotebook;
+    const idx = Number(delNb.dataset.idx);
+    if (kind === "custom") state.customWords.splice(idx, 1);
+    else state.savedWords.splice(idx, 1);
+    saveState();
+    updateHeaderStats();
+    renderNotebook();
+    if (state.activeTab === "study" || state.activeTab === "vocab") renderTabContent();
+    return true;
+  }
+  return false;
 }

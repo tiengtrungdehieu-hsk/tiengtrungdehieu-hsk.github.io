@@ -1,10 +1,11 @@
-// Tiếng Trung Dễ Hiểu · js/lesson.js — Năm tab trong bài: Bài khóa (renderStudyTab), Ngữ pháp, Từ vựng (renderVocabLabTab + 6 chế độ), Tổng ôn nhiều bài, Bài tập (renderWorkbookTab, tdhAcc), Kỹ năng, bảng viết (writeStore, redrawWritePad).
+// Tiếng Trung Dễ Hiểu · js/lesson.js — Năm tab trong bài: Bài khóa (renderStudyTab), Ngữ pháp, Từ vựng (renderVocabLabTab + 6 chế độ), Tổng ôn nhiều bài, Bài tập (renderWorkbookTab, tdhAcc), Kỹ năng, bảng viết (writeStore, redrawWritePad). Cuối tệp: xử lý click của mảng này (handleStudyAudioClick, handleVocabLabClick, handleStudyControlsClick, handleWriteRecallClick, handleLessonFooterClick, handleWorkbookClick, handleHardWorkbookClick, handleRoleplayClick, handleStudyTextClick, handleFloatingPlayerClick, handleMixedReviewClick), gọi từ listener click trong main.js.
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: getCurrentBook, lessonKey, getActiveLessonTexts, studyTextState, roleplayState, escapeHtml … (+30)
+//   - core.js: getCurrentBook, lessonKey, getActiveLessonTexts, studyTextState, roleplayState, escapeHtml … (+57)
+//   - ui.js: applyAppearance, applyTheme, closeMobileDrawer
 //   - home.js: renderRubyHanzi, isWordSaved
-//   - tools.js: renderDictClickableChinese, memoKey, stopFcStrokeAnim, getCharStrokeData, buildStrokeStepStripHtml
+//   - tools.js: renderDictClickableChinese, memoKey, stopFcStrokeAnim, getCharStrokeData, buildStrokeStepStripHtml, startFlashcardStrokeAnimation … (+1)
 "use strict";
 
 function renderStudyTab(l) {
@@ -1564,4 +1565,1281 @@ function initLesson() {
       if (d.open) tdhAccOpen.add(d.dataset.acc); else tdhAccOpen.delete(d.dataset.acc);
     }
   }, true);
+}
+
+// ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====
+// Click: nút đọc [data-speak], đọc tiêu đề, phát/dừng toàn bộ hội thoại.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleStudyAudioClick(e) {
+  const speakBtn = e.target.closest("[data-speak]");
+  if (speakBtn) {
+    const r = speakBtn.dataset.speakRate ? Number(speakBtn.dataset.speakRate) : undefined;
+    speak(speakBtn.dataset.speak, r);
+    return true;
+  }
+
+  if (e.target.closest("#btnSpeakTitle")) {
+    const l = getCurrentLesson();
+    if (l) speak(l.title);
+    return true;
+  }
+
+  if (e.target.closest("#btnSpeakAllDialogues")) {
+    startOrToggleDialoguePlayback();
+    return true;
+  }
+
+  if (e.target.closest("#btnStopDialogues")) {
+    stopDialoguePlayback();
+    return true;
+  }
+  return false;
+}
+
+// Click: tab Từ vựng: ảnh từ vựng, chọn chế độ, Thẻ từ, Trắc nghiệm, Gõ pinyin, Ghép cặp.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleVocabLabClick(e) {
+  // Smart Vocab Lab Interactions
+  const editVocabImgBtn = e.target.closest("[data-edit-vocab-img]");
+  if (editVocabImgBtn) {
+    openVocabImgModal(editVocabImgBtn.dataset.editVocabImg);
+    return true;
+  }
+
+  if (e.target.id === "btnToggleVocabImg") {
+    state.showVocabImages = state.showVocabImages === false;
+    saveState();
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.id === "btnCloseVocabImg" || e.target.id === "vocabImgModal") {
+    document.getElementById("vocabImgModal").classList.add("hidden");
+    return true;
+  }
+
+  if (e.target.id === "btnSaveVocabImgUrl") {
+    const urlVal = (document.getElementById("vocabImgUrlInput").value || "").trim();
+    if (vocabImgTargetHanzi && urlVal) {
+      if (!state.customWordImages) state.customWordImages = {};
+      state.customWordImages[vocabImgTargetHanzi] = urlVal;
+      saveState();
+      openVocabImgModal(vocabImgTargetHanzi);
+      renderTabContent();
+    }
+    return true;
+  }
+
+  if (e.target.id === "btnResetVocabImg") {
+    if (vocabImgTargetHanzi && state.customWordImages) {
+      delete state.customWordImages[vocabImgTargetHanzi];
+      saveState();
+      openVocabImgModal(vocabImgTargetHanzi);
+      renderTabContent();
+    }
+    return true;
+  }
+
+  const vModeBtn = e.target.closest("[data-vmode]");
+  if (vModeBtn) {
+    stopFcAutoplay();
+    vocabLabState.subMode = vModeBtn.dataset.vmode;
+    renderTabContent();
+    return true;
+  }
+
+  const switchTabBtn = e.target.closest("[data-switch-tab]");
+  if (switchTabBtn) {
+    stopDialoguePlayback(true);
+    stopFcAutoplay();
+    state.activeTab = switchTabBtn.dataset.switchTab;
+    saveState();
+    renderTabContent();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
+  }
+
+  if (e.target.closest("#btnToggleVocabList")) {
+    vocabLabState.showVocabList = !vocabLabState.showVocabList;
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.closest("#btnFcShuffle")) {
+    stopFcStrokeAnim();
+    vocabLabState.fcShuffled = !vocabLabState.fcShuffled;
+    const src = getActiveVocabSource(getCurrentLesson());
+    const base = vocabLabState.onlyUnmastered
+      ? src.vocab.filter((v) => !state.masteredWords[v.hanzi])
+      : src.vocab;
+    vocabLabState.fcOrder = vocabLabState.fcShuffled ? shuffleArr(base.map((w) => w.hanzi)) : [];
+    vocabLabState.fcIndex = 0;
+    vocabLabState.flipped = false;
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.closest("#btnFcAutoplay")) {
+    if (vocabLabState.fcAutoplay) {
+      stopFcAutoplay();
+      renderTabContent();
+    } else {
+      vocabLabState.fcAutoplay = true;
+      const stepAuto = () => {
+        if (!vocabLabState.fcAutoplay || state.view !== "lesson" || state.activeTab !== "vocab" || vocabLabState.subMode !== "flashcard") {
+          stopFcAutoplay();
+          return;
+        }
+        const src = getActiveVocabSource(getCurrentLesson());
+        const curW = src.vocab[vocabLabState.fcIndex % Math.max(1, src.vocab.length)];
+        if (!vocabLabState.flipped) {
+          vocabLabState.flipped = true;
+          const cardEl = document.getElementById("flashcardBox");
+          if (cardEl) cardEl.classList.add("flipped");
+          startFlashcardStrokeAnimation(260);
+          vocabLabState.fcAutoTimer = setTimeout(stepAuto, estimateFcWordStrokeDurationMs(curW));
+        } else {
+          stopFcStrokeAnim();
+          vocabLabState.fcIndex += 1;
+          vocabLabState.flipped = false;
+          renderTabContent();
+          const nextSrc = getActiveVocabSource(getCurrentLesson());
+          const w = nextSrc.vocab[vocabLabState.fcIndex % Math.max(1, nextSrc.vocab.length)];
+          if (w) speak(w.hanzi);
+          vocabLabState.fcAutoTimer = setTimeout(stepAuto, 2000);
+        }
+      };
+      renderTabContent();
+      const src = getActiveVocabSource(getCurrentLesson());
+      const w = src.vocab[vocabLabState.fcIndex % Math.max(1, src.vocab.length)];
+      if (w) speak(w.hanzi);
+      vocabLabState.fcAutoTimer = setTimeout(stepAuto, 2000);
+    }
+    return true;
+  }
+
+  if (e.target.closest("#btnFcReplayStroke")) {
+    startFlashcardStrokeAnimation(0);
+    return true;
+  }
+
+  if (e.target.closest("[data-fc-flip]") && !e.target.closest("button, input, label, a, [data-no-flip]")) {
+    touchStudyDay();
+    vocabLabState.flipped = !vocabLabState.flipped;
+    const cardEl = document.getElementById("flashcardBox");
+    if (cardEl) {
+      cardEl.classList.toggle("flipped", vocabLabState.flipped);
+      if (vocabLabState.flipped) startFlashcardStrokeAnimation(260);
+      else stopFcStrokeAnim();
+    } else {
+      renderTabContent();
+    }
+    return true;
+  }
+
+  if (e.target.id === "btnToggleFcFilter" || e.target.id === "btnShowAllCards") {
+    stopFcStrokeAnim();
+    vocabLabState.onlyUnmastered = !vocabLabState.onlyUnmastered;
+    vocabLabState.fcIndex = 0;
+    vocabLabState.flipped = false;
+    vocabLabState.fcOrder = [];
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.id === "btnToggleFcPinyin") {
+    vocabLabState.fcShowPinyin = !vocabLabState.fcShowPinyin;
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.id === "btnFcPrev") {
+    stopFcStrokeAnim();
+    vocabLabState.fcIndex -= 1;
+    vocabLabState.flipped = false;
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.id === "btnFcNext") {
+    stopFcStrokeAnim();
+    vocabLabState.fcIndex += 1;
+    vocabLabState.flipped = false;
+    renderTabContent();
+    return true;
+  }
+
+  const fcRateBtn = e.target.closest("[data-fc-rate]");
+  if (fcRateBtn) {
+    stopFcStrokeAnim();
+    const l = getCurrentLesson();
+    const src = getActiveVocabSource(l);
+    let cards = vocabLabState.onlyUnmastered
+      ? src.vocab.filter((v) => !state.masteredWords[v.hanzi])
+      : src.vocab;
+    if (vocabLabState.fcShuffled && vocabLabState.fcOrder.length === cards.length) {
+      const byHz = new Map(cards.map((w) => [w.hanzi, w]));
+      const ordered = vocabLabState.fcOrder.map((hz) => byHz.get(hz)).filter(Boolean);
+      if (ordered.length === cards.length) cards = ordered;
+    }
+    if (cards.length) {
+      const curWord = cards[vocabLabState.fcIndex % cards.length];
+      const rating = fcRateBtn.dataset.fcRate;
+      if (rating === "hard") {
+        delete state.masteredWords[curWord.hanzi];
+        touchStudyDay();
+      } else if (rating === "mid") {
+        addXp(3);
+      } else if (rating === "easy") {
+        state.masteredWords[curWord.hanzi] = true;
+        addXp(5);
+      }
+      if (vocabLabState.fcIndex + 1 >= cards.length) markLessonModeDone(src.lKey, "flashcard");
+      saveState();
+      vocabLabState.fcIndex += 1;
+      vocabLabState.flipped = false;
+    }
+    renderTabContent();
+    return true;
+  }
+
+  const qDirBtn = e.target.closest("[data-quiz-dir]");
+  if (qDirBtn) {
+    vocabLabState.quizDir = qDirBtn.dataset.quizDir;
+    initVocabQuiz(getCurrentLesson());
+    renderTabContent();
+    if (vocabLabState.quizDir === "audio_zh" && vocabLabState.quizList.length) {
+      speak(vocabLabState.quizList[0].target.hanzi);
+    }
+    return true;
+  }
+
+  const qOptBtn = e.target.closest("[data-quiz-opt]");
+  if (qOptBtn && vocabLabState.quizChosen === null) {
+    const optIdx = Number(qOptBtn.dataset.quizOpt);
+    const l = getCurrentLesson();
+    const src = getActiveVocabSource(l);
+    const qItem = vocabLabState.quizList[vocabLabState.quizIdx];
+    vocabLabState.quizChosen = optIdx;
+    const ok = qItem.options[optIdx].isTarget;
+    if (ok) {
+      vocabLabState.quizScore += 1;
+      vocabLabState.quizCombo += 1;
+      addXp(8);
+    } else {
+      vocabLabState.quizCombo = 0;
+      vocabLabState.quizMistakeWords[qItem.target.hanzi] = true;
+      const retryItem = buildQuizQuestionForTarget(qItem.target, src.distractorPool);
+      retryItem.isRetry = true;
+      const insertAt = Math.min(vocabLabState.quizList.length, vocabLabState.quizIdx + 3);
+      vocabLabState.quizList.splice(insertAt, 0, retryItem);
+      vocabLabState.quizRequeuedCount += 1;
+      playSfx("bad");
+    }
+    speak(qItem.target.hanzi);
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.id === "btnQuizNext") {
+    vocabLabState.quizIdx += 1;
+    vocabLabState.quizChosen = null;
+    if (vocabLabState.quizIdx >= vocabLabState.quizList.length) {
+      vocabLabState.quizFinished = true;
+      const src = getActiveVocabSource(getCurrentLesson());
+      markLessonModeDone(src.lKey, "quiz");
+    } else if (vocabLabState.quizDir === "audio_zh") {
+      speak(vocabLabState.quizList[vocabLabState.quizIdx].target.hanzi);
+    }
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.id === "btnQuizRestart") {
+    initVocabQuiz(getCurrentLesson());
+    renderTabContent();
+    if (vocabLabState.quizDir === "audio_zh" && vocabLabState.quizList.length) {
+      speak(vocabLabState.quizList[0].target.hanzi);
+    }
+    return true;
+  }
+
+  // Dedicated Zero-IME Pinyin Typing controls
+  if (e.target.id === "btnToggleTypingHelp") {
+    vocabLabState.typingShowHelp = !vocabLabState.typingShowHelp;
+    renderTabContent();
+    return true;
+  }
+  const tpCharBtn = e.target.closest("[data-typing-char]");
+  if (tpCharBtn) {
+    vocabLabState.typingInput += tpCharBtn.dataset.typingChar;
+    const inp = document.getElementById("typingInput");
+    if (inp) { inp.value = vocabLabState.typingInput; inp.focus(); }
+    return true;
+  }
+  if (e.target.id === "btnTypingHint") {
+    const item = vocabLabState.typingList[vocabLabState.typingIdx];
+    if (item) {
+      const sylCount = String(item.word.pinyin || "").split("/")[0].trim().split(/\s+/).filter(Boolean).length || 1;
+      vocabLabState.typingHintLevel = Math.min(sylCount, (vocabLabState.typingHintLevel || 0) + 1);
+      renderTabContent();
+      const inp = document.getElementById("typingInput");
+      if (inp) inp.focus();
+    }
+    return true;
+  }
+  if (e.target.id === "btnTypingCheck") {
+    const inp = document.getElementById("typingInput");
+    if (inp) {
+      bindPinyinIme(inp);
+      vocabLabState.typingInput = inp.value;
+    }
+    const tItem = vocabLabState.typingList[vocabLabState.typingIdx];
+    if (!tItem) return true;
+    const w = tItem.word;
+    const userPy = normalizePinyinCompare(vocabLabState.typingInput);
+    const targetVariants = String(w.pinyin || "").split("/").map((v) => normalizePinyinCompare(v));
+    const ok = Boolean(userPy) && targetVariants.includes(userPy);
+    if (ok) {
+      vocabLabState.typingScore += 1;
+      state.masteredWords[w.hanzi] = true;
+      saveState();
+      addXp(10);
+    } else {
+      vocabLabState.typingMistakeWords[w.hanzi] = true;
+      const insertAt = Math.min(vocabLabState.typingList.length, vocabLabState.typingIdx + 3);
+      vocabLabState.typingList.splice(insertAt, 0, { word: w, isRetry: true });
+      vocabLabState.typingRequeuedCount += 1;
+      playSfx("bad");
+    }
+    speak(w.hanzi);
+    const hv = getHanVietLabel(w.hanzi);
+    vocabLabState.typingFeedback = {
+      status: ok ? "ok" : "bad",
+      html: `${ok ? "" : "Từ này đã được đẩy lại hàng đợi để luyện lại! "}Đáp án: <strong style="color:var(--primary);">${escapeHtml(w.pinyin)}</strong> (<span class="zh">${escapeHtml(w.hanzi)}</span>${hv ? ` · ${escapeHtml(hv)}` : ""}) — ${escapeHtml(w.vi)}.`
+    };
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnTypingNext") {
+    vocabLabState.typingIdx += 1;
+    vocabLabState.typingInput = "";
+    vocabLabState.typingFeedback = null;
+    vocabLabState.typingHintLevel = 0;
+    if (vocabLabState.typingIdx >= vocabLabState.typingList.length) {
+      vocabLabState.typingFinished = true;
+      const src = getActiveVocabSource(getCurrentLesson());
+      markLessonModeDone(src.lKey, "typing");
+    }
+    renderTabContent();
+    const inp = document.getElementById("typingInput");
+    if (inp) inp.focus();
+    return true;
+  }
+  if (e.target.id === "btnTypingRestart") {
+    initVocabTyping(getCurrentLesson());
+    renderTabContent();
+    return true;
+  }
+
+  const matchBtn = e.target.closest("[data-match-idx]");
+  if (matchBtn && !vocabLabState.matchWrongPair) {
+    const idx = Number(matchBtn.dataset.matchIdx);
+    const tile = vocabLabState.matchTiles[idx];
+    if (!tile || vocabLabState.matchMatchedIds[tile.id]) return true;
+    if (tile.type === "zh") speak(tile.hanzi);
+
+    if (vocabLabState.matchSelected === null) {
+      vocabLabState.matchSelected = idx;
+      renderTabContent();
+      return true;
+    }
+    if (vocabLabState.matchSelected === idx) {
+      vocabLabState.matchSelected = null;
+      renderTabContent();
+      return true;
+    }
+    const first = vocabLabState.matchTiles[vocabLabState.matchSelected];
+    if (first.type === tile.type) {
+      vocabLabState.matchSelected = idx;
+      renderTabContent();
+      return true;
+    }
+    if (first.hanzi === tile.hanzi) {
+      vocabLabState.matchMatchedIds[first.id] = true;
+      vocabLabState.matchMatchedIds[tile.id] = true;
+      vocabLabState.matchSelected = null;
+      addXp(5);
+      if (Object.keys(vocabLabState.matchMatchedIds).length === vocabLabState.matchTiles.length) {
+        vocabLabState.matchElapsedSec = Math.max(1, Math.round((Date.now() - vocabLabState.matchStartMs) / 1000));
+        markLessonModeDone(getActiveVocabSource(getCurrentLesson()).lKey, "match");
+        addXp(15);
+      }
+      renderTabContent();
+    } else {
+      const firstIdx = vocabLabState.matchSelected;
+      vocabLabState.matchWrongPair = [firstIdx, idx];
+      vocabLabState.matchSelected = null;
+      renderTabContent();
+      setTimeout(() => {
+        vocabLabState.matchWrongPair = null;
+        if (state.activeTab === "vocab" && vocabLabState.subMode === "match") renderTabContent();
+      }, 500);
+    }
+    return true;
+  }
+
+  if (e.target.id === "btnMatchRestart") {
+    initVocabMatch(getCurrentLesson());
+    renderTabContent();
+    return true;
+  }
+  return false;
+}
+
+// Click: tab Bài khóa: lặp câu, tự dừng, Pinyin, câu trước/sau trên thanh dính.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleStudyControlsClick(e) {
+  const loopBtn = e.target.closest("[data-loop-line]");
+  if (loopBtn) {
+    toggleLoopLine(Number(loopBtn.dataset.loopLine));
+    return true;
+  }
+  if (e.target.closest("#btnToggleAutoPause")) {
+    state.autoPause = !state.autoPause;
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  if (e.target.closest("#btnStudyTogglePinyin")) {
+    state.showPinyin = state.showPinyin === false;
+    saveState();
+    applyAppearance();
+    renderTabContent();
+    return true;
+  }
+  if (e.target.closest("#btnStickyPrev")) {
+    const l = getCurrentLesson();
+    const activeLines = getActiveDialogueLines(l);
+    if (activeLines.length) {
+      dialoguePlayer.active = true;
+      dialoguePlayer.paused = false;
+      dialoguePlayer.idx = Math.max(0, dialoguePlayer.idx - 1);
+      playCurrentDialogueLine();
+    }
+    return true;
+  }
+  if (e.target.closest("#btnStickyNext")) {
+    const l = getCurrentLesson();
+    const activeLines = getActiveDialogueLines(l);
+    if (activeLines.length) {
+      dialoguePlayer.active = true;
+      dialoguePlayer.paused = false;
+      dialoguePlayer.idx = Math.min(activeLines.length - 1, dialoguePlayer.idx + 1);
+      playCurrentDialogueLine();
+    }
+    return true;
+  }
+  return false;
+}
+
+// Click: tab Từ vựng: Tập viết và Điền từ.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleWriteRecallClick(e) {
+  const wCharBtn = e.target.closest("[data-write-char]");
+  if (wCharBtn) {
+    vocabLabState.writeCharIdx = Number(wCharBtn.dataset.writeChar);
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnWriteNext" || e.target.id === "btnWritePrev") {
+    const src = getActiveVocabSource(getCurrentLesson());
+    const n = Math.max(1, src.vocab.length);
+    vocabLabState.writeIdx = (vocabLabState.writeIdx + (e.target.id === "btnWriteNext" ? 1 : n - 1)) % n;
+    vocabLabState.writeCharIdx = 0;
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnWriteUndo") {
+    const arr = writeStore[writeKey()];
+    if (arr) arr.pop();
+    redrawWritePad();
+    return true;
+  }
+  if (e.target.id === "btnWriteClear") {
+    delete writeStore[writeKey()];
+    redrawWritePad();
+    return true;
+  }
+  if (e.target.id === "btnWriteGhost") {
+    vocabLabState.writeGhost = !vocabLabState.writeGhost;
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnWriteDone") {
+    addXp(3);
+    e.target.textContent = "✓ Đã ghi nhận!";
+    return true;
+  }
+
+  const rcModeBtn = e.target.closest("[data-recall-mode]");
+  if (rcModeBtn) {
+    vocabLabState.recallMode = rcModeBtn.dataset.recallMode;
+    vocabLabState.recallInput = "";
+    vocabLabState.recallFeedback = null;
+    renderTabContent();
+    return true;
+  }
+  const rcCharBtn = e.target.closest("[data-recall-char]");
+  if (rcCharBtn) {
+    vocabLabState.recallInput += rcCharBtn.dataset.recallChar;
+    const inp = document.getElementById("recallInput");
+    if (inp) inp.value = vocabLabState.recallInput;
+    return true;
+  }
+  if (e.target.id === "btnRecallBackspace") {
+    const chars = Array.from(vocabLabState.recallInput);
+    chars.pop();
+    vocabLabState.recallInput = chars.join("");
+    const inp = document.getElementById("recallInput");
+    if (inp) inp.value = vocabLabState.recallInput;
+    return true;
+  }
+  if (e.target.id === "btnRecallClear") {
+    vocabLabState.recallInput = "";
+    const inp = document.getElementById("recallInput");
+    if (inp) inp.value = "";
+    return true;
+  }
+  if (e.target.id === "btnRecallTogglePy") {
+    vocabLabState.recallShowPinyin = !vocabLabState.recallShowPinyin;
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnRecallCheck") {
+    const inp = document.getElementById("recallInput");
+    if (inp) {
+      if (vocabLabState.recallMode === "pinyin") bindPinyinIme(inp);
+      vocabLabState.recallInput = inp.value;
+    }
+    const curItem = vocabLabState.recallList[vocabLabState.recallIdx];
+    const w = curItem.word;
+    let ok = false;
+    if (vocabLabState.recallMode === "pinyin") {
+      const userPy = normalizePinyinCompare(vocabLabState.recallInput);
+      const targetVariants = String(w.pinyin || "").split("/").map((v) => normalizePinyinCompare(v));
+      ok = Boolean(userPy) && targetVariants.includes(userPy);
+    } else {
+      ok = normalizeZh(vocabLabState.recallInput) === normalizeZh(w.hanzi);
+    }
+    if (ok) {
+      state.masteredWords[w.hanzi] = true;
+      saveState();
+      addXp(10);
+    }
+    speak(w.example || w.hanzi);
+    vocabLabState.recallFeedback = {
+      status: ok ? "ok" : "bad",
+      html: `Đáp án đúng: <strong class="zh">${escapeHtml(w.hanzi)}</strong> (${escapeHtml(w.pinyin)}) — ${escapeHtml(w.vi)}.`
+    };
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnRecallNext") {
+    vocabLabState.recallIdx = (vocabLabState.recallIdx + 1) % vocabLabState.recallList.length;
+    vocabLabState.recallInput = "";
+    vocabLabState.recallFeedback = null;
+    renderTabContent();
+    return true;
+  }
+  return false;
+}
+
+// Click: đóng dấu bài, bài tiếp, bật/tắt bản dịch, tốc độ đọc, đổi Sáng/Tối.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleLessonFooterClick(e) {
+  if (e.target.closest("[data-tdh-complete]")) {
+    const realBtn = document.getElementById("btnToggleComplete");
+    if (realBtn) realBtn.click();
+    return true;
+  }
+  if (e.target.closest("[data-tdh-next-lesson]")) {
+    const realNext = document.getElementById("btnNextLesson");
+    if (realNext) realNext.click();
+    return true;
+  }
+  if (e.target.closest("#btnToggleComplete")) {
+    const b = getCurrentBook(), l = getCurrentLesson();
+    const key = lessonKey(b.id, l.lesson);
+    if (state.completed[key]) delete state.completed[key];
+    else {
+      state.completed[key] = true;
+      addXp(25);
+    }
+    saveState();
+    renderAll();
+    return true;
+  }
+
+  if (e.target.closest("#btnNextLesson")) {
+    const b = getCurrentBook();
+    if (b && state.lessonNum < b.lessons.length) selectLesson(state.lessonNum + 1);
+    else {
+      const bi = BOOK_ORDER.indexOf(state.bookId);
+      if (bi >= 0 && bi < BOOK_ORDER.length - 1) selectBook(BOOK_ORDER[bi + 1], 1, "lesson");
+    }
+    return true;
+  }
+
+  if (e.target.id === "btnToggleVi") {
+    state.showVi = !state.showVi;
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnToggleRate") {
+    const order = [1.0, 0.65, 0.85, 1.25];
+    const curIdx = order.indexOf(Number(state.speechRate));
+    state.speechRate = order[(curIdx + 1) % order.length];
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  if (e.target.closest("#btnToggleTheme")) {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveState();
+    applyTheme();
+    return true;
+  }
+  return false;
+}
+
+// Click: tab Bài tập: điền chỗ trống, xếp chữ, sửa lỗi, đúng/sai, nghe chép, hiện đáp án.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleWorkbookClick(e) {
+  // Cloze slots & bank
+  const slotEl = e.target.closest("[data-cloze-slot]");
+  if (slotEl) {
+    const idKey = slotEl.dataset.clozeSlot;
+    const bIdx = Number(slotEl.dataset.blankIdx);
+    const parts = idKey.split("-");
+    const itemIdx = Number(parts[parts.length - 1]);
+    if (clozeUserAnswers[idKey] && clozeUserAnswers[idKey][bIdx]) {
+      // Clicking a filled word returns it to the word bank and focuses this blank
+      clozeUserAnswers[idKey][bIdx] = "";
+      delete drillFeedback[idKey];
+    }
+    activeClozeSlot = { idKey, blankIdx: bIdx, itemIdx };
+    renderTabContent();
+    return true;
+  }
+
+  const bankChip = e.target.closest("[data-bank-word]");
+  if (bankChip) {
+    const l = getCurrentLesson();
+    const slot = activeClozeSlot || setFirstUnfilledCloze(l);
+    if (!slot) return true;
+    const item = l.exercises.cloze.items[slot.itemIdx];
+    if (!clozeUserAnswers[slot.idKey]) clozeUserAnswers[slot.idKey] = new Array(item.answers.length).fill("");
+    clozeUserAnswers[slot.idKey][slot.blankIdx] = bankChip.dataset.bankWord;
+    delete drillFeedback[slot.idKey];
+    activeClozeSlot = null;
+    setFirstUnfilledCloze(l);
+    renderTabContent();
+    return true;
+  }
+
+  if (e.target.id === "btnResetCloze") {
+    const prefix = lessonKey(state.bookId, state.lessonNum) + "-cloze-";
+    Object.keys(clozeUserAnswers).forEach((k) => { if (k.startsWith(prefix)) delete clozeUserAnswers[k]; });
+    Object.keys(drillFeedback).forEach((k) => { if (k.startsWith(prefix)) delete drillFeedback[k]; });
+    activeClozeSlot = null;
+    renderTabContent();
+    return true;
+  }
+
+  const chkCloze = e.target.closest("[data-check-cloze]");
+  if (chkCloze) {
+    const idKey = chkCloze.dataset.checkCloze;
+    const idx = Number(chkCloze.dataset.idx);
+    const item = getCurrentLesson().exercises.cloze.items[idx];
+    const userArr = clozeUserAnswers[idKey] || [];
+    const ok = item.answers.every((ans, i) => (userArr[i] || "").trim() === ans);
+    if (ok) addXp(10);
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `${ok ? "" : `Đáp án chuẩn: <strong class="zh">${escapeHtml(item.answers.join(" / "))}</strong>. `}${escapeHtml(item.pinyin ? item.pinyin + " — " : "")}${escapeHtml(item.explanation)}`
+    };
+    renderTabContent();
+    return true;
+  }
+
+  // Scramble tiles
+  const addTile = e.target.closest("[data-add-tile]");
+  if (addTile) {
+    const idKey = addTile.dataset.addTile;
+    const ti = Number(addTile.dataset.tileIdx);
+    if (!scrambleUserTiles[idKey]) scrambleUserTiles[idKey] = [];
+    scrambleUserTiles[idKey].push(ti);
+    renderTabContent();
+    return true;
+  }
+  const remTile = e.target.closest("[data-remove-tile]");
+  if (remTile) {
+    const idKey = remTile.dataset.removeTile;
+    const pos = Number(remTile.dataset.pos);
+    if (scrambleUserTiles[idKey]) scrambleUserTiles[idKey].splice(pos, 1);
+    renderTabContent();
+    return true;
+  }
+  const resetScr = e.target.closest("[data-reset-scr]");
+  if (resetScr) {
+    const idKey = resetScr.dataset.resetScr;
+    delete scrambleUserTiles[idKey];
+    delete drillFeedback[idKey];
+    renderTabContent();
+    return true;
+  }
+  const chkScr = e.target.closest("[data-check-scr]");
+  if (chkScr) {
+    const idKey = chkScr.dataset.checkScr;
+    const idx = Number(chkScr.dataset.idx);
+    const item = getCurrentLesson().exercises.scramble[idx];
+    const built = (scrambleUserTiles[idKey] || []).map((ti) => item.parts[ti]).join("");
+    const ok = normalizeZh(built) === normalizeZh(item.answer);
+    if (ok) { addXp(10); speak(item.answer); }
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `<strong class="zh">${escapeHtml(item.answer)}</strong> (${escapeHtml(item.pinyin)}) — <em>${escapeHtml(item.vi)}</em>. ${escapeHtml(item.explanation)}`
+    };
+    renderTabContent();
+    return true;
+  }
+
+  // Error correction
+  const preCorr = e.target.closest("[data-prefill-corr]");
+  if (preCorr) {
+    const inp = document.getElementById("input-" + preCorr.dataset.prefillCorr);
+    if (inp) { inp.value = preCorr.dataset.wrong; inp.focus(); }
+    return true;
+  }
+  const chkCorr = e.target.closest("[data-check-corr]");
+  if (chkCorr) {
+    const idKey = chkCorr.dataset.checkCorr;
+    const idx = Number(chkCorr.dataset.idx);
+    const item = getCurrentLesson().exercises.correction[idx];
+    const inp = document.getElementById("input-" + idKey);
+    const userVal = inp ? inp.value : "";
+    const variants = item.right.split("/").map((v) => normalizeZh(v));
+    const ok = variants.includes(normalizeZh(userVal));
+    if (ok) addXp(10);
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `Câu đúng: <strong class="zh">${escapeHtml(item.right)}</strong> (${escapeHtml(item.pinyin)}). Giải thích: ${escapeHtml(item.explanation)}`
+    };
+    renderTabContent();
+    const newInp = document.getElementById("input-" + idKey);
+    if (newInp) newInp.value = userVal;
+    return true;
+  }
+
+  // True / False
+  const chkTf = e.target.closest("[data-check-tf]");
+  if (chkTf) {
+    const idKey = chkTf.dataset.checkTf;
+    const idx = Number(chkTf.dataset.idx);
+    const choice = chkTf.dataset.choice === "true";
+    const item = getCurrentLesson().exercises.true_false[idx];
+    const ok = choice === item.isTrue;
+    if (ok) addXp(8);
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: escapeHtml(item.explanation)
+    };
+    renderTabContent();
+    return true;
+  }
+
+  // Dictation
+  if (e.target.id === "btnToggleDictIme") {
+    state.dictationIme = !state.dictationIme;
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  const chkDict = e.target.closest("[data-check-dict]");
+  if (chkDict) {
+    const idKey = chkDict.dataset.checkDict;
+    const idx = Number(chkDict.dataset.idx);
+    const item = getCurrentLesson().exercises.dictation[idx];
+    const inp = document.getElementById("input-" + idKey);
+    if (inp && state.dictationIme) bindPinyinIme(inp);
+    const userVal = inp ? inp.value : "";
+    const ok = state.dictationIme
+      ? Boolean(normalizePinyinCompare(userVal)) && normalizePinyinCompare(userVal) === normalizePinyinCompare(item.pinyin)
+      : normalizeZh(userVal) === normalizeZh(item.hanzi);
+    if (ok) addXp(15);
+    const diffHtml = state.dictationIme
+      ? `<span style="font-weight:700;">Bạn gõ: ${escapeHtml(userVal || "(trống)")}</span>`
+      : `Đối chiếu từng chữ: <span class="zh" style="font-size:18px;">${computeCharDiffHtml(userVal, item.hanzi)}</span>`;
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `${diffHtml}<br/>Đáp án: <strong class="zh">${escapeHtml(item.hanzi)}</strong> · ${escapeHtml(item.pinyin)} — <em>${escapeHtml(item.vi)}</em>`
+    };
+    renderTabContent();
+    const newInp = document.getElementById("input-" + idKey);
+    if (newInp) newInp.value = userVal;
+    return true;
+  }
+
+  const revDict = e.target.closest("[data-reveal-dict]");
+  if (revDict) {
+    const idKey = revDict.dataset.revealDict;
+    const idx = Number(revDict.dataset.idx);
+    const item = getCurrentLesson().exercises.dictation[idx];
+    const inp = document.getElementById("input-" + idKey);
+    const savedVal = inp ? inp.value : "";
+    drillFeedback[idKey] = {
+      status: "info",
+      html: `<strong class="zh" style="font-size:17px;">${escapeHtml(item.hanzi)}</strong> · ${escapeHtml(item.pinyin)} — <em>${escapeHtml(item.vi)}</em>`
+    };
+    renderTabContent();
+    const newInp = document.getElementById("input-" + idKey);
+    if (newInp) newInp.value = savedVal;
+    return true;
+  }
+
+  // Translation reveal
+  const revTrans = e.target.closest("[data-reveal-trans]");
+  if (revTrans) {
+    const kind = revTrans.dataset.revealTrans;
+    const idKey = revTrans.dataset.idkey;
+    const idx = Number(revTrans.dataset.idx);
+    const item = getCurrentLesson().exercises.translation[kind][idx];
+    const inp = document.getElementById("input-" + idKey);
+    const savedVal = inp ? inp.value : "";
+    addXp(5);
+    drillFeedback[idKey] = {
+      status: "info",
+      html: kind === "cn_to_vi"
+        ? `<strong>Bản dịch chuẩn:</strong> ${escapeHtml(item.vi)}`
+        : `<strong class="zh" style="font-size:17px;">${escapeHtml(item.cn)}</strong> (${escapeHtml(item.pinyin)}) <button class="audio-btn" data-speak="${escapeHtml(item.cn)}" style="margin-left:6px;">Nghe</button>`
+    };
+    renderTabContent();
+    const newInp = document.getElementById("input-" + idKey);
+    if (newInp) newInp.value = savedVal;
+    return true;
+  }
+
+  // QA reveal
+  const revQa = e.target.closest("[data-reveal-qa]");
+  if (revQa) {
+    const idKey = revQa.dataset.revealQa;
+    const idx = Number(revQa.dataset.idx);
+    const item = getCurrentLesson().exercises.qa[idx];
+    const inp = document.getElementById("input-" + idKey);
+    const savedVal = inp ? inp.value : "";
+    addXp(5);
+    drillFeedback[idKey] = {
+      status: "info",
+      html: `<strong class="zh" style="font-size:17px;">${escapeHtml(item.sampleAnswer)}</strong> <button class="audio-btn" data-speak="${escapeHtml(item.sampleAnswer)}" style="margin-left:6px;">Nghe mẫu</button>`
+    };
+    renderTabContent();
+    const newInp = document.getElementById("input-" + idKey);
+    if (newInp) newInp.value = savedVal;
+    return true;
+  }
+  return false;
+}
+
+// Click: Bài tập nâng cao (mục 5–7).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleHardWorkbookClick(e) {
+  // Hard Workbook Challenges (Sections 5-7)
+  if (e.target.id === "btnJumpHardDrills") {
+    const el = document.getElementById("wbHardAnchor");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+  const hintNoHint = e.target.closest("[data-hint-nohint]");
+  if (hintNoHint) {
+    const idKey = hintNoHint.dataset.hintNohint;
+    hardNoHintUsed[idKey] = !hardNoHintUsed[idKey];
+    renderTabContent();
+    return true;
+  }
+  const chkNoHint = e.target.closest("[data-check-nohint]");
+  if (chkNoHint) {
+    const idKey = chkNoHint.dataset.checkNohint;
+    const idx = Number(chkNoHint.dataset.idx);
+    const prefix = lessonKey(state.bookId, state.lessonNum);
+    const item = buildHardWorkbookData(getCurrentLesson(), prefix).noHintItems[idx];
+    const inp = document.getElementById("input-" + idKey);
+    const userVal = inp ? inp.value : (hardNoHintInputs[idKey] || "");
+    hardNoHintInputs[idKey] = userVal;
+    const ok = normalizeZh(userVal) === normalizeZh(item.answer);
+    if (ok) { addXp(hardNoHintUsed[idKey] ? 8 : 15); speak(item.fullExample); } else playSfx("bad");
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `Đáp án đúng: <strong class="zh">${escapeHtml(item.answer)}</strong> (${escapeHtml(item.pinyin)}) — <em>${escapeHtml(item.vi)}</em>.`
+    };
+    renderTabContent();
+    return true;
+  }
+  const addHTile = e.target.closest("[data-add-htile]");
+  if (addHTile) {
+    const idKey = addHTile.dataset.addHtile;
+    const ti = Number(addHTile.dataset.tileIdx);
+    if (!hardScrambleTiles[idKey]) hardScrambleTiles[idKey] = [];
+    hardScrambleTiles[idKey].push(ti);
+    renderTabContent();
+    return true;
+  }
+  const remHTile = e.target.closest("[data-rem-htile]");
+  if (remHTile) {
+    const idKey = remHTile.dataset.remHtile;
+    const pos = Number(remHTile.dataset.pos);
+    if (hardScrambleTiles[idKey]) hardScrambleTiles[idKey].splice(pos, 1);
+    renderTabContent();
+    return true;
+  }
+  const resetHScr = e.target.closest("[data-reset-hscr]");
+  if (resetHScr) {
+    const idKey = resetHScr.dataset.resetHscr;
+    delete hardScrambleTiles[idKey];
+    delete drillFeedback[idKey];
+    renderTabContent();
+    return true;
+  }
+  const chkHScr = e.target.closest("[data-check-hscr]");
+  if (chkHScr) {
+    const idKey = chkHScr.dataset.checkHscr;
+    const idx = Number(chkHScr.dataset.idx);
+    const prefix = lessonKey(state.bookId, state.lessonNum);
+    const item = buildHardWorkbookData(getCurrentLesson(), prefix).hardScrambleItems[idx];
+    const built = (hardScrambleTiles[idKey] || []).map((ti) => item.tiles[ti]).join("");
+    const ok = normalizeZh(built) === item.answer;
+    if (ok) { addXp(18); speak(item.fullDisplay); } else playSfx("bad");
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `<strong class="zh">${escapeHtml(item.fullDisplay)}</strong> (${escapeHtml(item.pinyin)}) — <em>${escapeHtml(item.vi)}</em>`
+    };
+    renderTabContent();
+    return true;
+  }
+  const hMcqBtn = e.target.closest("[data-hmcq-opt]");
+  if (hMcqBtn) {
+    const idKey = hMcqBtn.dataset.idkey;
+    const idx = Number(hMcqBtn.dataset.idx);
+    const oi = Number(hMcqBtn.dataset.hmcqOpt);
+    const prefix = lessonKey(state.bookId, state.lessonNum);
+    const item = buildHardWorkbookData(getCurrentLesson(), prefix).mcqItems[idx];
+    hardMcqChosen[idKey] = oi;
+    const ok = Boolean(item.options[oi] && item.options[oi].isFaulty);
+    if (ok) addXp(15); else playSfx("bad");
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `Câu sai là: <strong class="zh">${escapeHtml(item.wrong)}</strong> ➔ Sửa đúng: <strong class="zh">${escapeHtml(item.right)}</strong> (${escapeHtml(item.pinyin)}). ${escapeHtml(item.explanation)}`
+    };
+    renderTabContent();
+    return true;
+  }
+  const chkHTrans = e.target.closest("[data-check-htrans]");
+  if (chkHTrans) {
+    const idKey = chkHTrans.dataset.checkHtrans;
+    const idx = Number(chkHTrans.dataset.idx);
+    const prefix = lessonKey(state.bookId, state.lessonNum);
+    const item = buildHardWorkbookData(getCurrentLesson(), prefix).strictTransItems[idx];
+    const inp = document.getElementById("input-" + idKey);
+    const userVal = inp ? inp.value : (hardTransInputs[idKey] || "");
+    hardTransInputs[idKey] = userVal;
+    const ok = normalizeZh(userVal) === normalizeZh(item.cn);
+    if (ok) { addXp(20); speak(item.cn); } else playSfx("bad");
+    const diffHtml = computeCharDiffHtml(userVal, item.cn);
+    drillFeedback[idKey] = {
+      status: ok ? "ok" : "bad",
+      html: `Đối chiếu từng chữ: <span class="zh" style="font-size:18px;">${diffHtml}</span><br/>Đáp án chuẩn: <strong class="zh">${escapeHtml(item.cn)}</strong> (${escapeHtml(item.pinyin)})`
+    };
+    renderTabContent();
+    return true;
+  }
+  return false;
+}
+
+// Click: màu thanh điệu và Đóng vai.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleRoleplayClick(e) {
+  // Focus Mode removed in 3-tier layout (no sidebar); keep safe Tone Color, Roleplay & Floating Player controls
+  if (e.target.closest("#btnToggleToneColor")) {
+    state.toneColors = !state.toneColors;
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  if (e.target.closest("#btnToggleRoleplay")) {
+    stopDialoguePlayback();
+    roleplayState.active = !roleplayState.active;
+    roleplayState.playing = false;
+    roleplayState.turnIdx = 0;
+    roleplayState.runId += 1;
+    renderTabContent();
+    return true;
+  }
+  const rpSpeakerBtn = e.target.closest("[data-rp-speaker]");
+  if (rpSpeakerBtn) {
+    roleplayState.userSpeaker = rpSpeakerBtn.dataset.rpSpeaker;
+    roleplayState.playing = false;
+    roleplayState.turnIdx = 0;
+    roleplayState.runId += 1;
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnRpMask") {
+    roleplayState.maskUserText = !roleplayState.maskUserText;
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnRpStart") {
+    stopDialoguePlayback();
+    roleplayState.playing = true;
+    roleplayState.turnIdx = 0;
+    stepRoleplay();
+    return true;
+  }
+  if (e.target.id === "btnRpNext") {
+    roleplayState.turnIdx += 1;
+    stepRoleplay();
+    return true;
+  }
+  if (e.target.id === "btnRpMic") {
+    runRoleplayMic();
+    return true;
+  }
+  return false;
+}
+
+// Click: 4 bài khóa, Đọc hiểu, Nghe chép theo bài khóa.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleStudyTextClick(e) {
+  // 4-Part Textbook Texts, Reading Comprehension & Per-Text Dictation controls
+  const textPartBtn = e.target.closest("[data-text-part]");
+  if (textPartBtn) {
+    stopDialoguePlayback(true);
+    roleplayState.playing = false; roleplayState.turnIdx = 0; roleplayState.userSpeaker = ""; roleplayState.runId += 1;
+    studyTextState.textIdx = Number(textPartBtn.dataset.textPart) || 0;
+    studyTextState.subMode = "read";
+    studyTextState.showRefInQuiz = false;
+    renderTabContent();
+    return true;
+  }
+  const textSubBtn = e.target.closest("[data-text-submode]");
+  if (textSubBtn) {
+    stopDialoguePlayback(true);
+    studyTextState.subMode = textSubBtn.dataset.textSubmode;
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnToggleTextRef") {
+    studyTextState.showRefInQuiz = !studyTextState.showRefInQuiz;
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnResetTextQuiz") {
+    const l = getCurrentLesson();
+    if (l) {
+      const prefix = `${lessonKey(state.bookId, l.lesson)}-t${studyTextState.textIdx}-q`;
+      Object.keys(studyTextState.quizAnswers).forEach((k) => {
+        if (k.startsWith(prefix)) delete studyTextState.quizAnswers[k];
+      });
+      renderTabContent();
+    }
+    return true;
+  }
+  const tqBtn = e.target.closest("[data-text-quiz-opt]");
+  if (tqBtn) {
+    const l = getCurrentLesson();
+    const curText = getActiveLessonTexts(l)[studyTextState.textIdx];
+    const qi = Number(tqBtn.dataset.qidx);
+    const oi = Number(tqBtn.dataset.textQuizOpt);
+    if (curText && curText.readingQuiz && curText.readingQuiz[qi]) {
+      const qKey = `${lessonKey(state.bookId, l.lesson)}-t${studyTextState.textIdx}-q${qi}`;
+      const firstTry = studyTextState.quizAnswers[qKey] === undefined;
+      studyTextState.quizAnswers[qKey] = oi;
+      const ok = oi === curText.readingQuiz[qi].answerIdx;
+      playSfx(ok ? "ok" : "bad");
+      if (ok && firstTry) addXp(5);
+      renderTabContent();
+    }
+    return true;
+  }
+  if (e.target.id === "btnToggleTextDictIme") {
+    state.dictationIme = !state.dictationIme;
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  const tdCheck = e.target.closest("[data-text-dict-check]");
+  if (tdCheck) {
+    const dKey = tdCheck.dataset.textDictCheck;
+    const di = Number(tdCheck.dataset.didx);
+    const lines = getActiveDialogueLines(getCurrentLesson());
+    const line = lines[di];
+    if (line) {
+      const rawVal = (studyTextState.dictInputs[dKey] || "").trim();
+      const normUser = normalizeZh(rawVal);
+      const normRef = normalizeZh(line.hanzi);
+      const normPyUser = rawVal.toLowerCase().replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, "");
+      const normPyRef = (line.pinyin || "").toLowerCase().replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, "");
+      const ok = (normUser && normUser === normRef) || (normPyUser && normPyUser === normPyRef);
+      playSfx(ok ? "ok" : "bad");
+      if (ok) addXp(5);
+      const diffHtml = normUser && /[\u4e00-\u9fff]/.test(rawVal)
+        ? `Đối chiếu từng chữ: <span class="zh" style="font-size:17px;">${computeCharDiffHtml(rawVal, line.hanzi)}</span>`
+        : `<span>Bạn gõ: <strong>${escapeHtml(rawVal || "(trống)")}</strong></span>`;
+      studyTextState.dictFeedback[dKey] = {
+        status: ok ? "ok" : "bad",
+        html: `${diffHtml}<br/>Đáp án: <strong class="zh">${escapeHtml(line.hanzi)}</strong> · <span style="color:var(--primary);">${escapeHtml(line.pinyin)}</span> — <em>${escapeHtml(line.vi)}</em>`,
+      };
+      renderTabContent();
+    }
+    return true;
+  }
+  const tdReveal = e.target.closest("[data-text-dict-reveal]");
+  if (tdReveal) {
+    const dKey = tdReveal.dataset.textDictReveal;
+    const di = Number(tdReveal.dataset.didx);
+    const lines = getActiveDialogueLines(getCurrentLesson());
+    const line = lines[di];
+    if (line) {
+      studyTextState.dictFeedback[dKey] = {
+        status: "info",
+        html: `<strong class="zh" style="font-size:17px;">${escapeHtml(line.hanzi)}</strong> · <span style="color:var(--primary);">${escapeHtml(line.pinyin)}</span> — <em>${escapeHtml(line.vi)}</em>`,
+      };
+      renderTabContent();
+    }
+    return true;
+  }
+  return false;
+}
+
+// Click: thanh phát nổi (phát/dừng/câu trước/câu sau/tốc độ).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleFloatingPlayerClick(e) {
+  // Floating Player Bar controls
+  if (e.target.id === "btnFpPlay") {
+    startOrToggleDialoguePlayback();
+    return true;
+  }
+  if (e.target.id === "btnFpStop") {
+    stopDialoguePlayback();
+    return true;
+  }
+  if (e.target.id === "btnFpPrev") {
+    dialoguePlayer.idx = Math.max(0, dialoguePlayer.idx - 1);
+    dialoguePlayer.paused = false;
+    playCurrentDialogueLine();
+    return true;
+  }
+  if (e.target.id === "btnFpNext") {
+    const l = getCurrentLesson();
+    const activeLines = getActiveDialogueLines(l);
+    if (l && dialoguePlayer.idx < activeLines.length - 1) {
+      dialoguePlayer.idx += 1;
+      dialoguePlayer.paused = false;
+      playCurrentDialogueLine();
+    } else stopDialoguePlayback();
+    return true;
+  }
+  if (e.target.id === "btnToggleRateFp") {
+    const order = [1.0, 0.65, 0.85, 1.25];
+    const curIdx = order.indexOf(Number(state.speechRate));
+    state.speechRate = order[(curIdx + 1) % order.length];
+    saveState();
+    updateFloatingPlayerBar();
+    if (state.activeTab === "study") renderTabContent();
+    return true;
+  }
+  return false;
+}
+
+// Click: Tổng ôn nhiều bài.
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleMixedReviewClick(e) {
+  // Mixed Review ("Tổng ôn") Modal controls
+  const openMixedBtn = e.target.closest("#btnOpenMixedReview, #btnOpenMixedReviewInline, [data-open-mixed-book]");
+  if (openMixedBtn) {
+    closeMobileDrawer();
+    mixedReviewState.modalBookId = openMixedBtn.dataset?.openMixedBook || state.bookId || "hsk1";
+    renderMixedReviewModal();
+    document.getElementById("mixedReviewModal").classList.remove("hidden");
+    if (!curriculum[mixedReviewState.modalBookId]) {
+      ensureBookLoaded(mixedReviewState.modalBookId).then(() => renderMixedReviewModal());
+    }
+    return true;
+  }
+  if (e.target.id === "btnCloseMixedReview" || e.target.id === "mixedReviewModal") {
+    document.getElementById("mixedReviewModal").classList.add("hidden");
+    return true;
+  }
+  const mrBookBtn = e.target.closest("[data-mr-book]");
+  if (mrBookBtn) {
+    mixedReviewState.modalBookId = mrBookBtn.dataset.mrBook;
+    renderMixedReviewModal();
+    if (!curriculum[mixedReviewState.modalBookId]) {
+      ensureBookLoaded(mixedReviewState.modalBookId).then(() => renderMixedReviewModal());
+    }
+    return true;
+  }
+  const mrModeBtn = e.target.closest("[data-mr-mode]");
+  if (mrModeBtn) {
+    mixedReviewState.startMode = mrModeBtn.dataset.mrMode;
+    renderMixedReviewModal();
+    return true;
+  }
+  if (e.target.id === "btnMrSelectAllBook" || e.target.id === "btnMrClearBook") {
+    const bId = mixedReviewState.modalBookId || "hsk1";
+    const b = curriculum[bId];
+    const val = e.target.id === "btnMrSelectAllBook";
+    if (b && Array.isArray(b.lessons)) {
+      b.lessons.forEach((ls) => {
+        const k = lessonKey(bId, ls.lesson);
+        if (val) mixedReviewState.selectedKeys[k] = true;
+        else delete mixedReviewState.selectedKeys[k];
+      });
+    }
+    renderMixedReviewModal();
+    return true;
+  }
+  if (e.target.id === "btnMrClearAll") {
+    mixedReviewState.selectedKeys = {};
+    renderMixedReviewModal();
+    return true;
+  }
+  if (e.target.id === "btnStartMixedReview") {
+    const { selectedKeys, uniqueWords } = computeMixedReviewSelection();
+    if (!selectedKeys.length || !uniqueWords.length) return true;
+    stopDialoguePlayback(true);
+    stopFcAutoplay();
+    mixedReviewState.active = true;
+    mixedReviewState.words = shuffleArr(uniqueWords);
+    mixedReviewState.lessonCount = selectedKeys.length;
+    mixedReviewState.title = `Tổng ôn ${selectedKeys.length} bài`;
+    vocabLabState.subMode = mixedReviewState.startMode || "quiz";
+    resetVocabLabForLesson();
+    state.activeTab = "vocab";
+    state.view = "lesson";
+    document.getElementById("mixedReviewModal").classList.add("hidden");
+    renderAll();
+    Promise.all([ensureVocabImages(), ensureHanVietData()]).then(() => {
+      if (state.view === "lesson" && state.activeTab === "vocab") renderTabContent();
+    });
+    return true;
+  }
+  if (e.target.id === "btnExitMixedReview") {
+    mixedReviewState.active = false;
+    resetVocabLabForLesson();
+    renderTabContent();
+    return true;
+  }
+  return false;
 }

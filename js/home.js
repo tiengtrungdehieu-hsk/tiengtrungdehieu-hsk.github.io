@@ -1,9 +1,9 @@
-// Tiếng Trung Dễ Hiểu · js/home.js — Trang chủ REDESIGN 2026-11 (renderHomeView, tdhHomeTarget, Sổ dấu, TDH_BOOK_STYLE), renderRubyHanzi, syncTopNav, renderBookView, renderLessonView, renderHero, isWordSaved.
+// Tiếng Trung Dễ Hiểu · js/home.js — Trang chủ REDESIGN 2026-11 (renderHomeView, tdhHomeTarget, Sổ dấu, TDH_BOOK_STYLE), renderRubyHanzi, syncTopNav, renderBookView, renderLessonView, renderHero, isWordSaved. Cuối tệp: xử lý click của mảng này (handleHomeNavClick), gọi từ listener click trong main.js.
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: stripMatchedLatinFromPinyin, PY_SYL_RE, expandErhuaSyls, escapeHtml, state, detectToneClass … (+15)
-//   - ui.js: tr
+//   - core.js: stripMatchedLatinFromPinyin, PY_SYL_RE, expandErhuaSyls, escapeHtml, state, detectToneClass … (+19)
+//   - ui.js: tr, applyAppearance, closeMobileDrawer
 //   - cloud.js: authSession, getAuthDisplayName
 //   - shadowing.js: getShadowingVideos
 //   - exams.js: getAllExamDrafts
@@ -387,4 +387,72 @@ function renderHero() {
 
 function isWordSaved(hanzi) {
   return state.savedWords.some((w) => w.hanzi === hanzi);
+}
+
+// ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====
+// Click: điều hướng Trang chủ/Kệ sách/danh sách bài (thẻ Học tiếp, bài trước/sau, Pinyin toàn cục, ngăn kéo, chọn sách/bài/tab).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleHomeNavClick(e) {
+  const tdhOpenBtn = e.target.closest("[data-tdh-book]");
+  if (tdhOpenBtn) {
+    selectBook(tdhOpenBtn.dataset.tdhBook, Number(tdhOpenBtn.dataset.tdhLesson) || 1, "lesson");
+    return true;
+  }
+
+  if (e.target.closest("#btnResumeStudy")) {
+    selectBook(state.bookId || "hsk1", state.lessonNum || 1, "lesson");
+    return true;
+  }
+
+  if (e.target.closest("#btnPrevLessonMini")) {
+    if (state.lessonNum > 1) selectLesson(state.lessonNum - 1);
+    return true;
+  }
+
+  if (e.target.closest("#btnNextLessonMini")) {
+    const meta = BOOK_META[state.bookId] || BOOK_META.hsk1;
+    if (state.lessonNum < meta.totalLessons) selectLesson(state.lessonNum + 1);
+    return true;
+  }
+
+  if (e.target.closest("#btnGlobalPinyin")) {
+    state.showPinyin = state.showPinyin === false;
+    saveState();
+    applyAppearance();
+    if (state.view === "lesson") renderTabContent();
+    return true;
+  }
+
+  if (e.target.closest("#btnMobileNav")) {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      closeMobileDrawer();
+      return true;
+    }
+    const rail = document.getElementById("appRail");
+    const bd = document.getElementById("railBackdrop");
+    if (rail) rail.classList.toggle("open");
+    if (bd) bd.classList.toggle("hidden", !rail || !rail.classList.contains("open"));
+    return true;
+  }
+
+  if (e.target.closest("#btnCloseRail") || e.target.id === "railBackdrop") {
+    closeMobileDrawer();
+    return true;
+  }
+
+  const bookBtn = e.target.closest("[data-book]");
+  if (bookBtn) { selectBook(bookBtn.dataset.book, 1, "book"); return true; }
+
+  const lessonBtn = e.target.closest("[data-lesson]");
+  if (lessonBtn) { selectLesson(Number(lessonBtn.dataset.lesson)); return true; }
+
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn) {
+    stopDialoguePlayback(true);
+    state.activeTab = tabBtn.dataset.tab;
+    saveState();
+    renderTabContent();
+    return true;
+  }
+  return false;
 }

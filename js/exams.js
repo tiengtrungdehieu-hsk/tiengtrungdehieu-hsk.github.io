@@ -1,4 +1,4 @@
-// Tiếng Trung Dễ Hiểu · js/exams.js — Luyện đề HSK: thư viện đề, phòng thi, bản nháp, chấm điểm, renderExamsView.
+// Tiếng Trung Dễ Hiểu · js/exams.js — Luyện đề HSK: thư viện đề, phòng thi, bản nháp, chấm điểm, renderExamsView. Cuối tệp: xử lý click của mảng này (handleExamsClick), gọi từ listener click trong main.js.
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
@@ -1488,4 +1488,258 @@ function renderExamsView() {
   if (!host) return;
   host.innerHTML = examState.subView === "exam" ? renderExamStudioHtml() : renderExamsLibraryHtml();
   syncExTimerDom();
+}
+
+// ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====
+// Click: Luyện đề (lọc, mở/làm tiếp/xem lại đề, phần thi, trả lời, đánh dấu, phóng ảnh, các nút [data-ex-action]).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleExamsClick(e) {
+  const exFilterBtn = e.target.closest("[data-ex-filter]");
+  if (exFilterBtn) {
+    examState.filterLevel = exFilterBtn.dataset.exFilter || "all";
+    renderExamsView();
+    return true;
+  }
+
+  const exOpenBtn = e.target.closest("[data-ex-open]");
+  if (exOpenBtn) {
+    openExamsView(exOpenBtn.dataset.exOpen, exOpenBtn.dataset.exMode || "timed");
+    return true;
+  }
+
+  const exResumeBtn = e.target.closest("[data-ex-resume]");
+  if (exResumeBtn) {
+    openExamsView(exResumeBtn.dataset.exResume, "resume");
+    return true;
+  }
+
+  const exReviewBtn2 = e.target.closest("[data-ex-review]");
+  if (exReviewBtn2) {
+    openExamsView(exReviewBtn2.dataset.exReview, "review", { attemptId: exReviewBtn2.dataset.exHistoryId || null });
+    return true;
+  }
+
+  const exDiscardBtn = e.target.closest("[data-ex-discard-draft]");
+  if (exDiscardBtn) {
+    clearExamDraft(exDiscardBtn.dataset.exDiscardDraft);
+    renderExamsView();
+    return true;
+  }
+
+  const exSwitchHistBtn = e.target.closest("[data-ex-switch-history]");
+  if (exSwitchHistBtn) {
+    const meta = getExamMetaById(examState.activeExamId);
+    if (meta) openExamReviewSession(meta, exSwitchHistBtn.dataset.exSwitchHistory);
+    return true;
+  }
+
+  const exSecBtn = e.target.closest("[data-ex-sec]");
+  if (exSecBtn) {
+    examState.activeSectionId = exSecBtn.dataset.exSec;
+    if (!examState.submitted) saveExamDraftNow(false);
+    renderExamsView();
+    return true;
+  }
+
+  const exRateBtn = e.target.closest("[data-ex-rate]");
+  if (exRateBtn) {
+    examState.audioRate = Number(exRateBtn.dataset.exRate) || 0.95;
+    const sy = window.scrollY;
+    renderExamsView();
+    window.scrollTo(0, sy);
+    return true;
+  }
+
+  if (e.target.closest("#btnCloseExLightbox") || e.target.id === "exImgLightbox") {
+    document.getElementById("exImgLightbox")?.classList.add("hidden");
+    return true;
+  }
+
+  const exZoomEl = e.target.closest("[data-ex-zoom-img]");
+  if (exZoomEl) {
+    const lb = document.getElementById("exImgLightbox");
+    const lbImg = document.getElementById("exImgLightboxImg");
+    const lbCap = document.getElementById("exImgLightboxCap");
+    if (lb && lbImg) {
+      lbImg.src = exZoomEl.dataset.exZoomImg || exZoomEl.getAttribute("src") || "";
+      if (lbCap) lbCap.textContent = exZoomEl.dataset.exZoomCap || "Hình minh họa đề thi";
+      lb.classList.remove("hidden");
+    }
+    return true;
+  }
+
+  const exPinBtn = e.target.closest("[data-ex-pin-part]");
+  if (exPinBtn) {
+    const pk = exPinBtn.dataset.exPinPart || "";
+    if (pk) {
+      if (examState.unpinnedParts[pk]) delete examState.unpinnedParts[pk];
+      else examState.unpinnedParts[pk] = true;
+      const sy = window.scrollY;
+      renderExamsView();
+      window.scrollTo(0, sy);
+    }
+    return true;
+  }
+
+  const exColBtn = e.target.closest("[data-ex-collapse-part]");
+  if (exColBtn) {
+    const pk = exColBtn.dataset.exCollapsePart || "";
+    if (pk) {
+      if (examState.collapsedParts[pk]) delete examState.collapsedParts[pk];
+      else examState.collapsedParts[pk] = true;
+      const sy = window.scrollY;
+      renderExamsView();
+      window.scrollTo(0, sy);
+    }
+    return true;
+  }
+
+  const exAnsBtn = e.target.closest("[data-ex-ans-q]");
+  if (exAnsBtn && !examState.submitted) {
+    const qn = Number(exAnsBtn.dataset.exAnsQ);
+    const nextVal = exAnsBtn.dataset.exAnsVal || "";
+    const curVal = String(examState.answers[qn] ?? "");
+    if (exAnsBtn.dataset.exQtype === "match" && curVal.toUpperCase() === nextVal.toUpperCase()) {
+      delete examState.answers[qn];
+    } else {
+      examState.answers[qn] = nextVal;
+    }
+    saveExamDraftNow(false);
+    const sy = window.scrollY;
+    renderExamsView();
+    window.scrollTo(0, sy);
+    return true;
+  }
+
+  const exFlagBtn = e.target.closest("[data-ex-flag]");
+  if (exFlagBtn) {
+    const qn = Number(exFlagBtn.dataset.exFlag);
+    if (examState.flagged[qn]) delete examState.flagged[qn];
+    else examState.flagged[qn] = true;
+    if (examState.submitted) syncReviewedAttemptFlag();
+    else saveExamDraftNow(false);
+    const sy = window.scrollY;
+    renderExamsView();
+    window.scrollTo(0, sy);
+    return true;
+  }
+
+  const exSpeakBtn = e.target.closest("[data-ex-speak-q]");
+  if (exSpeakBtn) {
+    speakSingleExamQuestion(Number(exSpeakBtn.dataset.exSpeakQ));
+    return true;
+  }
+
+  const exRevealBtn = e.target.closest("[data-ex-reveal-q]");
+  if (exRevealBtn) {
+    const qn = Number(exRevealBtn.dataset.exRevealQ);
+    if (examState.revealed[qn]) delete examState.revealed[qn];
+    else examState.revealed[qn] = true;
+    if (!examState.submitted) saveExamDraftNow(false);
+    const sy = window.scrollY;
+    renderExamsView();
+    window.scrollTo(0, sy);
+    return true;
+  }
+
+  const exReviewBtn = e.target.closest("[data-ex-review-filter]");
+  if (exReviewBtn) {
+    examState.reviewFilter = exReviewBtn.dataset.exReviewFilter || "all";
+    const sy = window.scrollY;
+    renderExamsView();
+    window.scrollTo(0, sy);
+    return true;
+  }
+
+  const exSelfBtn = e.target.closest("[data-ex-self-q]");
+  if (exSelfBtn) {
+    const qn = Number(exSelfBtn.dataset.exSelfQ);
+    examState.selfChecks[qn] = exSelfBtn.dataset.exSelfVal;
+    const sy = window.scrollY;
+    refreshExamQuestionStatusAfterSelfCheck(qn);
+    window.scrollTo(0, sy);
+    return true;
+  }
+
+  const exJumpBtn = e.target.closest("[data-ex-jump]");
+  if (exJumpBtn) {
+    const qn = Number(exJumpBtn.dataset.exJump);
+    const jSec = exJumpBtn.dataset.exJumpSec;
+    let needRender = false;
+    if (jSec && examState.activeSectionId !== jSec) {
+      examState.activeSectionId = jSec;
+      needRender = true;
+    }
+    if (examState.submitted && examState.reviewFilter !== "all" && !document.getElementById(`ex-q-${qn}`)) {
+      examState.reviewFilter = "all";
+      needRender = true;
+    }
+    if (needRender) {
+      if (!examState.submitted) saveExamDraftNow(false);
+      renderExamsView();
+    }
+    setTimeout(() => {
+      document.getElementById(`ex-q-${qn}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 20);
+    return true;
+  }
+
+  const exActBtn = e.target.closest("[data-ex-action]");
+  if (exActBtn) {
+    const act = exActBtn.dataset.exAction;
+    if (act === "back-library") {
+      flushExamDraftNow();
+      examState.subView = "library";
+      teardownExamPlayback(true);
+      renderExamsView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (act === "toggle-mode") {
+      examState.mode = examState.mode === "timed" ? "practice" : "timed";
+      if (!examState.submitted) saveExamDraftNow(false);
+      const sy = window.scrollY;
+      renderExamsView();
+      window.scrollTo(0, sy);
+    } else if (act === "submit-ask") {
+      const ed = getActiveExamData();
+      const entries = ed ? flattenExamQuestions(ed) : [];
+      const answeredN = entries.filter((itemE) => isExAnswered(itemE.qNum, itemE.qType)).length;
+      if (answeredN >= entries.length && entries.length > 0) {
+        submitExamAttempt(false);
+      } else {
+        examState.confirmSubmit = true;
+        examState.confirmReset = false;
+        const sy = window.scrollY;
+        renderExamsView();
+        window.scrollTo(0, sy);
+      }
+    } else if (act === "submit-confirm") {
+      submitExamAttempt(false);
+    } else if (act === "submit-cancel") {
+      examState.confirmSubmit = false;
+      const sy = window.scrollY;
+      renderExamsView();
+      window.scrollTo(0, sy);
+    } else if (act === "reset-ask") {
+      examState.confirmReset = true;
+      examState.confirmSubmit = false;
+      const sy = window.scrollY;
+      renderExamsView();
+      window.scrollTo(0, sy);
+    } else if (act === "reset-confirm") {
+      const meta = getExamMetaById(examState.activeExamId);
+      if (meta) startExamSession(meta, examState.mode);
+    } else if (act === "reset-cancel") {
+      examState.confirmReset = false;
+      const sy = window.scrollY;
+      renderExamsView();
+      window.scrollTo(0, sy);
+    } else if (act === "retry") {
+      const meta = getExamMetaById(examState.activeExamId);
+      if (meta) startExamSession(meta, examState.mode);
+    } else if (act === "audio-play-section") {
+      startExamSectionAudio();
+    }
+    return true;
+  }
+  return false;
 }

@@ -1,9 +1,9 @@
-// Tiếng Trung Dễ Hiểu · js/cloud.js — Tài khoản Supabase: đăng nhập, đồng bộ tiến độ lên cloud (authSession, pullAndMergeCloudProgress…), Góp ý (feedback).
+// Tiếng Trung Dễ Hiểu · js/cloud.js — Tài khoản Supabase: đăng nhập, đồng bộ tiến độ lên cloud (authSession, pullAndMergeCloudProgress…), Góp ý (feedback). Cuối tệp: xử lý click của mảng này (handleFeedbackClick, handleAuthClick), gọi từ listener click trong main.js.
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: escapeHtml, state, ico, touchStudyDay, saveState, renderAll … (+3)
-//   - ui.js: I18N
+//   - core.js: escapeHtml, state, ico, touchStudyDay, saveState, renderAll … (+4)
+//   - ui.js: I18N, closeMobileDrawer
 //   - shadowing.js: getActiveShadowingVideo, shadowingState
 //   - exams.js: MAX_EXAM_HISTORY_PER_EXAM
 "use strict";
@@ -777,4 +777,115 @@ async function submitUserFeedback() {
 // giữ đúng thứ tự gốc. Được initHoanguApp() trong js/main.js gọi lúc DOMContentLoaded.
 function initCloud() {
   authSession = loadAuthSession();
+}
+
+// ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====
+// Click: cửa sổ Góp ý (mở/đóng, sao, loại góp ý, sao chép bản dự phòng).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleFeedbackClick(e) {
+  if (e.target.closest("#btnOpenFeedback")) {
+    closeMobileDrawer();
+    feedbackUiState.msg = null;
+    if (!feedbackUiState.contact && authSession && authSession.user) {
+      const dn = getAuthDisplayName();
+      const em = authSession.user.email || "";
+      feedbackUiState.contact = dn && em && dn !== em ? `${dn} · ${em}` : (dn || em);
+    }
+    renderFeedbackModalBody();
+    document.getElementById("feedbackModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("feedbackMessage")?.focus(), 40);
+    return true;
+  }
+  if (e.target.closest("#btnCloseFeedback") || e.target.id === "feedbackModal") {
+    document.getElementById("feedbackModal").classList.add("hidden");
+    return true;
+  }
+  const fbStarBtn = e.target.closest("[data-fb-star]");
+  if (fbStarBtn) {
+    const msgIn = document.getElementById("feedbackMessage");
+    const cIn = document.getElementById("feedbackContact");
+    if (msgIn) feedbackUiState.message = msgIn.value;
+    if (cIn) feedbackUiState.contact = cIn.value;
+    feedbackUiState.rating = Number(fbStarBtn.dataset.fbStar) || 5;
+    renderFeedbackModalBody();
+    return true;
+  }
+  const fbCatBtn = e.target.closest("[data-fb-cat]");
+  if (fbCatBtn) {
+    const msgIn = document.getElementById("feedbackMessage");
+    const cIn = document.getElementById("feedbackContact");
+    if (msgIn) feedbackUiState.message = msgIn.value;
+    if (cIn) feedbackUiState.contact = cIn.value;
+    feedbackUiState.category = fbCatBtn.dataset.fbCat || "feature";
+    renderFeedbackModalBody();
+    return true;
+  }
+  if (e.target.closest("#btnCopyFeedbackFallback")) {
+    const txt = feedbackUiState.msg && feedbackUiState.msg.copyText;
+    if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const b = document.getElementById("btnCopyFeedbackFallback");
+        if (b) b.textContent = "✓ Đã sao chép!";
+      }).catch(() => {});
+    }
+    return true;
+  }
+  return false;
+}
+
+// Click: Đăng nhập/Cloud (mở/đóng, tab, đồng bộ ngay, đăng xuất, xuất bản sao lưu).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleAuthClick(e) {
+  if (e.target.closest("#btnOpenAuth")) {
+    authUiState.msg = null;
+    renderAuthModalBody();
+    document.getElementById("authModal").classList.remove("hidden");
+    return true;
+  }
+  if (e.target.closest("#btnCloseAuth") || e.target.id === "authModal") {
+    document.getElementById("authModal").classList.add("hidden");
+    return true;
+  }
+  const authTabBtn = e.target.closest("[data-auth-tab]");
+  if (authTabBtn) {
+    authUiState.mode = authTabBtn.dataset.authTab;
+    authUiState.msg = null;
+    renderAuthModalBody();
+    return true;
+  }
+  if (e.target.closest("#btnSyncNow")) {
+    if (authUiState.busy) return true;
+    authUiState.busy = true;
+    authUiState.msg = null;
+    renderAuthModalBody();
+    pullAndMergeCloudProgress().then((ok) => {
+      if (ok && !authUiState.msg) {
+        authUiState.msg = { type: "ok", text: "Đã đồng bộ dữ liệu mới nhất!" };
+      }
+    }).finally(() => {
+      authUiState.busy = false;
+      updateAuthButton();
+      renderAuthModalBody();
+    });
+    return true;
+  }
+  if (e.target.closest("#btnAuthLogout")) {
+    authSignOut();
+    return true;
+  }
+  if (e.target.closest("#btnExportBackup")) {
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tiengtrungdehieu_backup_${getLocalDateKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    authUiState.msg = { type: "ok", text: "Đã tải tệp sao lưu (.json) về máy!" };
+    renderAuthModalBody();
+    return true;
+  }
+  return false;
 }

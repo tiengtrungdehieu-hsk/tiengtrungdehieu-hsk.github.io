@@ -1,0 +1,269 @@
+/* Tiếng Trung Dễ Hiểu · css/01-base.css — Token màu/chữ, focus ring, 2 skin neo/sketch.
+   Thứ tự nạp trong index.html: 01 → 07 (đừng đổi thứ tự). */
+
+@font-face {
+  font-family: "Be Vietnam Pro Fallback";
+  src: local("Roboto"), local("Segoe UI"), local("Arial");
+  size-adjust: 105%;
+  ascent-override: 96%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Pinyin Patch";
+  src: local("Be Vietnam Pro"), local("Nunito"), local("Segoe UI"), local("Roboto");
+  unicode-range: U+0100-017F, U+01CD-01DC, U+0300-030C;
+}
+
+:root {
+  /* === Warm Paper Stationery Tokens (design-tokens.md) === */
+  --paper-0: #fcf3ea;
+  --paper-1: #f6e9db;
+  --paper-white: #f9faf5;
+  --grid-bg: var(--paper-0);
+
+  --ink-900: #2b2b2b;
+  --ink-700: #4a453f;
+  --ink-500: #7a6b5d;
+  --ink-500-aa: #625549;
+  --ink-300: #cdbba6;
+
+  --background: var(--paper-0);
+  --secondary-background: var(--paper-1);
+  --card: var(--paper-white);
+  --foreground: var(--ink-900);
+  --muted-foreground: var(--ink-500-aa);
+  --border: var(--ink-900);
+  --border-soft: var(--ink-300);
+  --border-strong: var(--ink-900);
+  --shadow-ink: var(--ink-300);
+
+  --main-hi: #f0b85d;
+  --mustard-dark: #d89b3f;
+  --terracotta: #bb3a30;
+  --terracotta-cover: #cb3a3a;
+  --sky: #82bfe2;
+  --sky-dark: #61a4d3;
+  --olive: #a3b071;
+  --olive-dark: #7e8c52;
+  --peach: #db8a6a;
+
+  --grid-line-soft: rgba(122, 107, 93, 0.14);
+  --grid-line-strong: rgba(122, 107, 93, 0.22);
+
+  --radius-pill: 6px;
+  --radius-base: 8px;
+  --radius-card: 10px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --shadow-x: 4px;
+  --shadow-y: 4px;
+  --neo-shadow: var(--shadow-x) var(--shadow-y) 0px 0px var(--shadow-ink);
+  --shadow-sm: 2px 2px 0px 0px var(--shadow-ink);
+  --shadow-md: 6px 6px 0px 0px var(--shadow-ink);
+
+  /* === Harmonized Legacy Semantic Aliases === */
+  --bg-page: var(--paper-0);
+  --bg-surface: var(--paper-white);
+  --bg-subtle: var(--paper-1);
+  --bg-hover: #efe0cf;
+  --text-main: var(--ink-900);
+  --text-muted: var(--ink-500-aa);
+  --text-soft: var(--ink-500-aa);
+  --primary: var(--ink-900);
+  --primary-hover: #141414;
+  --primary-soft: rgba(240, 184, 93, 0.28);
+  --primary-border: var(--mustard-dark);
+  --accent: var(--terracotta);
+  --accent-soft: #f7e6d6;
+  --accent-border: var(--peach);
+  --success: #546630;
+  --success-soft: #ecefdc;
+  --success-border: var(--olive);
+  --danger: var(--terracotta);
+  --danger-soft: #f7e2da;
+  --danger-border: var(--peach);
+  --warning: #a9722a;
+  --warning-soft: #fbeed6;
+
+  --karaoke-sentence-bg: rgba(240, 184, 93, 0.26);
+  --karaoke-word-bg: rgba(240, 184, 93, 0.62);
+  --quote-bar: var(--ink-900);
+
+  --font-vi: "Be Vietnam Pro", "Be Vietnam Pro Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-zh: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", "Heiti SC", sans-serif;
+}
+
+html[data-theme="dark"] {
+  --paper-0: #221f1c;
+  --paper-1: #2c2823;
+  --paper-white: #282420;
+  --grid-bg: var(--paper-0);
+
+  --ink-900: #e6ddd0;
+  --ink-700: #c8bfb2;
+  --ink-500: #a69a8b;
+  --ink-500-aa: #b2a696;
+  --ink-300: rgba(247, 239, 228, 0.20);
+
+  --background: var(--paper-0);
+  --secondary-background: var(--paper-1);
+  --card: var(--paper-white);
+  --foreground: var(--ink-900);
+  --muted-foreground: var(--ink-500-aa);
+  --border: rgba(247, 239, 228, 0.24);
+  --border-soft: rgba(247, 239, 228, 0.14);
+  --border-strong: rgba(247, 239, 228, 0.24);
+  --shadow-ink: rgba(0, 0, 0, 0.55);
+
+  --main-hi: #d6a455;
+  --mustard-dark: #bb8738;
+  --terracotta: #e06b5c;
+  --terracotta-cover: #a8322c;
+  --sky: #6d9fbd;
+  --sky-dark: #5689ad;
+  --olive: #8d9963;
+  --peach: #bd7a60;
+
+  --grid-line-soft: rgba(247, 239, 228, 0.06);
+  --grid-line-strong: rgba(247, 239, 228, 0.10);
+
+  --bg-page: var(--paper-0);
+  --bg-surface: var(--paper-white);
+  --bg-subtle: var(--paper-1);
+  --bg-hover: #36302a;
+  --text-main: var(--ink-900);
+  --text-muted: var(--ink-500-aa);
+  --text-soft: var(--ink-500-aa);
+  --primary: var(--main-hi);
+  --primary-hover: #e5b76a;
+  --primary-soft: rgba(214, 164, 85, 0.18);
+  --primary-border: rgba(214, 164, 85, 0.45);
+  --accent: #e5936e;
+  --accent-soft: rgba(214, 164, 85, 0.14);
+  --accent-border: rgba(214, 164, 85, 0.35);
+  --success: #b7c688;
+  --success-soft: #2f3524;
+  --success-border: #6e7c43;
+  --danger: #e07b68;
+  --danger-soft: #3d2620;
+  --danger-border: #a84d3f;
+  --warning: #d6a455;
+  --warning-soft: #3a2f1c;
+
+  --karaoke-sentence-bg: rgba(214, 164, 85, 0.20);
+  --karaoke-word-bg: rgba(214, 164, 85, 0.44);
+}
+
+html[data-font-scale="100"] { font-size: 16px; }
+html[data-font-scale="110"] { font-size: 17.6px; }
+html[data-font-scale="120"] { font-size: 19.2px; }
+html[data-font-scale="130"] { font-size: 20.8px; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: var(--grid-bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-strong) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size: 20px 20px, 20px 20px, 160px 160px;
+  color: var(--text-main);
+  font-family: var(--font-vi);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ui-ico {
+  width: 1.05em;
+  height: 1.05em;
+  display: inline-block;
+  vertical-align: -0.17em;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.flame-ico { color: var(--terracotta); fill: currentColor; }
+
+/* Global WCAG 2.2 AA Focus Ring */
+:is(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+  scroll-margin-top: 76px;
+}
+html[data-theme="dark"] :is(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline-color: #93c5fd;
+}
+
+.zh, [lang="zh"], .hanzi { font-family: var(--font-zh); letter-spacing: 0.02em; }
+.dialogue-py, .vocab-py, .hero-pinyin, .pinyin-aux, rt {
+  font-family: "Pinyin Patch", var(--font-vi);
+}
+html[data-pinyin="off"] .pinyin-aux,
+html[data-pinyin="off"] .dialogue-py,
+html[data-pinyin="off"] .vocab-py,
+html[data-pinyin="off"] .hero-pinyin,
+html[data-pinyin="off"] rt {
+  display: none !important;
+}
+.hidden { display: none !important; }
+
+/* Dual Skins: Neo-Brutalist (neo) vs Sketch (sketch) */
+html[data-skin="neo"] .neo-card,
+html[data-skin="neo"] .section-card,
+html[data-skin="neo"] .hero-card,
+html[data-skin="neo"] .book-cover-card,
+html[data-skin="neo"] .lesson-card,
+html[data-skin="neo"] .modal-card,
+html[data-skin="neo"] .btn-pill,
+html[data-skin="neo"] .vocab-card,
+html[data-skin="neo"] .drill-item,
+html[data-skin="neo"] .grammar-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-base);
+  box-shadow: var(--neo-shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+html[data-skin="neo"] .btn-pill:hover:not(:disabled),
+html[data-skin="neo"] .book-cover-card:hover,
+html[data-skin="neo"] .lesson-card:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px 0px var(--shadow-ink);
+}
+html[data-skin="neo"] .btn-pill:active:not(:disabled),
+html[data-skin="neo"] .book-cover-card:active,
+html[data-skin="neo"] .lesson-card:active {
+  transform: translate(var(--shadow-x), var(--shadow-y));
+  box-shadow: none;
+}
+
+html[data-skin="sketch"] {
+  --grid-line-soft: rgba(122, 107, 93, 0.08);
+  --grid-line-strong: rgba(122, 107, 93, 0.13);
+}
+html[data-skin="sketch"][data-theme="dark"] {
+  --grid-line-soft: rgba(247, 239, 228, 0.04);
+  --grid-line-strong: rgba(247, 239, 228, 0.07);
+}
+html[data-skin="sketch"] .neo-card,
+html[data-skin="sketch"] .section-card,
+html[data-skin="sketch"] .hero-card,
+html[data-skin="sketch"] .book-cover-card,
+html[data-skin="sketch"] .lesson-card,
+html[data-skin="sketch"] .modal-card,
+html[data-skin="sketch"] .btn-pill,
+html[data-skin="sketch"] .vocab-card,
+html[data-skin="sketch"] .drill-item,
+html[data-skin="sketch"] .grammar-card {
+  border: 2px solid var(--border);
+  border-radius: 12px 9px 14px 10px / 10px 13px 9px 12px;
+  box-shadow: none;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+html[data-skin="sketch"] .btn-pill:hover:not(:disabled),
+html[data-skin="sketch"] .book-cover-card:hover,
+html[data-skin="sketch"] .lesson-card:hover {
+  transform: translateY(-1px);
+}
+.sketch-keep { border-radius: var(--radius-base) !important; }

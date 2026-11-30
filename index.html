@@ -4517,9 +4517,11 @@
     .sh-lib-cover.lvl-hsk1 { background: #edf6f1; }
     .sh-lib-cover.lvl-hsk2 { background: #fbf1df; }
     .sh-lib-cover.lvl-hsk3 { background: #faeae6; }
+    .sh-lib-cover.lvl-hsk4 { background: #eceffa; }
     html[data-theme="dark"] .sh-lib-cover.lvl-hsk1 { background: #1e3229; }
     html[data-theme="dark"] .sh-lib-cover.lvl-hsk2 { background: #34291b; }
     html[data-theme="dark"] .sh-lib-cover.lvl-hsk3 { background: #36221e; }
+    html[data-theme="dark"] .sh-lib-cover.lvl-hsk4 { background: #22273a; }
     .sh-lib-cover-top {
       display: flex;
       align-items: center;
@@ -4543,9 +4545,11 @@
     .sh-level-badge.lvl-hsk1 { background: #d4efe0; color: #13462c; border-color: #2f7d52; }
     .sh-level-badge.lvl-hsk2 { background: #fde7c2; color: #5c3409; border-color: #b46d16; }
     .sh-level-badge.lvl-hsk3 { background: #fcdbd4; color: #631f16; border-color: #b64336; }
+    .sh-level-badge.lvl-hsk4 { background: #dce3fa; color: #1f2c64; border-color: #495ea8; }
     html[data-theme="dark"] .sh-level-badge.lvl-hsk1 { background: #1d4230; color: #c8f3dc; border-color: #55a97a; }
     html[data-theme="dark"] .sh-level-badge.lvl-hsk2 { background: #463317; color: #fce3b4; border-color: #d69641; }
     html[data-theme="dark"] .sh-level-badge.lvl-hsk3 { background: #4b241f; color: #fad2ca; border-color: #df7466; }
+    html[data-theme="dark"] .sh-level-badge.lvl-hsk4 { background: #263152; color: #d4ddfc; border-color: #7f94df; }
     .sh-lib-body {
       padding: 14px 16px;
       display: flex;
@@ -6479,8 +6483,8 @@
           <button type="button" class="tdh-practice" data-view="shadowing">
             <span class="tdh-wave" id="tdhWave" aria-hidden="true"></span>
             <h3>Shadowing theo video</h3>
-            <p>Video ngắn HSK 1 đến 3. Nghe từng câu rồi nói lại theo.</p>
-            <span class="meta" id="tdhShStat">0/25 video đã luyện</span>
+            <p>Video ngắn HSK 1 đến 4. Nghe từng câu rồi nói lại theo.</p>
+            <span class="meta" id="tdhShStat">0/30 video đã luyện</span>
             <span class="go">Mở danh sách video <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </button>
         </div>
@@ -6778,7 +6782,7 @@
       const curriculum = window.HSK_CURRICULUM = window.HSK_CURRICULUM || {};
 
       /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-      const DATA_ASSET_VER = "20261129d";
+      const DATA_ASSET_VER = "20261130a";
       const _lazyScriptCache = {};
       function loadDataScriptOnce(src) {
         if (_lazyScriptCache[src]) return _lazyScriptCache[src];
@@ -8570,7 +8574,7 @@
         const exManifest = Array.isArray(window.HSK_EXAMS_MANIFEST) ? window.HSK_EXAMS_MANIFEST : null;
         const exTotal = exManifest ? exManifest.length : 12;
         const shList = getShadowingVideos();
-        const shTotal = shList.length || 25;
+        const shTotal = shList.length || 30;
         const statsEl = document.getElementById("tdhStats");
         if (statsEl) {
           statsEl.innerHTML = `<div><b>${totalLessons}</b><span>bài học</span></div><div><b>${exTotal}</b><span>đề thi thử</span></div><div><b>${shTotal}</b><span>video shadowing</span></div>`;
@@ -14628,6 +14632,7 @@
         if (lvl === "HSK 1") return "lvl-hsk1";
         if (lvl === "HSK 2") return "lvl-hsk2";
         if (lvl === "HSK 3") return "lvl-hsk3";
+        if (lvl === "HSK 4") return "lvl-hsk4";
         return "lvl-hsk1";
       }
 
@@ -14639,6 +14644,7 @@
           "HSK 1": allVideos.filter((v) => v.level === "HSK 1").length,
           "HSK 2": allVideos.filter((v) => v.level === "HSK 2").length,
           "HSK 3": allVideos.filter((v) => v.level === "HSK 3").length,
+          "HSK 4": allVideos.filter((v) => v.level === "HSK 4").length,
         };
         const activeFilter = counts[shadowingState.levelFilter] !== undefined ? shadowingState.levelFilter : "all";
         const filtered = activeFilter === "all" ? allVideos : allVideos.filter((v) => v.level === activeFilter);
@@ -14646,10 +14652,11 @@
         const doneFiltered = filtered.filter((v) => progMap[v.id] && typeof progMap[v.id].bestScorePct === "number").length;
 
         const levelMeta = {
-          all: "Toàn bộ video được trích và đồng bộ phụ đề chuẩn từng giây từ playlist HSK 1–3, sắp xếp từ dễ đến nâng cao.",
+          all: "Toàn bộ video được trích và đồng bộ phụ đề chuẩn từng giây cấp độ HSK 1–4, sắp xếp từ dễ đến nâng cao.",
           "HSK 1": "HSK 1 · Nhập môn: Hội thoại sinh hoạt & kỹ năng an toàn hằng ngày, câu ngắn dễ bắt nhịp (~1:30–2:05).",
           "HSK 2": "HSK 2 · Sơ trung: Tình huống đời sống thực tế (sức khỏe, đi lại, cảm xúc), từ vựng giao tiếp thông dụng.",
           "HSK 3": "HSK 3 · Trung cấp: Hội thoại dài & truyện đọc chậm giàu biểu cảm, giúp luyện sức bền nghe hiểu (đến 87 câu).",
+          "HSK 4": "HSK 4 · Trung cao cấp: Podcast & truyện kể đời sống tự nhiên (việc làm, mua sắm, cuối tuần, thời tiết).",
         };
 
         const resumeVid = (shadowingState.lastOpenedVideoId && allVideos.find((v) => v.id === shadowingState.lastOpenedVideoId))
@@ -14662,6 +14669,7 @@
           { key: "HSK 1", label: "HSK 1" },
           { key: "HSK 2", label: "HSK 2" },
           { key: "HSK 3", label: "HSK 3" },
+          { key: "HSK 4", label: "HSK 4" },
         ];
 
         return `
@@ -14669,7 +14677,7 @@
             <div class="tdh-pagehead">
               <div>
                 <h1 class="tdh-h2"><span class="tdh-seal ink">听</span>Shadowing</h1>
-                <p>${allVideos.length} video HSK 1 đến 3. Nghe từng câu rồi nói lại theo. Đã luyện ${doneAll}/${allVideos.length}.</p>
+                <p>${allVideos.length} video HSK 1 đến 4. Nghe từng câu rồi nói lại theo. Đã luyện ${doneAll}/${allVideos.length}.</p>
               </div>
               ${resumeVid ? `<button type="button" class="tdh-cta" data-sh-open-video="${escapeHtml(resumeVid.id)}">${escapeHtml(resumeLabel)}</button>` : ""}
             </div>
@@ -14746,7 +14754,7 @@
                   </div>
                   <p class="sh-video-sub">
                     <span>${escapeHtml(video.titleVi)} · ${escapeHtml(video.channel)}</span>
-                    <a class="sh-text-link" href="${escapeHtml(video.playlistUrl)}" target="_blank" rel="noopener noreferrer">Playlist gốc ↗</a>
+                    <a class="sh-text-link" href="${escapeHtml(video.playlistUrl)}" target="_blank" rel="noopener noreferrer">${String(video.playlistUrl || "").includes("playlist?list=") ? "Playlist gốc ↗" : "Video gốc trên YouTube ↗"}</a>
                   </p>
                 </div>
                 <div class="sh-video-box">

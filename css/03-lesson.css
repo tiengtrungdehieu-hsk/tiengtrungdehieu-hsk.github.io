@@ -490,8 +490,6 @@ html[data-theme="dark"] .tianzige-box.is-writing {
   gap: 12px;
   flex-wrap: wrap;
 }
-  background: var(--primary-soft);
-}
 .speaker-badge {
   min-width: 78px;
   padding: 4px 8px;

@@ -28,7 +28,7 @@ function formatLessonDisplayNum(bookId, lessonNum) {
 let curriculum; // trước là const; gán trong initCore() (chạy lúc DOMContentLoaded)
 
 /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-const DATA_ASSET_VER = "20261130a";
+const DATA_ASSET_VER = "20261201a";
 const _lazyScriptCache = {};
 function loadDataScriptOnce(src) {
   if (_lazyScriptCache[src]) return _lazyScriptCache[src];
@@ -73,8 +73,29 @@ function ensureAllBooksLoaded() {
 function ensureVocabImages() {
   return window.VOCAB_IMAGE_MAP ? Promise.resolve(true) : loadDataScriptOnce("data/vocab_images.js");
 }
-function ensureStrokeData() {
-  return window.HANZI_STROKE_DATA ? Promise.resolve(true) : loadDataScriptOnce("data/stroke_data.js");
+/* Nét viết chữ Hán chia 64 mảnh data/strokes/sNN.js (phiếu 006, scripts/split_stroke_data.py):
+   chữ ch nằm ở mảnh ch.codePointAt(0) % 64. Chỉ nạp mảnh chứa các chữ cần vẽ. */
+const STROKE_SHARD_COUNT = 64;
+const _strokeShardLoaded = {};
+function strokeShardIdsFor(chars) {
+  const ids = new Set();
+  const text = Array.isArray(chars) ? chars.join("") : String(chars || "");
+  for (const ch of text) {
+    if (/[一-鿿]/.test(ch)) ids.add(ch.codePointAt(0) % STROKE_SHARD_COUNT);
+  }
+  return Array.from(ids);
+}
+// true khi mọi mảnh chứa các chữ này đã nạp xong (chữ không có dữ liệu nét vẫn tính là xong)
+function strokeDataReadyFor(chars) {
+  return strokeShardIdsFor(chars).every((i) => _strokeShardLoaded[i]);
+}
+function ensureStrokeData(chars) {
+  const ids = strokeShardIdsFor(chars).filter((i) => !_strokeShardLoaded[i]);
+  if (!ids.length) return Promise.resolve(true);
+  return Promise.all(ids.map((i) => loadDataScriptOnce(`data/strokes/s${String(i).padStart(2, "0")}.js`).then((ok) => {
+    if (ok) _strokeShardLoaded[i] = true;
+    return ok;
+  }))).then((res) => res.every(Boolean));
 }
 function ensureExtendedDict() {
   return window.EXTENDED_DICT ? Promise.resolve(true) : loadDataScriptOnce("data/extended_dict.js");
@@ -1505,8 +1526,11 @@ function renderTabContent() {
         if (res.some(Boolean) && state.activeTab === "vocab") renderTabContent();
       });
     }
-    if (!window.HANZI_STROKE_DATA) {
-      ensureStrokeData().then((ok) => {
+    // Chữ đang hiện trên sân khấu: mặt sau thẻ nhớ (ô điền tự) và các nút chữ của Tập viết
+    const strokeChars = Array.from(host.querySelectorAll("#flashcardBox .flashcard-back .tianzige-box[data-inspect-char], [data-write-char]"))
+      .map((el) => el.dataset.inspectChar || el.textContent || "");
+    if (!strokeDataReadyFor(strokeChars)) {
+      ensureStrokeData(strokeChars).then((ok) => {
         if (ok && state.view === "lesson" && state.activeTab === "vocab" && vocabLabState.subMode === "flashcard" && vocabLabState.flipped) {
           startFlashcardStrokeAnimation(40);
         }
@@ -1517,8 +1541,8 @@ function renderTabContent() {
     }
     if (vocabLabState.subMode === "write") {
       redrawWritePad();
-      if (!window.HANZI_STROKE_DATA) {
-        ensureStrokeData().then((ok) => {
+      if (!strokeDataReadyFor(strokeChars)) {
+        ensureStrokeData(strokeChars).then((ok) => {
           if (ok && state.activeTab === "vocab" && vocabLabState.subMode === "write") renderTabContent();
         });
       }

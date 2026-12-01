@@ -97,7 +97,7 @@ function renderHomeView() {
   const exManifest = Array.isArray(window.HSK_EXAMS_MANIFEST) ? window.HSK_EXAMS_MANIFEST : null;
   const exTotal = exManifest ? exManifest.length : 12;
   const shList = getShadowingVideos();
-  const shTotal = shList.length || 30;
+  const shTotal = shList.length || 50;
   const statsEl = document.getElementById("tdhStats");
   if (statsEl) {
     statsEl.innerHTML = `<div><b>${totalLessons}</b><span>bài học</span></div><div><b>${exTotal}</b><span>đề thi thử</span></div><div><b>${shTotal}</b><span>video shadowing</span></div>`;

@@ -998,8 +998,10 @@ function startFlashcardStrokeAnimation(delayMs = 260) {
   if (state.view !== "lesson" || state.activeTab !== "vocab" || vocabLabState.subMode !== "flashcard" || !vocabLabState.flipped) {
     return;
   }
-  if (!window.HANZI_STROKE_DATA) {
-    ensureStrokeData().then((ok) => {
+  const rawBoxes = Array.from(document.querySelectorAll("#flashcardBox .flashcard-back .tianzige-box[data-inspect-char]"));
+  const fcChars = rawBoxes.map((el) => el.dataset.inspectChar || "");
+  if (!strokeDataReadyFor(fcChars)) {
+    ensureStrokeData(fcChars).then((ok) => {
       if (ok && fcStrokeAnim.runId === runId && state.view === "lesson" && state.activeTab === "vocab" && vocabLabState.subMode === "flashcard" && vocabLabState.flipped) {
         startFlashcardStrokeAnimation(40);
       }
@@ -1007,7 +1009,6 @@ function startFlashcardStrokeAnimation(delayMs = 260) {
     return;
   }
 
-  const rawBoxes = Array.from(document.querySelectorAll("#flashcardBox .flashcard-back .tianzige-box[data-inspect-char]"));
   const boxes = rawBoxes.filter((el) => !!getCharStrokeData(el.dataset.inspectChar));
   if (!boxes.length) return;
 
@@ -1266,7 +1267,7 @@ function openCharModal(ch) {
   touchStudyDay();
   stopStrokeAnim();
   charInspectorState.char = ch;
-  const needLazy = !window.HANZI_STROKE_DATA || !window.EXTENDED_DICT || !window.PINYIN_REF || BOOK_ORDER.some((id) => !curriculum[id]);
+  const needLazy = !strokeDataReadyFor(ch) ||!window.EXTENDED_DICT || !window.PINYIN_REF || BOOK_ORDER.some((id) => !curriculum[id]);
   charInspectorState.mode = getCharStrokeData(ch) ? "stroke" : "draw";
   charInspectorState.stepIdx = 0;
   charInspectorState.strokes = [];
@@ -1277,7 +1278,7 @@ function openCharModal(ch) {
   }
   if (needLazy) {
     const hadStrokes = !!getCharStrokeData(ch);
-    Promise.all([ensureStrokeData(), ensureExtendedDict(), ensureReferenceData(), ensureAllBooksLoaded()]).then(() => {
+    Promise.all([ensureStrokeData(ch), ensureExtendedDict(), ensureReferenceData(), ensureAllBooksLoaded()]).then(() => {
       const modal = document.getElementById("charModal");
       if (!modal || modal.classList.contains("hidden") || charInspectorState.char !== ch) return;
       if (!hadStrokes && getCharStrokeData(ch) && !charInspectorState.strokes.length) {

@@ -1,4 +1,4 @@
-/* Dữ liệu Video Shadowing & Chính tả (30 video phân cấp HSK 1–4) — Tiếng Trung Dễ Hiểu */
+/* Dữ liệu Video Shadowing & Chính tả (50 video phân cấp HSK 1–4) — Tiếng Trung Dễ Hiểu */
 window.SHADOWING_VIDEOS = [
   {
     "id": "vid_kkq6mopwMYE",
@@ -1829,6 +1829,1579 @@ window.SHADOWING_VIDEOS = [
         "hanzi": "哦，那妈妈，你赶快给我剪吧。",
         "pinyin": "Ò, nà māma, nǐ gǎnkuài gěi wǒ jiǎn ba.",
         "vi": "Kỳ Kỳ: Ồ, vậy mẹ mau cắt giúp con đi."
+      }
+    ]
+  },
+  {
+    "id": "vid_o51Dsn7YTjw",
+    "youtubeId": "o51Dsn7YTjw",
+    "titleZh": "玛丽的生活",
+    "titlePinyin": "Mǎlì de shēnghuó",
+    "titleVi": "Cuộc Sống Của Mary",
+    "level": "HSK 1",
+    "durationSec": 209,
+    "durationLabel": "3:29",
+    "channel": "Mandarin Click",
+    "playlistUrl": "https://www.youtube.com/watch?v=o51Dsn7YTjw",
+    "tags": [
+      "Gia đình",
+      "Đời sống hằng ngày",
+      "Học tập & Làm việc"
+    ],
+    "summary": "Câu chuyện kể về cuộc sống tại Bắc Kinh của Mary — cô sinh viên người Mỹ chăm chỉ học tập, vừa học đại học vừa đi làm thêm để mua quà sinh nhật tặng mẹ.",
+    "keyVocab": [
+      {
+        "hanzi": "生活",
+        "pinyin": "shēnghuó",
+        "vi": "cuộc sống, sinh hoạt"
+      },
+      {
+        "hanzi": "医生",
+        "pinyin": "yīshēng",
+        "vi": "bác sĩ"
+      },
+      {
+        "hanzi": "可爱",
+        "pinyin": "kě'ài",
+        "vi": "đáng yêu"
+      },
+      {
+        "hanzi": "经常",
+        "pinyin": "jīngcháng",
+        "vi": "thường xuyên"
+      },
+      {
+        "hanzi": "礼物",
+        "pinyin": "lǐwù",
+        "vi": "quà tặng"
+      },
+      {
+        "hanzi": "饭店",
+        "pinyin": "fàndiàn",
+        "vi": "nhà hàng, quán ăn"
+      },
+      {
+        "hanzi": "漂亮",
+        "pinyin": "piàoliang",
+        "vi": "xinh đẹp"
+      }
+    ],
+    "lines": [
+      {
+        "start": 1.31,
+        "end": 6.22,
+        "hanzi": "玛丽今年十八岁。",
+        "pinyin": "Mǎlì jīnnián shíbā suì.",
+        "vi": "Mary năm nay mười tám tuổi."
+      },
+      {
+        "start": 6.22,
+        "end": 9.4,
+        "hanzi": "她是美国人。",
+        "pinyin": "Tā shì Měiguó rén.",
+        "vi": "Cô ấy là người Mỹ."
+      },
+      {
+        "start": 9.4,
+        "end": 15.54,
+        "hanzi": "和爸爸妈妈住在北京。",
+        "pinyin": "Hé bàba māma zhù zài Běijīng.",
+        "vi": "Cô sống cùng bố mẹ ở Bắc Kinh."
+      },
+      {
+        "start": 15.54,
+        "end": 19.88,
+        "hanzi": "她的爸爸是老师，",
+        "pinyin": "Tā de bàba shì lǎoshī,",
+        "vi": "Bố của cô ấy là giáo viên,"
+      },
+      {
+        "start": 19.88,
+        "end": 24.18,
+        "hanzi": "妈妈是医生。",
+        "pinyin": "māma shì yīshēng.",
+        "vi": "mẹ là bác sĩ."
+      },
+      {
+        "start": 24.18,
+        "end": 31.82,
+        "hanzi": "二零一五年他们来中国工作。",
+        "pinyin": "Èrlíngyīwǔ nián tāmen lái Zhōngguó gōngzuò.",
+        "vi": "Năm 2015 họ đến Trung Quốc làm việc."
+      },
+      {
+        "start": 31.82,
+        "end": 40.12,
+        "hanzi": "玛丽和他们一起来中国学习。",
+        "pinyin": "Mǎlì hé tāmen yìqǐ lái Zhōngguó xuéxí.",
+        "vi": "Mary cùng họ đến Trung Quốc học tập."
+      },
+      {
+        "start": 40.12,
+        "end": 44.14,
+        "hanzi": "他们有一只狗。",
+        "pinyin": "Tāmen yǒu yì zhī gǒu.",
+        "vi": "Họ có một chú chó."
+      },
+      {
+        "start": 44.14,
+        "end": 51.34,
+        "hanzi": "小狗很可爱，名字叫乐乐。",
+        "pinyin": "Xiǎogǒu hěn kě'ài, míngzi jiào Lèle.",
+        "vi": "Chú chó nhỏ rất đáng yêu, tên là Nhạc Nhạc."
+      },
+      {
+        "start": 51.34,
+        "end": 58.64,
+        "hanzi": "玛丽很喜欢和它一起玩儿。",
+        "pinyin": "Mǎlì hěn xǐhuan hé tā yìqǐ wánr.",
+        "vi": "Mary rất thích chơi đùa cùng nó."
+      },
+      {
+        "start": 58.64,
+        "end": 64.7,
+        "hanzi": "他们来中国快六年了，",
+        "pinyin": "Tāmen lái Zhōngguó kuài liù nián le,",
+        "vi": "Họ đến Trung Quốc sắp được sáu năm rồi,"
+      },
+      {
+        "start": 64.7,
+        "end": 69.88,
+        "hanzi": "认识了很多好朋友。",
+        "pinyin": "rènshi le hěnduō hǎo péngyou.",
+        "vi": "quen biết rất nhiều bạn tốt."
+      },
+      {
+        "start": 69.88,
+        "end": 79.1,
+        "hanzi": "他们经常一起吃饭，喝茶。",
+        "pinyin": "Tāmen jīngcháng yìqǐ chīfàn, hēchá.",
+        "vi": "Họ thường xuyên cùng nhau ăn cơm, uống trà."
+      },
+      {
+        "start": 79.1,
+        "end": 84.78,
+        "hanzi": "玛丽的爸爸喜欢看书。",
+        "pinyin": "Mǎlì de bàba xǐhuan kànshū.",
+        "vi": "Bố của Mary thích đọc sách."
+      },
+      {
+        "start": 84.78,
+        "end": 92.32,
+        "hanzi": "妈妈喜欢看电影，买东西。",
+        "pinyin": "Māma xǐhuan kàn diànyǐng, mǎi dōngxi.",
+        "vi": "Mẹ thích xem phim, mua sắm."
+      },
+      {
+        "start": 92.32,
+        "end": 99.14,
+        "hanzi": "玛丽喜欢听歌，学中文。",
+        "pinyin": "Mǎlì xǐhuan tīnggē, xué Zhōngwén.",
+        "vi": "Mary thích nghe nhạc, học tiếng Trung."
+      },
+      {
+        "start": 99.14,
+        "end": 107.44,
+        "hanzi": "玛丽会说中文，也会写字。",
+        "pinyin": "Mǎlì huì shuō Zhōngwén, yě huì xiězì.",
+        "vi": "Mary biết nói tiếng Trung, cũng biết viết chữ."
+      },
+      {
+        "start": 107.44,
+        "end": 113.48,
+        "hanzi": "她在大学学习很好。",
+        "pinyin": "Tā zài dàxué xuéxí hěn hǎo.",
+        "vi": "Cô ấy học rất giỏi ở trường đại học."
+      },
+      {
+        "start": 113.48,
+        "end": 120.78,
+        "hanzi": "同学和老师都很喜欢她。",
+        "pinyin": "Tóngxué hé lǎoshī dōu hěn xǐhuan tā.",
+        "vi": "Bạn học và thầy cô đều rất quý cô ấy."
+      },
+      {
+        "start": 120.78,
+        "end": 126.82,
+        "hanzi": "下个月是妈妈的生日。",
+        "pinyin": "Xià ge yuè shì māma de shēngrì.",
+        "vi": "Tháng sau là sinh nhật của mẹ."
+      },
+      {
+        "start": 126.82,
+        "end": 132.56,
+        "hanzi": "她想给妈妈买一件礼物。",
+        "pinyin": "Tā xiǎng gěi māma mǎi yí jiàn lǐwù.",
+        "vi": "Cô ấy muốn mua một món quà tặng mẹ."
+      },
+      {
+        "start": 132.56,
+        "end": 138.84,
+        "hanzi": "但是她没有很多钱。",
+        "pinyin": "Dànshì tā méiyǒu hěnduō qián.",
+        "vi": "Nhưng cô ấy không có nhiều tiền."
+      },
+      {
+        "start": 138.84,
+        "end": 146.36,
+        "hanzi": "学校后面有一家饭店。",
+        "pinyin": "Xuéxiào hòumiàn yǒu yì jiā fàndiàn.",
+        "vi": "Phía sau trường học có một nhà hàng."
+      },
+      {
+        "start": 146.36,
+        "end": 153.58,
+        "hanzi": "她上午八点去学校学习，",
+        "pinyin": "Tā shàngwǔ bā diǎn qù xuéxiào xuéxí,",
+        "vi": "Buổi sáng tám giờ cô ấy đến trường học tập,"
+      },
+      {
+        "start": 153.58,
+        "end": 161.62,
+        "hanzi": "下午四点去饭店工作。",
+        "pinyin": "xiàwǔ sì diǎn qù fàndiàn gōngzuò.",
+        "vi": "buổi chiều bốn giờ đến nhà hàng làm việc."
+      },
+      {
+        "start": 161.62,
+        "end": 168.04,
+        "hanzi": "一个月后，她有钱了。",
+        "pinyin": "Yí ge yuè hòu, tā yǒuqián le.",
+        "vi": "Một tháng sau, cô ấy đã có tiền."
+      },
+      {
+        "start": 168.04,
+        "end": 175.48,
+        "hanzi": "她给妈妈买了一件漂亮的衣服。",
+        "pinyin": "Tā gěi māma mǎi le yí jiàn piàoliang de yīfu.",
+        "vi": "Cô ấy mua cho mẹ một bộ quần áo thật đẹp."
+      },
+      {
+        "start": 175.48,
+        "end": 182.74,
+        "hanzi": "给自己买了一本汉语书。",
+        "pinyin": "Gěi zìjǐ mǎi le yì běn Hànyǔ shū.",
+        "vi": "Và tự mua cho mình một cuốn sách tiếng Hán."
+      },
+      {
+        "start": 182.74,
+        "end": 189.5,
+        "hanzi": "生日的时候，她给妈妈礼物。",
+        "pinyin": "Shēngrì de shíhou, tā gěi māma lǐwù.",
+        "vi": "Đến ngày sinh nhật, cô ấy tặng quà cho mẹ."
+      },
+      {
+        "start": 189.5,
+        "end": 196.92,
+        "hanzi": "妈妈看见漂亮的衣服，很高兴。",
+        "pinyin": "Māma kànjiàn piàoliang de yīfu, hěn gāoxìng.",
+        "vi": "Mẹ nhìn thấy bộ quần áo đẹp thì rất vui."
+      },
+      {
+        "start": 196.92,
+        "end": 200.82,
+        "hanzi": "她和玛丽说：",
+        "pinyin": "Tā hé Mǎlì shuō:",
+        "vi": "Mẹ nói với Mary:"
+      },
+      {
+        "start": 200.82,
+        "end": 204.22,
+        "hanzi": "“谢谢你，我的女儿。",
+        "pinyin": "“Xièxie nǐ, wǒ de nǚ'ér.",
+        "vi": "“Cảm ơn con, con gái của mẹ."
+      },
+      {
+        "start": 204.22,
+        "end": 207.62,
+        "hanzi": "妈妈爱你！”",
+        "pinyin": "Māma ài nǐ!”",
+        "vi": "Mẹ yêu con!”"
+      }
+    ]
+  },
+  {
+    "id": "vid_8j9Ol_KS4g8",
+    "youtubeId": "8j9Ol_KS4g8",
+    "titleZh": "一盒桃子",
+    "titlePinyin": "Yì hé táozi",
+    "titleVi": "Một Hộp Đào",
+    "level": "HSK 1",
+    "durationSec": 160,
+    "durationLabel": "2:40",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=8j9Ol_KS4g8",
+    "tags": [
+      "Mua sắm",
+      "Đời sống hằng ngày",
+      "Truyện ngắn"
+    ],
+    "summary": "Tiểu Lệ đi bộ ra siêu thị mua một hộp đào trông rất ngon, nhưng về nhà mới phát hiện quả bị hỏng nên đành đội nắng quay lại trả hàng.",
+    "keyVocab": [
+      {
+        "hanzi": "超市",
+        "pinyin": "chāoshì",
+        "vi": "siêu thị"
+      },
+      {
+        "hanzi": "桃子",
+        "pinyin": "táozi",
+        "vi": "quả đào"
+      },
+      {
+        "hanzi": "冰箱",
+        "pinyin": "bīngxiāng",
+        "vi": "tủ lạnh"
+      },
+      {
+        "hanzi": "发现",
+        "pinyin": "fāxiàn",
+        "vi": "phát hiện"
+      },
+      {
+        "hanzi": "小票",
+        "pinyin": "xiǎopiào",
+        "vi": "hóa đơn bán lẻ"
+      },
+      {
+        "hanzi": "退钱",
+        "pinyin": "tuìqián",
+        "vi": "hoàn tiền, trả lại tiền"
+      },
+      {
+        "hanzi": "无奈",
+        "pinyin": "wúnài",
+        "vi": "bất đắc dĩ, chẳng biết làm sao"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.1,
+        "end": 2.5,
+        "hanzi": "一盒桃子",
+        "pinyin": "Yì hé táozi",
+        "vi": "Một hộp đào"
+      },
+      {
+        "start": 7.73,
+        "end": 13.36,
+        "hanzi": "早上，小丽去超市买菜。",
+        "pinyin": "Zǎoshang, Xiǎolì qù chāoshì mǎi cài.",
+        "vi": "Buổi sáng, Tiểu Lệ đến siêu thị mua thức ăn."
+      },
+      {
+        "start": 13.37,
+        "end": 20.6,
+        "hanzi": "超市离家很近，走路五分钟就到了。",
+        "pinyin": "Chāoshì lí jiā hěn jìn, zǒulù wǔ fēnzhōng jiù dào le.",
+        "vi": "Siêu thị rất gần nhà, đi bộ năm phút là tới nơi."
+      },
+      {
+        "start": 20.6,
+        "end": 26.67,
+        "hanzi": "她买了青菜、牛奶和鸡蛋。",
+        "pinyin": "Tā mǎi le qīngcài, niúnǎi hé jīdàn.",
+        "vi": "Cô ấy mua rau xanh, sữa bò và trứng gà."
+      },
+      {
+        "start": 26.67,
+        "end": 32.47,
+        "hanzi": "接着，她又去买了一盒桃子。",
+        "pinyin": "Jiēzhe, tā yòu qù mǎi le yì hé táozi.",
+        "vi": "Tiếp theo, cô ấy lại đi mua thêm một hộp đào."
+      },
+      {
+        "start": 32.47,
+        "end": 39.07,
+        "hanzi": "回到家后，小丽把东西放进冰箱。",
+        "pinyin": "Huídào jiā hòu, Xiǎolì bǎ dōngxi fàngjìn bīngxiāng.",
+        "vi": "Về đến nhà, Tiểu Lệ cất đồ vào tủ lạnh."
+      },
+      {
+        "start": 39.07,
+        "end": 45.63,
+        "hanzi": "桃子又大又红，看起来很好吃。",
+        "pinyin": "Táozi yòu dà yòu hóng, kànqilái hěn hǎochī.",
+        "vi": "Đào vừa to vừa đỏ, trông có vẻ rất ngon."
+      },
+      {
+        "start": 45.63,
+        "end": 52.5,
+        "hanzi": "她拿出一个桃子，发现下面烂了。",
+        "pinyin": "Tā náchū yí ge táozi, fāxiàn xiàmiàn làn le.",
+        "vi": "Cô ấy lấy ra một quả đào thì phát hiện phần dưới bị thối rồi."
+      },
+      {
+        "start": 52.5,
+        "end": 58.77,
+        "hanzi": "她又看了看另外几个，还有两个也烂了。",
+        "pinyin": "Tā yòu kànlekàn lìngwài jǐ ge, háiyǒu liǎng ge yě làn le.",
+        "vi": "Cô ấy xem thêm mấy quả khác, còn hai quả nữa cũng bị thối."
+      },
+      {
+        "start": 58.77,
+        "end": 64.9,
+        "hanzi": "“桃子这么贵，我一口都没吃呢。”",
+        "pinyin": "“Táozi zhème guì, wǒ yì kǒu dōu méi chī ne.”",
+        "vi": "“Đào đắt thế này, mình còn chưa ăn miếng nào nữa.”"
+      },
+      {
+        "start": 64.9,
+        "end": 71.6,
+        "hanzi": "她拿着桃子和小票，又去了超市。",
+        "pinyin": "Tā názhe táozi hé xiǎopiào, yòu qù le chāoshì.",
+        "vi": "Cô ấy cầm theo đào và hóa đơn quay lại siêu thị."
+      },
+      {
+        "start": 71.6,
+        "end": 75.67,
+        "hanzi": "她找到工作人员：",
+        "pinyin": "Tā zhǎodào gōngzuò rényuán:",
+        "vi": "Cô ấy tìm đến nhân viên siêu thị:"
+      },
+      {
+        "start": 75.67,
+        "end": 81.83,
+        "hanzi": "“您好，我刚才在这里买了一盒桃子。”",
+        "pinyin": "“Nínhǎo, wǒ gāngcái zài zhèlǐ mǎi le yì hé táozi.”",
+        "vi": "“Xin chào, tôi vừa mua một hộp đào ở đây.”"
+      },
+      {
+        "start": 81.83,
+        "end": 88.9,
+        "hanzi": "“回家打开以后，才发现桃子都烂了。”",
+        "pinyin": "“Huíjiā dǎkāi yǐhòu, cái fāxiàn táozi dōu làn le.”",
+        "vi": "“Về nhà mở ra mới phát hiện đào đều bị thối cả rồi.”"
+      },
+      {
+        "start": 88.9,
+        "end": 96.0,
+        "hanzi": "工作人员看了看桃子，又看了看小票，说：",
+        "pinyin": "Gōngzuò rényuán kànlekàn táozi, yòu kànlekàn xiǎopiào, shuō:",
+        "vi": "Nhân viên xem qua chỗ đào, rồi lại nhìn hóa đơn và nói:"
+      },
+      {
+        "start": 96.0,
+        "end": 99.53,
+        "hanzi": "“非常抱歉。”",
+        "pinyin": "“Fēicháng bàoqiàn.”",
+        "vi": "“Vô cùng xin lỗi chị.”"
+      },
+      {
+        "start": 99.53,
+        "end": 105.7,
+        "hanzi": "“您可以换一盒新的，也可以退钱。”",
+        "pinyin": "“Nín kěyǐ huàn yì hé xīn de, yě kěyǐ tuìqián.”",
+        "vi": "“Chị có thể đổi một hộp mới, hoặc hoàn tiền cũng được ạ.”"
+      },
+      {
+        "start": 105.7,
+        "end": 114.43,
+        "hanzi": "小丽很想吃桃子，但是又怕新的桃子也是烂的。",
+        "pinyin": "Xiǎolì hěn xiǎng chī táozi, dànshì yòu pà xīn de táozi yě shì làn de.",
+        "vi": "Tiểu Lệ rất thèm ăn đào, nhưng lại sợ hộp mới cũng bị hỏng."
+      },
+      {
+        "start": 114.43,
+        "end": 120.1,
+        "hanzi": "最后，她还是决定退钱。",
+        "pinyin": "Zuìhòu, tā háishi juédìng tuìqián.",
+        "vi": "Cuối cùng, cô ấy vẫn quyết định lấy lại tiền."
+      },
+      {
+        "start": 120.1,
+        "end": 126.5,
+        "hanzi": "工作人员很快把钱退给了她。",
+        "pinyin": "Gōngzuò rényuán hěn kuài bǎ qián tuìgěi le tā.",
+        "vi": "Nhân viên nhanh chóng hoàn lại tiền cho cô ấy."
+      },
+      {
+        "start": 126.5,
+        "end": 130.43,
+        "hanzi": "今天天气很热。",
+        "pinyin": "Jīntiān tiānqì hěn rè.",
+        "vi": "Hôm nay trời rất nóng."
+      },
+      {
+        "start": 130.43,
+        "end": 138.93,
+        "hanzi": "回到家时，小丽已经满头大汗，衣服也湿了。",
+        "pinyin": "Huídào jiā shí, Xiǎolì yǐjīng mǎntóu dàhàn, yīfu yě shī le.",
+        "vi": "Lúc về đến nhà, Tiểu Lệ đã mồ hôi nhễ nhại, quần áo cũng ướt sũng."
+      },
+      {
+        "start": 138.93,
+        "end": 141.56,
+        "hanzi": "她无奈地说：",
+        "pinyin": "Tā wúnài de shuō:",
+        "vi": "Cô ấy bất lực nói:"
+      },
+      {
+        "start": 141.57,
+        "end": 147.33,
+        "hanzi": "“今天这么热，我跑了两趟超市，”",
+        "pinyin": "“Jīntiān zhème rè, wǒ pǎo le liǎng tàng chāoshì,”",
+        "vi": "“Hôm nay nóng thế này, mình chạy hai lượt ra siêu thị,”"
+      },
+      {
+        "start": 147.33,
+        "end": 153.13,
+        "hanzi": "“可最后还是没有吃到桃子。”",
+        "pinyin": "“kě zuìhòu háishi méiyǒu chīdào táozi.”",
+        "vi": "“thế mà cuối cùng vẫn chẳng được ăn đào.”"
+      }
+    ]
+  },
+  {
+    "id": "vid_uyDVYs-0wLI",
+    "youtubeId": "uyDVYs-0wLI",
+    "titleZh": "小雨洗衣服",
+    "titlePinyin": "Xiǎoyǔ xǐ yīfu",
+    "titleVi": "Tiểu Vũ Giặt Quần Áo",
+    "level": "HSK 1",
+    "durationSec": 236,
+    "durationLabel": "3:56",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=uyDVYs-0wLI",
+    "tags": [
+      "Gia đình",
+      "Việc nhà",
+      "Truyện hài hước"
+    ],
+    "summary": "Thứ Bảy ở nhà làm việc nhà giúp bố mẹ, Tiểu Vũ cho luôn chiếc váy đỏ mới mua vào giặt chung với áo sơ mi trắng của bố và váy của mẹ, khiến cả hai đều bị nhuộm thành màu hồng.",
+    "keyVocab": [
+      {
+        "hanzi": "作业",
+        "pinyin": "zuòyè",
+        "vi": "bài tập về nhà"
+      },
+      {
+        "hanzi": "裙子",
+        "pinyin": "qúnzi",
+        "vi": "váy"
+      },
+      {
+        "hanzi": "衬衫",
+        "pinyin": "chènshān",
+        "vi": "áo sơ mi"
+      },
+      {
+        "hanzi": "洗衣机",
+        "pinyin": "xǐyījī",
+        "vi": "máy giặt"
+      },
+      {
+        "hanzi": "掉色",
+        "pinyin": "diàosè",
+        "vi": "phai màu, ra màu"
+      },
+      {
+        "hanzi": "粉红色",
+        "pinyin": "fěnhóngsè",
+        "vi": "màu hồng"
+      },
+      {
+        "hanzi": "惊讶",
+        "pinyin": "jīngyà",
+        "vi": "kinh ngạc"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.1,
+        "end": 2.33,
+        "hanzi": "小雨洗衣服",
+        "pinyin": "Xiǎoyǔ xǐ yīfu",
+        "vi": "Tiểu Vũ giặt quần áo"
+      },
+      {
+        "start": 7.73,
+        "end": 15.13,
+        "hanzi": "星期六早上，爸爸妈妈去超市买菜了。",
+        "pinyin": "Xīngqīliù zǎoshang, bàba māma qù chāoshì mǎi cài le.",
+        "vi": "Sáng thứ Bảy, bố mẹ đi siêu thị mua thức ăn."
+      },
+      {
+        "start": 15.13,
+        "end": 20.43,
+        "hanzi": "小雨在房间里写作业。",
+        "pinyin": "Xiǎoyǔ zài fángjiān lǐ xiě zuòyè.",
+        "vi": "Tiểu Vũ làm bài tập trong phòng."
+      },
+      {
+        "start": 20.43,
+        "end": 27.33,
+        "hanzi": "写完作业后，她看到了那条新裙子。",
+        "pinyin": "Xiěwán zuòyè hòu, tā kàndào le nà tiáo xīn qúnzi.",
+        "vi": "Làm xong bài tập, cô bé nhìn thấy chiếc váy mới kia."
+      },
+      {
+        "start": 27.33,
+        "end": 31.83,
+        "hanzi": "这是妈妈昨天给她买的，",
+        "pinyin": "Zhè shì māma zuótiān gěi tā mǎi de,",
+        "vi": "Đây là váy mẹ mua cho cô bé hôm qua,"
+      },
+      {
+        "start": 31.83,
+        "end": 37.96,
+        "hanzi": "是一条红色的裙子，很漂亮。",
+        "pinyin": "shì yì tiáo hóngsè de qúnzi, hěn piàoliang.",
+        "vi": "là một chiếc váy màu đỏ, rất đẹp."
+      },
+      {
+        "start": 37.97,
+        "end": 43.87,
+        "hanzi": "小雨想明天穿这条裙子出去玩儿。",
+        "pinyin": "Xiǎoyǔ xiǎng míngtiān chuān zhè tiáo qúnzi chūqù wánr.",
+        "vi": "Tiểu Vũ muốn ngày mai mặc chiếc váy này đi chơi."
+      },
+      {
+        "start": 43.87,
+        "end": 51.3,
+        "hanzi": "妈妈说过，新衣服要先洗一下才能穿。",
+        "pinyin": "Māma shuōguo, xīn yīfu yào xiān xǐ yíxià cái néng chuān.",
+        "vi": "Mẹ từng dặn quần áo mới phải giặt qua một lần rồi mới mặc."
+      },
+      {
+        "start": 51.3,
+        "end": 56.77,
+        "hanzi": "小雨拿着裙子去了洗手间。",
+        "pinyin": "Xiǎoyǔ názhe qúnzi qù le xǐshǒujiān.",
+        "vi": "Tiểu Vũ cầm chiếc váy vào nhà vệ sinh."
+      },
+      {
+        "start": 56.77,
+        "end": 60.97,
+        "hanzi": "她看到一个洗衣篮。",
+        "pinyin": "Tā kàndào yí ge xǐyīlán.",
+        "vi": "Cô bé nhìn thấy một chiếc giỏ đựng đồ giặt."
+      },
+      {
+        "start": 60.97,
+        "end": 68.2,
+        "hanzi": "里面有爸爸的白衬衫，还有妈妈的裙子。",
+        "pinyin": "Lǐmiàn yǒu bàba de bái chènshān, háiyǒu māma de qúnzi.",
+        "vi": "Bên trong có áo sơ mi trắng của bố, còn có váy của mẹ nữa."
+      },
+      {
+        "start": 68.2,
+        "end": 74.07,
+        "hanzi": "小雨说：“我一起洗吧。”",
+        "pinyin": "Xiǎoyǔ shuō: “Wǒ yìqǐ xǐ ba.”",
+        "vi": "Tiểu Vũ nói: “Mình giặt chung luôn vậy.”"
+      },
+      {
+        "start": 74.07,
+        "end": 83.87,
+        "hanzi": "她把新裙子、爸爸的衬衫和妈妈的裙子都放进洗衣机。",
+        "pinyin": "Tā bǎ xīn qúnzi, bàba de chènshān hé māma de qúnzi dōu fàngjìn xǐyījī.",
+        "vi": "Cô bé bỏ chiếc váy mới, áo sơ mi của bố và váy của mẹ tất cả vào máy giặt."
+      },
+      {
+        "start": 83.87,
+        "end": 93.0,
+        "hanzi": "她倒了一点儿洗衣液，按下开关，洗衣机开始洗衣服了。",
+        "pinyin": "Tā dào le yìdiǎnr xǐyīyè, ànxià kāiguān, xǐyījī kāishǐ xǐ yīfu le.",
+        "vi": "Cô bé đổ một chút nước giặt, nhấn công tắc, máy giặt bắt đầu giặt đồ."
+      },
+      {
+        "start": 93.0,
+        "end": 101.0,
+        "hanzi": "想到明天就能穿上新裙子，小雨很开心。",
+        "pinyin": "Xiǎngdào míngtiān jiù néng chuānshàng xīn qúnzi, Xiǎoyǔ hěn kāixīn.",
+        "vi": "Nghĩ tới ngày mai là có thể mặc váy mới, Tiểu Vũ thấy rất vui."
+      },
+      {
+        "start": 101.0,
+        "end": 105.73,
+        "hanzi": "过了一会儿，衣服洗好了。",
+        "pinyin": "Guò le yíhuìr, yīfu xǐhǎo le.",
+        "vi": "Một lúc sau, quần áo đã giặt xong."
+      },
+      {
+        "start": 105.73,
+        "end": 112.4,
+        "hanzi": "小雨打开洗衣机，把衣服拿出来。",
+        "pinyin": "Xiǎoyǔ dǎkāi xǐyījī, bǎ yīfu náchūlai.",
+        "vi": "Tiểu Vũ mở máy giặt, lấy quần áo ra."
+      },
+      {
+        "start": 112.4,
+        "end": 118.2,
+        "hanzi": "她看到爸爸的白衬衫，吓了一跳：",
+        "pinyin": "Tā kàndào bàba de bái chènshān, xià le yí tiào:",
+        "vi": "Cô bé nhìn thấy chiếc áo sơ mi trắng của bố thì giật mình:"
+      },
+      {
+        "start": 118.2,
+        "end": 124.33,
+        "hanzi": "“啊？怎么变成粉红色了？”",
+        "pinyin": "“Á? Zěnme biànchéng fěnhóngsè le?”",
+        "vi": "“Hả? Sao lại biến thành màu hồng thế này?”"
+      },
+      {
+        "start": 124.33,
+        "end": 129.6,
+        "hanzi": "原来是她的红裙子掉色了。",
+        "pinyin": "Yuánlái shì tā de hóng qúnzi diàosè le.",
+        "vi": "Hóa ra là chiếc váy đỏ của cô bé bị phai màu."
+      },
+      {
+        "start": 129.6,
+        "end": 134.8,
+        "hanzi": "“早知道，我就分开洗了……”",
+        "pinyin": "“Zǎo zhīdào, wǒ jiù fēnkāi xǐ le...”",
+        "vi": "“Biết thế thì mình đã giặt riêng rồi……”"
+      },
+      {
+        "start": 134.8,
+        "end": 139.73,
+        "hanzi": "这时，爸爸妈妈回来了。",
+        "pinyin": "Zhèshí, bàba māma huílai le.",
+        "vi": "Đúng lúc này, bố mẹ về đến nhà."
+      },
+      {
+        "start": 139.73,
+        "end": 144.03,
+        "hanzi": "小雨有点儿害怕。",
+        "pinyin": "Xiǎoyǔ yǒudiǎnr hàipà.",
+        "vi": "Tiểu Vũ hơi sợ hãi."
+      },
+      {
+        "start": 144.03,
+        "end": 151.8,
+        "hanzi": "她说：“爸爸，我有一个好消息，还有一个坏消息。”",
+        "pinyin": "Tā shuō: “Bàba, wǒ yǒu yí ge hǎo xiāoxi, háiyǒu yí ge huài xiāoxi.”",
+        "vi": "Cô bé nói: “Bố ơi, con có một tin tốt, với lại một tin xấu.”"
+      },
+      {
+        "start": 151.8,
+        "end": 155.6,
+        "hanzi": "“你想先听哪一个？”",
+        "pinyin": "“Nǐ xiǎng xiān tīng nǎ yí ge?”",
+        "vi": "“Bố muốn nghe tin nào trước ạ?”"
+      },
+      {
+        "start": 155.6,
+        "end": 161.8,
+        "hanzi": "爸爸说：“先说好消息吧。”",
+        "pinyin": "Bàba shuō: “Xiān shuō hǎo xiāoxi ba.”",
+        "vi": "Bố nói: “Nói tin tốt trước đi.”"
+      },
+      {
+        "start": 161.8,
+        "end": 169.97,
+        "hanzi": "小雨说：“我帮你们洗衣服了，洗得很干净。”",
+        "pinyin": "Xiǎoyǔ shuō: “Wǒ bāng nǐmen xǐ yīfu le, xǐ de hěn gānjìng.”",
+        "vi": "Tiểu Vũ nói: “Con đã giặt đồ giúp bố mẹ rồi, giặt sạch lắm ạ.”"
+      },
+      {
+        "start": 169.97,
+        "end": 175.57,
+        "hanzi": "妈妈问：“那坏消息呢？”",
+        "pinyin": "Māma wèn: “Nà huài xiāoxi ne?”",
+        "vi": "Mẹ hỏi: “Thế còn tin xấu?”"
+      },
+      {
+        "start": 175.57,
+        "end": 183.53,
+        "hanzi": "小雨说：“爸爸的衬衫变成粉红色了。”",
+        "pinyin": "Xiǎoyǔ shuō: “Bàba de chènshān biànchéng fěnhóngsè le.”",
+        "vi": "Tiểu Vũ đáp: “Áo sơ mi của bố biến thành màu hồng rồi ạ.”"
+      },
+      {
+        "start": 183.53,
+        "end": 191.66,
+        "hanzi": "爸爸很惊讶：“啊？不会吧？”",
+        "pinyin": "Bàba hěn jīngyà: “Á? Bú huì ba?”",
+        "vi": "Bố rất kinh ngạc: “Hả? Không thể nào chứ?”"
+      },
+      {
+        "start": 191.67,
+        "end": 199.23,
+        "hanzi": "妈妈说：“粉红色，还可以，也很好看。”",
+        "pinyin": "Māma shuō: “Fěnhóngsè, hái kěyǐ, yě hěn hǎokàn.”",
+        "vi": "Mẹ nói: “Màu hồng cũng được mà, trông cũng đẹp đấy chứ.”"
+      },
+      {
+        "start": 199.23,
+        "end": 209.56,
+        "hanzi": "小雨接着说：“妈妈，你的裙子也变成粉红色了。”",
+        "pinyin": "Xiǎoyǔ jiēzhe shuō: “Māma, nǐ de qúnzi yě biànchéng fěnhóngsè le.”",
+        "vi": "Tiểu Vũ nói tiếp: “Mẹ ơi, váy của mẹ cũng biến thành màu hồng rồi ạ.”"
+      },
+      {
+        "start": 209.57,
+        "end": 219.33,
+        "hanzi": "妈妈说：“啊？！那是我最喜欢的一条裙子！”",
+        "pinyin": "Māma shuō: “Ā?! Nà shì wǒ zuì xǐhuan de yì tiáo qúnzi!”",
+        "vi": "Mẹ thốt lên: “Á?! Đó là chiếc váy mẹ thích nhất đấy!”"
+      },
+      {
+        "start": 219.33,
+        "end": 229.66,
+        "hanzi": "爸爸笑着说：“刚才是谁说，粉红色也很好看？”",
+        "pinyin": "Bàba xiàozhe shuō: “Gāngcái shì shéi shuō, fěnhóngsè yě hěn hǎokàn?”",
+        "vi": "Bố cười nói: “Vừa nãy ai bảo màu hồng trông cũng đẹp thế nhỉ?”"
+      }
+    ]
+  },
+  {
+    "id": "vid_EAq7KelTKKM",
+    "youtubeId": "EAq7KelTKKM",
+    "titleZh": "停电了",
+    "titlePinyin": "Tíngdiàn le",
+    "titleVi": "Mất Điện Rồi",
+    "level": "HSK 1",
+    "durationSec": 250,
+    "durationLabel": "4:10",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=EAq7KelTKKM",
+    "tags": [
+      "Gia đình",
+      "Tuổi thơ",
+      "Ấm áp"
+    ],
+    "summary": "Buổi tối nhà bất ngờ mất điện khiến Kỳ Kỳ hơi sợ hãi, bố mẹ liền thắp nến rồi cùng con chơi trò tạo hình bóng thú vật trên tường thật vui vẻ.",
+    "keyVocab": [
+      {
+        "hanzi": "停电",
+        "pinyin": "tíngdiàn",
+        "vi": "mất điện"
+      },
+      {
+        "hanzi": "动画片",
+        "pinyin": "dònghuàpiàn",
+        "vi": "phim hoạt hình"
+      },
+      {
+        "hanzi": "手电筒",
+        "pinyin": "shǒudiàntǒng",
+        "vi": "đèn pin"
+      },
+      {
+        "hanzi": "蜡烛",
+        "pinyin": "làzhú",
+        "vi": "nến"
+      },
+      {
+        "hanzi": "影子",
+        "pinyin": "yǐngzi",
+        "vi": "cái bóng"
+      },
+      {
+        "hanzi": "小兔子",
+        "pinyin": "xiǎotùzi",
+        "vi": "thỏ con"
+      },
+      {
+        "hanzi": "来电",
+        "pinyin": "láidiàn",
+        "vi": "có điện lại"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.1,
+        "end": 2.5,
+        "hanzi": "停电了",
+        "pinyin": "Tíngdiàn le",
+        "vi": "Mất điện rồi"
+      },
+      {
+        "start": 7.73,
+        "end": 14.43,
+        "hanzi": "晚饭后，妈妈在陪琪琪看动画片。",
+        "pinyin": "Wǎnfàn hòu, māma zài péi Qíqí kàn dònghuàpiàn.",
+        "vi": "Sau bữa tối, mẹ đang ngồi xem phim hoạt hình cùng Kỳ Kỳ."
+      },
+      {
+        "start": 14.43,
+        "end": 19.63,
+        "hanzi": "爸爸在沙发上看手机。",
+        "pinyin": "Bàba zài shāfā shang kàn shǒujī.",
+        "vi": "Bố thì xem điện thoại trên ghế sô-pha."
+      },
+      {
+        "start": 19.63,
+        "end": 25.03,
+        "hanzi": "突然，屋里一下子黑了。",
+        "pinyin": "Tūrán, wū lǐ yíxiàzi hēi le.",
+        "vi": "Đột nhiên, trong nhà tối sầm lại."
+      },
+      {
+        "start": 25.03,
+        "end": 30.0,
+        "hanzi": "琪琪有点儿怕，大声问：",
+        "pinyin": "Qíqí yǒudiǎnr pà, dàshēng wèn:",
+        "vi": "Kỳ Kỳ hơi sợ, lớn tiếng hỏi:"
+      },
+      {
+        "start": 30.0,
+        "end": 33.7,
+        "hanzi": "“妈妈，怎么了？”",
+        "pinyin": "“Māma, zěnme le?”",
+        "vi": "“Mẹ ơi, sao thế ạ?”"
+      },
+      {
+        "start": 33.7,
+        "end": 38.5,
+        "hanzi": "“没事儿，是停电了。”",
+        "pinyin": "“Méishìr, shì tíngdiàn le.”",
+        "vi": "“Không sao đâu con, là mất điện rồi.”"
+      },
+      {
+        "start": 38.5,
+        "end": 44.5,
+        "hanzi": "爸爸打开手机上的手电筒，说：",
+        "pinyin": "Bàba dǎkāi shǒujī shang de shǒudiàntǒng, shuō:",
+        "vi": "Bố bật đèn pin trên điện thoại lên và nói:"
+      },
+      {
+        "start": 44.5,
+        "end": 49.67,
+        "hanzi": "“别怕，爸爸这里有光。”",
+        "pinyin": "“Biépà, bàba zhèlǐ yǒu guāng.”",
+        "vi": "“Đừng sợ, chỗ bố có ánh sáng đây.”"
+      },
+      {
+        "start": 49.67,
+        "end": 52.03,
+        "hanzi": "妈妈说：",
+        "pinyin": "Māma shuō:",
+        "vi": "Mẹ nói:"
+      },
+      {
+        "start": 52.03,
+        "end": 58.13,
+        "hanzi": "“我记得家里有蜡烛，我去找找。”",
+        "pinyin": "“Wǒ jìde jiā lǐ yǒu làzhú, wǒ qù zhǎozhao.”",
+        "vi": "“Mẹ nhớ trong nhà có nến, để mẹ đi tìm thử.”"
+      },
+      {
+        "start": 58.13,
+        "end": 63.8,
+        "hanzi": "很快，妈妈拿着蜡烛回来了。",
+        "pinyin": "Hěn kuài, māma názhe làzhú huílai le.",
+        "vi": "Chẳng mấy chốc, mẹ cầm nến quay lại."
+      },
+      {
+        "start": 63.8,
+        "end": 68.97,
+        "hanzi": "房间里马上亮了一点儿。",
+        "pinyin": "Fángjiān lǐ mǎshàng liàng le yìdiǎnr.",
+        "vi": "Căn phòng lập tức sáng lên một chút."
+      },
+      {
+        "start": 68.97,
+        "end": 75.1,
+        "hanzi": "琪琪看着妈妈的影子，大笑起来：",
+        "pinyin": "Qíqí kànzhe māma de yǐngzi, dàxiào qǐlai:",
+        "vi": "Kỳ Kỳ nhìn cái bóng của mẹ, bật cười ha hả:"
+      },
+      {
+        "start": 75.1,
+        "end": 80.67,
+        "hanzi": "“妈妈，你看，你怎么那么高呀！”",
+        "pinyin": "“Māma, nǐ kàn, nǐ zěnme nàme gāo ya!”",
+        "vi": "“Mẹ ơi nhìn kìa, sao mẹ cao thế!”"
+      },
+      {
+        "start": 80.67,
+        "end": 85.6,
+        "hanzi": "妈妈看了看影子，笑了：",
+        "pinyin": "Māma kàn le kàn yǐngzi, xiào le:",
+        "vi": "Mẹ nhìn cái bóng rồi mỉm cười:"
+      },
+      {
+        "start": 85.6,
+        "end": 89.17,
+        "hanzi": "“还真是。”",
+        "pinyin": "“Hái zhēn shì.”",
+        "vi": "“Đúng thật đấy.”"
+      },
+      {
+        "start": 89.17,
+        "end": 95.53,
+        "hanzi": "琪琪跑到蜡烛前面，举起双手：",
+        "pinyin": "Qíqí pǎodào làzhú qiánmiàn, jǔqǐ shuāngshǒu:",
+        "vi": "Kỳ Kỳ chạy ra trước cây nến, giơ cả hai tay lên:"
+      },
+      {
+        "start": 95.53,
+        "end": 100.23,
+        "hanzi": "“妈妈，爸爸，你们看！”",
+        "pinyin": "“Māma, bàba, nǐmen kàn!”",
+        "vi": "“Mẹ ơi, bố ơi, nhìn con này!”"
+      },
+      {
+        "start": 100.23,
+        "end": 105.2,
+        "hanzi": "“我一下就长这么高啦！”",
+        "pinyin": "“Wǒ yíxià jiù zhǎng zhème gāo la!”",
+        "vi": "“Con thoáng cái đã cao lớn thế này rồi nè!”"
+      },
+      {
+        "start": 105.2,
+        "end": 111.87,
+        "hanzi": "这时，爸爸把手放在蜡烛的前面。",
+        "pinyin": "Zhèshí, bàba bǎ shǒu fàng zài làzhú de qiánmiàn.",
+        "vi": "Lúc này, bố đưa tay ra phía trước ngọn nến."
+      },
+      {
+        "start": 111.87,
+        "end": 118.3,
+        "hanzi": "他在墙上做了一个影子，学着小狗叫：",
+        "pinyin": "Tā zài qiáng shang zuò le yí ge yǐngzi, xuézhe xiǎogǒu jiào:",
+        "vi": "Bố tạo một cái bóng trên tường rồi giả tiếng chó sủa:"
+      },
+      {
+        "start": 118.3,
+        "end": 121.47,
+        "hanzi": "“汪汪！”",
+        "pinyin": "“Wāngwāng!”",
+        "vi": "“Gâu gâu!”"
+      },
+      {
+        "start": 121.47,
+        "end": 125.1,
+        "hanzi": "琪琪笑了起来：",
+        "pinyin": "Qíqí xiào le qǐlai:",
+        "vi": "Kỳ Kỳ cười khúc khích:"
+      },
+      {
+        "start": 125.1,
+        "end": 130.73,
+        "hanzi": "“啊！是一只小狗！”",
+        "pinyin": "“À! Shì yì zhī xiǎogǒu!”",
+        "vi": "“A! Là một chú chó con!”"
+      },
+      {
+        "start": 130.73,
+        "end": 137.43,
+        "hanzi": "妈妈伸出两个手指，做了一只小兔子：",
+        "pinyin": "Māma shēnchū liǎng ge shǒuzhǐ, zuò le yì zhī xiǎotùzi:",
+        "vi": "Mẹ giơ hai ngón tay ra, tạo thành hình một chú thỏ con:"
+      },
+      {
+        "start": 137.43,
+        "end": 142.76,
+        "hanzi": "“看，我的小兔子在跳！”",
+        "pinyin": "“Kàn, wǒ de xiǎotùzi zài tiào!”",
+        "vi": "“Xem này, thỏ con của mẹ đang nhảy đấy!”"
+      },
+      {
+        "start": 142.77,
+        "end": 150.83,
+        "hanzi": "琪琪觉得太好玩儿了，两只手做了一只小鸟。",
+        "pinyin": "Qíqí juéde tài hǎowánr le, liǎng zhī shǒu zuò le yì zhī xiǎoniǎo.",
+        "vi": "Kỳ Kỳ thấy vui quá trời, lấy hai tay ghép thành một chú chim nhỏ."
+      },
+      {
+        "start": 150.83,
+        "end": 153.73,
+        "hanzi": "她高兴地喊：",
+        "pinyin": "Tā gāoxìng de hǎn:",
+        "vi": "Cô bé reo lên đầy thích thú:"
+      },
+      {
+        "start": 153.73,
+        "end": 157.36,
+        "hanzi": "“我的小鸟在飞！”",
+        "pinyin": "“Wǒ de xiǎoniǎo zài fēi!”",
+        "vi": "“Chim nhỏ của con đang bay nè!”"
+      },
+      {
+        "start": 157.37,
+        "end": 161.17,
+        "hanzi": "“飞呀，飞呀……”",
+        "pinyin": "“Fēi ya, fēi ya...”",
+        "vi": "“Bay nào, bay nào……”"
+      },
+      {
+        "start": 161.17,
+        "end": 166.47,
+        "hanzi": "“飞到小兔子的头上啦！”",
+        "pinyin": "“Fēidào xiǎotùzi de tóu shang la!”",
+        "vi": "“Bay lên tận đầu thỏ con rồi nè!”"
+      },
+      {
+        "start": 166.47,
+        "end": 170.6,
+        "hanzi": "妈妈笑着把手一收：",
+        "pinyin": "Māma xiàozhe bǎ shǒu yì shōu:",
+        "vi": "Mẹ cười rồi rụt tay lại:"
+      },
+      {
+        "start": 170.6,
+        "end": 175.97,
+        "hanzi": "“哎呀，小兔子吓跑啦！”",
+        "pinyin": "“Āiyā, xiǎotùzi xiàpǎo la!”",
+        "vi": "“Ối chà, thỏ con sợ quá chạy mất tiêu rồi!”"
+      },
+      {
+        "start": 175.97,
+        "end": 181.57,
+        "hanzi": "墙上的“小狗”马上追了过来：",
+        "pinyin": "Qiáng shang de “xiǎogǒu” mǎshàng zhuī le guòlai:",
+        "vi": "“Chú chó” trên tường lập tức đuổi theo:"
+      },
+      {
+        "start": 181.57,
+        "end": 187.93,
+        "hanzi": "“汪汪！小狗来抓小鸟啦！”",
+        "pinyin": "“Wāngwāng! Xiǎogǒu lái zhuā xiǎoniǎo la!”",
+        "vi": "“Gâu gâu! Chó con tới bắt chim nhỏ đây!”"
+      },
+      {
+        "start": 187.93,
+        "end": 197.0,
+        "hanzi": "琪琪哈哈大笑，赶紧让墙上的“小鸟”飞得高高的：",
+        "pinyin": "Qíqí hāhā dàxiào, gǎnjǐn ràng qiáng shang de “xiǎoniǎo” fēi de gāogāo de:",
+        "vi": "Kỳ Kỳ cười vang, vội vàng cho “chú chim nhỏ” trên tường bay thật cao:"
+      },
+      {
+        "start": 197.0,
+        "end": 202.57,
+        "hanzi": "“你抓不到我，抓不到我！”",
+        "pinyin": "“Nǐ zhuābúdào wǒ, zhuābúdào wǒ!”",
+        "vi": "“Chẳng bắt được tôi đâu, chẳng bắt được đâu!”"
+      },
+      {
+        "start": 202.57,
+        "end": 210.97,
+        "hanzi": "一家人正玩得开心，突然，房间里的灯亮了！",
+        "pinyin": "Yì jiā rén zhèng wán de kāixīn, tūrán, fángjiān lǐ de dēng liàng le!",
+        "vi": "Cả nhà đang chơi đùa vui vẻ thì bỗng dưng đèn trong phòng bật sáng!"
+      },
+      {
+        "start": 210.97,
+        "end": 215.3,
+        "hanzi": "电视也响了起来。",
+        "pinyin": "Diànshì yě xiǎng le qǐlai.",
+        "vi": "Tivi cũng phát tiếng trở lại."
+      },
+      {
+        "start": 215.3,
+        "end": 219.13,
+        "hanzi": "“太好了，来电了！”",
+        "pinyin": "“Tài hǎo le, láidiàn le!”",
+        "vi": "“Tuyệt quá, có điện lại rồi!”"
+      },
+      {
+        "start": 219.13,
+        "end": 224.23,
+        "hanzi": "琪琪也开心地拍着手说：",
+        "pinyin": "Qíqí yě kāixīn de pāizhe shǒu shuō:",
+        "vi": "Kỳ Kỳ cũng vui sướng vỗ tay nói:"
+      },
+      {
+        "start": 224.23,
+        "end": 229.46,
+        "hanzi": "“我可以接着看动画片啦！”",
+        "pinyin": "“Wǒ kěyǐ jiēzhe kàn dònghuàpiàn la!”",
+        "vi": "“Con có thể xem tiếp phim hoạt hình rồi!”"
+      },
+      {
+        "start": 229.47,
+        "end": 233.77,
+        "hanzi": "爸爸吹灭了蜡烛：",
+        "pinyin": "Bàba chuīmiè le làzhú:",
+        "vi": "Bố thổi tắt ngọn nến:"
+      },
+      {
+        "start": 233.77,
+        "end": 238.03,
+        "hanzi": "“我的小狗回家了，”",
+        "pinyin": "“Wǒ de xiǎogǒu huíjiā le,”",
+        "vi": "“Chú chó của bố về nhà rồi,”"
+      },
+      {
+        "start": 238.03,
+        "end": 243.16,
+        "hanzi": "“我们一起看动画片吧！”",
+        "pinyin": "“wǒmen yìqǐ kàn dònghuàpiàn ba!”",
+        "vi": "“chúng ta cùng xem phim hoạt hình thôi nào!”"
+      }
+    ]
+  },
+  {
+    "id": "vid_jf3sp-UVHDU",
+    "youtubeId": "jf3sp-UVHDU",
+    "titleZh": "买东西",
+    "titlePinyin": "Mǎi dōngxi",
+    "titleVi": "Đi Mua Đồ",
+    "level": "HSK 1",
+    "durationSec": 280,
+    "durationLabel": "4:40",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=jf3sp-UVHDU",
+    "tags": [
+      "Gia đình",
+      "Siêu thị",
+      "Truyện hài hước"
+    ],
+    "summary": "Mẹ và Tiểu Vũ cùng đi siêu thị mua đồ dùng và nguyên liệu làm đậu phụ trộn, nhưng lúc về nhà lại phát hiện mua trùng sốt cà chua mà quên mất xì dầu.",
+    "keyVocab": [
+      {
+        "hanzi": "购物车",
+        "pinyin": "gòuwùchē",
+        "vi": "xe đẩy siêu thị"
+      },
+      {
+        "hanzi": "豆腐",
+        "pinyin": "dòufu",
+        "vi": "đậu phụ"
+      },
+      {
+        "hanzi": "番茄酱",
+        "pinyin": "fānqiéjiàng",
+        "vi": "sốt cà chua"
+      },
+      {
+        "hanzi": "酱油",
+        "pinyin": "jiàngyóu",
+        "vi": "xì dầu, nước tương"
+      },
+      {
+        "hanzi": "父亲节",
+        "pinyin": "Fùqīnjié",
+        "vi": "Ngày của Cha"
+      },
+      {
+        "hanzi": "一模一样",
+        "pinyin": "yì mú yí yàng",
+        "vi": "giống hệt nhau"
+      },
+      {
+        "hanzi": "忘记",
+        "pinyin": "wàngjì",
+        "vi": "quên"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.1,
+        "end": 2.5,
+        "hanzi": "买东西",
+        "pinyin": "Mǎi dōngxi",
+        "vi": "Đi mua đồ"
+      },
+      {
+        "start": 7.73,
+        "end": 12.23,
+        "hanzi": "“我去超市买点东西。”",
+        "pinyin": "“Wǒ qù chāoshì mǎi diǎn dōngxi.”",
+        "vi": "“Mẹ đi siêu thị mua chút đồ đây.”"
+      },
+      {
+        "start": 12.23,
+        "end": 15.76,
+        "hanzi": "“我也去！”",
+        "pinyin": "“Wǒ yě qù!”",
+        "vi": "“Con cũng đi nữa!”"
+      },
+      {
+        "start": 15.77,
+        "end": 23.5,
+        "hanzi": "到了超市，妈妈推着购物车，小雨在旁边。",
+        "pinyin": "Dào le chāoshì, māma tuīzhe gòuwùchē, Xiǎoyǔ zài pángbiān.",
+        "vi": "Tới siêu thị, mẹ đẩy xe hàng, Tiểu Vũ đi bên cạnh."
+      },
+      {
+        "start": 23.5,
+        "end": 30.2,
+        "hanzi": "“纸巾、洗衣液、牙膏都买好了。”",
+        "pinyin": "“Zhǐjīn, xǐyīyè, yágāo dōu mǎihǎo le.”",
+        "vi": "“Khăn giấy, nước giặt, kem đánh răng đều mua xong cả rồi.”"
+      },
+      {
+        "start": 30.2,
+        "end": 34.13,
+        "hanzi": "她们接着往前走。",
+        "pinyin": "Tāmen jiēzhe wǎng qián zǒu.",
+        "vi": "Hai mẹ con tiếp tục đi về phía trước."
+      },
+      {
+        "start": 34.13,
+        "end": 38.1,
+        "hanzi": "妈妈看着货架说：",
+        "pinyin": "Māma kànzhe huòjià shuō:",
+        "vi": "Mẹ nhìn lên kệ hàng và nói:"
+      },
+      {
+        "start": 38.1,
+        "end": 43.1,
+        "hanzi": "“这个牌子的豆腐很好吃，”",
+        "pinyin": "“Zhège páizi de dòufu hěn hǎochī,”",
+        "vi": "“Đậu phụ của hãng này ngon lắm,”"
+      },
+      {
+        "start": 43.1,
+        "end": 47.6,
+        "hanzi": "“只剩最后一块了。”",
+        "pinyin": "“zhǐ shèng zuìhòu yí kuài le.”",
+        "vi": "“chỉ còn lại đúng một miếng cuối cùng thôi.”"
+      },
+      {
+        "start": 47.6,
+        "end": 56.53,
+        "hanzi": "小雨高兴地说：“那太好啦！我去拿！”",
+        "pinyin": "Xiǎoyǔ gāoxìng de shuō: “Nà tài hǎo la! Wǒ qù ná!”",
+        "vi": "Tiểu Vũ vui mừng nói: “Thế thì tuyệt quá! Để con ra lấy!”"
+      },
+      {
+        "start": 56.53,
+        "end": 62.4,
+        "hanzi": "说着，她伸手去拿豆腐。",
+        "pinyin": "Shuōzhe, tā shēnshǒu qù ná dòufu.",
+        "vi": "Vừa nói, cô bé vừa với tay lấy miếng đậu phụ."
+      },
+      {
+        "start": 62.4,
+        "end": 70.27,
+        "hanzi": "这时，一位阿姨正好拿起了那块豆腐。",
+        "pinyin": "Zhèshí, yí wèi āyí zhènghǎo náqǐ le nà kuài dòufu.",
+        "vi": "Đúng lúc đó, một cô khách hàng vừa khéo cầm miếng đậu phụ ấy lên."
+      },
+      {
+        "start": 70.27,
+        "end": 77.67,
+        "hanzi": "小雨心想：“不要买，不要买……”",
+        "pinyin": "Xiǎoyǔ xīnxiǎng: “Búyào mǎi, búyào mǎi...”",
+        "vi": "Tiểu Vũ thầm nghĩ: “Đừng mua mà, đừng mua mà……”"
+      },
+      {
+        "start": 77.67,
+        "end": 84.27,
+        "hanzi": "那位阿姨看了看豆腐，又放了下来。",
+        "pinyin": "Nà wèi āyí kànlekàn dòufu, yòu fàng le xiàlai.",
+        "vi": "Cô ấy ngắm nghía miếng đậu phụ một lúc rồi lại đặt xuống."
+      },
+      {
+        "start": 84.27,
+        "end": 89.73,
+        "hanzi": "“太好了！是我们的啦！”",
+        "pinyin": "“Tài hǎo le! Shì wǒmen de la!”",
+        "vi": "“May quá đi! Của nhà mình rồi!”"
+      },
+      {
+        "start": 89.73,
+        "end": 96.36,
+        "hanzi": "小雨马上把豆腐放进了购物车。",
+        "pinyin": "Xiǎoyǔ mǎshàng bǎ dòufu fàngjìn le gòuwùchē.",
+        "vi": "Tiểu Vũ liền cho ngay đậu phụ vào xe đẩy."
+      },
+      {
+        "start": 96.37,
+        "end": 103.4,
+        "hanzi": "妈妈笑了：“可以做凉拌豆腐啦。”",
+        "pinyin": "Māma xiào le: “Kěyǐ zuò liángbàn dòufu la.”",
+        "vi": "Mẹ mỉm cười: “Làm được món đậu phụ trộn rồi.”"
+      },
+      {
+        "start": 103.4,
+        "end": 109.53,
+        "hanzi": "接着，她们又经过调味品区。",
+        "pinyin": "Jiēzhe, tāmen yòu jīngguò tiáowèipǐnqū.",
+        "vi": "Tiếp đó, hai mẹ con đi ngang qua khu gia vị."
+      },
+      {
+        "start": 109.53,
+        "end": 117.43,
+        "hanzi": "妈妈说：“我记得，家里的番茄酱没有了。”",
+        "pinyin": "Māma shuō: “Wǒ jìde, jiālǐ de fānqiéjiàng méiyǒu le.”",
+        "vi": "Mẹ nói: “Mẹ nhớ ở nhà hết sốt cà chua rồi.”"
+      },
+      {
+        "start": 117.43,
+        "end": 120.96,
+        "hanzi": "“我们买一瓶吧。”",
+        "pinyin": "“Wǒmen mǎi yì píng ba.”",
+        "vi": "“Mình mua một chai nhé.”"
+      },
+      {
+        "start": 120.97,
+        "end": 126.87,
+        "hanzi": "于是，她拿了一瓶番茄酱。",
+        "pinyin": "Yúshì, tā ná le yì píng fānqiéjiàng.",
+        "vi": "Thế là mẹ lấy một chai sốt cà chua."
+      },
+      {
+        "start": 126.87,
+        "end": 132.53,
+        "hanzi": "走了几步，妈妈看见了酱油。",
+        "pinyin": "Zǒu le jǐ bù, māma kànjiàn le jiàngyóu.",
+        "vi": "Đi thêm vài bước, mẹ nhìn thấy xì dầu."
+      },
+      {
+        "start": 132.53,
+        "end": 135.66,
+        "hanzi": "她想了想，说：",
+        "pinyin": "Tā xiǎng le xiǎng, shuō:",
+        "vi": "Mẹ nghĩ ngợi một lát rồi nói:"
+      },
+      {
+        "start": 135.67,
+        "end": 142.33,
+        "hanzi": "“酱油，我记得上次买过了，不用买了。”",
+        "pinyin": "“Jiàngyóu, wǒ jìde shàngcì mǎiguo le, búyòng mǎi le.”",
+        "vi": "“Xì dầu mẹ nhớ lần trước mua rồi, không cần mua nữa đâu.”"
+      },
+      {
+        "start": 142.33,
+        "end": 151.43,
+        "hanzi": "这时，小雨也拿了一盒咖啡，是爸爸最爱喝的牌子。",
+        "pinyin": "Zhèshí, Xiǎoyǔ yě ná le yì hé kāfēi, shì bàba zuì ài hē de páizi.",
+        "vi": "Lúc này, Tiểu Vũ cũng lấy một hộp cà phê, đúng hiệu bố thích uống nhất."
+      },
+      {
+        "start": 151.43,
+        "end": 159.2,
+        "hanzi": "她说：“这是送给爸爸的父亲节礼物！”",
+        "pinyin": "Tā shuō: “Zhè shì sòng gěi bàba de Fùqīnjié lǐwù!”",
+        "vi": "Cô bé nói: “Đây là quà Ngày của Cha tặng cho bố!”"
+      },
+      {
+        "start": 159.2,
+        "end": 167.77,
+        "hanzi": "妈妈点点头：“爸爸一定会很开心的。”",
+        "pinyin": "Māma diǎndiǎntóu: “Bàba yídìng huì hěn kāixīn de.”",
+        "vi": "Mẹ gật đầu: “Bố chắc chắn sẽ vui lắm đấy.”"
+      },
+      {
+        "start": 167.77,
+        "end": 174.83,
+        "hanzi": "买完东西后，她们开开心心地回家了。",
+        "pinyin": "Mǎiwán dōngxi hòu, tāmen kāikāixīnxīn de huíjiā le.",
+        "vi": "Mua sắm xong xuôi, hai mẹ con vui vẻ trở về nhà."
+      },
+      {
+        "start": 174.83,
+        "end": 180.66,
+        "hanzi": "回到家后，妈妈把东西拿出来。",
+        "pinyin": "Huídào jiā hòu, māma bǎ dōngxi náchūlai.",
+        "vi": "Về tới nhà, mẹ lấy đồ trong túi ra."
+      },
+      {
+        "start": 180.67,
+        "end": 187.57,
+        "hanzi": "她刚拿起番茄酱，准备放进冰箱：",
+        "pinyin": "Tā gāng náqǐ fānqiéjiàng, zhǔnbèi fàngjìn bīngxiāng:",
+        "vi": "Mẹ vừa cầm chai sốt cà chua định cất vào tủ lạnh:"
+      },
+      {
+        "start": 187.57,
+        "end": 192.43,
+        "hanzi": "“咦？不会吧！”",
+        "pinyin": "“Yí? Bú huì ba!”",
+        "vi": "“Ủa? Không lẽ nào!”"
+      },
+      {
+        "start": 192.43,
+        "end": 197.26,
+        "hanzi": "小雨问：“怎么了？”",
+        "pinyin": "Xiǎoyǔ wèn: “Zěnme le?”",
+        "vi": "Tiểu Vũ hỏi: “Sao thế mẹ?”"
+      },
+      {
+        "start": 197.27,
+        "end": 200.1,
+        "hanzi": "“我忘了！”",
+        "pinyin": "“Wǒ wàng le!”",
+        "vi": "“Mẹ quên khuấy mất!”"
+      },
+      {
+        "start": 200.1,
+        "end": 208.47,
+        "hanzi": "“家里已经有一瓶番茄酱了，我今天又买了一瓶！”",
+        "pinyin": "“Jiālǐ yǐjīng yǒu yì píng fānqiéjiàng le, wǒ jīntiān yòu mǎi le yì píng!”",
+        "vi": "“Ở nhà có sẵn một chai sốt cà chua rồi, hôm nay mẹ lại mua thêm một chai nữa!”"
+      },
+      {
+        "start": 208.47,
+        "end": 215.27,
+        "hanzi": "小雨看了看两瓶番茄酱，一模一样。",
+        "pinyin": "Xiǎoyǔ kànlekàn liǎng píng fānqiéjiàng, yì mú yí yàng.",
+        "vi": "Tiểu Vũ nhìn hai chai sốt cà chua, giống hệt nhau như đúc."
+      },
+      {
+        "start": 215.27,
+        "end": 217.9,
+        "hanzi": "她大笑起来：",
+        "pinyin": "Tā dàxiào qǐlai:",
+        "vi": "Cô bé bật cười lớn:"
+      },
+      {
+        "start": 217.9,
+        "end": 223.63,
+        "hanzi": "“原来妈妈也会忘记东西呀！”",
+        "pinyin": "“Yuánlái māma yě huì wàngjì dōngxi ya!”",
+        "vi": "“Hóa ra mẹ cũng có lúc nhớ nhớ quên quên nha!”"
+      },
+      {
+        "start": 223.63,
+        "end": 230.73,
+        "hanzi": "妈妈收完东西，开始做凉拌豆腐：",
+        "pinyin": "Māma shōuwán dōngxi, kāishǐ zuò liángbàn dòufu:",
+        "vi": "Mẹ dọn đồ xong liền bắt đầu làm món đậu phụ trộn:"
+      },
+      {
+        "start": 230.73,
+        "end": 240.86,
+        "hanzi": "“哎呀，没有酱油了，今天又忘了买了！”",
+        "pinyin": "“Āiyā, méiyǒu jiàngyóu le, jīntiān yòu wàng le mǎi le!”",
+        "vi": "“Ôi trời, hết xì dầu rồi, hôm nay lại quên mua mất tiêu!”"
+      },
+      {
+        "start": 240.87,
+        "end": 243.87,
+        "hanzi": "妈妈看着小雨：",
+        "pinyin": "Māma kànzhe Xiǎoyǔ:",
+        "vi": "Mẹ quay sang nhìn Tiểu Vũ:"
+      },
+      {
+        "start": 243.87,
+        "end": 251.27,
+        "hanzi": "“那你现在去超市，帮妈妈买一瓶酱油吧。”",
+        "pinyin": "“Nà nǐ xiànzài qù chāoshì, bāng māma mǎi yì píng jiàngyóu ba.”",
+        "vi": "“Thế giờ con chạy ra siêu thị mua giúp mẹ một chai xì dầu nhé.”"
+      },
+      {
+        "start": 251.27,
+        "end": 255.4,
+        "hanzi": "小雨马上不笑了：",
+        "pinyin": "Xiǎoyǔ mǎshàng bú xiào le:",
+        "vi": "Tiểu Vũ lập tức tắt ngấm nụ cười:"
+      },
+      {
+        "start": 255.4,
+        "end": 259.27,
+        "hanzi": "“啊，我想起来了！”",
+        "pinyin": "“À, wǒ xiǎngqǐlai le!”",
+        "vi": "“Á, con nhớ ra rồi!”"
+      },
+      {
+        "start": 259.27,
+        "end": 263.1,
+        "hanzi": "“我作业还没写完呢！”",
+        "pinyin": "“Wǒ zuòyè hái méi xiěwán ne!”",
+        "vi": "“Bài tập của con vẫn chưa làm xong đâu ạ!”"
+      },
+      {
+        "start": 263.1,
+        "end": 267.17,
+        "hanzi": "“我先去写作业了。”",
+        "pinyin": "“Wǒ xiān qù xiě zuòyè le.”",
+        "vi": "“Con vào làm bài tập trước đây.”"
+      },
+      {
+        "start": 267.17,
+        "end": 273.64,
+        "hanzi": "“那今天只能吃没有酱油的豆腐啦！”",
+        "pinyin": "“Nà jīntiān zhǐnéng chī méiyǒu jiàngyóu de dòufu la!”",
+        "vi": "“Vậy hôm nay đành ăn đậu phụ không xì dầu thôi nhé!”"
       }
     ]
   },
@@ -3705,6 +5278,2164 @@ window.SHADOWING_VIDEOS = [
         "hanzi": "我要换新牙！",
         "pinyin": "wǒ yào huàn xīn yá!",
         "vi": "em muốn thay răng mới!"
+      }
+    ]
+  },
+  {
+    "id": "vid_O-dXIOkmPWk",
+    "youtubeId": "O-dXIOkmPWk",
+    "titleZh": "订酒店",
+    "titlePinyin": "Dìng jiǔdiàn",
+    "titleVi": "Đặt Phòng Khách Sạn",
+    "level": "HSK 2",
+    "durationSec": 226,
+    "durationLabel": "3:46",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=O-dXIOkmPWk",
+    "tags": [
+      "Du lịch",
+      "Đặt phòng",
+      "Hội thoại thực tế"
+    ],
+    "summary": "Hai người bạn cùng bàn bạc và chọn đặt phòng khách sạn ở trung tâm Paris gần ga tàu tuyến B đi thẳng từ sân bay, có cửa sổ hướng nam, phòng không hút thuốc và bao gồm bữa sáng.",
+    "keyVocab": [
+      {
+        "hanzi": "酒店",
+        "pinyin": "jiǔdiàn",
+        "vi": "khách sạn"
+      },
+      {
+        "hanzi": "行李",
+        "pinyin": "xíngli",
+        "vi": "hành lý"
+      },
+      {
+        "hanzi": "车站",
+        "pinyin": "chēzhàn",
+        "vi": "ga tàu, bến xe"
+      },
+      {
+        "hanzi": "换车",
+        "pinyin": "huànchē",
+        "vi": "đổi tuyến, chuyển xe"
+      },
+      {
+        "hanzi": "性价比",
+        "pinyin": "xìngjiàbǐ",
+        "vi": "độ đáng tiền (giá trị so với giá)"
+      },
+      {
+        "hanzi": "窗户",
+        "pinyin": "chuānghu",
+        "vi": "cửa sổ"
+      },
+      {
+        "hanzi": "早餐",
+        "pinyin": "zǎocān",
+        "vi": "bữa sáng"
+      },
+      {
+        "hanzi": "市中心",
+        "pinyin": "shìzhōngxīn",
+        "vi": "trung tâm thành phố"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.27,
+        "end": 1.77,
+        "hanzi": "订酒店",
+        "pinyin": "Dìng jiǔdiàn",
+        "vi": "Đặt phòng khách sạn"
+      },
+      {
+        "start": 7.73,
+        "end": 15.7,
+        "hanzi": "我们去巴黎的机票已经订好了，接下来该订酒店了吧？",
+        "pinyin": "Wǒmen qù Bālí de jīpiào yǐjīng dìnghǎo le, jiēxiàlái gāi dìng jiǔdiàn le ba?",
+        "vi": "Vé máy bay đi Paris của chúng ta đã đặt xong rồi, tiếp theo nên đặt khách sạn nhỉ?"
+      },
+      {
+        "start": 15.7,
+        "end": 23.47,
+        "hanzi": "对，我也正想早点把酒店定下来，这样就安心了。",
+        "pinyin": "Duì, wǒ yě zhèng xiǎng zǎodiǎn bǎ jiǔdiàn dìng xiàlái, zhèyàng jiù ānxīn le.",
+        "vi": "Đúng vậy, mình cũng đang muốn chốt sớm khách sạn, như thế mới yên tâm được."
+      },
+      {
+        "start": 23.47,
+        "end": 32.9,
+        "hanzi": "我们要坐十几个小时的飞机，来回有两个晚上都在飞机上。",
+        "pinyin": "Wǒmen yào zuò shí jǐ gè xiǎoshí de fēijī, láihuí yǒu liǎng gè wǎnshang dōu zài fēijī shàng.",
+        "vi": "Chúng ta phải ngồi máy bay hơn mười tiếng, cả đi lẫn về có hai đêm ở trên máy bay rồi."
+      },
+      {
+        "start": 32.9,
+        "end": 39.73,
+        "hanzi": "嗯，所以只要订五个晚上的酒店就可以了。",
+        "pinyin": "Ńg, suǒyǐ zhǐyào dìng wǔ gè wǎnshang de jiǔdiàn jiù kěyǐ le.",
+        "vi": "Ừm, vì vậy chỉ cần đặt khách sạn năm đêm là được rồi."
+      },
+      {
+        "start": 39.73,
+        "end": 46.6,
+        "hanzi": "坐那么久的飞机一定很累，还要拿行李坐车。",
+        "pinyin": "Zuò nàme jiǔ de fēijī yídìng hěn lèi, hái yào ná xíngli zuòchē.",
+        "vi": "Ngồi máy bay lâu như thế chắc chắn sẽ rất mệt, lại còn phải xách hành lý đi xe nữa."
+      },
+      {
+        "start": 46.6,
+        "end": 52.33,
+        "hanzi": "所以酒店一定要离车站近一点。",
+        "pinyin": "Suǒyǐ jiǔdiàn yídìng yào lí chēzhàn jìn yìdiǎn.",
+        "vi": "Cho nên khách sạn nhất định phải gần ga tàu một chút."
+      },
+      {
+        "start": 52.33,
+        "end": 54.26,
+        "hanzi": "你说得对！",
+        "pinyin": "Nǐ shuō de duì!",
+        "vi": "Cậu nói đúng đấy!"
+      },
+      {
+        "start": 54.27,
+        "end": 56.77,
+        "hanzi": "我搜索一下……",
+        "pinyin": "Wǒ sōusuǒ yíxià……",
+        "vi": "Để mình tìm kiếm thử xem……"
+      },
+      {
+        "start": 56.77,
+        "end": 63.37,
+        "hanzi": "你看这家酒店，它就在B线车站旁边。",
+        "pinyin": "Nǐ kàn zhè jiā jiǔdiàn, tā jiù zài B xiàn chēzhàn pángbiān.",
+        "vi": "Cậu xem khách sạn này đi, nó nằm ngay cạnh ga tàu tuyến B."
+      },
+      {
+        "start": 63.37,
+        "end": 67.7,
+        "hanzi": "线是直接从机场过来的，",
+        "pinyin": "Xiàn shì zhíjiē cóng jīchǎng guòlái de,",
+        "vi": "Tuyến này chạy thẳng từ sân bay tới,"
+      },
+      {
+        "start": 67.7,
+        "end": 74.87,
+        "hanzi": "我们下了飞机不用换车就能到酒店门口。",
+        "pinyin": "wǒmen xià le fēijī búyòng huànchē jiù néng dào jiǔdiàn ménkǒu.",
+        "vi": "chúng ta xuống máy bay không cần đổi chuyến là có thể đến thẳng cổng khách sạn."
+      },
+      {
+        "start": 74.87,
+        "end": 82.47,
+        "hanzi": "那我们回来的时候也不用换车了，一条线就能到机场。",
+        "pinyin": "Nà wǒmen huílái de shíhou yě búyòng huànchē le, yì tiáo xiàn jiù néng dào jīchǎng.",
+        "vi": "Vậy lúc chúng ta quay về cũng không cần đổi chuyến nữa, đi một tuyến là thẳng tới sân bay luôn."
+      },
+      {
+        "start": 82.47,
+        "end": 92.67,
+        "hanzi": "是啊，而且它离巴黎圣母院这些景点也很近，出去玩儿也很方便。",
+        "pinyin": "Shì a, érqiě tā lí Bālí Shèngmǔyuàn zhèxiē jǐngdiǎn yě hěn jìn, chūqù wánr yě hěn fāngbiàn.",
+        "vi": "Đúng vậy, hơn nữa nó cũng rất gần các điểm tham quan như Nhà thờ Đức Bà Paris, ra ngoài đi chơi cũng rất tiện."
+      },
+      {
+        "start": 92.67,
+        "end": 94.74,
+        "hanzi": "太棒了！",
+        "pinyin": "Tài bàng le!",
+        "vi": "Tuyệt quá!"
+      },
+      {
+        "start": 94.77,
+        "end": 98.9,
+        "hanzi": "那房间的价格怎么样？",
+        "pinyin": "Nà fángjiān de jiàgé zěnmeyàng?",
+        "vi": "Thế giá phòng thế nào?"
+      },
+      {
+        "start": 98.9,
+        "end": 109.7,
+        "hanzi": "不算便宜，但是我觉得性价比很高，而且他家还是大床房！",
+        "pinyin": "Bú suàn piányi, dànshì wǒ juéde xìngjiàbǐ hěn gāo, érqiě tā jiā háishì dàchuángfáng!",
+        "vi": "Không tính là rẻ, nhưng mình thấy rất đáng tiền, hơn nữa bên họ còn là phòng giường lớn nữa!"
+      },
+      {
+        "start": 109.7,
+        "end": 112.47,
+        "hanzi": "那就不错！",
+        "pinyin": "Nà jiù búcuò!",
+        "vi": "Thế thì ổn đấy!"
+      },
+      {
+        "start": 112.47,
+        "end": 119.3,
+        "hanzi": "对了，我喜欢有窗户的房间，可以打开透透气。",
+        "pinyin": "Duì le, wǒ xǐhuan yǒu chuānghu de fángjiān, kěyǐ dǎkāi tòutouqì.",
+        "vi": "À đúng rồi, mình thích phòng có cửa sổ, có thể mở ra cho thoáng khí."
+      },
+      {
+        "start": 119.3,
+        "end": 126.97,
+        "hanzi": "有窗户，而且是朝南的，白天阳光很好。",
+        "pinyin": "Yǒu chuānghu, érqiě shì cháonán de, báitiān yángguāng hěn hǎo.",
+        "vi": "Có cửa sổ, lại còn quay về hướng nam nữa, ban ngày nắng rất đẹp."
+      },
+      {
+        "start": 126.97,
+        "end": 133.33,
+        "hanzi": "离车站近，大床房，阳面，我想想……",
+        "pinyin": "Lí chēzhàn jìn, dàchuángfáng, yángmiàn, wǒ xiǎngxiang……",
+        "vi": "Gần ga tàu, phòng giường lớn, hướng nắng, để mình nghĩ xem……"
+      },
+      {
+        "start": 133.33,
+        "end": 137.53,
+        "hanzi": "还有别的要考虑的点吗？",
+        "pinyin": "Hái yǒu biéde yào kǎolǜ de diǎn ma?",
+        "vi": "Còn điểm nào khác cần cân nhắc nữa không nhỉ?"
+      },
+      {
+        "start": 137.53,
+        "end": 144.16,
+        "hanzi": "噢，对了，我们都不抽烟，要选禁烟房。",
+        "pinyin": "Ō, duì le, wǒmen dōu bù chōuyān, yào xuǎn jìnyānfáng.",
+        "vi": "À đúng rồi, cả hai chúng ta đều không hút thuốc, phải chọn phòng không hút thuốc."
+      },
+      {
+        "start": 144.17,
+        "end": 149.1,
+        "hanzi": "对的，那酒店有早餐吗？",
+        "pinyin": "Duì de, nà jiǔdiàn yǒu zǎocān ma?",
+        "vi": "Đúng rồi, thế khách sạn có bữa sáng không?"
+      },
+      {
+        "start": 149.1,
+        "end": 150.43,
+        "hanzi": "有！",
+        "pinyin": "Yǒu!",
+        "vi": "Có!"
+      },
+      {
+        "start": 150.43,
+        "end": 154.96,
+        "hanzi": "而且早餐已经包含在房费里了，",
+        "pinyin": "Érqiě zǎocān yǐjīng bāohán zài fángfèi lǐ le,",
+        "vi": "Hơn nữa bữa sáng đã bao gồm trong tiền phòng rồi,"
+      },
+      {
+        "start": 154.97,
+        "end": 161.07,
+        "hanzi": "他家的巧克力面包评价也很好。",
+        "pinyin": "tā jiā de qiǎokèlì miànbāo píngjià yě hěn hǎo.",
+        "vi": "bánh mì sô-cô-la của khách sạn này cũng được đánh giá rất cao."
+      },
+      {
+        "start": 161.07,
+        "end": 165.07,
+        "hanzi": "那我们就订这家吧！",
+        "pinyin": "Nà wǒmen jiù dìng zhè jiā ba!",
+        "vi": "Vậy chúng ta đặt khách sạn này đi!"
+      },
+      {
+        "start": 165.07,
+        "end": 170.03,
+        "hanzi": "对了，我们五晚都住这里吗？",
+        "pinyin": "Duì le, wǒmen wǔ wǎn dōu zhù zhèlǐ ma?",
+        "vi": "À này, cả năm đêm chúng ta đều ở đây à?"
+      },
+      {
+        "start": 170.03,
+        "end": 174.86,
+        "hanzi": "对，我们这次玩的景点都在市中心，",
+        "pinyin": "Duì, wǒmen zhè cì wán de jǐngdiǎn dōu zài shìzhōngxīn,",
+        "vi": "Đúng rồi, các điểm chúng ta đi chơi lần này đều ở trung tâm thành phố,"
+      },
+      {
+        "start": 174.87,
+        "end": 181.07,
+        "hanzi": "住这里最方便，就不用拖着行李到处跑了。",
+        "pinyin": "zhù zhèlǐ zuì fāngbiàn, jiù búyòng tuōzhe xíngli dàochù pǎo le.",
+        "vi": "ở đây là tiện nhất, sẽ không phải kéo hành lý chạy khắp nơi nữa."
+      },
+      {
+        "start": 181.07,
+        "end": 183.3,
+        "hanzi": "太好了！",
+        "pinyin": "Tài hǎo le!",
+        "vi": "Tuyệt quá rồi!"
+      },
+      {
+        "start": 183.33,
+        "end": 190.6,
+        "hanzi": "这次旅行我们可以慢下来，好好感受巴黎。",
+        "pinyin": "Zhè cì lǚxíng wǒmen kěyǐ màn xiàlái, hǎohāo gǎnshòu Bālí.",
+        "vi": "Chuyến du lịch lần này chúng ta có thể chậm lại, cảm nhận thật trọn vẹn vẻ đẹp của Paris."
+      },
+      {
+        "start": 190.6,
+        "end": 193.3,
+        "hanzi": "我也是这么想的！",
+        "pinyin": "Wǒ yě shì zhème xiǎng de!",
+        "vi": "Mình cũng nghĩ vậy đấy!"
+      },
+      {
+        "start": 193.3,
+        "end": 196.77,
+        "hanzi": "好，我现在就订……",
+        "pinyin": "Hǎo, wǒ xiànzài jiù dìng……",
+        "vi": "Được, giờ mình đặt luôn đây……"
+      },
+      {
+        "start": 196.77,
+        "end": 198.07,
+        "hanzi": "好了！",
+        "pinyin": "Hǎo le!",
+        "vi": "Xong rồi!"
+      },
+      {
+        "start": 198.07,
+        "end": 202.57,
+        "hanzi": "五晚的酒店全部订好了！",
+        "pinyin": "Wǔ wǎn de jiǔdiàn quánbù dìnghǎo le!",
+        "vi": "Khách sạn cả năm đêm đều đặt xong hết rồi!"
+      },
+      {
+        "start": 202.57,
+        "end": 210.2,
+        "hanzi": "我现在真的有点儿不敢相信，我们就要去巴黎了！",
+        "pinyin": "Wǒ xiànzài zhēnde yǒudiǎnr bù gǎn xiāngxìn, wǒmen jiù yào qù Bālí le!",
+        "vi": "Bây giờ mình thật sự hơi không dám tin, chúng ta sắp được đi Paris rồi!"
+      },
+      {
+        "start": 210.2,
+        "end": 214.23,
+        "hanzi": "机票和酒店都搞定了。",
+        "pinyin": "Jīpiào hé jiǔdiàn dōu gǎodìng le.",
+        "vi": "Vé máy bay và khách sạn đều xong xuôi cả rồi."
+      },
+      {
+        "start": 214.23,
+        "end": 219.23,
+        "hanzi": "我们离这次旅行又近了一步！",
+        "pinyin": "Wǒmen lí zhè cì lǚxíng yòu jìn le yí bù!",
+        "vi": "Chúng ta lại tiến gần thêm một bước tới chuyến đi này rồi!"
+      }
+    ]
+  },
+  {
+    "id": "vid_8ipHiciFARI",
+    "youtubeId": "8ipHiciFARI",
+    "titleZh": "订机票",
+    "titlePinyin": "Dìng jīpiào",
+    "titleVi": "Đặt Vé Máy Bay",
+    "level": "HSK 2",
+    "durationSec": 236,
+    "durationLabel": "3:56",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=8ipHiciFARI",
+    "tags": [
+      "Du lịch",
+      "Đặt vé máy bay",
+      "Thanh toán"
+    ],
+    "summary": "Đôi bạn bất ngờ lên kế hoạch đi Paris đón sinh nhật khi săn được vé máy bay khứ hồi giá ưu đãi đã bao gồm hành lý ký gửi và gặp chút trục trặc nhỏ khi xác nhận thanh toán thẻ tín dụng.",
+    "keyVocab": [
+      {
+        "hanzi": "机票",
+        "pinyin": "jīpiào",
+        "vi": "vé máy bay"
+      },
+      {
+        "hanzi": "特价",
+        "pinyin": "tèjià",
+        "vi": "giá ưu đãi, giá đặc biệt"
+      },
+      {
+        "hanzi": "淡季",
+        "pinyin": "dànjì",
+        "vi": "mùa thấp điểm"
+      },
+      {
+        "hanzi": "托运",
+        "pinyin": "tuōyùn",
+        "vi": "ký gửi (hành lý)"
+      },
+      {
+        "hanzi": "出发",
+        "pinyin": "chūfā",
+        "vi": "xuất phát, khởi hành"
+      },
+      {
+        "hanzi": "信用卡",
+        "pinyin": "xìnyòngkǎ",
+        "vi": "thẻ tín dụng"
+      },
+      {
+        "hanzi": "确认",
+        "pinyin": "quèrèn",
+        "vi": "xác nhận"
+      },
+      {
+        "hanzi": "期待",
+        "pinyin": "qīdài",
+        "vi": "mong đợi, háo hức"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.27,
+        "end": 1.94,
+        "hanzi": "订机票",
+        "pinyin": "Dìng jīpiào",
+        "vi": "Đặt vé máy bay"
+      },
+      {
+        "start": 7.73,
+        "end": 9.86,
+        "hanzi": "你快来看！",
+        "pinyin": "Nǐ kuài lái kàn!",
+        "vi": "Cậu mau lại xem này!"
+      },
+      {
+        "start": 9.87,
+        "end": 12.67,
+        "hanzi": "什么事这么开心？",
+        "pinyin": "Shénme shì zhème kāixīn?",
+        "vi": "Có chuyện gì mà vui thế?"
+      },
+      {
+        "start": 12.67,
+        "end": 14.83,
+        "hanzi": "你的生日快到了，",
+        "pinyin": "Nǐ de shēngri kuài dào le,",
+        "vi": "Sinh nhật cậu sắp tới rồi,"
+      },
+      {
+        "start": 14.83,
+        "end": 18.63,
+        "hanzi": "我们去巴黎过生日，怎么样？",
+        "pinyin": "wǒmen qù Bālí guò shēngri, zěnmeyàng?",
+        "vi": "chúng ta đi Paris đón sinh nhật nhé, thấy sao?"
+      },
+      {
+        "start": 18.63,
+        "end": 20.53,
+        "hanzi": "去巴黎？",
+        "pinyin": "Qù Bālí?",
+        "vi": "Đi Paris á?"
+      },
+      {
+        "start": 20.53,
+        "end": 22.53,
+        "hanzi": "会不会很贵？",
+        "pinyin": "Huì bú huì hěn guì?",
+        "vi": "Có đắt lắm không?"
+      },
+      {
+        "start": 22.53,
+        "end": 26.16,
+        "hanzi": "我记得机票也不便宜。",
+        "pinyin": "Wǒ jìde jīpiào yě bù piányi.",
+        "vi": "Mình nhớ vé máy bay cũng đâu có rẻ."
+      },
+      {
+        "start": 26.17,
+        "end": 29.0,
+        "hanzi": "我刚刚在手机上看到，",
+        "pinyin": "Wǒ gānggāng zài shǒujī shàng kàndào,",
+        "vi": "Mình vừa mới xem trên điện thoại,"
+      },
+      {
+        "start": 29.0,
+        "end": 33.27,
+        "hanzi": "说是有往返巴黎的特价机票！",
+        "pinyin": "shuō shì yǒu wǎngfǎn Bālí de tèjià jīpiào!",
+        "vi": "thấy bảo có vé máy bay khứ hồi đi Paris giá ưu đãi đấy!"
+      },
+      {
+        "start": 33.27,
+        "end": 36.83,
+        "hanzi": "真的？那要多少钱？",
+        "pinyin": "Zhēnde? Nà yào duōshao qián?",
+        "vi": "Thật á? Thế bao nhiêu tiền vậy?"
+      },
+      {
+        "start": 36.83,
+        "end": 40.26,
+        "hanzi": "你等我搜索一下……",
+        "pinyin": "Nǐ děng wǒ sōusuǒ yíxià……",
+        "vi": "Cậu đợi mình tìm kiếm một chút……"
+      },
+      {
+        "start": 40.27,
+        "end": 41.53,
+        "hanzi": "找到了！",
+        "pinyin": "Zhǎodào le!",
+        "vi": "Tìm thấy rồi!"
+      },
+      {
+        "start": 41.53,
+        "end": 44.33,
+        "hanzi": "因为现在是淡季，",
+        "pinyin": "Yīnwèi xiànzài shì dànjì,",
+        "vi": "Vì bây giờ đang là mùa thấp điểm,"
+      },
+      {
+        "start": 44.33,
+        "end": 48.86,
+        "hanzi": "来回的票价只要平时的一半，",
+        "pinyin": "láihuí de piàojià zhǐyào píngshí de yíbàn,",
+        "vi": "giá vé khứ hồi chỉ bằng một nửa bình thường thôi,"
+      },
+      {
+        "start": 48.87,
+        "end": 51.3,
+        "hanzi": "太划算了！",
+        "pinyin": "tài huásuàn le!",
+        "vi": "hời quá đi mất!"
+      },
+      {
+        "start": 51.3,
+        "end": 54.73,
+        "hanzi": "那行李要额外付钱吗？",
+        "pinyin": "Nà xíngli yào éwài fùqián ma?",
+        "vi": "Thế hành lý có phải trả thêm tiền không?"
+      },
+      {
+        "start": 54.73,
+        "end": 61.03,
+        "hanzi": "有的特价机票不包含托运行李的费用。",
+        "pinyin": "Yǒude tèjià jīpiào bù bāohán tuōyùn xíngli de fèiyòng.",
+        "vi": "Có một số vé giá rẻ không bao gồm phí hành lý ký gửi."
+      },
+      {
+        "start": 61.03,
+        "end": 63.13,
+        "hanzi": "这次的特价机票",
+        "pinyin": "Zhè cì de tèjià jīpiào",
+        "vi": "Vé giá ưu đãi lần này"
+      },
+      {
+        "start": 63.13,
+        "end": 67.73,
+        "hanzi": "还包含每个人二十三公斤的托运行李",
+        "pinyin": "hái bāohán měi gè rén èrshísān gōngjīn de tuōyùn xíngli",
+        "vi": "còn bao gồm hai mươi ba cân hành lý ký gửi cho mỗi người"
+      },
+      {
+        "start": 67.73,
+        "end": 71.33,
+        "hanzi": "和八公斤的随身行李哦。",
+        "pinyin": "hé bā gōngjīn de suíshēn xíngli o.",
+        "vi": "và tám cân hành lý xách tay nữa đấy."
+      },
+      {
+        "start": 71.33,
+        "end": 74.43,
+        "hanzi": "哇，那太好了！",
+        "pinyin": "Wa, nà tài hǎo le!",
+        "vi": "Oa, thế thì tuyệt quá!"
+      },
+      {
+        "start": 74.43,
+        "end": 76.96,
+        "hanzi": "时间合适吗？",
+        "pinyin": "Shíjiān héshì ma?",
+        "vi": "Giờ bay có hợp lý không?"
+      },
+      {
+        "start": 76.97,
+        "end": 81.6,
+        "hanzi": "我记得有些特价票是半夜的飞机，",
+        "pinyin": "Wǒ jìde yǒuxiē tèjiàpiào shì bànyè de fēijī,",
+        "vi": "Mình nhớ có mấy vé giá rẻ là chuyến bay nửa đêm,"
+      },
+      {
+        "start": 81.6,
+        "end": 85.57,
+        "hanzi": "凌晨出发，太累了。",
+        "pinyin": "língchén chūfā, tài lèi le.",
+        "vi": "khởi hành lúc rạng sáng, mệt lắm."
+      },
+      {
+        "start": 85.57,
+        "end": 87.67,
+        "hanzi": "这次真的很难得，",
+        "pinyin": "Zhè cì zhēnde hěn nándé,",
+        "vi": "Lần này thật sự rất hiếm có,"
+      },
+      {
+        "start": 87.67,
+        "end": 90.2,
+        "hanzi": "是早上十点出发，",
+        "pinyin": "shì zǎoshang shí diǎn chūfā,",
+        "vi": "là khởi hành lúc mười giờ sáng,"
+      },
+      {
+        "start": 90.2,
+        "end": 92.67,
+        "hanzi": "到巴黎也是早上。",
+        "pinyin": "dào Bālí yě shì zǎoshang.",
+        "vi": "tới Paris cũng là buổi sáng luôn."
+      },
+      {
+        "start": 92.67,
+        "end": 96.87,
+        "hanzi": "到了以后，我们可以先把东西放在酒店，",
+        "pinyin": "Dào le yǐhòu, wǒmen kěyǐ xiān bǎ dōngxi fàng zài jiǔdiàn,",
+        "vi": "Tới nơi rồi, chúng ta có thể cất đồ ở khách sạn trước,"
+      },
+      {
+        "start": 96.87,
+        "end": 99.33,
+        "hanzi": "就可以出去玩儿了！",
+        "pinyin": "jiù kěyǐ chūqù wánr le!",
+        "vi": "là có thể ra ngoài đi chơi ngay rồi!"
+      },
+      {
+        "start": 99.33,
+        "end": 101.06,
+        "hanzi": "很不错呀！",
+        "pinyin": "Hěn búcuò ya!",
+        "vi": "Rất ổn đấy chứ!"
+      },
+      {
+        "start": 101.07,
+        "end": 103.37,
+        "hanzi": "那回来的时间呢",
+        "pinyin": "Nà huílái de shíjiān ne",
+        "vi": "Thế còn giờ về thì sao?"
+      },
+      {
+        "start": 103.37,
+        "end": 106.5,
+        "hanzi": "回来的飞机是中午起飞，",
+        "pinyin": "Huílái de fēijī shì zhōngwǔ qǐfēi,",
+        "vi": "Chuyến bay về cất cánh vào buổi trưa,"
+      },
+      {
+        "start": 106.5,
+        "end": 108.6,
+        "hanzi": "到家是下午。",
+        "pinyin": "dào jiā shì xiàwǔ.",
+        "vi": "về đến nhà là buổi chiều."
+      },
+      {
+        "start": 108.6,
+        "end": 112.07,
+        "hanzi": "我们吃个晚饭，休息一下，",
+        "pinyin": "Wǒmen chī gè wǎnfàn, xiūxi yíxià,",
+        "vi": "Chúng ta ăn bữa tối, nghỉ ngơi một chút,"
+      },
+      {
+        "start": 112.07,
+        "end": 115.1,
+        "hanzi": "第二天上班也不累。",
+        "pinyin": "dì'èr tiān shàngbān yě bú lèi.",
+        "vi": "hôm sau đi làm cũng không bị mệt."
+      },
+      {
+        "start": 115.1,
+        "end": 119.3,
+        "hanzi": "这个时间组合真的太棒了！",
+        "pinyin": "Zhè gè shíjiān zǔhé zhēnde tài bàng le!",
+        "vi": "Khung giờ này kết hợp đúng là quá tuyệt vời!"
+      },
+      {
+        "start": 119.3,
+        "end": 122.33,
+        "hanzi": "那我们玩儿几天呢？",
+        "pinyin": "Nà wǒmen wánr jǐ tiān ne?",
+        "vi": "Vậy chúng ta đi chơi mấy ngày?"
+      },
+      {
+        "start": 122.33,
+        "end": 125.2,
+        "hanzi": "周五出发，周四回",
+        "pinyin": "Zhōuwǔ chūfā, zhōusì huí",
+        "vi": "Thứ sáu đi, thứ năm về,"
+      },
+      {
+        "start": 125.2,
+        "end": 128.4,
+        "hanzi": "七天六晚，怎么样？",
+        "pinyin": "qī tiān liù wǎn, zěnmeyàng?",
+        "vi": "bảy ngày sáu đêm, được không?"
+      },
+      {
+        "start": 128.4,
+        "end": 130.13,
+        "hanzi": "挺好的。",
+        "pinyin": "Tǐng hǎo de.",
+        "vi": "Khá ổn đấy."
+      },
+      {
+        "start": 130.13,
+        "end": 132.7,
+        "hanzi": "那就快点儿订吧！",
+        "pinyin": "Nà jiù kuàidiǎnr dìng ba!",
+        "vi": "Vậy thì đặt nhanh lên đi!"
+      },
+      {
+        "start": 132.7,
+        "end": 135.67,
+        "hanzi": "晚了可能就没有了。",
+        "pinyin": "Wǎn le kěnéng jiù méiyǒu le.",
+        "vi": "Chậm chân là có khi hết mất đấy."
+      },
+      {
+        "start": 135.67,
+        "end": 137.17,
+        "hanzi": "好！",
+        "pinyin": "Hǎo!",
+        "vi": "Được!"
+      },
+      {
+        "start": 137.17,
+        "end": 139.67,
+        "hanzi": "那就这么说定了！",
+        "pinyin": "Nà jiù zhème shuōdìng le!",
+        "vi": "Vậy cứ chốt thế nhé!"
+      },
+      {
+        "start": 139.67,
+        "end": 142.1,
+        "hanzi": "我马上买票。",
+        "pinyin": "Wǒ mǎshàng mǎipiào.",
+        "vi": "Mình mua vé ngay đây."
+      },
+      {
+        "start": 142.1,
+        "end": 146.93,
+        "hanzi": "真的吗？我们就这么突然就决定了？",
+        "pinyin": "Zhēnde ma? Wǒmen jiù zhème tūrán jiù juédìng le?",
+        "vi": "Thật luôn hả? Chúng ta quyết định bất ngờ vậy luôn sao?"
+      },
+      {
+        "start": 146.93,
+        "end": 152.53,
+        "hanzi": "我们也来一场说走就走的旅行！",
+        "pinyin": "Wǒmen yě lái yì chǎng shuō zǒu jiù zǒu de lǚxíng!",
+        "vi": "Chúng ta cũng làm một chuyến du lịch thích là nhích đi luôn!"
+      },
+      {
+        "start": 152.53,
+        "end": 157.93,
+        "hanzi": "选好了，我用信用卡付钱。",
+        "pinyin": "Xuǎnhǎo le, wǒ yòng xìnyòngkǎ fùqián.",
+        "vi": "Chọn xong rồi, mình thanh toán bằng thẻ tín dụng."
+      },
+      {
+        "start": 157.93,
+        "end": 159.26,
+        "hanzi": "咦？",
+        "pinyin": "Yí?",
+        "vi": "Ủa?"
+      },
+      {
+        "start": 159.27,
+        "end": 161.1,
+        "hanzi": "怎么回事？",
+        "pinyin": "Zěnme huí shì?",
+        "vi": "Sao thế?"
+      },
+      {
+        "start": 161.1,
+        "end": 163.87,
+        "hanzi": "支付失败了。",
+        "pinyin": "Zhīfù shībài le.",
+        "vi": "Thanh toán thất bại rồi."
+      },
+      {
+        "start": 163.87,
+        "end": 166.9,
+        "hanzi": "是出了什么问题？",
+        "pinyin": "Shì chū le shénme wèntí?",
+        "vi": "Bị trục trặc gì vậy?"
+      },
+      {
+        "start": 166.9,
+        "end": 169.7,
+        "hanzi": "不是诈骗吧？",
+        "pinyin": "Bú shì zhàpiàn ba?",
+        "vi": "Không phải lừa đảo đấy chứ?"
+      },
+      {
+        "start": 169.7,
+        "end": 175.47,
+        "hanzi": "等一下，是银行发的短信。",
+        "pinyin": "Děng yíxià, shì yínháng fā de duǎnxìn.",
+        "vi": "Đợi chút, là tin nhắn do ngân hàng gửi tới."
+      },
+      {
+        "start": 175.47,
+        "end": 177.17,
+        "hanzi": "我知道了。",
+        "pinyin": "Wǒ zhīdào le.",
+        "vi": "Mình hiểu rồi."
+      },
+      {
+        "start": 177.17,
+        "end": 183.2,
+        "hanzi": "银行检测到这次大额支付和平时不一样，",
+        "pinyin": "Yínháng jiǎncè dào zhè cì dà'é zhīfù hé píngshí bù yíyàng,",
+        "vi": "Ngân hàng phát hiện giao dịch số tiền lớn lần này khác với bình thường,"
+      },
+      {
+        "start": 183.2,
+        "end": 187.13,
+        "hanzi": "需要确认是不是我本人买的。",
+        "pinyin": "xūyào quèrèn shì bu shì wǒ běnrén mǎi de.",
+        "vi": "cần xác nhận xem có phải chính mình mua không."
+      },
+      {
+        "start": 187.13,
+        "end": 193.13,
+        "hanzi": "噢，那你看看卖票的网站有没有问题？",
+        "pinyin": "Ò, nà nǐ kànkan màipiào de wǎngzhàn yǒu méiyǒu wèntí?",
+        "vi": "À, thế cậu kiểm tra xem trang web bán vé có vấn đề gì không?"
+      },
+      {
+        "start": 193.13,
+        "end": 196.86,
+        "hanzi": "没问题，是官网。",
+        "pinyin": "Méi wèntí, shì guānwǎng.",
+        "vi": "Không sao đâu, là trang chính thức đấy."
+      },
+      {
+        "start": 196.87,
+        "end": 202.1,
+        "hanzi": "那我点击短信里的链接确认吧。",
+        "pinyin": "Nà wǒ diǎnjī duǎnxìn lǐ de liànjiē quèrèn ba.",
+        "vi": "Vậy mình bấm vào đường link trong tin nhắn để xác nhận nhé."
+      },
+      {
+        "start": 202.1,
+        "end": 205.8,
+        "hanzi": "好了，我再试一次。",
+        "pinyin": "Hǎo le, wǒ zài shì yí cì.",
+        "vi": "Xong rồi, mình thử lại lần nữa."
+      },
+      {
+        "start": 205.8,
+        "end": 207.6,
+        "hanzi": "成功了！",
+        "pinyin": "Chénggōng le!",
+        "vi": "Thành công rồi!"
+      },
+      {
+        "start": 207.6,
+        "end": 210.07,
+        "hanzi": "机票买好了！",
+        "pinyin": "Jīpiào mǎihǎo le!",
+        "vi": "Mua được vé máy bay rồi!"
+      },
+      {
+        "start": 210.07,
+        "end": 212.13,
+        "hanzi": "有点儿不敢相信，",
+        "pinyin": "Yǒudiǎnr bù gǎn xiāngxìn,",
+        "vi": "Hơi không dám tin nổi,"
+      },
+      {
+        "start": 212.13,
+        "end": 214.86,
+        "hanzi": "我们要去巴黎了！",
+        "pinyin": "wǒmen yào qù Bālí le!",
+        "vi": "chúng ta sắp đi Paris rồi!"
+      },
+      {
+        "start": 214.87,
+        "end": 218.4,
+        "hanzi": "听说那里的风景特别美，",
+        "pinyin": "Tīngshuō nàlǐ de fēngjǐng tèbié měi,",
+        "vi": "Nghe nói phong cảnh ở đó đẹp lắm,"
+      },
+      {
+        "start": 218.4,
+        "end": 222.43,
+        "hanzi": "我们还可以去看埃菲尔铁塔。",
+        "pinyin": "wǒmen hái kěyǐ qù kàn Āifēi'ěr Tiětǎ.",
+        "vi": "chúng ta còn có thể đi ngắm tháp Eiffel nữa."
+      },
+      {
+        "start": 222.43,
+        "end": 225.56,
+        "hanzi": "嗯，还有凯旋门！",
+        "pinyin": "Èn, hái yǒu Kǎixuánmén!",
+        "vi": "Ừ, còn có Khải Hoàn Môn nữa!"
+      },
+      {
+        "start": 225.57,
+        "end": 229.24,
+        "hanzi": "我非常期待这次的旅行！",
+        "pinyin": "Wǒ fēicháng qīdài zhè cì de lǚxíng!",
+        "vi": "Mình vô cùng mong chờ chuyến đi lần này!"
+      }
+    ]
+  },
+  {
+    "id": "vid_Y3ZQRJxYLS4",
+    "youtubeId": "Y3ZQRJxYLS4",
+    "titleZh": "点餐",
+    "titlePinyin": "Diǎncān",
+    "titleVi": "Gọi Món Ở Nhà Hàng",
+    "level": "HSK 2",
+    "durationSec": 238,
+    "durationLabel": "3:58",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=Y3ZQRJxYLS4",
+    "tags": [
+      "Nhà hàng",
+      "Gọi món",
+      "Ẩm thực"
+    ],
+    "summary": "Sở Sở và Từ Đào đến dùng bữa tại một nhà hàng đã đặt bàn trước, cùng nhau gọi đồ uống, những món ăn đặc sản và món tráng miệng rồi thanh toán bằng WeChat Pay.",
+    "keyVocab": [
+      {
+        "hanzi": "预约",
+        "pinyin": "yùyuē",
+        "vi": "đặt trước, hẹn trước"
+      },
+      {
+        "hanzi": "菜单",
+        "pinyin": "càidān",
+        "vi": "thực đơn"
+      },
+      {
+        "hanzi": "招牌菜",
+        "pinyin": "zhāopáicài",
+        "vi": "món đặc trưng của quán"
+      },
+      {
+        "hanzi": "微辣",
+        "pinyin": "wēilà",
+        "vi": "cay nhẹ, ít cay"
+      },
+      {
+        "hanzi": "推荐",
+        "pinyin": "tuījiàn",
+        "vi": "giới thiệu, gợi ý"
+      },
+      {
+        "hanzi": "甜点",
+        "pinyin": "tiándiǎn",
+        "vi": "món tráng miệng"
+      },
+      {
+        "hanzi": "结账",
+        "pinyin": "jiézhàng",
+        "vi": "thanh toán, tính tiền"
+      },
+      {
+        "hanzi": "请客",
+        "pinyin": "qǐngkè",
+        "vi": "mời khách, trả tiền hộ"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.27,
+        "end": 1.64,
+        "hanzi": "点餐",
+        "pinyin": "Diǎncān",
+        "vi": "Gọi món ở nhà hàng"
+      },
+      {
+        "start": 7.73,
+        "end": 9.66,
+        "hanzi": "欢迎光临！",
+        "pinyin": "Huānyíng guānglín!",
+        "vi": "Chào mừng quý khách!"
+      },
+      {
+        "start": 9.67,
+        "end": 12.5,
+        "hanzi": "请问您有预约吗？",
+        "pinyin": "Qǐngwèn nín yǒu yùyuē ma?",
+        "vi": "Xin hỏi quý khách đã đặt bàn trước chưa ạ?"
+      },
+      {
+        "start": 12.5,
+        "end": 16.0,
+        "hanzi": "有的，我在网上预约的。",
+        "pinyin": "Yǒu de, wǒ zài wǎngshàng yùyuē de.",
+        "vi": "Có, tôi đặt qua mạng rồi."
+      },
+      {
+        "start": 16.0,
+        "end": 19.2,
+        "hanzi": "晚上六点半，我姓楚。",
+        "pinyin": "Wǎnshang liù diǎn bàn, wǒ xìng Chǔ.",
+        "vi": "Sáu giờ rưỡi tối, tôi họ Sở."
+      },
+      {
+        "start": 19.2,
+        "end": 25.4,
+        "hanzi": "好的，请告诉我您手机号码的最后四位，我看一下。",
+        "pinyin": "Hǎo de, qǐng gàosu wǒ nín shǒujī hàomǎ de zuìhòu sì wèi, wǒ kàn yíxià.",
+        "vi": "Vâng, xin cho tôi biết bốn số cuối số điện thoại của chị để tôi kiểm tra một chút."
+      },
+      {
+        "start": 25.4,
+        "end": 30.2,
+        "hanzi": "是五、六、七、八。",
+        "pinyin": "Shì wǔ, liù, qī, bā.",
+        "vi": "Là năm, sáu, bảy, tám."
+      },
+      {
+        "start": 30.2,
+        "end": 34.33,
+        "hanzi": "好的，楚女士，两位这边请。",
+        "pinyin": "Hǎo de, Chǔ nǚshì, liǎng wèi zhèbiān qǐng.",
+        "vi": "Vâng, thưa cô Sở, mời hai vị đi lối này ạ."
+      },
+      {
+        "start": 34.33,
+        "end": 37.1,
+        "hanzi": "窗户旁边的位置可以吗？",
+        "pinyin": "Chuānghu pángbiān de wèizhì kěyǐ ma?",
+        "vi": "Bàn cạnh cửa sổ có được không ạ?"
+      },
+      {
+        "start": 37.1,
+        "end": 40.6,
+        "hanzi": "那最好了，谢谢。",
+        "pinyin": "Nà zuì hǎo le, xièxie.",
+        "vi": "Thế thì tuyệt quá, cảm ơn bạn."
+      },
+      {
+        "start": 40.6,
+        "end": 44.33,
+        "hanzi": "这是菜单，请慢慢看。",
+        "pinyin": "Zhè shì càidān, qǐng mànman kàn.",
+        "vi": "Đây là thực đơn, mời hai vị xem từ từ ạ."
+      },
+      {
+        "start": 44.33,
+        "end": 47.16,
+        "hanzi": "要不要先点一些喝的？",
+        "pinyin": "Yào bu yào xiān diǎn yìxiē hē de?",
+        "vi": "Hai vị có muốn gọi chút đồ uống trước không ạ?"
+      },
+      {
+        "start": 47.17,
+        "end": 50.07,
+        "hanzi": "我想要一杯橙汁。",
+        "pinyin": "Wǒ xiǎng yào yì bēi chéngzhī.",
+        "vi": "Cho tôi một ly nước cam."
+      },
+      {
+        "start": 50.07,
+        "end": 54.47,
+        "hanzi": "我要一杯可乐，加冰，谢谢。",
+        "pinyin": "Wǒ yào yì bēi kělè, jiā bīng, xièxie.",
+        "vi": "Cho tôi một ly cô-ca, thêm đá nhé, cảm ơn."
+      },
+      {
+        "start": 54.47,
+        "end": 59.03,
+        "hanzi": "好的，那你们先看看想吃什么。",
+        "pinyin": "Hǎo de, nà nǐmen xiān kànkan xiǎng chī shénme.",
+        "vi": "Vâng, vậy hai vị cứ xem trước xem muốn ăn món gì."
+      },
+      {
+        "start": 59.03,
+        "end": 61.4,
+        "hanzi": "我一会儿再过来。",
+        "pinyin": "Wǒ yìhuǐr zài guòlái.",
+        "vi": "Lát nữa tôi sẽ quay lại ạ."
+      },
+      {
+        "start": 61.4,
+        "end": 64.1,
+        "hanzi": "两位选好了吗？",
+        "pinyin": "Liǎng wèi xuǎnhǎo le ma?",
+        "vi": "Hai vị đã chọn xong chưa ạ?"
+      },
+      {
+        "start": 64.1,
+        "end": 67.2,
+        "hanzi": "嗯，差不多了。",
+        "pinyin": "Èn, chàbuduō le.",
+        "vi": "Ừm, cũng gần xong rồi."
+      },
+      {
+        "start": 67.2,
+        "end": 70.67,
+        "hanzi": "请问这道宫保鸡丁辣吗？",
+        "pinyin": "Qǐngwèn zhè dào Gōngbǎo Jīdīng là ma?",
+        "vi": "Cho hỏi món Gà Cung Bảo này có cay không?"
+      },
+      {
+        "start": 70.67,
+        "end": 72.13,
+        "hanzi": "有一点辣。",
+        "pinyin": "Yǒu yìdiǎn là.",
+        "vi": "Có hơi cay một chút ạ."
+      },
+      {
+        "start": 72.13,
+        "end": 77.26,
+        "hanzi": "如果不太能吃辣，我们可以帮您做成微辣的。",
+        "pinyin": "Rúguǒ bú tài néng chī là, wǒmen kěyǐ bāng nín zuò chéng wēilà de.",
+        "vi": "Nếu không ăn cay giỏi, bên em có thể làm vị cay nhẹ cho anh chị ạ."
+      },
+      {
+        "start": 77.27,
+        "end": 79.07,
+        "hanzi": "那就微辣的吧？",
+        "pinyin": "Nà jiù wēilà de ba?",
+        "vi": "Vậy làm cay nhẹ nhé?"
+      },
+      {
+        "start": 79.07,
+        "end": 82.03,
+        "hanzi": "嗯，微辣的就好。",
+        "pinyin": "Èn, wēilà de jiù hǎo.",
+        "vi": "Ừ, cay nhẹ là vừa đẹp."
+      },
+      {
+        "start": 82.03,
+        "end": 85.1,
+        "hanzi": "这个东坡肉怎么样？",
+        "pinyin": "Zhè gè Dōngpō Ròu zěnmeyàng?",
+        "vi": "Món Thịt kho Đông Pha này thế nào bạn?"
+      },
+      {
+        "start": 85.1,
+        "end": 89.87,
+        "hanzi": "那是我们店的招牌菜，点的人特别多。",
+        "pinyin": "Nà shì wǒmen diàn de zhāopáicài, diǎn de rén tèbié duō.",
+        "vi": "Đó là món tủ của quán em đấy ạ, rất nhiều khách gọi món này."
+      },
+      {
+        "start": 89.87,
+        "end": 95.47,
+        "hanzi": "好，那要一份东坡肉，再来一个炒空心菜。",
+        "pinyin": "Hǎo, nà yào yí fèn Dōngpō Ròu, zài lái yí gè chǎo kōngxīncài.",
+        "vi": "Được, vậy cho một phần Thịt kho Đông Pha, thêm một đĩa rau muống xào nữa."
+      },
+      {
+        "start": 95.47,
+        "end": 97.67,
+        "hanzi": "要不要点个汤？",
+        "pinyin": "Yào bu yào diǎn gè tāng?",
+        "vi": "Có muốn gọi thêm món canh không?"
+      },
+      {
+        "start": 97.67,
+        "end": 101.47,
+        "hanzi": "好啊，那来个紫菜蛋花汤吧。",
+        "pinyin": "Hǎo a, nà lái gè Zǐcài Dànhuātāng ba.",
+        "vi": "Được đấy, vậy gọi một bát canh rong biển trứng nhé."
+      },
+      {
+        "start": 101.47,
+        "end": 104.8,
+        "hanzi": "再要两碗米饭，谢谢。",
+        "pinyin": "Zài yào liǎng wǎn mǐfàn, xièxie.",
+        "vi": "Cho thêm hai bát cơm trắng nữa, cảm ơn."
+      },
+      {
+        "start": 104.8,
+        "end": 109.83,
+        "hanzi": "好的，请稍等，菜马上就好。",
+        "pinyin": "Hǎo de, qǐng shāoděng, cài mǎshàng jiù hǎo.",
+        "vi": "Vâng, xin đợi một chút, món ăn sẽ lên ngay ạ."
+      },
+      {
+        "start": 109.83,
+        "end": 115.0,
+        "hanzi": "宫保鸡丁、东坡肉、炒空心菜",
+        "pinyin": "Gōngbǎo Jīdīng, Dōngpō Ròu, chǎo kōngxīncài",
+        "vi": "Gà Cung Bảo, Thịt kho Đông Pha, rau muống xào,"
+      },
+      {
+        "start": 115.0,
+        "end": 119.67,
+        "hanzi": "紫菜蛋花汤和两碗米饭都上齐了，",
+        "pinyin": "Zǐcài Dànhuātāng hé liǎng wǎn mǐfàn dōu shàngqí le,",
+        "vi": "canh rong biển trứng và hai bát cơm đã lên đủ hết rồi ạ,"
+      },
+      {
+        "start": 119.67,
+        "end": 121.57,
+        "hanzi": "两位请慢用。",
+        "pinyin": "liǎng wèi qǐng màn yòng.",
+        "vi": "chúc hai vị ngon miệng."
+      },
+      {
+        "start": 121.57,
+        "end": 122.83,
+        "hanzi": "谢谢。",
+        "pinyin": "Xièxie.",
+        "vi": "Cảm ơn."
+      },
+      {
+        "start": 122.83,
+        "end": 124.96,
+        "hanzi": "闻着好香啊！",
+        "pinyin": "Wénzhe hǎo xiāng a!",
+        "vi": "Ngửi thơm quá đi mất!"
+      },
+      {
+        "start": 124.97,
+        "end": 131.03,
+        "hanzi": "这个东坡肉颜色真漂亮，看起来就很好吃。",
+        "pinyin": "Zhè gè Dōngpō Ròu yánsè zhēn piàoliang, kànqǐlái jiù hěn hǎochī.",
+        "vi": "Món Thịt kho Đông Pha này màu đẹp thật đấy, nhìn thôi đã thấy ngon rồi."
+      },
+      {
+        "start": 131.03,
+        "end": 136.76,
+        "hanzi": "嗯，这个肉好软烂，一点也不油腻。",
+        "pinyin": "Èn, zhè gè ròu hǎo ruǎnlàn, yìdiǎn yě bù yóunì.",
+        "vi": "Ừm, thịt này mềm nhừ ngon quá, chẳng ngấy chút nào."
+      },
+      {
+        "start": 136.77,
+        "end": 140.47,
+        "hanzi": "他家的菜做得真不错。",
+        "pinyin": "Tā jiā de cài zuò de zhēn búcuò.",
+        "vi": "Món ăn ở quán này nấu khéo thật đấy."
+      },
+      {
+        "start": 140.47,
+        "end": 144.4,
+        "hanzi": "服务员，麻烦一下！",
+        "pinyin": "Fúwùyuán, máfan yíxià!",
+        "vi": "Phục vụ ơi, phiền bạn chút!"
+      },
+      {
+        "start": 144.4,
+        "end": 147.83,
+        "hanzi": "好的，请问需要什么？",
+        "pinyin": "Hǎo de, qǐngwèn xūyào shénme?",
+        "vi": "Dạ vâng, xin hỏi anh chị cần gì ạ?"
+      },
+      {
+        "start": 147.83,
+        "end": 153.3,
+        "hanzi": "我想再点个甜点，你有什么推荐吗？",
+        "pinyin": "Wǒ xiǎng zài diǎn gè tiándiǎn, nǐ yǒu shénme tuījiàn ma?",
+        "vi": "Tôi muốn gọi thêm một món tráng miệng, bạn có món nào gợi ý không?"
+      },
+      {
+        "start": 153.3,
+        "end": 158.37,
+        "hanzi": "今天的甜点有芒果布丁和巧克力蛋糕。",
+        "pinyin": "Jīntiān de tiándiǎn yǒu mángguǒ bùdīng hé qiǎokèlì dàngāo.",
+        "vi": "Tráng miệng hôm nay có pudding xoài và bánh kem sô-cô-la ạ."
+      },
+      {
+        "start": 158.37,
+        "end": 162.97,
+        "hanzi": "那来一个芒果布丁吧。你呢？",
+        "pinyin": "Nà lái yí gè mángguǒ bùdīng ba. Nǐ ne?",
+        "vi": "Vậy cho một phần pudding xoài nhé. Còn cậu thì sao?"
+      },
+      {
+        "start": 162.97,
+        "end": 166.93,
+        "hanzi": "我已经吃不下了，就不要甜点了。",
+        "pinyin": "Wǒ yǐjīng chī bu xià le, jiù bú yào tiándiǎn le.",
+        "vi": "Mình ăn no căng rồi, không gọi tráng miệng nữa đâu."
+      },
+      {
+        "start": 166.93,
+        "end": 169.9,
+        "hanzi": "好的，请稍等。",
+        "pinyin": "Hǎo de, qǐng shāoděng.",
+        "vi": "Vâng, xin đợi một lát ạ."
+      },
+      {
+        "start": 169.9,
+        "end": 174.43,
+        "hanzi": "这是芒果布丁，请慢用。",
+        "pinyin": "Zhè shì mángguǒ bùdīng, qǐng màn yòng.",
+        "vi": "Đây là pudding xoài ạ, mời anh chị dùng."
+      },
+      {
+        "start": 174.43,
+        "end": 181.36,
+        "hanzi": "哇，这个芒果布丁太可爱了！一定很好吃！",
+        "pinyin": "Wa, zhè gè mángguǒ bùdīng tài kě'ài le! Yídìng hěn hǎochī!",
+        "vi": "Oa, phần pudding xoài này dễ thương quá đi! Chắc chắn ngon lắm đây!"
+      },
+      {
+        "start": 181.37,
+        "end": 185.33,
+        "hanzi": "哈哈，你真是很喜欢吃甜食啊。",
+        "pinyin": "Hāha, nǐ zhēnshi hěn xǐhuan chī tiánshí a.",
+        "vi": "Ha ha, cậu đúng là thích ăn đồ ngọt thật đấy."
+      },
+      {
+        "start": 185.33,
+        "end": 192.23,
+        "hanzi": "当然啦，对我来说，吃了甜点，这顿饭才算完美。",
+        "pinyin": "Dāngrán la, duì wǒ lái shuō, chī le tiándiǎn, zhè dùn fàn cái suàn wánměi.",
+        "vi": "Đương nhiên rồi, với mình thì ăn thêm tráng miệng nữa bữa cơm mới trọn vẹn."
+      },
+      {
+        "start": 192.23,
+        "end": 194.9,
+        "hanzi": "两位吃得怎么样？",
+        "pinyin": "Liǎng wèi chī de zěnmeyàng?",
+        "vi": "Hai vị dùng bữa thế nào ạ?"
+      },
+      {
+        "start": 194.9,
+        "end": 196.77,
+        "hanzi": "还满意吗？",
+        "pinyin": "Hái mǎnyì ma?",
+        "vi": "Có hài lòng không ạ?"
+      },
+      {
+        "start": 196.77,
+        "end": 199.4,
+        "hanzi": "很满意，谢谢。",
+        "pinyin": "Hěn mǎnyì, xièxie.",
+        "vi": "Rất hài lòng, cảm ơn bạn."
+      },
+      {
+        "start": 199.4,
+        "end": 201.73,
+        "hanzi": "可以结账了。",
+        "pinyin": "Kěyǐ jiézhàng le.",
+        "vi": "Cho tụi mình thanh toán nhé."
+      },
+      {
+        "start": 201.73,
+        "end": 206.03,
+        "hanzi": "好的，一共是两百九十八元。",
+        "pinyin": "Hǎo de, yígòng shì liǎngbǎi jiǔshíbā yuán.",
+        "vi": "Vâng, tổng cộng hết hai trăm chín mươi tám tệ ạ."
+      },
+      {
+        "start": 206.03,
+        "end": 208.66,
+        "hanzi": "我用微信支付。",
+        "pinyin": "Wǒ yòng Wēixìn zhīfù.",
+        "vi": "Mình thanh toán bằng WeChat nhé."
+      },
+      {
+        "start": 208.67,
+        "end": 210.73,
+        "hanzi": "还是我来吧。",
+        "pinyin": "Háishì wǒ lái ba.",
+        "vi": "Hay để mình trả cho."
+      },
+      {
+        "start": 210.73,
+        "end": 216.1,
+        "hanzi": "不用不用，上次我们就说好了，今天我请客。",
+        "pinyin": "Búyòng búyòng, shàng cì wǒmen jiù shuō hǎo le, jīntiān wǒ qǐngkè.",
+        "vi": "Không cần đâu, lần trước tụi mình đã giao hẹn rồi, hôm nay mình mời."
+      },
+      {
+        "start": 216.1,
+        "end": 220.4,
+        "hanzi": "那我就不客气了，下次我请你。",
+        "pinyin": "Nà wǒ jiù bú kèqi le, xià cì wǒ qǐng nǐ.",
+        "vi": "Vậy mình không khách sáo nữa nhé, lần sau mình mời lại cậu."
+      },
+      {
+        "start": 220.4,
+        "end": 226.33,
+        "hanzi": "好的，感谢光临，欢迎下次再来！",
+        "pinyin": "Hǎo de, gǎnxiè guānglín, huānyíng xià cì zài lái!",
+        "vi": "Vâng, cảm ơn quý khách đã ghé thăm, hẹn gặp lại lần sau ạ!"
+      },
+      {
+        "start": 226.33,
+        "end": 231.83,
+        "hanzi": "谢谢，再见！下次一定再来！",
+        "pinyin": "Xièxie, zàijiàn! Xià cì yídìng zài lái!",
+        "vi": "Cảm ơn, tạm biệt! Lần sau nhất định sẽ quay lại!"
+      }
+    ]
+  },
+  {
+    "id": "vid_iyw-b-z016g",
+    "youtubeId": "iyw-b-z016g",
+    "titleZh": "牙疼",
+    "titlePinyin": "Yá téng",
+    "titleVi": "Đau Răng Đi Khám Nha Sĩ",
+    "level": "HSK 2",
+    "durationSec": 241,
+    "durationLabel": "4:01",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=iyw-b-z016g",
+    "tags": [
+      "Sức khỏe",
+      "Khám bệnh",
+      "Gia đình"
+    ],
+    "summary": "Bé Tiểu Vũ bị đau răng khi đang ăn sô-cô-la và rất sợ đi khám nha sĩ, nhưng nhờ bố kiên nhẫn đồng hành, bé đã dũng cảm trám răng và nhận ra đi khám răng không đáng sợ như mình tưởng.",
+    "keyVocab": [
+      {
+        "hanzi": "牙疼",
+        "pinyin": "yá téng",
+        "vi": "đau răng"
+      },
+      {
+        "hanzi": "牙医",
+        "pinyin": "yáyī",
+        "vi": "nha sĩ"
+      },
+      {
+        "hanzi": "害怕",
+        "pinyin": "hàipà",
+        "vi": "sợ hãi"
+      },
+      {
+        "hanzi": "排队",
+        "pinyin": "páiduì",
+        "vi": "xếp hàng"
+      },
+      {
+        "hanzi": "紧张",
+        "pinyin": "jǐnzhāng",
+        "vi": "căng thẳng, hồi hộp"
+      },
+      {
+        "hanzi": "蛀牙",
+        "pinyin": "zhùyá",
+        "vi": "răng sâu"
+      },
+      {
+        "hanzi": "刷牙",
+        "pinyin": "shuāyá",
+        "vi": "đánh răng"
+      },
+      {
+        "hanzi": "甜食",
+        "pinyin": "tiánshí",
+        "vi": "đồ ngọt"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.1,
+        "end": 2.5,
+        "hanzi": "牙疼",
+        "pinyin": "Yá téng",
+        "vi": "Đau răng đi khám nha sĩ"
+      },
+      {
+        "start": 7.73,
+        "end": 14.26,
+        "hanzi": "星期六早上，小雨正在吃巧克力。",
+        "pinyin": "Xīngqīliù zǎoshang, Xiǎoyǔ zhèngzài chī qiǎokèlì.",
+        "vi": "Sáng thứ Bảy, Tiểu Vũ đang ngồi ăn sô-cô-la."
+      },
+      {
+        "start": 14.27,
+        "end": 18.8,
+        "hanzi": "突然，她大叫了起来：",
+        "pinyin": "Tūrán, tā dàjiào le qǐlái:",
+        "vi": "Đột nhiên, cô bé hét toáng lên:"
+      },
+      {
+        "start": 18.8,
+        "end": 24.27,
+        "hanzi": "“哎呀！好疼！”",
+        "pinyin": "“Āiyā! Hǎo téng!”",
+        "vi": "“Ái chà! Đau quá!”"
+      },
+      {
+        "start": 24.27,
+        "end": 28.8,
+        "hanzi": "爸爸问：“怎么啦？”",
+        "pinyin": "Bàba wèn: “Zěnme la?”",
+        "vi": "Bố hỏi: “Sao thế con?”"
+      },
+      {
+        "start": 28.8,
+        "end": 34.97,
+        "hanzi": "小雨说：“我牙有点疼。”",
+        "pinyin": "Xiǎoyǔ shuō: “Wǒ yá yǒudiǎn téng.”",
+        "vi": "Tiểu Vũ nói: “Răng con hơi đau.”"
+      },
+      {
+        "start": 34.97,
+        "end": 38.73,
+        "hanzi": "“可能是虫牙。”",
+        "pinyin": "“Kěnéng shì chóngyá.”",
+        "vi": "“Chắc là bị sâu răng rồi.”"
+      },
+      {
+        "start": 38.73,
+        "end": 43.8,
+        "hanzi": "“走吧，我带你去看牙医。”",
+        "pinyin": "“Zǒu ba, wǒ dài nǐ qù kàn yáyī.”",
+        "vi": "“Đi thôi, bố đưa con đi khám nha sĩ.”"
+      },
+      {
+        "start": 43.8,
+        "end": 48.8,
+        "hanzi": "“可是，我不想去看牙医。”",
+        "pinyin": "“Kěshì, wǒ bù xiǎng qù kàn yáyī.”",
+        "vi": "“Nhưng mà con không muốn đi khám nha sĩ đâu.”"
+      },
+      {
+        "start": 48.8,
+        "end": 52.33,
+        "hanzi": "“我害怕。”",
+        "pinyin": "“Wǒ hàipà.”",
+        "vi": "“Con sợ lắm.”"
+      },
+      {
+        "start": 52.33,
+        "end": 56.36,
+        "hanzi": "“我知道你害怕。”",
+        "pinyin": "“Wǒ zhīdào nǐ hàipà.”",
+        "vi": "“Bố biết là con sợ.”"
+      },
+      {
+        "start": 56.37,
+        "end": 63.63,
+        "hanzi": "“但是如果不去，牙会越来越疼的。”",
+        "pinyin": "“Dànshì rúguǒ bú qù, yá huì yuèláiyuè téng de.”",
+        "vi": "“Nhưng nếu không đi khám, răng sẽ ngày càng đau hơn đấy.”"
+      },
+      {
+        "start": 63.63,
+        "end": 69.23,
+        "hanzi": "到了诊所，有很多人在排队。",
+        "pinyin": "Dào le zhěnsuǒ, yǒu hěn duō rén zài páiduì.",
+        "vi": "Đến phòng khám, có rất nhiều người đang xếp hàng."
+      },
+      {
+        "start": 69.23,
+        "end": 76.3,
+        "hanzi": "小雨听着机器的声音，想赶快溜走。",
+        "pinyin": "Xiǎoyǔ tīngzhe jīqì de shēngyīn, xiǎng gǎnkuài liūzǒu.",
+        "vi": "Tiểu Vũ nghe thấy tiếng máy móc thì chỉ muốn chuồn về ngay."
+      },
+      {
+        "start": 76.3,
+        "end": 81.37,
+        "hanzi": "她拉了拉爸爸的袖子，说：",
+        "pinyin": "Tā lā le lā bàba de xiùzi, shuō:",
+        "vi": "Cô bé kéo kéo tay áo bố, nói:"
+      },
+      {
+        "start": 81.37,
+        "end": 85.67,
+        "hanzi": "“我的牙好像不疼了。”",
+        "pinyin": "“Wǒ de yá hǎoxiàng bù téng le.”",
+        "vi": "“Răng con hình như hết đau rồi.”"
+      },
+      {
+        "start": 85.67,
+        "end": 89.07,
+        "hanzi": "“我们回家吧。”",
+        "pinyin": "“Wǒmen huíjiā ba.”",
+        "vi": "“Mình về nhà đi bố.”"
+      },
+      {
+        "start": 89.07,
+        "end": 94.57,
+        "hanzi": "“来都来了，先让医生看看。”",
+        "pinyin": "“Lái dōu lái le, xiān ràng yīshēng kànkan.”",
+        "vi": "“Đã mất công đến rồi, cứ để bác sĩ xem qua trước đã.”"
+      },
+      {
+        "start": 94.57,
+        "end": 100.9,
+        "hanzi": "“别怕，爸爸会一直陪着你。”",
+        "pinyin": "“Bié pà, bàba huì yìzhí péizhe nǐ.”",
+        "vi": "“Đừng sợ, bố sẽ ở bên con suốt mà.”"
+      },
+      {
+        "start": 100.9,
+        "end": 105.83,
+        "hanzi": "这时，护士走过来说：",
+        "pinyin": "Zhè shí, hùshi zǒu guòlái shuō:",
+        "vi": "Lúc này, cô y tá bước tới nói:"
+      },
+      {
+        "start": 105.83,
+        "end": 111.6,
+        "hanzi": "“你叫小雨吧？进来吧。”",
+        "pinyin": "“Nǐ jiào Xiǎoyǔ ba? Jìnlái ba.”",
+        "vi": "“Cháu tên là Tiểu Vũ phải không? Vào đi cháu.”"
+      },
+      {
+        "start": 111.6,
+        "end": 116.53,
+        "hanzi": "小雨跟着护士走了进去。",
+        "pinyin": "Xiǎoyǔ gēnzhe hùshi zǒu le jìnqù.",
+        "vi": "Tiểu Vũ đi theo cô y tá vào trong."
+      },
+      {
+        "start": 116.53,
+        "end": 123.46,
+        "hanzi": "医生说：“坐下吧，不用紧张。”",
+        "pinyin": "Yīshēng shuō: “Zuòxià ba, búyòng jǐnzhāng.”",
+        "vi": "Bác sĩ nói: “Ngồi xuống đi cháu, không cần căng thẳng đâu.”"
+      },
+      {
+        "start": 123.47,
+        "end": 129.1,
+        "hanzi": "“张开嘴巴，让我看看。”",
+        "pinyin": "“Zhāngkāi zuǐba, ràng wǒ kànkan.”",
+        "vi": "“Há miệng ra nào, để bác xem thử.”"
+      },
+      {
+        "start": 129.1,
+        "end": 132.3,
+        "hanzi": "小雨张开嘴巴：",
+        "pinyin": "Xiǎoyǔ zhāngkāi zuǐba:",
+        "vi": "Tiểu Vũ há miệng ra:"
+      },
+      {
+        "start": 132.3,
+        "end": 134.83,
+        "hanzi": "“啊——”",
+        "pinyin": "“Ā——”",
+        "vi": "“A——”"
+      },
+      {
+        "start": 134.83,
+        "end": 138.96,
+        "hanzi": "医生看了看，说：",
+        "pinyin": "Yīshēng kàn le kàn, shuō:",
+        "vi": "Bác sĩ khám một lượt rồi nói:"
+      },
+      {
+        "start": 138.97,
+        "end": 143.9,
+        "hanzi": "“有一颗蛀牙，要补一下。”",
+        "pinyin": "“Yǒu yì kē zhùyá, yào bǔ yíxià.”",
+        "vi": "“Có một chiếc răng sâu, cần trám lại một chút.”"
+      },
+      {
+        "start": 143.9,
+        "end": 148.03,
+        "hanzi": "“还好来得早。”",
+        "pinyin": "“Háihǎo lái de zǎo.”",
+        "vi": "“May mà đến khám sớm đấy.”"
+      },
+      {
+        "start": 148.03,
+        "end": 154.13,
+        "hanzi": "小雨看了一眼爸爸，挤出一个笑容。",
+        "pinyin": "Xiǎoyǔ kàn le yì yǎn bàba, jǐchū yí gè xiàoróng.",
+        "vi": "Tiểu Vũ liếc nhìn bố một cái, cố nặn ra một nụ cười."
+      },
+      {
+        "start": 154.13,
+        "end": 160.2,
+        "hanzi": "很快，医生就把牙补好了。",
+        "pinyin": "Hěn kuài, yīshēng jiù bǎ yá bǔhǎo le.",
+        "vi": "Chẳng mấy chốc, bác sĩ đã trám xong răng."
+      },
+      {
+        "start": 160.2,
+        "end": 165.33,
+        "hanzi": "“十五分钟内不要吃东西。”",
+        "pinyin": "“Shíwǔ fēnzhōng nèi búyào chī dōngxi.”",
+        "vi": "“Trong vòng mười lăm phút không được ăn gì nhé.”"
+      },
+      {
+        "start": 165.33,
+        "end": 174.0,
+        "hanzi": "“以后要少吃甜食，每天早晚都要认真刷牙。”",
+        "pinyin": "“Yǐhòu yào shǎo chī tiánshí, měitiān zǎowǎn dōu yào rènzhēn shuāyá.”",
+        "vi": "“Sau này phải ăn ít đồ ngọt thôi, mỗi ngày sáng tối đều phải đánh răng cẩn thận.”"
+      },
+      {
+        "start": 174.0,
+        "end": 179.1,
+        "hanzi": "“我知道了，谢谢医生。”",
+        "pinyin": "“Wǒ zhīdào le, xièxie yīshēng.”",
+        "vi": "“Cháu biết rồi ạ, cháu cảm ơn bác sĩ.”"
+      },
+      {
+        "start": 179.1,
+        "end": 183.53,
+        "hanzi": "走出诊所，爸爸说：",
+        "pinyin": "Zǒuchū zhěnsuǒ, bàba shuō:",
+        "vi": "Bước ra khỏi phòng khám, bố nói:"
+      },
+      {
+        "start": 183.53,
+        "end": 187.93,
+        "hanzi": "“还好我们今天来了！”",
+        "pinyin": "“Háihǎo wǒmen jīntiān lái le!”",
+        "vi": "“May quá hôm nay bố con mình đã đến!”"
+      },
+      {
+        "start": 187.93,
+        "end": 193.36,
+        "hanzi": "“原来看牙也没那么吓人。”",
+        "pinyin": "“Yuánlái kàn yá yě méi nàme xiàrén.”",
+        "vi": "“Hóa ra đi khám răng cũng đâu có đáng sợ đến thế.”"
+      },
+      {
+        "start": 193.37,
+        "end": 198.27,
+        "hanzi": "回家的路上，小雨说：",
+        "pinyin": "Huíjiā de lùshàng, Xiǎoyǔ shuō:",
+        "vi": "Trên đường về nhà, Tiểu Vũ nói:"
+      },
+      {
+        "start": 198.27,
+        "end": 205.3,
+        "hanzi": "“爸爸，天气太热了，我想吃一个冰淇淋。”",
+        "pinyin": "“Bàba, tiānqì tài rè le, wǒ xiǎng chī yí gè bīngqílín.”",
+        "vi": "“Bố ơi, trời nóng quá, con muốn ăn một cây kem.”"
+      },
+      {
+        "start": 205.3,
+        "end": 213.97,
+        "hanzi": "“可是，医生刚刚说十五分钟内不能吃东西。”",
+        "pinyin": "“Kěshì, yīshēng gānggāng shuō shíwǔ fēnzhōng nèi bù néng chī dōngxi.”",
+        "vi": "“Nhưng bác sĩ vừa mới dặn trong mười lăm phút không được ăn gì mà.”"
+      },
+      {
+        "start": 213.97,
+        "end": 220.57,
+        "hanzi": "“等我们走回家，十五分钟就到了呀！”",
+        "pinyin": "“Děng wǒmen zǒu huíjiā, shíwǔ fēnzhōng jiù dào le ya!”",
+        "vi": "“Đợi hai bố con mình đi bộ về tới nhà là vừa tròn mười lăm phút rồi còn gì!”"
+      },
+      {
+        "start": 220.57,
+        "end": 227.37,
+        "hanzi": "“可是医生还说要少吃甜食呢！”",
+        "pinyin": "“Kěshì yīshēng hái shuō yào shǎo chī tiánshí ne!”",
+        "vi": "“Nhưng bác sĩ còn dặn phải ăn ít đồ ngọt nữa đấy!”"
+      },
+      {
+        "start": 227.37,
+        "end": 229.23,
+        "hanzi": "“我知道！”",
+        "pinyin": "“Wǒ zhīdào!”",
+        "vi": "“Con biết mà!”"
+      },
+      {
+        "start": 229.23,
+        "end": 234.0,
+        "hanzi": "“我今天就吃这一个！”",
+        "pinyin": "“Wǒ jīntiān jiù chī zhè yí gè!”",
+        "vi": "“Hôm nay con chỉ ăn đúng một cây này thôi!”"
+      }
+    ]
+  },
+  {
+    "id": "vid_4rXavvpJoOY",
+    "youtubeId": "4rXavvpJoOY",
+    "titleZh": "快递丢了",
+    "titlePinyin": "Kuàidì diū le",
+    "titleVi": "Gói Hàng Bị Thất Lạc",
+    "level": "HSK 2",
+    "durationSec": 261,
+    "durationLabel": "4:21",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=4rXavvpJoOY",
+    "tags": [
+      "Mua sắm",
+      "Giao hàng",
+      "Cuộc sống"
+    ],
+    "summary": "Giai Giai và mẹ đặt mua ổ mới trên Taobao cho chú chó Cầu Cầu nhưng kiện hàng bị thất lạc, sau khi được hoàn tiền và chọn mua lại một chiếc ổ êm ái hơn, cả nhà và Cầu Cầu đều rất vui.",
+    "keyVocab": [
+      {
+        "hanzi": "快递",
+        "pinyin": "kuàidì",
+        "vi": "chuyển phát nhanh, bưu kiện"
+      },
+      {
+        "hanzi": "合适",
+        "pinyin": "héshì",
+        "vi": "phù hợp, vừa vặn"
+      },
+      {
+        "hanzi": "着急",
+        "pinyin": "zháojí",
+        "vi": "sốt ruột, lo lắng"
+      },
+      {
+        "hanzi": "客服",
+        "pinyin": "kèfú",
+        "vi": "nhân viên chăm sóc khách hàng"
+      },
+      {
+        "hanzi": "道歉",
+        "pinyin": "dàoqiàn",
+        "vi": "xin lỗi"
+      },
+      {
+        "hanzi": "重新",
+        "pinyin": "chóngxīn",
+        "vi": "làm lại, chọn lại từ đầu"
+      },
+      {
+        "hanzi": "质量",
+        "pinyin": "zhìliàng",
+        "vi": "chất lượng"
+      },
+      {
+        "hanzi": "舒服",
+        "pinyin": "shūfu",
+        "vi": "thoải mái, dễ chịu"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.1,
+        "end": 2.5,
+        "hanzi": "快递丢了",
+        "pinyin": "Kuàidì diū le",
+        "vi": "Gói hàng bị thất lạc"
+      },
+      {
+        "start": 7.73,
+        "end": 11.66,
+        "hanzi": "球球的窝坏了。",
+        "pinyin": "Qiúqiu de wō huài le.",
+        "vi": "Ổ của Cầu Cầu bị hỏng rồi."
+      },
+      {
+        "start": 11.67,
+        "end": 18.2,
+        "hanzi": "“妈妈，我们给球球买个新窝吧？”",
+        "pinyin": "“Māma, wǒmen gěi Qiúqiu mǎi gè xīn wō ba?”",
+        "vi": "“Mẹ ơi, mình mua cho Cầu Cầu cái ổ mới đi?”"
+      },
+      {
+        "start": 18.2,
+        "end": 24.87,
+        "hanzi": "“我们在淘宝上找找有没有合适的。”",
+        "pinyin": "“Wǒmen zài Táobǎo shàng zhǎozhǎo yǒu méiyǒu héshì de.”",
+        "vi": "“Mẹ con mình lên Taobao tìm xem có cái nào phù hợp không.”"
+      },
+      {
+        "start": 24.87,
+        "end": 30.2,
+        "hanzi": "两个人一边看，一边选。",
+        "pinyin": "Liǎng gè rén yìbiān kàn, yìbiān xuǎn.",
+        "vi": "Hai mẹ con vừa xem vừa chọn."
+      },
+      {
+        "start": 30.2,
+        "end": 35.87,
+        "hanzi": "买完以后，佳佳特别开心。",
+        "pinyin": "Mǎi wán yǐhòu, Jiājiā tèbié kāixīn.",
+        "vi": "Mua xong rồi, Giai Giai vô cùng vui mừng."
+      },
+      {
+        "start": 35.87,
+        "end": 40.97,
+        "hanzi": "她希望快递快点儿来。",
+        "pinyin": "Tā xīwàng kuàidì kuàidiǎnr lái.",
+        "vi": "Cô bé mong gói hàng mau chóng được giao tới."
+      },
+      {
+        "start": 40.97,
+        "end": 46.03,
+        "hanzi": "第二天一早，她就问妈妈：",
+        "pinyin": "Dì'èr tiān yìzǎo, tā jiù wèn māma:",
+        "vi": "Sáng sớm hôm sau, cô bé liền hỏi mẹ:"
+      },
+      {
+        "start": 46.03,
+        "end": 51.13,
+        "hanzi": "“妈妈，快递到哪儿了？”",
+        "pinyin": "“Māma, kuàidì dào nǎr le?”",
+        "vi": "“Mẹ ơi, hàng giao tới đâu rồi ạ?”"
+      },
+      {
+        "start": 51.13,
+        "end": 54.93,
+        "hanzi": "妈妈看了看手机：",
+        "pinyin": "Māma kàn le kàn shǒujī:",
+        "vi": "Mẹ nhìn điện thoại một lúc:"
+      },
+      {
+        "start": 54.93,
+        "end": 60.06,
+        "hanzi": "“还在路上呢，没那么快。”",
+        "pinyin": "“Hái zài lùshàng ne, méi nàme kuài.”",
+        "vi": "“Vẫn đang trên đường giao đấy, chưa nhanh thế đâu.”"
+      },
+      {
+        "start": 60.07,
+        "end": 64.87,
+        "hanzi": "第三天，佳佳又问：",
+        "pinyin": "Dìsān tiān, Jiājiā yòu wèn:",
+        "vi": "Ngày thứ ba, Giai Giai lại hỏi:"
+      },
+      {
+        "start": 64.87,
+        "end": 70.6,
+        "hanzi": "“妈妈，快递今天能到吧？”",
+        "pinyin": "“Māma, kuàidì jīntiān néng dào ba?”",
+        "vi": "“Mẹ ơi, hôm nay hàng có tới nơi được không ạ?”"
+      },
+      {
+        "start": 70.6,
+        "end": 75.5,
+        "hanzi": "“今天应该就能到了。”",
+        "pinyin": "“Jīntiān yīnggāi jiù néng dào le.”",
+        "vi": "“Chắc hôm nay là tới nơi được rồi.”"
+      },
+      {
+        "start": 75.5,
+        "end": 81.47,
+        "hanzi": "可是到了晚上，快递还是没有来。",
+        "pinyin": "Kěshì dào le wǎnshang, kuàidì háishì méiyǒu lái.",
+        "vi": "Thế nhưng đến tối rồi mà hàng vẫn chưa thấy đâu."
+      },
+      {
+        "start": 81.47,
+        "end": 85.77,
+        "hanzi": "佳佳有一点儿着急：",
+        "pinyin": "Jiājiā yǒu yìdiǎnr zháojí:",
+        "vi": "Giai Giai hơi sốt ruột:"
+      },
+      {
+        "start": 85.77,
+        "end": 91.77,
+        "hanzi": "“妈妈，快递怎么还没到？”",
+        "pinyin": "“Māma, kuàidì zěnme hái méi dào?”",
+        "vi": "“Mẹ ơi, sao hàng vẫn chưa tới vậy?”"
+      },
+      {
+        "start": 91.77,
+        "end": 96.9,
+        "hanzi": "“奇怪，一般三天就到了。”",
+        "pinyin": "“Qíguài, yìbān sān tiān jiù dào le.”",
+        "vi": "“Lạ thật, thường thì ba ngày là tới rồi.”"
+      },
+      {
+        "start": 96.9,
+        "end": 102.1,
+        "hanzi": "“我问问客服怎么回事。”",
+        "pinyin": "“Wǒ wènwen kèfú zěnme huí shì.”",
+        "vi": "“Để mẹ hỏi chăm sóc khách hàng xem có chuyện gì.”"
+      },
+      {
+        "start": 102.1,
+        "end": 106.2,
+        "hanzi": "过了一会儿，佳佳问：",
+        "pinyin": "Guò le yíhuìr, Jiājiā wèn:",
+        "vi": "Một lát sau, Giai Giai hỏi:"
+      },
+      {
+        "start": 106.2,
+        "end": 109.03,
+        "hanzi": "“怎么样？”",
+        "pinyin": "“Zěnmeyàng?”",
+        "vi": "“Sao rồi mẹ?”"
+      },
+      {
+        "start": 109.03,
+        "end": 113.46,
+        "hanzi": "“客服怎么说的？”",
+        "pinyin": "“Kèfú zěnme shuō de?”",
+        "vi": "“Bên chăm sóc khách hàng nói thế nào ạ?”"
+      },
+      {
+        "start": 113.47,
+        "end": 118.53,
+        "hanzi": "“客服说，快递可能丢了。”",
+        "pinyin": "“Kèfú shuō, kuàidì kěnéng diū le.”",
+        "vi": "“Nhân viên bảo gói hàng có thể bị thất lạc rồi.”"
+      },
+      {
+        "start": 118.53,
+        "end": 123.33,
+        "hanzi": "“她把钱退给我们了。”",
+        "pinyin": "“Tā bǎ qián tuì gěi wǒmen le.”",
+        "vi": "“Chị ấy đã hoàn tiền lại cho nhà mình rồi.”"
+      },
+      {
+        "start": 123.33,
+        "end": 128.86,
+        "hanzi": "“丢了？怎么就丢了呢？”",
+        "pinyin": "“Diū le? Zěnme jiù diū le ne?”",
+        "vi": "“Thất lạc á? Sao tự dưng lại thất lạc được chứ?”"
+      },
+      {
+        "start": 128.87,
+        "end": 134.0,
+        "hanzi": "“我都等了三天了。”",
+        "pinyin": "“Wǒ dōu děng le sān tiān le.”",
+        "vi": "“Con đã đợi suốt ba ngày rồi đấy.”"
+      },
+      {
+        "start": 134.03,
+        "end": 138.36,
+        "hanzi": "“就是啊，真没办法。”",
+        "pinyin": "“Jiùshì a, zhēn méi bànfǎ.”",
+        "vi": "“Đúng thế đấy, thật hết cách.”"
+      },
+      {
+        "start": 138.37,
+        "end": 142.53,
+        "hanzi": "“她也给我们道歉了。”",
+        "pinyin": "“Tā yě gěi wǒmen dàoqiàn le.”",
+        "vi": "“Chị ấy cũng đã xin lỗi mẹ con mình rồi.”"
+      },
+      {
+        "start": 142.53,
+        "end": 148.03,
+        "hanzi": "“我们重新选一个更好的吧！”",
+        "pinyin": "“Wǒmen chóngxīn xuǎn yí gè gèng hǎo de ba!”",
+        "vi": "“Chúng ta chọn lại một cái khác tốt hơn đi con!”"
+      },
+      {
+        "start": 148.03,
+        "end": 156.43,
+        "hanzi": "这一次，她们一起选了一个又大又软的新狗窝。",
+        "pinyin": "Zhè yí cì, tāmen yìqǐ xuǎn le yí gè yòu dà yòu ruǎn de xīn gǒuwō.",
+        "vi": "Lần này, hai mẹ con cùng chọn một chiếc ổ chó mới vừa to vừa êm."
+      },
+      {
+        "start": 156.43,
+        "end": 161.46,
+        "hanzi": "佳佳又开始等快递。",
+        "pinyin": "Jiājiā yòu kāishǐ děng kuàidì.",
+        "vi": "Giai Giai lại bắt đầu ngóng chờ gói hàng."
+      },
+      {
+        "start": 161.47,
+        "end": 167.43,
+        "hanzi": "三天后，快递终于到了！",
+        "pinyin": "Sān tiān hòu, kuàidì zhōngyú dào le!",
+        "vi": "Ba ngày sau, gói hàng cuối cùng cũng đã tới!"
+      },
+      {
+        "start": 167.43,
+        "end": 171.66,
+        "hanzi": "佳佳特别开心：",
+        "pinyin": "Jiājiā tèbié kāixīn:",
+        "vi": "Giai Giai mừng rỡ khôn xiết:"
+      },
+      {
+        "start": 171.67,
+        "end": 177.43,
+        "hanzi": "“妈妈，球球的新窝到了！”",
+        "pinyin": "“Māma, Qiúqiu de xīn wō dào le!”",
+        "vi": "“Mẹ ơi, ổ mới của Cầu Cầu tới rồi!”"
+      },
+      {
+        "start": 177.43,
+        "end": 181.13,
+        "hanzi": "妈妈也很开心：",
+        "pinyin": "Māma yě hěn kāixīn:",
+        "vi": "Mẹ cũng rất vui:"
+      },
+      {
+        "start": 181.13,
+        "end": 184.33,
+        "hanzi": "“终于到了。”",
+        "pinyin": "“Zhōngyú dào le.”",
+        "vi": "“Cuối cùng cũng tới rồi.”"
+      },
+      {
+        "start": 184.33,
+        "end": 188.96,
+        "hanzi": "“快打开看看怎么样！”",
+        "pinyin": "“Kuài dǎkāi kànkan zěnmeyàng!”",
+        "vi": "“Mau mở ra xem thế nào đi con!”"
+      },
+      {
+        "start": 188.97,
+        "end": 194.07,
+        "hanzi": "佳佳打开盒子，摸了摸：",
+        "pinyin": "Jiājiā dǎkāi hézi, mō le mō:",
+        "vi": "Giai Giai mở hộp ra, sờ thử:"
+      },
+      {
+        "start": 194.07,
+        "end": 198.43,
+        "hanzi": "“哇，真舒服！”",
+        "pinyin": "“Wa, zhēn shūfu!”",
+        "vi": "“Oa, êm quá đi!”"
+      },
+      {
+        "start": 198.43,
+        "end": 204.23,
+        "hanzi": "“这个真好看，质量也不错。”",
+        "pinyin": "“Zhè gè zhēn hǎokàn, zhìliàng yě búcuò.”",
+        "vi": "“Cái này đẹp thật đấy, chất lượng cũng ổn nữa.”"
+      },
+      {
+        "start": 204.23,
+        "end": 209.63,
+        "hanzi": "这时候，球球也跑了过来。",
+        "pinyin": "Zhè shíhou, Qiúqiu yě pǎo le guòlái.",
+        "vi": "Lúc này, Cầu Cầu cũng chạy lon ton tới."
+      },
+      {
+        "start": 209.63,
+        "end": 213.43,
+        "hanzi": "佳佳开心地问：",
+        "pinyin": "Jiājiā kāixīn de wèn:",
+        "vi": "Giai Giai vui vẻ hỏi:"
+      },
+      {
+        "start": 213.43,
+        "end": 219.86,
+        "hanzi": "“球球，你喜欢你的新窝吗？”",
+        "pinyin": "“Qiúqiu, nǐ xǐhuan nǐ de xīn wō ma?”",
+        "vi": "“Cầu Cầu ơi, mày có thích cái ổ mới của mày không?”"
+      },
+      {
+        "start": 219.87,
+        "end": 225.53,
+        "hanzi": "球球闻了闻，马上走了进去。",
+        "pinyin": "Qiúqiu wén le wén, mǎshàng zǒu le jìnqù.",
+        "vi": "Cầu Cầu ngửi ngửi rồi bước ngay vào bên trong."
+      },
+      {
+        "start": 225.53,
+        "end": 231.53,
+        "hanzi": "它在里面转了一圈，躺了下来。",
+        "pinyin": "Tā zài lǐmiàn zhuàn le yì quān, tǎng le xiàlái.",
+        "vi": "Nó xoay một vòng ở bên trong rồi nằm xuống."
+      },
+      {
+        "start": 231.53,
+        "end": 234.9,
+        "hanzi": "佳佳叫它：",
+        "pinyin": "Jiājiā jiào tā:",
+        "vi": "Giai Giai gọi nó:"
+      },
+      {
+        "start": 234.9,
+        "end": 239.83,
+        "hanzi": "“球球，出来玩儿啦！”",
+        "pinyin": "“Qiúqiu, chūlái wánr la!”",
+        "vi": "“Cầu Cầu, ra ngoài chơi nào!”"
+      },
+      {
+        "start": 239.83,
+        "end": 244.73,
+        "hanzi": "可是球球一动也不动。",
+        "pinyin": "Kěshì Qiúqiu yídòng yě búdòng.",
+        "vi": "Nhưng Cầu Cầu chẳng nhúc nhích lấy một cái."
+      },
+      {
+        "start": 244.73,
+        "end": 247.73,
+        "hanzi": "妈妈笑了：",
+        "pinyin": "Māma xiào le:",
+        "vi": "Mẹ bật cười:"
+      },
+      {
+        "start": 247.73,
+        "end": 253.96,
+        "hanzi": "“看来，球球很喜欢它的新家。”",
+        "pinyin": "“Kànlái, Qiúqiu hěn xǐhuan tā de xīn jiā.”",
+        "vi": "“Xem ra, Cầu Cầu thích ngôi nhà mới của nó lắm đấy.”"
       }
     ]
   },
@@ -6217,6 +9948,2153 @@ window.SHADOWING_VIDEOS = [
     ]
   },
   {
+    "id": "vid_NxVQ2hA2NNc",
+    "youtubeId": "NxVQ2hA2NNc",
+    "titleZh": "夏日",
+    "titlePinyin": "Xiàrì",
+    "titleVi": "Những Ngày Hè",
+    "level": "HSK 3",
+    "durationSec": 206,
+    "durationLabel": "3:26",
+    "channel": "Mandarin Click",
+    "playlistUrl": "https://www.youtube.com/watch?v=NxVQ2hA2NNc",
+    "tags": [
+      "Đời sống thường ngày",
+      "Mùa hè",
+      "Luyện nghe HSK 3"
+    ],
+    "summary": "Podcast tiếng Trung tốc độ tự nhiên chia sẻ về những ngày hè nóng bức, thói quen ăn đồ nguội để tránh nóng và nhịp sinh hoạt thư thả vào buổi tối.",
+    "keyVocab": [
+      {
+        "hanzi": "温度",
+        "pinyin": "wēndù",
+        "vi": "nhiệt độ"
+      },
+      {
+        "hanzi": "凉快",
+        "pinyin": "liángkuai",
+        "vi": "mát mẻ"
+      },
+      {
+        "hanzi": "开火",
+        "pinyin": "kāihuǒ",
+        "vi": "bật bếp nấu ăn"
+      },
+      {
+        "hanzi": "胃口",
+        "pinyin": "wèikǒu",
+        "vi": "khẩu vị, cảm giác thèm ăn"
+      },
+      {
+        "hanzi": "空调",
+        "pinyin": "kōngtiáo",
+        "vi": "máy điều hòa"
+      },
+      {
+        "hanzi": "费电",
+        "pinyin": "fèidiàn",
+        "vi": "tốn điện"
+      },
+      {
+        "hanzi": "度过",
+        "pinyin": "dùguò",
+        "vi": "trải qua (thời gian, kỳ nghỉ)"
+      }
+    ],
+    "lines": [
+      {
+        "start": 1.0,
+        "end": 3.32,
+        "hanzi": "嗨，大家好。",
+        "pinyin": "Hāi, dàjiā hǎo.",
+        "vi": "Xin chào mọi người."
+      },
+      {
+        "start": 3.32,
+        "end": 6.46,
+        "hanzi": "今天我想用中文和你们聊聊天。",
+        "pinyin": "Jīntiān wǒ xiǎng yòng Zhōngwén hé nǐmen liáoliao tiān.",
+        "vi": "Hôm nay mình muốn dùng tiếng Trung để trò chuyện với các bạn."
+      },
+      {
+        "start": 6.46,
+        "end": 9.18,
+        "hanzi": "但是呢我今天不会说得很慢，",
+        "pinyin": "Dànshì ne wǒ jīntiān bú huì shuō de hěn màn,",
+        "vi": "Nhưng mà hôm nay mình sẽ không nói quá chậm đâu,"
+      },
+      {
+        "start": 9.18,
+        "end": 11.3,
+        "hanzi": "我说得会有一点点快，",
+        "pinyin": "wǒ shuō de huì yǒu yìdiǎndiǎn kuài,",
+        "vi": "mình sẽ nói nhanh hơn một chút xíu,"
+      },
+      {
+        "start": 11.3,
+        "end": 14.28,
+        "hanzi": "就像我平时在生活中说话那样。",
+        "pinyin": "jiù xiàng wǒ píngshí zài shēnghuó zhōng shuōhuà nàyàng.",
+        "vi": "giống như cách mình vẫn nói chuyện trong cuộc sống hằng ngày vậy."
+      },
+      {
+        "start": 14.28,
+        "end": 18.08,
+        "hanzi": "我希望这样的内容会对你们的学习有帮助。",
+        "pinyin": "Wǒ xīwàng zhèyàng de nèiróng huì duì nǐmen de xuéxí yǒu bāngzhù.",
+        "vi": "Mình hy vọng nội dung như thế này sẽ giúp ích cho việc học của các bạn."
+      },
+      {
+        "start": 18.08,
+        "end": 21.26,
+        "hanzi": "那想问问大家最近过得好吗？",
+        "pinyin": "Nà xiǎng wènwen dàjiā zuìjìn guò de hǎo ma?",
+        "vi": "Vậy cho mình hỏi thăm dạo này mọi người sống thế nào rồi?"
+      },
+      {
+        "start": 21.26,
+        "end": 24.68,
+        "hanzi": "夏天到了，天气越来越热了。",
+        "pinyin": "Xiàtiān dào le, tiānqì yuèláiyuè rè le.",
+        "vi": "Mùa hè đến rồi, thời tiết ngày càng nóng hơn."
+      },
+      {
+        "start": 24.68,
+        "end": 26.52,
+        "hanzi": "你们怕热吗？",
+        "pinyin": "Nǐmen pà rè ma?",
+        "vi": "Các bạn có sợ nóng không?"
+      },
+      {
+        "start": 26.52,
+        "end": 29.28,
+        "hanzi": "我的话是一个很怕热的人。",
+        "pinyin": "Wǒ dehuà shì yígè hěn pà rè de rén.",
+        "vi": "Riêng mình thì là một người rất sợ nóng."
+      },
+      {
+        "start": 29.28,
+        "end": 31.46,
+        "hanzi": "因为如果天气太热的话，",
+        "pinyin": "Yīnwèi rúguǒ tiānqì tài rè dehuà,",
+        "vi": "Bởi vì nếu trời nóng quá thì,"
+      },
+      {
+        "start": 31.46,
+        "end": 33.98,
+        "hanzi": "我就会觉得非常没有力气。",
+        "pinyin": "wǒ jiù huì juéde fēicháng méiyǒu lìqi.",
+        "vi": "mình sẽ cảm thấy cực kỳ mệt mỏi, chẳng có chút sức lực nào."
+      },
+      {
+        "start": 33.98,
+        "end": 35.98,
+        "hanzi": "每天什么都不想做，",
+        "pinyin": "Měitiān shénme dōu bù xiǎng zuò,",
+        "vi": "Mỗi ngày chẳng muốn làm gì cả,"
+      },
+      {
+        "start": 35.98,
+        "end": 39.02,
+        "hanzi": "只想躺在床上，一动也不动。",
+        "pinyin": "zhǐ xiǎng tǎng zài chuáng shàng, yídòng yě bú dòng.",
+        "vi": "chỉ muốn nằm trên giường, chẳng buồn nhúc nhích."
+      },
+      {
+        "start": 39.02,
+        "end": 41.8,
+        "hanzi": "这几天的天气好像特别热。",
+        "pinyin": "Zhè jǐ tiān de tiānqì hǎoxiàng tèbié rè.",
+        "vi": "Thời tiết mấy hôm nay hình như nóng đặc biệt luôn."
+      },
+      {
+        "start": 41.8,
+        "end": 43.7,
+        "hanzi": "今天的温度是……",
+        "pinyin": "Jīntiān de wēndù shì……",
+        "vi": "Nhiệt độ hôm nay là……"
+      },
+      {
+        "start": 43.7,
+        "end": 47.5,
+        "hanzi": "嗯……手机上说今天是三十二度。",
+        "pinyin": "Èn…… shǒujī shàng shuō jīntiān shì sānshí'èr dù.",
+        "vi": "Ừm…… trên điện thoại báo hôm nay là ba mươi hai độ."
+      },
+      {
+        "start": 47.5,
+        "end": 49.94,
+        "hanzi": "你们那儿现在是多少度呢？",
+        "pinyin": "Nǐmen nàr xiànzài shì duōshao dù ne?",
+        "vi": "Chỗ các bạn bây giờ là bao nhiêu độ thế?"
+      },
+      {
+        "start": 49.94,
+        "end": 53.76,
+        "hanzi": "比我们这里热还是比我们这里凉快？",
+        "pinyin": "Bǐ wǒmen zhèlǐ rè háishi bǐ wǒmen zhèlǐ liángkuai?",
+        "vi": "Nóng hơn hay mát mẻ hơn chỗ bọn mình?"
+      },
+      {
+        "start": 53.76,
+        "end": 57.42,
+        "hanzi": "天气很热的时候，你们会怎么办呢？",
+        "pinyin": "Tiānqì hěn rè de shíhou, nǐmen huì zěnme bàn ne?",
+        "vi": "Khi trời rất nóng, các bạn thường làm thế nào?"
+      },
+      {
+        "start": 57.42,
+        "end": 59.7,
+        "hanzi": "像我的话，如果可以，",
+        "pinyin": "Xiàng wǒ dehuà, rúguǒ kěyǐ,",
+        "vi": "Như mình ấy, nếu có thể thì,"
+      },
+      {
+        "start": 59.7,
+        "end": 62.78,
+        "hanzi": "我会把事情放在早上或者晚上，",
+        "pinyin": "wǒ huì bǎ shìqing fàng zài zǎoshang huòzhě wǎnshang,",
+        "vi": "mình sẽ dồn công việc sang buổi sáng hoặc buổi tối,"
+      },
+      {
+        "start": 62.78,
+        "end": 65.28,
+        "hanzi": "天不那么热的时候去做。",
+        "pinyin": "tiān bú nàme rè de shíhou qù zuò.",
+        "vi": "lúc trời bớt nóng rồi mới làm."
+      },
+      {
+        "start": 65.28,
+        "end": 68.64,
+        "hanzi": "比如我现在每天大概会六点起床，",
+        "pinyin": "Bǐrú wǒ xiànzài měitiān dàgài huì liù diǎn qǐchuáng,",
+        "vi": "Ví dụ như bây giờ mỗi ngày mình thường dậy vào khoảng sáu giờ,"
+      },
+      {
+        "start": 68.64,
+        "end": 70.58,
+        "hanzi": "先出去运动一下，",
+        "pinyin": "xiān chūqù yùndòng yíxià,",
+        "vi": "ra ngoài vận động một chút trước,"
+      },
+      {
+        "start": 70.58,
+        "end": 73.58,
+        "hanzi": "然后回家准备我的早饭和午饭。",
+        "pinyin": "ránhòu huíjiā zhǔnbèi wǒ de zǎofàn hé wǔfàn.",
+        "vi": "sau đó về nhà chuẩn bị bữa sáng và bữa trưa."
+      },
+      {
+        "start": 73.58,
+        "end": 77.14,
+        "hanzi": "我现在每天一般会做一些可以冷吃的，",
+        "pinyin": "Wǒ xiànzài měitiān yìbān huì zuò yìxiē kěyǐ lěng chī de,",
+        "vi": "Hiện tại mỗi ngày mình thường làm một số món có thể ăn nguội,"
+      },
+      {
+        "start": 77.14,
+        "end": 78.86,
+        "hanzi": "不需要加热的食物。",
+        "pinyin": "bù xūyào jiārè de shíwù.",
+        "vi": "những đồ ăn không cần hâm nóng."
+      },
+      {
+        "start": 78.86,
+        "end": 85.64,
+        "hanzi": "比如像三明治啊、沙拉啊、寿司、凉菜、凉面这种。",
+        "pinyin": "Bǐrú xiàng sānmíngzhì a, shālā a, shòusī, liángcài, liángmiàn zhèzhǒng.",
+        "vi": "Chẳng hạn như bánh mì kẹp, salad, sushi, nộm nguội, mì lạnh kiểu vậy."
+      },
+      {
+        "start": 85.64,
+        "end": 89.18,
+        "hanzi": "早上做好了呢我会把食物放在冰箱里，",
+        "pinyin": "Zǎoshang zuòhǎo le ne wǒ huì bǎ shíwù fàng zài bīngxiāng lǐ,",
+        "vi": "Buổi sáng làm xong xuôi thì mình cất đồ ăn vào tủ lạnh,"
+      },
+      {
+        "start": 89.18,
+        "end": 92.36,
+        "hanzi": "这样中午的时候我就不需要再做饭了。",
+        "pinyin": "zhèyàng zhōngwǔ de shíhou wǒ jiù bù xūyào zài zuòfàn le.",
+        "vi": "như vậy đến buổi trưa mình sẽ không cần phải nấu cơm nữa."
+      },
+      {
+        "start": 92.36,
+        "end": 96.28,
+        "hanzi": "天气热的时候我真的非常讨厌开火做饭。",
+        "pinyin": "Tiānqì rè de shíhou wǒ zhēnde fēicháng tǎoyàn kāihuǒ zuòfàn.",
+        "vi": "Trời nóng mình thật sự rất ghét việc bật bếp nấu nướng."
+      },
+      {
+        "start": 96.28,
+        "end": 100.22,
+        "hanzi": "感觉一开火，厨房就像是火炉一样。",
+        "pinyin": "Gǎnjué yì kāihuǒ, chúfáng jiù xiàng shì huǒlú yíyàng.",
+        "vi": "Cảm giác hễ bật bếp lên là nhà bếp nóng y như lò lửa vậy."
+      },
+      {
+        "start": 100.22,
+        "end": 101.98,
+        "hanzi": "而且做好饭以后啊，",
+        "pinyin": "Érqiě zuòhǎo fàn yǐhòu a,",
+        "vi": "Mà sau khi nấu cơm xong ấy,"
+      },
+      {
+        "start": 101.98,
+        "end": 104.6,
+        "hanzi": "我也会觉得没有什么胃口吃。",
+        "pinyin": "wǒ yě huì juéde méiyǒu shénme wèikǒu chī.",
+        "vi": "mình cũng cảm thấy chẳng còn khẩu vị để ăn nữa."
+      },
+      {
+        "start": 104.6,
+        "end": 106.98,
+        "hanzi": "可能是因为太热太累了，",
+        "pinyin": "Kěnéng shì yīnwèi tài rè tài lèi le,",
+        "vi": "Có lẽ là vì quá nóng và quá mệt,"
+      },
+      {
+        "start": 106.98,
+        "end": 109.12,
+        "hanzi": "吃几口就觉得饱了。",
+        "pinyin": "chī jǐ kǒu jiù juéde bǎo le.",
+        "vi": "ăn vài miếng đã thấy no rồi."
+      },
+      {
+        "start": 109.12,
+        "end": 111.68,
+        "hanzi": "嗯……现在晚上九点以后，",
+        "pinyin": "Èn…… xiànzài wǎnshang jiǔ diǎn yǐhòu,",
+        "vi": "Ừm…… hiện tại sau chín giờ tối,"
+      },
+      {
+        "start": 111.68,
+        "end": 113.54,
+        "hanzi": "天一般会凉快一点，",
+        "pinyin": "tiān yìbān huì liángkuai yìdiǎn,",
+        "vi": "trời thường sẽ mát mẻ hơn một chút,"
+      },
+      {
+        "start": 113.54,
+        "end": 115.8,
+        "hanzi": "而且外面也会比较安静。",
+        "pinyin": "érqiě wàimiàn yě huì bǐjiào ānjìng.",
+        "vi": "với lại bên ngoài cũng khá yên tĩnh."
+      },
+      {
+        "start": 115.8,
+        "end": 121.64,
+        "hanzi": "我就会在这个时候学习、看书、看电影、做视频之类的。",
+        "pinyin": "Wǒ jiù huì zài zhège shíhou xuéxí, kànshū, kàn diànyǐng, zuò shìpín zhīlèi de.",
+        "vi": "Mình sẽ tranh thủ lúc này để học bài, đọc sách, xem phim, làm video các thứ."
+      },
+      {
+        "start": 121.64,
+        "end": 125.2,
+        "hanzi": "比如现在啊我和你们说话的时候就是晚上，",
+        "pinyin": "Bǐrú xiànzài a wǒ hé nǐmen shuōhuà de shíhou jiùshì wǎnshang,",
+        "vi": "Ví dụ như ngay lúc này mình đang nói chuyện với các bạn cũng là buổi tối đấy,"
+      },
+      {
+        "start": 125.2,
+        "end": 127.14,
+        "hanzi": "我一个人在房间里，",
+        "pinyin": "wǒ yígè rén zài fángjiān lǐ,",
+        "vi": "mình ở một mình trong phòng,"
+      },
+      {
+        "start": 127.14,
+        "end": 128.8,
+        "hanzi": "外面很安静，",
+        "pinyin": "wàimiàn hěn ānjìng,",
+        "vi": "bên ngoài rất yên tĩnh,"
+      },
+      {
+        "start": 128.8,
+        "end": 130.96,
+        "hanzi": "天气也没有那么热了。",
+        "pinyin": "tiānqì yě méiyǒu nàme rè le.",
+        "vi": "thời tiết cũng không còn nóng đến thế nữa."
+      },
+      {
+        "start": 130.96,
+        "end": 134.52,
+        "hanzi": "还有就是现在晚上睡觉的时候呢，",
+        "pinyin": "Háiyǒu jiùshì xiànzài wǎnshang shuìjiào de shíhou ne,",
+        "vi": "Với lại dạo này buổi tối lúc đi ngủ ấy,"
+      },
+      {
+        "start": 134.52,
+        "end": 136.5,
+        "hanzi": "我会一直开着电扇，",
+        "pinyin": "wǒ huì yìzhí kāizhe diànshàn,",
+        "vi": "mình sẽ bật quạt điện suốt đêm,"
+      },
+      {
+        "start": 136.5,
+        "end": 140.16,
+        "hanzi": "因为有时候晚上很热，没有风，很闷，",
+        "pinyin": "yīnwèi yǒu shíhou wǎnshang hěn rè, méiyǒu fēng, hěn mēn,",
+        "vi": "vì nhiều khi buổi tối rất nóng, không có gió, lại bí bách,"
+      },
+      {
+        "start": 140.16,
+        "end": 142.92,
+        "hanzi": "不开风扇的话是睡不着的。",
+        "pinyin": "bù kāi fēngshàn dehuà shì shuì bu zháo de.",
+        "vi": "nếu không bật quạt thì không thể nào ngủ được."
+      },
+      {
+        "start": 142.92,
+        "end": 145.94,
+        "hanzi": "我家里现在还没有安空调，",
+        "pinyin": "Wǒ jiālǐ xiànzài hái méiyǒu ān kōngtiáo,",
+        "vi": "Nhà mình hiện tại vẫn chưa lắp điều hòa,"
+      },
+      {
+        "start": 145.94,
+        "end": 151.3,
+        "hanzi": "我和我的家人其实有很认真地考虑过要不要买一个（台）空调，",
+        "pinyin": "wǒ hé wǒ de jiārén qíshí yǒu hěn rènzhēn de kǎolǜ guo yào bu yào mǎi yígè (tái) kōngtiáo,",
+        "vi": "mình và gia đình thật ra đã từng cân nhắc rất nghiêm túc xem có nên mua một chiếc điều hòa hay không,"
+      },
+      {
+        "start": 151.3,
+        "end": 154.32,
+        "hanzi": "但是我们觉得目前来说，还好，",
+        "pinyin": "dànshì wǒmen juéde mùqián láishuō, háihǎo,",
+        "vi": "nhưng bọn mình thấy hiện tại thì cũng ổn,"
+      },
+      {
+        "start": 154.32,
+        "end": 156.54,
+        "hanzi": "家里有风扇就足够了。",
+        "pinyin": "jiālǐ yǒu fēngshàn jiù zúgòu le.",
+        "vi": "trong nhà có quạt điện là đủ dùng rồi."
+      },
+      {
+        "start": 156.54,
+        "end": 159.72,
+        "hanzi": "而且我不是一个很喜欢吹冷气的人，",
+        "pinyin": "Érqiě wǒ bú shì yígè hěn xǐhuan chuī lěngqì de rén,",
+        "vi": "Hơn nữa mình cũng không phải người thích ngồi điều hòa lạnh,"
+      },
+      {
+        "start": 159.72,
+        "end": 163.82,
+        "hanzi": "平时在地铁，公交车，办公室这些地方，",
+        "pinyin": "píngshí zài dìtiě, gōngjiāochē, bàngōngshì zhèxiē dìfang,",
+        "vi": "bình thường ở tàu điện ngầm, xe buýt, văn phòng những nơi như thế,"
+      },
+      {
+        "start": 163.82,
+        "end": 166.56,
+        "hanzi": "如果冷气吹得时间长了，",
+        "pinyin": "rúguǒ lěngqì chuī de shíjiān cháng le,",
+        "vi": "nếu ngồi hứng hơi lạnh lâu quá,"
+      },
+      {
+        "start": 166.56,
+        "end": 168.9,
+        "hanzi": "我就会觉得身体很不舒服。",
+        "pinyin": "wǒ jiù huì juéde shēntǐ hěn bù shūfu.",
+        "vi": "mình sẽ cảm thấy cơ thể rất khó chịu."
+      },
+      {
+        "start": 168.9,
+        "end": 173.92,
+        "hanzi": "还有一个很重要的原因就是空调确实也比较费电。",
+        "pinyin": "Háiyǒu yígè hěn zhòngyào de yuányīn jiùshì kōngtiáo quèshí yě bǐjiào fèidiàn.",
+        "vi": "Còn một lý do rất quan trọng nữa là điều hòa quả thật cũng khá tốn điện."
+      },
+      {
+        "start": 173.92,
+        "end": 178.7,
+        "hanzi": "那大家也可以说一说你们那里的夏天是怎样的？",
+        "pinyin": "Nà dàjiā yě kěyǐ shuōyishuō nǐmen nàlǐ de xiàtiān shì zěnyàng de?",
+        "vi": "Vậy mọi người cũng có thể kể xem mùa hè ở chỗ các bạn như thế nào nhé?"
+      },
+      {
+        "start": 178.7,
+        "end": 182.0,
+        "hanzi": "或者你们的夏天是怎么度过的？",
+        "pinyin": "Huòzhě nǐmen de xiàtiān shì zěnme dùguò de?",
+        "vi": "Hoặc là các bạn trải qua mùa hè của mình ra sao?"
+      },
+      {
+        "start": 182.0,
+        "end": 185.28,
+        "hanzi": "现在你们是在工作，在学习",
+        "pinyin": "Xiànzài nǐmen shì zài gōngzuò, zài xuéxí",
+        "vi": "Hiện tại các bạn đang đi làm, đang đi học"
+      },
+      {
+        "start": 185.28,
+        "end": 188.64,
+        "hanzi": "还是在开心地享受你们的假期呢？",
+        "pinyin": "háishi zài kāixīn de xiǎngshòu nǐmen de jiàqī ne?",
+        "vi": "hay là đang vui vẻ tận hưởng kỳ nghỉ của mình thế?"
+      },
+      {
+        "start": 188.64,
+        "end": 191.16,
+        "hanzi": "无论你们在哪儿，在做什么，",
+        "pinyin": "Wúlùn nǐmen zài nǎr, zài zuò shénme,",
+        "vi": "Cho dù các bạn đang ở đâu, đang làm gì,"
+      },
+      {
+        "start": 191.16,
+        "end": 195.94,
+        "hanzi": "我都希望大家可以度过一个美好愉快的夏天。",
+        "pinyin": "wǒ dōu xīwàng dàjiā kěyǐ dùguò yígè měihǎo yúkuài de xiàtiān.",
+        "vi": "mình đều chúc mọi người sẽ có một mùa hè thật tươi đẹp và vui vẻ."
+      },
+      {
+        "start": 195.94,
+        "end": 199.4,
+        "hanzi": "那这就是今天我想和你们分享的内容，",
+        "pinyin": "Nà zhè jiùshì jīntiān wǒ xiǎng hé nǐmen fēnxiǎng de nèiróng,",
+        "vi": "Và đó chính là những nội dung hôm nay mình muốn chia sẻ với các bạn,"
+      },
+      {
+        "start": 199.4,
+        "end": 202.26,
+        "hanzi": "希望这样视频也会对你们有帮助。",
+        "pinyin": "xīwàng zhèyàng shìpín yě huì duì nǐmen yǒu bāngzhù.",
+        "vi": "hy vọng video kiểu này cũng sẽ giúp ích cho các bạn."
+      },
+      {
+        "start": 202.26,
+        "end": 204.96,
+        "hanzi": "我们下次见！",
+        "pinyin": "Wǒmen xiàcì jiàn!",
+        "vi": "Hẹn gặp lại các bạn lần sau!"
+      }
+    ]
+  },
+  {
+    "id": "vid_Y5FO4gwMDlA",
+    "youtubeId": "Y5FO4gwMDlA",
+    "titleZh": "火灾",
+    "titlePinyin": "Huǒzāi",
+    "titleVi": "Vụ Hỏa Hoạn",
+    "level": "HSK 3",
+    "durationSec": 225,
+    "durationLabel": "3:45",
+    "channel": "talkinchinese_redred",
+    "playlistUrl": "https://www.youtube.com/watch?v=Y5FO4gwMDlA",
+    "tags": [
+      "Truyện ngắn",
+      "Kỹ năng thoát hiểm",
+      "Luyện nghe HSK 3"
+    ],
+    "summary": "Câu chuyện kịch tính về giáo sư trẻ Theo dũng cảm quay lại trường học đang bốc cháy để phá cửa sổ cứu cô học trò Lily bị mắc kẹt trong nhà vệ sinh.",
+    "keyVocab": [
+      {
+        "hanzi": "火灾",
+        "pinyin": "huǒzāi",
+        "vi": "hỏa hoạn, vụ cháy"
+      },
+      {
+        "hanzi": "警报",
+        "pinyin": "jǐngbào",
+        "vi": "còi báo động"
+      },
+      {
+        "hanzi": "迅速",
+        "pinyin": "xùnsù",
+        "vi": "nhanh chóng, mau lẹ"
+      },
+      {
+        "hanzi": "蔓延",
+        "pinyin": "mànyán",
+        "vi": "lan rộng, cháy lan"
+      },
+      {
+        "hanzi": "打破",
+        "pinyin": "dǎpò",
+        "vi": "đập vỡ"
+      },
+      {
+        "hanzi": "安然无恙",
+        "pinyin": "ānrán wúyàng",
+        "vi": "bình an vô sự"
+      },
+      {
+        "hanzi": "万幸",
+        "pinyin": "wànxìng",
+        "vi": "vô cùng may mắn"
+      }
+    ],
+    "lines": [
+      {
+        "start": 6.3,
+        "end": 7.1,
+        "hanzi": "火灾",
+        "pinyin": "Huǒzāi",
+        "vi": "Vụ hỏa hoạn"
+      },
+      {
+        "start": 9.47,
+        "end": 13.4,
+        "hanzi": "泰奥是一名年轻的大学教授",
+        "pinyin": "Tài'ào shì yìmíng niánqīng de dàxué jiàoshòu.",
+        "vi": "Theo là một giáo sư đại học trẻ tuổi."
+      },
+      {
+        "start": 14.8,
+        "end": 18.47,
+        "hanzi": "他的班上有二十五个学生",
+        "pinyin": "Tā de bān shàng yǒu èrshíwǔ gè xuésheng.",
+        "vi": "Lớp của anh ấy có hai mươi lăm sinh viên."
+      },
+      {
+        "start": 19.8,
+        "end": 21.5,
+        "hanzi": "他教科学",
+        "pinyin": "Tā jiāo kēxué.",
+        "vi": "Anh ấy dạy môn khoa học."
+      },
+      {
+        "start": 23.13,
+        "end": 27.9,
+        "hanzi": "那时所有的学生都在上课",
+        "pinyin": "Nàshí suǒyǒu de xuésheng dōu zài shàngkè.",
+        "vi": "Lúc đó tất cả sinh viên đều đang trong giờ học."
+      },
+      {
+        "start": 29.9,
+        "end": 32.67,
+        "hanzi": "教室里面很安静",
+        "pinyin": "Jiàoshì lǐmian hěn ānjìng.",
+        "vi": "Bên trong phòng học rất yên tĩnh."
+      },
+      {
+        "start": 34.13,
+        "end": 37.46,
+        "hanzi": "突然传来一声巨响",
+        "pinyin": "Tūrán chuánlái yìshēng jùxiǎng.",
+        "vi": "Đột nhiên vang lên một tiếng động lớn."
+      },
+      {
+        "start": 39.37,
+        "end": 41.24,
+        "hanzi": "那是警报声",
+        "pinyin": "Nà shì jǐngbàoshēng.",
+        "vi": "Đó là tiếng chuông báo động."
+      },
+      {
+        "start": 42.67,
+        "end": 45.64,
+        "hanzi": "学校里发生了火灾",
+        "pinyin": "Xuéxiào lǐ fāshēngle huǒzāi.",
+        "vi": "Trong trường học đã xảy ra hỏa hoạn."
+      },
+      {
+        "start": 47.17,
+        "end": 48.7,
+        "hanzi": "赶紧逃吧",
+        "pinyin": "Gǎnjǐn táo ba!",
+        "vi": "Mau chạy thoát thân thôi!"
+      },
+      {
+        "start": 49.9,
+        "end": 54.17,
+        "hanzi": "学生们迅速地跑到教室外面",
+        "pinyin": "Xuéshengmen xùnsù de pǎodào jiàoshì wàimiàn,",
+        "vi": "Các sinh viên nhanh chóng chạy ra ngoài phòng học,"
+      },
+      {
+        "start": 55.7,
+        "end": 60.83,
+        "hanzi": "下了楼梯互相看看有没有事",
+        "pinyin": "xiàle lóutī hùxiāng kànkan yǒu méiyǒu shì.",
+        "vi": "xuống cầu thang rồi nhìn nhau xem có ai bị làm sao không."
+      },
+      {
+        "start": 62.63,
+        "end": 69.8,
+        "hanzi": "泰奥正在查看是不是全部学生都出来了",
+        "pinyin": "Tài'ào zhèngzài chákàn shì bu shì quánbù xuésheng dōu chūlái le,",
+        "vi": "Theo đang kiểm tra xem tất cả sinh viên đã ra hết chưa,"
+      },
+      {
+        "start": 70.77,
+        "end": 73.9,
+        "hanzi": "数了数学生的数量",
+        "pinyin": "shǔle shǔ xuésheng de shùliàng.",
+        "vi": "anh đếm lại số lượng sinh viên."
+      },
+      {
+        "start": 75.53,
+        "end": 80.46,
+        "hanzi": "只有二十四个人，还差一个人",
+        "pinyin": "Zhǐyǒu èrshísì gè rén, hái chà yígè rén.",
+        "vi": "Chỉ có hai mươi bốn người, vẫn còn thiếu một người."
+      },
+      {
+        "start": 82.33,
+        "end": 85.03,
+        "hanzi": "老师，莉莉不在",
+        "pinyin": "Lǎoshī, Lìlì bú zài.",
+        "vi": "Thầy ơi, Lily không có ở đây."
+      },
+      {
+        "start": 86.27,
+        "end": 91.14,
+        "hanzi": "警报响起之前，她在洗手间呢",
+        "pinyin": "Jǐngbào xiǎngqǐ zhīqián, tā zài xǐshǒujiān ne.",
+        "vi": "Trước khi chuông báo động reo, bạn ấy đang ở trong nhà vệ sinh ạ."
+      },
+      {
+        "start": 92.3,
+        "end": 97.73,
+        "hanzi": "学校全都烧起来了，很危险",
+        "pinyin": "Xuéxiào quándōu shāoqǐlái le, hěn wēixiǎn.",
+        "vi": "Trường học cháy rực hết cả rồi, nguy hiểm lắm."
+      },
+      {
+        "start": 98.97,
+        "end": 103.44,
+        "hanzi": "大家都在这等着，我去找莉莉",
+        "pinyin": "Dàjiā dōu zài zhè děngzhe, wǒ qù zhǎo Lìlì.",
+        "vi": "Mọi người cứ đứng đợi ở đây, thầy vào tìm Lily."
+      },
+      {
+        "start": 105.17,
+        "end": 109.44,
+        "hanzi": "泰奥着急地跑到学校里面去",
+        "pinyin": "Tài'ào zháojí de pǎodào xuéxiào lǐmian qù,",
+        "vi": "Theo lo lắng chạy ngược vào bên trong trường học,"
+      },
+      {
+        "start": 111.33,
+        "end": 113.7,
+        "hanzi": "然后开始找她",
+        "pinyin": "ránhòu kāishǐ zhǎo tā,",
+        "vi": "rồi bắt đầu đi tìm cô bé,"
+      },
+      {
+        "start": 114.8,
+        "end": 117.1,
+        "hanzi": "大声叫她的名字",
+        "pinyin": "dàshēng jiào tā de míngzi.",
+        "vi": "lớn tiếng gọi tên em ấy."
+      },
+      {
+        "start": 118.33,
+        "end": 122.43,
+        "hanzi": "莉莉，莉莉，你在那吗",
+        "pinyin": "Lìlì, Lìlì, nǐ zài nà ma?",
+        "vi": "Lily, Lily, em có ở đó không?"
+      },
+      {
+        "start": 123.37,
+        "end": 125.9,
+        "hanzi": "老师，我在这",
+        "pinyin": "Lǎoshī, wǒ zài zhè!",
+        "vi": "Thầy ơi, em ở đây!"
+      },
+      {
+        "start": 127.2,
+        "end": 131.1,
+        "hanzi": "快点出来，学校着火了",
+        "pinyin": "Kuàidiǎn chūlái, xuéxiào zháohuǒ le.",
+        "vi": "Mau ra đây đi, trường học bị cháy rồi."
+      },
+      {
+        "start": 133.03,
+        "end": 138.03,
+        "hanzi": "莉莉出来的时候，火已经蔓延开了",
+        "pinyin": "Lìlì chūlái de shíhou, huǒ yǐjīng mànyán kāi le,",
+        "vi": "Khi Lily bước ra, ngọn lửa đã lan rộng ra khắp nơi,"
+      },
+      {
+        "start": 139.4,
+        "end": 141.23,
+        "hanzi": "逃不出去了",
+        "pinyin": "táo bu chūqù le.",
+        "vi": "không thể chạy thoát ra ngoài được nữa."
+      },
+      {
+        "start": 142.47,
+        "end": 144.7,
+        "hanzi": "再回到洗手间",
+        "pinyin": "Zài huídào xǐshǒujiān,",
+        "vi": "Quay lại nhà vệ sinh đi,"
+      },
+      {
+        "start": 145.53,
+        "end": 148.16,
+        "hanzi": "打破窗户出去吧",
+        "pinyin": "dǎpò chuānghu chūqù ba.",
+        "vi": "đập vỡ cửa sổ để trèo ra ngoài thôi."
+      },
+      {
+        "start": 149.6,
+        "end": 155.67,
+        "hanzi": "他们走进洗手间，向窗户走过去",
+        "pinyin": "Tāmen zǒujìn xǐshǒujiān, xiàng chuānghu zǒu guòqù.",
+        "vi": "Hai thầy trò bước vào nhà vệ sinh rồi tiến về phía cửa sổ."
+      },
+      {
+        "start": 157.17,
+        "end": 159.67,
+        "hanzi": "泰奥开始砸窗户",
+        "pinyin": "Tài'ào kāishǐ zá chuānghu,",
+        "vi": "Theo bắt đầu đập cửa sổ,"
+      },
+      {
+        "start": 161.1,
+        "end": 163.83,
+        "hanzi": "可是没砸破",
+        "pinyin": "kěshì méi zápò.",
+        "vi": "nhưng không đập vỡ được."
+      },
+      {
+        "start": 165.37,
+        "end": 170.2,
+        "hanzi": "他再次用尽全力去砸窗户",
+        "pinyin": "Tā zàicì yòngjìn quánlì qù zá chuānghu.",
+        "vi": "Anh lại dồn hết sức lực đập mạnh vào cửa sổ lần nữa."
+      },
+      {
+        "start": 171.33,
+        "end": 177.6,
+        "hanzi": "砸窗户的时候，老师受伤了，流了血",
+        "pinyin": "Zá chuānghu de shíhou, lǎoshī shòushāng le, liúle xuè.",
+        "vi": "Lúc đập cửa sổ, thầy giáo đã bị thương và chảy máu."
+      },
+      {
+        "start": 179.77,
+        "end": 183.57,
+        "hanzi": "最后窗户被砸破了",
+        "pinyin": "Zuìhòu chuānghu bèi zápò le.",
+        "vi": "Cuối cùng cửa sổ cũng bị đập vỡ."
+      },
+      {
+        "start": 184.93,
+        "end": 188.36,
+        "hanzi": "莉莉先从窗户出去了",
+        "pinyin": "Lìlì xiān cóng chuānghu chūqù le,",
+        "vi": "Lily trèo ra khỏi cửa sổ trước,"
+      },
+      {
+        "start": 189.67,
+        "end": 193.7,
+        "hanzi": "然后泰奥也跟着出来了",
+        "pinyin": "ránhòu Tài'ào yě gēnzhe chūlái le.",
+        "vi": "sau đó Theo cũng trèo ra theo."
+      },
+      {
+        "start": 194.77,
+        "end": 198.3,
+        "hanzi": "他们都逃到了学校外面",
+        "pinyin": "Tāmen dōu táodào le xuéxiào wàimiàn.",
+        "vi": "Cả hai đều đã thoát được ra bên ngoài trường học."
+      },
+      {
+        "start": 199.9,
+        "end": 202.03,
+        "hanzi": "大家都安全了",
+        "pinyin": "Dàjiā dōu ānquán le.",
+        "vi": "Mọi người đều an toàn cả rồi."
+      },
+      {
+        "start": 203.87,
+        "end": 206.84,
+        "hanzi": "啊，全都安然无恙",
+        "pinyin": "À, quándōu ānrán wúyàng.",
+        "vi": "À, tất cả đều bình an vô sự cả rồi."
+      },
+      {
+        "start": 207.87,
+        "end": 210.0,
+        "hanzi": "真是吓了一跳呢",
+        "pinyin": "Zhēnshì xiàle yítiào ne.",
+        "vi": "Thật sự được một phen hú vía."
+      },
+      {
+        "start": 211.7,
+        "end": 213.37,
+        "hanzi": "真是万幸啊",
+        "pinyin": "Zhēnshì wànxìng a.",
+        "vi": "Đúng là vạn phần may mắn."
+      },
+      {
+        "start": 214.63,
+        "end": 218.7,
+        "hanzi": "过来吧，跟同学们在一起",
+        "pinyin": "Guòlái ba, gēn tóngxuémen zài yìqǐ.",
+        "vi": "Lại đây đi em, đứng cùng với các bạn nhé."
+      },
+      {
+        "start": 220.07,
+        "end": 221.6,
+        "hanzi": "是的，老师",
+        "pinyin": "Shì de, lǎoshī.",
+        "vi": "Vâng ạ, thưa thầy."
+      }
+    ]
+  },
+  {
+    "id": "vid_sPXyVq9YNyU",
+    "youtubeId": "sPXyVq9YNyU",
+    "titleZh": "生日",
+    "titlePinyin": "Shēngrì",
+    "titleVi": "Bữa Tiệc Sinh Nhật",
+    "level": "HSK 3",
+    "durationSec": 281,
+    "durationLabel": "4:41",
+    "channel": "talkinchinese_redred",
+    "playlistUrl": "https://www.youtube.com/watch?v=sPXyVq9YNyU",
+    "tags": [
+      "Tình cảm",
+      "Hội thoại đời sống",
+      "Luyện nghe HSK 3"
+    ],
+    "summary": "Câu chuyện ngọt ngào về Nghệ Trân chuẩn bị bữa tiệc sinh nhật bất ngờ nhân dịp kỷ niệm 100 ngày yêu nhau và tặng bạn trai chiếc điện thoại mới từ tiền làm thêm suốt 6 tháng.",
+    "keyVocab": [
+      {
+        "hanzi": "交往",
+        "pinyin": "jiāowǎng",
+        "vi": "hẹn hò, qua lại"
+      },
+      {
+        "hanzi": "难忘",
+        "pinyin": "nánwàng",
+        "vi": "khó quên"
+      },
+      {
+        "hanzi": "福气",
+        "pinyin": "fúqi",
+        "vi": "phúc phần, may mắn"
+      },
+      {
+        "hanzi": "劈腿",
+        "pinyin": "pītuǐ",
+        "vi": "bắt cá hai tay, ngoại tình"
+      },
+      {
+        "hanzi": "蜡烛",
+        "pinyin": "làzhú",
+        "vi": "nến"
+      },
+      {
+        "hanzi": "兼职",
+        "pinyin": "jiānzhí",
+        "vi": "việc làm thêm"
+      },
+      {
+        "hanzi": "回忆",
+        "pinyin": "huíyì",
+        "vi": "kỷ niệm, ký ức"
+      }
+    ],
+    "lines": [
+      {
+        "start": 5.17,
+        "end": 6.3,
+        "hanzi": "生日",
+        "pinyin": "Shēngrì",
+        "vi": "Sinh nhật"
+      },
+      {
+        "start": 6.87,
+        "end": 9.44,
+        "hanzi": "你好，我是艺珍",
+        "pinyin": "Nǐhǎo, wǒ shì Yìzhēn.",
+        "vi": "Xin chào, mình là Nghệ Trân."
+      },
+      {
+        "start": 9.87,
+        "end": 12.17,
+        "hanzi": "我有个男朋友",
+        "pinyin": "Wǒ yǒu gè nánpéngyou.",
+        "vi": "Mình có một người bạn trai."
+      },
+      {
+        "start": 12.57,
+        "end": 15.8,
+        "hanzi": "我们已经交往一百天了",
+        "pinyin": "Wǒmen yǐjīng jiāowǎng yìbǎi tiān le.",
+        "vi": "Bọn mình đã hẹn hò được một trăm ngày rồi."
+      },
+      {
+        "start": 16.57,
+        "end": 19.6,
+        "hanzi": "今天是我男朋友的生日",
+        "pinyin": "Jīntiān shì wǒ nánpéngyou de shēngrì.",
+        "vi": "Hôm nay là sinh nhật của bạn trai mình."
+      },
+      {
+        "start": 20.3,
+        "end": 25.1,
+        "hanzi": "我为他的生日准备了一些好吃的东西",
+        "pinyin": "Wǒ wèi tā de shēngrì zhǔnbèi le yìxiē hǎochī de dōngxi,",
+        "vi": "Mình đã chuẩn bị một số món ăn ngon cho sinh nhật của anh ấy,"
+      },
+      {
+        "start": 25.77,
+        "end": 29.07,
+        "hanzi": "为了给他过一个难忘的生日",
+        "pinyin": "wèile gěi tā guò yígè nánwàng de shēngrì.",
+        "vi": "để tổ chức cho anh ấy một ngày sinh nhật thật khó quên."
+      },
+      {
+        "start": 33.93,
+        "end": 35.0,
+        "hanzi": "当当～",
+        "pinyin": "Dāngdāng~",
+        "vi": "Tèn ten~"
+      },
+      {
+        "start": 36.73,
+        "end": 38.5,
+        "hanzi": "都准备好了",
+        "pinyin": "Dōu zhǔnbèi hǎo le.",
+        "vi": "Chuẩn bị xong hết cả rồi."
+      },
+      {
+        "start": 38.77,
+        "end": 42.37,
+        "hanzi": "到了我男朋友该来的时间了",
+        "pinyin": "Dàole wǒ nánpéngyou gāi lái de shíjiān le.",
+        "vi": "Đến giờ bạn trai mình sắp tới rồi."
+      },
+      {
+        "start": 43.27,
+        "end": 44.94,
+        "hanzi": "叮咚～",
+        "pinyin": "Dīngdōng~",
+        "vi": "Kính coong~"
+      },
+      {
+        "start": 46.37,
+        "end": 48.44,
+        "hanzi": "啊好像来了",
+        "pinyin": "À hǎoxiàng lái le.",
+        "vi": "À hình như anh ấy đến rồi."
+      },
+      {
+        "start": 49.0,
+        "end": 51.27,
+        "hanzi": "来了吗？进来吧",
+        "pinyin": "Lái le ma? Jìnlái ba.",
+        "vi": "Anh đến rồi à? Vào đi anh."
+      },
+      {
+        "start": 51.97,
+        "end": 54.47,
+        "hanzi": "嗯，我晚了点",
+        "pinyin": "Èn, wǒ wǎnle diǎn.",
+        "vi": "Ừm, anh đến muộn một chút."
+      },
+      {
+        "start": 54.93,
+        "end": 56.03,
+        "hanzi": "没事啊",
+        "pinyin": "Méishì a.",
+        "vi": "Không sao đâu ạ."
+      },
+      {
+        "start": 56.77,
+        "end": 59.07,
+        "hanzi": "哇，真香啊",
+        "pinyin": "Wā, zhēn xiāng a.",
+        "vi": "Oa, thơm quá đi."
+      },
+      {
+        "start": 59.93,
+        "end": 62.43,
+        "hanzi": "今天为你准备的",
+        "pinyin": "Jīntiān wèi nǐ zhǔnbèi de.",
+        "vi": "Hôm nay em chuẩn bị riêng cho anh đấy."
+      },
+      {
+        "start": 63.17,
+        "end": 65.6,
+        "hanzi": "哇，真感动啊",
+        "pinyin": "Wā, zhēn gǎndòng a.",
+        "vi": "Oa, cảm động thật sự."
+      },
+      {
+        "start": 66.57,
+        "end": 71.87,
+        "hanzi": "女朋友给准备的饭，今天可是第一次啊",
+        "pinyin": "Nǚpéngyou gěi zhǔnbèi de fàn, jīntiān kěshì dì-yī cì a.",
+        "vi": "Được bạn gái chuẩn bị cơm cho ăn, hôm nay đúng là lần đầu tiên đấy."
+      },
+      {
+        "start": 72.87,
+        "end": 75.9,
+        "hanzi": "啥时候学了这样的东西",
+        "pinyin": "Shá shíhou xuéle zhèyàng de dōngxi?",
+        "vi": "Em học nấu mấy món này từ bao giờ thế?"
+      },
+      {
+        "start": 77.6,
+        "end": 80.63,
+        "hanzi": "我本来就很会做菜呀",
+        "pinyin": "Wǒ běnlái jiù hěn huì zuòcài ya.",
+        "vi": "Vốn dĩ em đã rất biết nấu ăn rồi mà."
+      },
+      {
+        "start": 81.83,
+        "end": 87.26,
+        "hanzi": "肯定很好吃，我真是太有福气了",
+        "pinyin": "Kěndìng hěn hǎochī, wǒ zhēnshì tài yǒu fúqi le.",
+        "vi": "Chắc chắn là ngon lắm đây, anh đúng là quá có phúc rồi."
+      },
+      {
+        "start": 88.1,
+        "end": 91.63,
+        "hanzi": "有这样的女朋友，漂亮又",
+        "pinyin": "Yǒu zhèyàng de nǚpéngyou, piàoliang yòu...",
+        "vi": "Có cô bạn gái thế này, vừa xinh đẹp lại vừa..."
+      },
+      {
+        "start": 93.2,
+        "end": 94.9,
+        "hanzi": "哈哈对呀",
+        "pinyin": "Hāhā duì ya.",
+        "vi": "Haha đúng rồi đấy."
+      },
+      {
+        "start": 94.93,
+        "end": 96.56,
+        "hanzi": "你真有福气",
+        "pinyin": "Nǐ zhēn yǒu fúqi.",
+        "vi": "Anh thật sự rất có phúc đấy."
+      },
+      {
+        "start": 96.93,
+        "end": 100.46,
+        "hanzi": "你得要一辈子对我好才行",
+        "pinyin": "Nǐ děi yào yíbèizi duì wǒ hǎo cái xíng.",
+        "vi": "Anh phải đối xử tốt với em cả đời mới được."
+      },
+      {
+        "start": 101.5,
+        "end": 104.83,
+        "hanzi": "要是被我知道你劈腿的话",
+        "pinyin": "Yàoshi bèi wǒ zhīdào nǐ pītuǐ dehuà,",
+        "vi": "Nếu để em biết được anh bắt cá hai tay thì,"
+      },
+      {
+        "start": 104.87,
+        "end": 106.5,
+        "hanzi": "你就死定了",
+        "pinyin": "nǐ jiù sǐdìng le.",
+        "vi": "anh chết chắc với em."
+      },
+      {
+        "start": 107.5,
+        "end": 110.9,
+        "hanzi": "哎我怎么能劈腿呢",
+        "pinyin": "Āi wǒ zěnme néng pītuǐ ne?",
+        "vi": "Ấy sao anh có thể lăng nhăng được chứ?"
+      },
+      {
+        "start": 111.07,
+        "end": 114.2,
+        "hanzi": "绝对不会有这样的事",
+        "pinyin": "Juéduì bú huì yǒu zhèyàng de shì.",
+        "vi": "Tuyệt đối sẽ không bao giờ có chuyện đó đâu."
+      },
+      {
+        "start": 115.8,
+        "end": 117.63,
+        "hanzi": "肯定饿了吧",
+        "pinyin": "Kěndìng è le ba?",
+        "vi": "Chắc anh đói rồi phải không?"
+      },
+      {
+        "start": 117.73,
+        "end": 119.3,
+        "hanzi": "快点吃吧",
+        "pinyin": "Kuàidiǎn chī ba.",
+        "vi": "Mau ăn đi anh."
+      },
+      {
+        "start": 119.67,
+        "end": 122.27,
+        "hanzi": "先吃生日蛋糕吧",
+        "pinyin": "Xiān chī shēngrì dàngāo ba.",
+        "vi": "Mình ăn bánh sinh nhật trước nhé."
+      },
+      {
+        "start": 123.0,
+        "end": 126.57,
+        "hanzi": "艺珍拿来了生日蛋糕",
+        "pinyin": "Yìzhēn nálái le shēngrì dàngāo,",
+        "vi": "Nghệ Trân mang chiếc bánh sinh nhật ra,"
+      },
+      {
+        "start": 128.0,
+        "end": 131.27,
+        "hanzi": "还点上了蛋糕上的蜡烛",
+        "pinyin": "hái diǎnshàng le dàngāo shàng de làzhú.",
+        "vi": "rồi thắp sáng những cây nến trên bánh."
+      },
+      {
+        "start": 132.37,
+        "end": 136.17,
+        "hanzi": "好啦，现在来关灯吧",
+        "pinyin": "Hǎo la, xiànzài lái guāndēng ba.",
+        "vi": "Xong rồi, giờ mình tắt đèn nhé."
+      },
+      {
+        "start": 137.13,
+        "end": 141.46,
+        "hanzi": "艺珍把客厅里的灯关掉了",
+        "pinyin": "Yìzhēn bǎ kètīng lǐ de dēng guāndiào le.",
+        "vi": "Nghệ Trân tắt đèn trong phòng khách đi."
+      },
+      {
+        "start": 142.6,
+        "end": 149.0,
+        "hanzi": "关灯以后，就可以看到蛋糕上浪漫的烛光了",
+        "pinyin": "Guāndēng yǐhòu, jiù kěyǐ kàndào dàngāo shàng làngmàn de zhúguāng le.",
+        "vi": "Sau khi tắt đèn, đã có thể nhìn thấy ánh nến lung linh lãng mạn trên chiếc bánh."
+      },
+      {
+        "start": 150.27,
+        "end": 152.87,
+        "hanzi": "亲爱的，生日快乐",
+        "pinyin": "Qīn'ài de, shēngrì kuàilè!",
+        "vi": "Anh yêu, chúc mừng sinh nhật!"
+      },
+      {
+        "start": 153.93,
+        "end": 155.1,
+        "hanzi": "谢谢了",
+        "pinyin": "Xièxie le.",
+        "vi": "Cảm ơn em nhé."
+      },
+      {
+        "start": 157.23,
+        "end": 169.66,
+        "hanzi": "祝你生日快乐",
+        "pinyin": "Zhù nǐ shēngrì kuàilè.",
+        "vi": "Chúc mừng sinh nhật anh."
+      },
+      {
+        "start": 170.93,
+        "end": 173.96,
+        "hanzi": "好啦，现在吹蜡烛吧",
+        "pinyin": "Hǎo la, xiànzài chuī làzhú ba.",
+        "vi": "Nào, giờ thì thổi nến đi anh."
+      },
+      {
+        "start": 175.37,
+        "end": 178.8,
+        "hanzi": "真是太感动了，谢谢",
+        "pinyin": "Zhēnshì tài gǎndòng le, xièxie.",
+        "vi": "Thật sự cảm động quá đi, cảm ơn em."
+      },
+      {
+        "start": 180.47,
+        "end": 184.17,
+        "hanzi": "男朋友把蜡烛吹灭了",
+        "pinyin": "Nánpéngyou bǎ làzhú chuīmiè le.",
+        "vi": "Bạn trai cô thổi tắt hết nến."
+      },
+      {
+        "start": 185.07,
+        "end": 189.77,
+        "hanzi": "艺珍现在把客厅里的灯打开",
+        "pinyin": "Yìzhēn xiànzài bǎ kètīng lǐ de dēng dǎkāi.",
+        "vi": "Lúc này Nghệ Trân bật đèn phòng khách lên."
+      },
+      {
+        "start": 190.2,
+        "end": 192.27,
+        "hanzi": "好啦，礼物",
+        "pinyin": "Hǎo la, lǐwù.",
+        "vi": "Nào, quà của anh đây."
+      },
+      {
+        "start": 193.77,
+        "end": 197.37,
+        "hanzi": "嗯，谢谢，可以打开看吗",
+        "pinyin": "Èn, xièxie, kěyǐ dǎkāi kàn ma?",
+        "vi": "Ừm, cảm ơn em, anh mở ra xem được không?"
+      },
+      {
+        "start": 198.07,
+        "end": 200.7,
+        "hanzi": "可以呀，打开看吧",
+        "pinyin": "Kěyǐ ya, dǎkāi kàn ba.",
+        "vi": "Được chứ, anh mở ra xem đi."
+      },
+      {
+        "start": 201.93,
+        "end": 206.1,
+        "hanzi": "男朋友拆开了艺珍给的礼物",
+        "pinyin": "Nánpéngyou chāikāi le Yìzhēn gěi de lǐwù.",
+        "vi": "Bạn trai cô mở món quà Nghệ Trân tặng."
+      },
+      {
+        "start": 206.87,
+        "end": 209.0,
+        "hanzi": "打开盒子来看",
+        "pinyin": "Dǎkāi hézi lái kàn,",
+        "vi": "Mở hộp ra xem,"
+      },
+      {
+        "start": 209.53,
+        "end": 212.3,
+        "hanzi": "里面有部新手机",
+        "pinyin": "lǐmian yǒu bù xīn shǒujī.",
+        "vi": "bên trong có một chiếc điện thoại mới."
+      },
+      {
+        "start": 213.3,
+        "end": 217.43,
+        "hanzi": "哇，这个可真是贵呀",
+        "pinyin": "Wā, zhège kě zhēnshì guì ya.",
+        "vi": "Oa, cái này đắt lắm đấy nhé."
+      },
+      {
+        "start": 219.27,
+        "end": 223.17,
+        "hanzi": "嗯，这不是你一直想要的吗",
+        "pinyin": "Èn, zhè bú shì nǐ yìzhí xiǎngyào de ma?",
+        "vi": "Ừm, đây chẳng phải là thứ anh vẫn luôn mong ước sao?"
+      },
+      {
+        "start": 223.73,
+        "end": 227.56,
+        "hanzi": "一定要作为生日礼物送给你呀",
+        "pinyin": "Yídìng yào zuòwéi shēngrì lǐwù sònggěi nǐ ya.",
+        "vi": "Em nhất định phải tặng nó làm quà sinh nhật cho anh mà."
+      },
+      {
+        "start": 229.4,
+        "end": 233.63,
+        "hanzi": "你做兼职就是为了给我买这个",
+        "pinyin": "Nǐ zuò jiānzhí jiùshì wèile gěi wǒ mǎi zhège,",
+        "vi": "Em đi làm thêm chính là để mua cái này cho anh,"
+      },
+      {
+        "start": 234.5,
+        "end": 237.03,
+        "hanzi": "辛苦了好几个月呢",
+        "pinyin": "xīnkǔle hǎo jǐ gè yuè ne.",
+        "vi": "vất vả suốt mấy tháng trời luôn."
+      },
+      {
+        "start": 238.47,
+        "end": 240.97,
+        "hanzi": "男朋友非常感动",
+        "pinyin": "Nánpéngyou fēicháng gǎndòng,",
+        "vi": "Bạn trai cô vô cùng cảm động,"
+      },
+      {
+        "start": 241.6,
+        "end": 247.2,
+        "hanzi": "因为艺珍用六个月工作的钱买了新手机",
+        "pinyin": "yīnwèi Yìzhēn yòng liù gè yuè gōngzuò de qián mǎile xīn shǒujī.",
+        "vi": "vì Nghệ Trân đã dùng số tiền làm việc suốt sáu tháng để mua chiếc điện thoại mới."
+      },
+      {
+        "start": 248.4,
+        "end": 253.0,
+        "hanzi": "没事啊，带着它的时候要想起我啊",
+        "pinyin": "Méishì a, dàizhe tā de shíhou yào xiǎngqǐ wǒ a,",
+        "vi": "Không sao đâu, khi mang nó theo bên mình thì phải nhớ tới em nhé,"
+      },
+      {
+        "start": 253.07,
+        "end": 254.2,
+        "hanzi": "知道吗",
+        "pinyin": "zhīdào ma?",
+        "vi": "biết chưa?"
+      },
+      {
+        "start": 255.27,
+        "end": 256.07,
+        "hanzi": "嗯",
+        "pinyin": "Èn.",
+        "vi": "Ừm."
+      },
+      {
+        "start": 256.33,
+        "end": 261.8,
+        "hanzi": "手机里第一张照片就是我们的情侣合照",
+        "pinyin": "Shǒujī lǐ dì-yī zhāng zhàopiàn jiùshì wǒmen de qínglǚ hézhào.",
+        "vi": "Tấm ảnh đầu tiên trong điện thoại chính là ảnh chụp chung đôi của hai đứa mình đấy."
+      },
+      {
+        "start": 263.47,
+        "end": 265.5,
+        "hanzi": "当然啊，饿了吗",
+        "pinyin": "Dāngrán a, è le ma?",
+        "vi": "Tất nhiên rồi, anh đói chưa?"
+      },
+      {
+        "start": 265.5,
+        "end": 266.9,
+        "hanzi": "赶紧吃吧",
+        "pinyin": "Gǎnjǐn chī ba.",
+        "vi": "Mau ăn thôi nào."
+      },
+      {
+        "start": 267.97,
+        "end": 274.84,
+        "hanzi": "艺珍和男朋友在交往的第一百天里办了生日派对",
+        "pinyin": "Yìzhēn hé nánpéngyou zài jiāowǎng de dì-yìbǎi tiān lǐ bànle shēngrì pàiduì.",
+        "vi": "Nghệ Trân và bạn trai đã tổ chức tiệc sinh nhật đúng vào ngày thứ một trăm hẹn hò."
+      },
+      {
+        "start": 275.4,
+        "end": 277.67,
+        "hanzi": "对于男朋友来说",
+        "pinyin": "Duìyú nánpéngyou láishuō,",
+        "vi": "Đối với người bạn trai mà nói,"
+      },
+      {
+        "start": 277.77,
+        "end": 280.24,
+        "hanzi": "这成了难忘的回忆",
+        "pinyin": "zhè chéngle nánwàng de huíyì.",
+        "vi": "đây đã trở thành một kỷ niệm không thể nào quên."
+      }
+    ]
+  },
+  {
+    "id": "vid_GC6DFo75cVg",
+    "youtubeId": "GC6DFo75cVg",
+    "titleZh": "渔夫",
+    "titlePinyin": "Yúfū",
+    "titleVi": "Người Đánh Cá",
+    "level": "HSK 3",
+    "durationSec": 229,
+    "durationLabel": "3:49",
+    "channel": "talkinchinese_redred",
+    "playlistUrl": "https://www.youtube.com/watch?v=GC6DFo75cVg",
+    "tags": [
+      "Chuyện có thật",
+      "Đời sống",
+      "Luyện nghe HSK 3"
+    ],
+    "summary": "Câu chuyện có thật về ngư dân nghèo ở Thái Lan tên Anthony tình cờ nhặt được khối chất nôn cá voi (long diên hương) trên bãi biển và đổi đời với giá 320.000 đô la Mỹ.",
+    "keyVocab": [
+      {
+        "hanzi": "渔夫",
+        "pinyin": "yúfū",
+        "vi": "ngư dân, người đánh cá"
+      },
+      {
+        "hanzi": "味道",
+        "pinyin": "wèidao",
+        "vi": "mùi vị, mùi"
+      },
+      {
+        "hanzi": "仓库",
+        "pinyin": "cāngkù",
+        "vi": "nhà kho"
+      },
+      {
+        "hanzi": "鲸鱼",
+        "pinyin": "jīngyú",
+        "vi": "cá voi"
+      },
+      {
+        "hanzi": "呕吐物",
+        "pinyin": "ǒutùwù",
+        "vi": "chất nôn (long diên hương)"
+      },
+      {
+        "hanzi": "宝贵",
+        "pinyin": "bǎoguì",
+        "vi": "quý báu, quý giá"
+      },
+      {
+        "hanzi": "巨款",
+        "pinyin": "jùkuǎn",
+        "vi": "khoản tiền khổng lồ"
+      }
+    ],
+    "lines": [
+      {
+        "start": 5.9,
+        "end": 6.8,
+        "hanzi": "渔夫",
+        "pinyin": "Yúfū",
+        "vi": "Người đánh cá"
+      },
+      {
+        "start": 11.17,
+        "end": 14.8,
+        "hanzi": "安东尼是个很穷的渔夫",
+        "pinyin": "Āndōngní shì gè hěn qióng de yúfū.",
+        "vi": "Anthony là một ngư dân rất nghèo."
+      },
+      {
+        "start": 18.93,
+        "end": 23.9,
+        "hanzi": "他今年五十五岁，住在泰国",
+        "pinyin": "Tā jīnnián wǔshíwǔ suì, zhù zài Tàiguó.",
+        "vi": "Năm nay ông năm mươi lăm tuổi, sống ở Thái Lan."
+      },
+      {
+        "start": 28.2,
+        "end": 30.9,
+        "hanzi": "他常常在海边走",
+        "pinyin": "Tā chángcháng zài hǎibiān zǒu.",
+        "vi": "Ông thường xuyên đi dạo trên bờ biển."
+      },
+      {
+        "start": 35.13,
+        "end": 40.36,
+        "hanzi": "有一天，他在海边发现了个东西",
+        "pinyin": "Yǒu yìtiān, tā zài hǎibiān fāxiànle gè dōngxi,",
+        "vi": "Một hôm, ông phát hiện ra một thứ trên bãi biển,"
+      },
+      {
+        "start": 42.17,
+        "end": 47.7,
+        "hanzi": "可是他完全不知道那个东西是什么",
+        "pinyin": "kěshì tā wánquán bù zhīdào nàge dōngxi shì shénme.",
+        "vi": "nhưng ông hoàn toàn không biết thứ đó là gì."
+      },
+      {
+        "start": 49.9,
+        "end": 51.5,
+        "hanzi": "又大又重",
+        "pinyin": "Yòu dà yòu zhòng,",
+        "vi": "Nó vừa to vừa nặng,"
+      },
+      {
+        "start": 55.9,
+        "end": 58.6,
+        "hanzi": "而且味道也很重",
+        "pinyin": "érqiě wèidao yě hěn zhòng.",
+        "vi": "hơn nữa mùi cũng rất nồng."
+      },
+      {
+        "start": 62.13,
+        "end": 66.96,
+        "hanzi": "安东尼便拿着那个东西回家了",
+        "pinyin": "Āndōngní biàn názhe nàge dōngxi huíjiā le,",
+        "vi": "Anthony bèn mang thứ đó về nhà,"
+      },
+      {
+        "start": 69.1,
+        "end": 72.7,
+        "hanzi": "把它搬到家里的一个仓库里",
+        "pinyin": "bǎ tā bāndào jiālǐ de yígè cāngkù lǐ,",
+        "vi": "khiêng nó cất vào một nhà kho trong nhà,"
+      },
+      {
+        "start": 75.6,
+        "end": 79.7,
+        "hanzi": "然后就继续出去工作了",
+        "pinyin": "ránhòu jiù jìxù chūqù gōngzuò le.",
+        "vi": "rồi lại tiếp tục ra ngoài làm việc."
+      },
+      {
+        "start": 82.1,
+        "end": 85.17,
+        "hanzi": "安东尼得要一直工作",
+        "pinyin": "Āndōngní děi yào yìzhí gōngzuò,",
+        "vi": "Anthony phải làm việc không ngừng nghỉ,"
+      },
+      {
+        "start": 87.4,
+        "end": 91.57,
+        "hanzi": "渔夫这个工作赚的钱不多",
+        "pinyin": "yúfū zhège gōngzuò zhuàn de qián bù duō.",
+        "vi": "nghề đánh cá này kiếm được chẳng bao nhiêu tiền."
+      },
+      {
+        "start": 94.77,
+        "end": 98.5,
+        "hanzi": "邻居们经常去他的家玩",
+        "pinyin": "Línjūmen jīngcháng qù tā de jiā wán,",
+        "vi": "Hàng xóm láng giềng thường sang nhà ông chơi,"
+      },
+      {
+        "start": 101.87,
+        "end": 108.37,
+        "hanzi": "他就把上次带回来的东西给邻居们看了看",
+        "pinyin": "tā jiù bǎ shàngcì dàihuílái de dōngxi gěi línjūmen kànle kàn.",
+        "vi": "ông bèn mang thứ lần trước nhặt về cho hàng xóm xem thử."
+      },
+      {
+        "start": 111.13,
+        "end": 116.8,
+        "hanzi": "邻居们也完全不知道那是个什么东西",
+        "pinyin": "Línjūmen yě wánquán bù zhīdào nà shì gè shénme dōngxi.",
+        "vi": "Hàng xóm cũng hoàn toàn không biết đó là thứ gì."
+      },
+      {
+        "start": 119.1,
+        "end": 123.3,
+        "hanzi": "他就用刀在上面刮了一下",
+        "pinyin": "Tā jiù yòng dāo zài shàngmian guāle yíxià.",
+        "vi": "Ông liền dùng dao cạo nhẹ một chút lên bề mặt nó."
+      },
+      {
+        "start": 128.17,
+        "end": 132.57,
+        "hanzi": "邻居们都想知道那是什么东西",
+        "pinyin": "Línjūmen dōu xiǎng zhīdào nà shì shénme dōngxi.",
+        "vi": "Hàng xóm ai nấy đều tò mò muốn biết đó là thứ gì."
+      },
+      {
+        "start": 135.13,
+        "end": 141.36,
+        "hanzi": "安东尼把切下来的一部分带到城市里去了",
+        "pinyin": "Āndōngní bǎ qiē xiàlái de yíbùfen dàidào chéngshì lǐ qù le,",
+        "vi": "Anthony mang một mảnh cắt ra từ khối đó lên thành phố,"
+      },
+      {
+        "start": 143.6,
+        "end": 147.07,
+        "hanzi": "他把这个给科学家们看",
+        "pinyin": "tā bǎ zhège gěi kēxuéjiāmen kàn.",
+        "vi": "ông đưa mẫu vật này cho các nhà khoa học xem."
+      },
+      {
+        "start": 150.27,
+        "end": 155.07,
+        "hanzi": "科学家们看到那个东西吓了一跳",
+        "pinyin": "Kēxuéjiāmen kàndào nàge dōngxi xiàle yítiào.",
+        "vi": "Các nhà khoa học nhìn thấy thứ đó liền giật mình kinh ngạc."
+      },
+      {
+        "start": 157.73,
+        "end": 162.03,
+        "hanzi": "那个东西就是鲸鱼的呕吐物",
+        "pinyin": "Nàge dōngxi jiùshì jīngyú de ǒutùwù,",
+        "vi": "Thứ đó chính là chất nôn của cá voi,"
+      },
+      {
+        "start": 165.63,
+        "end": 171.4,
+        "hanzi": "非常宝贵，当然价格也非常高",
+        "pinyin": "fēicháng bǎoguì, dāngrán jiàgé yě fēicháng gāo.",
+        "vi": "vô cùng quý giá, đương nhiên giá thành cũng cực kỳ cao."
+      },
+      {
+        "start": 173.83,
+        "end": 178.46,
+        "hanzi": "听了这些话，安东尼吓了一跳",
+        "pinyin": "Tīngle zhèxiē huà, Āndōngní xiàle yítiào.",
+        "vi": "Nghe những lời này, Anthony sửng sốt giật mình."
+      },
+      {
+        "start": 181.27,
+        "end": 185.87,
+        "hanzi": "听说这个东西值三十二万美元",
+        "pinyin": "Tīngshuō zhège dōngxi zhí sānshí'èr wàn Měiyuán,",
+        "vi": "Nghe nói thứ này đáng giá ba trăm hai mươi nghìn đô la Mỹ,"
+      },
+      {
+        "start": 190.5,
+        "end": 197.23,
+        "hanzi": "对于一个没有多少钱的渔夫来说真是一笔巨款啊",
+        "pinyin": "duìyú yígè méiyǒu duōshao qián de yúfū láishuō zhēnshì yìbǐ jùkuǎn a.",
+        "vi": "đối với một người đánh cá không có nhiều tiền như ông thì quả là một khoản tiền khổng lồ."
+      },
+      {
+        "start": 199.8,
+        "end": 205.57,
+        "hanzi": "安东尼把那个鲸鱼的呕吐物保管了一年",
+        "pinyin": "Āndōngní bǎ nàge jīngyú de ǒutùwù bǎoguǎn le yìnián,",
+        "vi": "Anthony giữ gìn khối chất nôn cá voi đó suốt một năm,"
+      },
+      {
+        "start": 209.5,
+        "end": 217.8,
+        "hanzi": "现在，那个呕吐物已经以一个非常昂贵的价格卖出去了",
+        "pinyin": "xiànzài, nàge ǒutùwù yǐjīng yǐ yígè fēicháng ángguì de jiàgé màichūqù le.",
+        "vi": "hiện nay, khối chất nôn đó đã được bán đi với một mức giá vô cùng đắt đỏ."
+      },
+      {
+        "start": 222.13,
+        "end": 226.03,
+        "hanzi": "这个故事是真实存在的",
+        "pinyin": "Zhège gùshi shì zhēnshí cúnzài de.",
+        "vi": "Câu chuyện này là có thật ngoài đời."
+      }
+    ]
+  },
+  {
+    "id": "vid_a1FM4cwlTAk",
+    "youtubeId": "a1FM4cwlTAk",
+    "titleZh": "新手机",
+    "titlePinyin": "Xīn shǒujī",
+    "titleVi": "Chiếc Điện Thoại Mới Của Bà Ngoại",
+    "level": "HSK 3",
+    "durationSec": 385,
+    "durationLabel": "6:25",
+    "channel": "Storytime in Chinese",
+    "playlistUrl": "https://www.youtube.com/watch?v=a1FM4cwlTAk",
+    "tags": [
+      "Tình cảm gia đình",
+      "Công nghệ",
+      "Luyện nghe HSK 3"
+    ],
+    "summary": "Câu chuyện ấm áp về cậu cháu ngoại Đông Đông tặng điện thoại thông minh nhân dịp sinh nhật và kiên nhẫn hướng dẫn bà ngoại gửi tin nhắn thoại, gọi video và đăng bài lên Khoảnh khắc WeChat.",
+    "keyVocab": [
+      {
+        "hanzi": "智能手机",
+        "pinyin": "zhìnéng shǒujī",
+        "vi": "điện thoại thông minh"
+      },
+      {
+        "hanzi": "老花镜",
+        "pinyin": "lǎohuājìng",
+        "vi": "kính lão"
+      },
+      {
+        "hanzi": "使劲儿",
+        "pinyin": "shǐjìnr",
+        "vi": "dùng hết sức, ấn mạnh"
+      },
+      {
+        "hanzi": "松手",
+        "pinyin": "sōngshǒu",
+        "vi": "thả tay ra"
+      },
+      {
+        "hanzi": "摄像头",
+        "pinyin": "shèxiàngtóu",
+        "vi": "camera, ống kính"
+      },
+      {
+        "hanzi": "朋友圈",
+        "pinyin": "Péngyouquān",
+        "vi": "Khoảnh khắc (bảng tin WeChat)"
+      },
+      {
+        "hanzi": "合不拢嘴",
+        "pinyin": "hébulǒng zuǐ",
+        "vi": "cười không ngậm được miệng"
+      }
+    ],
+    "lines": [
+      {
+        "start": 0.1,
+        "end": 2.5,
+        "hanzi": "新手机",
+        "pinyin": "Xīn shǒujī",
+        "vi": "Chiếc điện thoại mới"
+      },
+      {
+        "start": 7.73,
+        "end": 12.1,
+        "hanzi": "今天是姥姥的生日。",
+        "pinyin": "Jīntiān shì Lǎolao de shēngrì.",
+        "vi": "Hôm nay là sinh nhật của bà ngoại."
+      },
+      {
+        "start": 12.1,
+        "end": 20.9,
+        "hanzi": "冬冬一早就来到姥姥家，手里拿着一个精美的盒子。",
+        "pinyin": "Dōngdōng yìzǎo jiù láidào Lǎolao jiā, shǒulǐ názhe yígè jīngměi de hézi.",
+        "vi": "Đông Đông từ sáng sớm đã đến nhà bà ngoại, trên tay cầm một chiếc hộp tinh xảo."
+      },
+      {
+        "start": 20.9,
+        "end": 23.33,
+        "hanzi": "姥姥笑着说：",
+        "pinyin": "Lǎolao xiàozhe shuō:",
+        "vi": "Bà ngoại mỉm cười nói:"
+      },
+      {
+        "start": 23.33,
+        "end": 27.76,
+        "hanzi": "“冬冬，你来啦。”",
+        "pinyin": "“Dōngdōng, nǐ lái la.”",
+        "vi": "“Đông Đông, cháu đến rồi à.”"
+      },
+      {
+        "start": 27.77,
+        "end": 33.3,
+        "hanzi": "“姥姥，生日快乐！”",
+        "pinyin": "“Lǎolao, shēngrì kuàilè!”",
+        "vi": "“Bà ngoại ơi, chúc mừng sinh nhật bà ạ!”"
+      },
+      {
+        "start": 33.3,
+        "end": 37.4,
+        "hanzi": "“这是给您的礼物。”",
+        "pinyin": "“Zhè shì gěi nín de lǐwù.”",
+        "vi": "“Đây là quà cháu tặng bà.”"
+      },
+      {
+        "start": 37.4,
+        "end": 43.07,
+        "hanzi": "说着，冬冬把盒子递了过去。",
+        "pinyin": "Shuōzhe, Dōngdōng bǎ hézi dìle guòqu.",
+        "vi": "Nói rồi, Đông Đông đưa chiếc hộp sang cho bà."
+      },
+      {
+        "start": 43.07,
+        "end": 50.67,
+        "hanzi": "姥姥打开一看，原来是一部崭新的智能手机。",
+        "pinyin": "Lǎolao dǎkāi yíkàn, yuánlái shì yíbù zhǎnxīn de zhìnéng shǒujī.",
+        "vi": "Bà ngoại mở ra xem, hóa ra là một chiếc điện thoại thông minh mới tinh."
+      },
+      {
+        "start": 50.67,
+        "end": 58.1,
+        "hanzi": "她摆摆手说：“哎呀，我都这么大年纪了，”",
+        "pinyin": "Tā bǎibǎi shǒu shuō: “Āiyā, wǒ dōu zhème dà niánjì le,”",
+        "vi": "Bà xua tay nói: “Ôi chao, bà đã lớn tuổi thế này rồi,”"
+      },
+      {
+        "start": 58.1,
+        "end": 65.83,
+        "hanzi": "“平时打个电话就行，用不来这种智能手机。”",
+        "pinyin": "“píngshí dǎ gè diànhuà jiù xíng, yòngbulái zhèzhǒng zhìnéng shǒujī.”",
+        "vi": "“bình thường gọi được điện thoại là ổn rồi, bà không biết dùng loại điện thoại thông minh này đâu.”"
+      },
+      {
+        "start": 65.83,
+        "end": 68.5,
+        "hanzi": "冬冬笑着说：",
+        "pinyin": "Dōngdōng xiàozhe shuō:",
+        "vi": "Đông Đông cười nói:"
+      },
+      {
+        "start": 68.5,
+        "end": 72.23,
+        "hanzi": "“学一学就会啦。”",
+        "pinyin": "“Xuéyixué jiù huì la.”",
+        "vi": "“Học một chút là biết ngay ấy mà.”"
+      },
+      {
+        "start": 72.23,
+        "end": 80.43,
+        "hanzi": "“现在大家都用这个，还能视频聊天呢！”",
+        "pinyin": "“Xiànzài dàjiā dōu yòng zhège, hái néng shìpín liáotiān ne!”",
+        "vi": "“Bây giờ ai cũng dùng cái này, còn có thể gọi video nói chuyện nữa cơ!”"
+      },
+      {
+        "start": 80.43,
+        "end": 86.93,
+        "hanzi": "听到能“视频聊天”，姥姥一下子来了兴趣：",
+        "pinyin": "Tīngdào néng “shìpín liáotiān”, Lǎolao yíxiàzi láile xìngqù:",
+        "vi": "Nghe nói có thể “gọi video nói chuyện”, bà ngoại bỗng dưng hứng thú hẳn lên:"
+      },
+      {
+        "start": 86.93,
+        "end": 92.76,
+        "hanzi": "“真的？那你可得好好教教我。”",
+        "pinyin": "“Zhēnde? Nà nǐ kě děi hǎohāo jiāojiao wǒ.”",
+        "vi": "“Thật không? Thế thì cháu phải dạy bà cho cẩn thận đấy nhé.”"
+      },
+      {
+        "start": 92.77,
+        "end": 96.1,
+        "hanzi": "“没问题！”",
+        "pinyin": "“Méiwèntí!”",
+        "vi": "“Không thành vấn đề ạ!”"
+      },
+      {
+        "start": 96.1,
+        "end": 102.5,
+        "hanzi": "“您看，这个绿色的图标叫微信。”",
+        "pinyin": "“Nín kàn, zhège lǜsè de túbiāo jiào Wēixìn.”",
+        "vi": "“Bà nhìn này, biểu tượng màu xanh lá này gọi là WeChat.”"
+      },
+      {
+        "start": 102.5,
+        "end": 110.17,
+        "hanzi": "姥姥戴上老花镜，凑近屏幕认真地看起来。",
+        "pinyin": "Lǎolao dàishang lǎohuājìng, còujìn píngmù rènzhēn de kànqǐlái.",
+        "vi": "Bà ngoại đeo kính lão lên, ghé sát màn hình chăm chú nhìn."
+      },
+      {
+        "start": 110.17,
+        "end": 115.33,
+        "hanzi": "“如果您想给我发语音，",
+        "pinyin": "“Rúguǒ nín xiǎng gěi wǒ fā yǔyīn,",
+        "vi": "“Nếu bà muốn gửi tin nhắn thoại cho cháu,"
+      },
+      {
+        "start": 115.33,
+        "end": 124.9,
+        "hanzi": "就一直按住屏幕下面这个长条说话，说完再松手。”",
+        "pinyin": "jiù yìzhí ànzhù píngmù xiàmian zhège chángtiáo shuōhuà, shuōwán zài sōngshǒu.”",
+        "vi": "thì cứ ấn giữ thanh dài bên dưới màn hình này để nói, nói xong rồi hãy thả tay ra.”"
+      },
+      {
+        "start": 124.9,
+        "end": 131.77,
+        "hanzi": "姥姥伸出手指，使劲儿按在屏幕上，大声喊：",
+        "pinyin": "Lǎolao shēnchū shǒuzhǐ, shǐjìnr ànzài píngmù shàng, dàshēng hǎn:",
+        "vi": "Bà ngoại giơ ngón tay ra, ấn thật mạnh lên màn hình rồi hô to:"
+      },
+      {
+        "start": 131.77,
+        "end": 134.33,
+        "hanzi": "“冬冬——”",
+        "pinyin": "“Dōngdōng——”",
+        "vi": "“Đông Đông ơi——”"
+      },
+      {
+        "start": 134.33,
+        "end": 140.86,
+        "hanzi": "可是刚喊了一个名字，她的手指一滑，",
+        "pinyin": "Kěshì gāng hǎnle yígè míngzi, tā de shǒuzhǐ yìhuá,",
+        "vi": "Thế nhưng vừa mới gọi được một tiếng tên cháu, ngón tay bà trượt đi,"
+      },
+      {
+        "start": 140.87,
+        "end": 146.97,
+        "hanzi": "就听见“嗖”的一声，消息发出去了。",
+        "pinyin": "jiù tīngjiàn “sōu” de yìshēng, xiāoxi fāchūqù le.",
+        "vi": "liền nghe thấy tiếng “vút” một cái, tin nhắn đã gửi đi mất rồi."
+      },
+      {
+        "start": 146.97,
+        "end": 155.57,
+        "hanzi": "姥姥急了：“哎呀！怎么跑了，我还没说完呢！”",
+        "pinyin": "Lǎolao jí le: “Āiyā! Zěnme pǎo le, wǒ hái méi shuōwán ne!”",
+        "vi": "Bà ngoại cuống lên: “Ối giời! Sao nó chạy đi mất rồi, bà còn chưa nói xong mà!”"
+      },
+      {
+        "start": 155.57,
+        "end": 161.37,
+        "hanzi": "“姥姥，不用按那么用力，”",
+        "pinyin": "“Lǎolao, búyòng àn nàme yònglì,”",
+        "vi": "“Bà ơi, không cần ấn mạnh thế đâu ạ,”"
+      },
+      {
+        "start": 161.37,
+        "end": 169.4,
+        "hanzi": "“轻轻放在上面就行，等说完话再松手。”",
+        "pinyin": "“qīngqīng fàngzài shàngmian jiù xíng, děng shuōwán huà zài sōngshǒu.”",
+        "vi": "“bà cứ đặt nhẹ ngón tay lên trên là được, đợi nói xong hết câu rồi mới thả tay ra.”"
+      },
+      {
+        "start": 169.4,
+        "end": 176.77,
+        "hanzi": "姥姥又试了一次：“冬冬，姥姥想你啦。”",
+        "pinyin": "Lǎolao yòu shìle yícì: “Dōngdōng, Lǎolao xiǎng nǐ la.”",
+        "vi": "Bà ngoại thử lại lần nữa: “Đông Đông à, bà ngoại nhớ cháu lắm.”"
+      },
+      {
+        "start": 176.77,
+        "end": 180.67,
+        "hanzi": "这一次，成功了！",
+        "pinyin": "Zhè yícì, chénggōng le!",
+        "vi": "Lần này thì thành công rồi!"
+      },
+      {
+        "start": 180.67,
+        "end": 184.43,
+        "hanzi": "姥姥特别开心。",
+        "pinyin": "Lǎolao tèbié kāixīn.",
+        "vi": "Bà ngoại vui mừng khôn xiết."
+      },
+      {
+        "start": 184.43,
+        "end": 191.2,
+        "hanzi": "接着，冬冬又教姥姥打视频电话。",
+        "pinyin": "Jiēzhe, Dōngdōng yòu jiāo Lǎolao dǎ shìpín diànhuà.",
+        "vi": "Tiếp đó, Đông Đông lại dạy bà ngoại gọi điện video."
+      },
+      {
+        "start": 191.2,
+        "end": 197.67,
+        "hanzi": "姥姥轻轻点了一下摄像头图标。",
+        "pinyin": "Lǎolao qīngqīng diǎnle yíxià shèxiàngtóu túbiāo.",
+        "vi": "Bà ngoại khẽ chạm vào biểu tượng máy quay."
+      },
+      {
+        "start": 197.67,
+        "end": 206.83,
+        "hanzi": "很快，屏幕上不仅出现了冬冬，还出现了姥姥自己。",
+        "pinyin": "Hěnkuài, píngmù shàng bùjǐn chūxiànle Dōngdōng, hái chūxiànle Lǎolao zìjǐ.",
+        "vi": "Chẳng mấy chốc, trên màn hình không chỉ hiện ra Đông Đông mà còn hiện ra cả chính bà ngoại nữa."
+      },
+      {
+        "start": 206.83,
+        "end": 215.4,
+        "hanzi": "姥姥把手机举得老高，屏幕里全是她的额头：",
+        "pinyin": "Lǎolao bǎ shǒujī jǔ de lǎogāo, píngmù lǐ quán shì tā de étóu:",
+        "vi": "Bà ngoại giơ điện thoại lên cao tít, trong màn hình toàn thấy trán của bà:"
+      },
+      {
+        "start": 215.4,
+        "end": 219.77,
+        "hanzi": "“怎么看不见我的脸！”",
+        "pinyin": "“Zěnme kànbujiàn wǒ de liǎn!”",
+        "vi": "“Sao chẳng nhìn thấy mặt bà đâu cả thế này!”"
+      },
+      {
+        "start": 219.77,
+        "end": 225.93,
+        "hanzi": "“把手机拿远一点，这样看就好啦。”",
+        "pinyin": "“Bǎ shǒujī ná yuǎn yìdiǎn, zhèyàng kàn jiù hǎo la.”",
+        "vi": "“Bà cầm điện thoại ra xa một chút, nhìn như thế này là rõ ngay ạ.”"
+      },
+      {
+        "start": 225.93,
+        "end": 234.36,
+        "hanzi": "“还真是，以后我想你了，随时都可以看到你啦。”",
+        "pinyin": "“Hái zhēn shì, yǐhòu wǒ xiǎng nǐ le, suíshí dōu kěyǐ kàndào nǐ la.”",
+        "vi": "“Đúng thật đấy, sau này hễ bà nhớ cháu là lúc nào cũng nhìn thấy cháu được rồi.”"
+      },
+      {
+        "start": 234.37,
+        "end": 241.03,
+        "hanzi": "冬冬拿过手机，一边操作一边说：",
+        "pinyin": "Dōngdōng náguò shǒujī, yìbiān cāozuò yìbiān shuō:",
+        "vi": "Đông Đông cầm lấy điện thoại, vừa thao tác vừa nói:"
+      },
+      {
+        "start": 241.03,
+        "end": 243.93,
+        "hanzi": "“不光有我！”",
+        "pinyin": "“Bùguāng yǒu wǒ!”",
+        "vi": "“Không chỉ có mỗi cháu đâu ạ!”"
+      },
+      {
+        "start": 243.93,
+        "end": 251.26,
+        "hanzi": "“我把妈妈、舅舅，还有咱们家的亲戚，”",
+        "pinyin": "“Wǒ bǎ Māma, Jiùjiu, háiyǒu zánmen jiā de qīnqi,”",
+        "vi": "“Cháu đã kết bạn với mẹ, cậu, cùng với họ hàng nhà mình nữa,”"
+      },
+      {
+        "start": 251.27,
+        "end": 256.63,
+        "hanzi": "“全都给您加为好友啦！”",
+        "pinyin": "“quándōu gěi nín jiāwéi hǎoyǒu la!”",
+        "vi": "“cháu thêm tất cả mọi người làm bạn cho bà hết rồi đấy!”"
+      },
+      {
+        "start": 256.63,
+        "end": 263.6,
+        "hanzi": "“那太好啦，以后想跟谁聊天都容易啦。”",
+        "pinyin": "“Nà tài hǎo la, yǐhòu xiǎng gēn shéi liáotiān dōu róngyì la.”",
+        "vi": "“Thế thì tuyệt quá rồi, sau này muốn trò chuyện với ai cũng đều dễ dàng cả.”"
+      },
+      {
+        "start": 263.6,
+        "end": 271.47,
+        "hanzi": "“我再教您一个最时髦的功能——发朋友圈！”",
+        "pinyin": "“Wǒ zài jiāo nín yígè zuì shímáo de gōngnéng——fā Péngyouquān!”",
+        "vi": "“Cháu dạy thêm cho bà một tính năng sành điệu nhất nữa——đăng bài lên Khoảnh khắc!”"
+      },
+      {
+        "start": 271.47,
+        "end": 280.57,
+        "hanzi": "冬冬打开手机相机，给姥姥拍了一张笑眯眯的照片。",
+        "pinyin": "Dōngdōng dǎkāi shǒujī xiàngjī, gěi Lǎolao pāile yìzhāng xiàomīmī de zhàopiàn.",
+        "vi": "Đông Đông mở máy ảnh điện thoại, chụp cho bà ngoại một tấm ảnh đang cười tít mắt."
+      },
+      {
+        "start": 280.57,
+        "end": 290.23,
+        "hanzi": "在冬冬的指导下，姥姥慢慢地在屏幕上打出了一行字：",
+        "pinyin": "Zài Dōngdōng de zhǐdǎo xià, Lǎolao mànmàn de zài píngmù shàng dǎchūle yìháng zì:",
+        "vi": "Dưới sự hướng dẫn của Đông Đông, bà ngoại từ từ gõ lên màn hình một dòng chữ:"
+      },
+      {
+        "start": 290.23,
+        "end": 296.7,
+        "hanzi": "“今天过生日，外孙送了我新手机。”",
+        "pinyin": "“Jīntiān guò shēngrì, wàisūn sòngle wǒ xīn shǒujī.”",
+        "vi": "“Hôm nay mừng sinh nhật, cháu ngoại tặng cho tôi chiếc điện thoại mới.”"
+      },
+      {
+        "start": 296.7,
+        "end": 303.63,
+        "hanzi": "然后，她按下了右上角的“发表”。",
+        "pinyin": "Ránhòu, tā ànxiàle yòushàngjiǎo de “fābiǎo”.",
+        "vi": "Sau đó, bà nhấn vào nút “Đăng” ở góc trên bên phải."
+      },
+      {
+        "start": 303.63,
+        "end": 309.53,
+        "hanzi": "“这就行了吗？大家都能看到啦？”",
+        "pinyin": "“Zhè jiù xíng le ma? Dàjiā dōu néng kàndào la?”",
+        "vi": "“Thế này là xong rồi à? Mọi người đều nhìn thấy được hết rồi chứ?”"
+      },
+      {
+        "start": 309.53,
+        "end": 314.23,
+        "hanzi": "“对，您等一会儿看。”",
+        "pinyin": "“Duì, nín děng yíhuìr kàn.”",
+        "vi": "“Vâng, bà đợi một lát rồi xem thử ạ.”"
+      },
+      {
+        "start": 314.23,
+        "end": 323.43,
+        "hanzi": "没过几分钟，姥姥点开一看，屏幕底下出现了一排头像。",
+        "pinyin": "Méi guò jǐ fēnzhōng, Lǎolao diǎnkāi yíkàn, píngmù dǐxia chūxiànle yìpái tóuxiàng.",
+        "vi": "Chưa đầy vài phút sau, bà ngoại bấm mở ra xem thì thấy bên dưới màn hình hiện lên một hàng ảnh đại diện."
+      },
+      {
+        "start": 323.43,
+        "end": 328.4,
+        "hanzi": "冬冬点赞了，妈妈点赞了，",
+        "pinyin": "Dōngdōng diǎnzàn le, Māma diǎnzàn le,",
+        "vi": "Đông Đông đã bấm thích, mẹ đã bấm thích,"
+      },
+      {
+        "start": 328.4,
+        "end": 336.7,
+        "hanzi": "连在外地出差的舅舅也点赞了，还在下面评论说：",
+        "pinyin": "lián zài wàidì chūchāi de Jiùjiu yě diǎnzàn le, hái zài xiàmian pínglùn shuō:",
+        "vi": "ngay cả cậu đang đi công tác xa cũng bấm thích, lại còn bình luận ở bên dưới rằng:"
+      },
+      {
+        "start": 336.7,
+        "end": 343.9,
+        "hanzi": "“祝妈生日快乐！新手机用得真溜！”",
+        "pinyin": "“Zhù Mā shēngrì kuàilè! Xīn shǒujī yòng de zhēn liū!”",
+        "vi": "“Chúc mừng sinh nhật mẹ! Dùng điện thoại mới sành điệu quá đi!”"
+      },
+      {
+        "start": 343.9,
+        "end": 352.7,
+        "hanzi": "看着满屏幕的点赞和祝福，姥姥高兴得合不拢嘴。",
+        "pinyin": "Kànzhe mǎn píngmù de diǎnzàn hé zhùfú, Lǎolao gāoxìng de hébulǒng zuǐ.",
+        "vi": "Nhìn những lượt thích và lời chúc ngập tràn màn hình, bà ngoại vui mừng cười không ngậm được miệng."
+      },
+      {
+        "start": 352.7,
+        "end": 360.43,
+        "hanzi": "她在冬冬的帮助下，立刻在下面回复了一句：",
+        "pinyin": "Tā zài Dōngdōng de bāngzhù xià, lìkè zài xiàmian huífùle yíjù:",
+        "vi": "Được Đông Đông giúp đỡ, bà lập tức trả lời ngay bên dưới một câu:"
+      },
+      {
+        "start": 360.43,
+        "end": 364.26,
+        "hanzi": "“谢谢大家的祝福！”",
+        "pinyin": "“Xièxie dàjiā de zhùfú!”",
+        "vi": "“Cảm ơn lời chúc của cả nhà nhé!”"
+      },
+      {
+        "start": 364.27,
+        "end": 371.6,
+        "hanzi": "“我学会用新手机啦，以后咱们常联系！”",
+        "pinyin": "“Wǒ xuéhuì yòng xīn shǒujī la, yǐhòu zánmen cháng liánxì!”",
+        "vi": "“Bà học được cách dùng điện thoại mới rồi, sau này nhà mình thường xuyên liên lạc nhé!”"
+      },
+      {
+        "start": 371.6,
+        "end": 378.4,
+        "hanzi": "冬冬看着姥姥开心的样子，也笑了。",
+        "pinyin": "Dōngdōng kànzhe Lǎolao kāixīn de yàngzi, yě xiào le.",
+        "vi": "Đông Đông nhìn dáng vẻ vui tươi của bà ngoại, cũng mỉm cười theo."
+      }
+    ]
+  },
+  {
     "id": "vid_yLChh8WbPAc",
     "youtubeId": "yLChh8WbPAc",
     "titleZh": "愉快的周末",
@@ -8553,6 +14431,2342 @@ window.SHADOWING_VIDEOS = [
         "hanzi": "我们还是会挽着手走。",
         "pinyin": "wǒmen háishi huì wǎnzhe shǒu zǒu.",
         "vi": "chúng tôi vẫn khoác tay nhau bước đi."
+      }
+    ]
+  },
+  {
+    "id": "vid_Lv06Razi3Y4",
+    "youtubeId": "Lv06Razi3Y4",
+    "titleZh": "在家做饭",
+    "titlePinyin": "Zài jiā zuòfàn",
+    "titleVi": "Nấu Ăn Tại Nhà",
+    "level": "HSK 4",
+    "durationSec": 233,
+    "durationLabel": "3:53",
+    "channel": "Mandarin Click",
+    "playlistUrl": "https://www.youtube.com/watch?v=Lv06Razi3Y4",
+    "tags": [
+      "Podcast đời sống",
+      "Nấu ăn & Thói quen",
+      "Luyện nghe HSK 4"
+    ],
+    "summary": "Tác giả chia sẻ hành trình từ nhỏ phụ bố làm bếp đến khi đi làm hay ăn ngoài vì bận rộn, rồi dần tự nấu ăn tại nhà để vừa tiết kiệm, vừa ăn uống lành mạnh và giải tỏa căng thẳng vào cuối tuần.",
+    "keyVocab": [
+      {
+        "hanzi": "做饭",
+        "pinyin": "zuòfàn",
+        "vi": "nấu cơm, nấu ăn"
+      },
+      {
+        "hanzi": "小妙招",
+        "pinyin": "xiǎo miàozhāo",
+        "vi": "mẹo hay nhỏ"
+      },
+      {
+        "hanzi": "点外卖",
+        "pinyin": "diǎn wàimài",
+        "vi": "gọi đồ ăn giao tận nơi"
+      },
+      {
+        "hanzi": "食谱",
+        "pinyin": "shípǔ",
+        "vi": "công thức nấu ăn"
+      },
+      {
+        "hanzi": "食材",
+        "pinyin": "shícái",
+        "vi": "nguyên liệu nấu ăn"
+      },
+      {
+        "hanzi": "半成品",
+        "pinyin": "bànchéngpǐn",
+        "vi": "thực phẩm sơ chế sẵn"
+      },
+      {
+        "hanzi": "解压",
+        "pinyin": "jiěyā",
+        "vi": "giải tỏa căng thẳng"
+      }
+    ],
+    "lines": [
+      {
+        "start": 1.0,
+        "end": 2.74,
+        "hanzi": "大家好！",
+        "pinyin": "Dàjiā hǎo!",
+        "vi": "Xin chào mọi người!"
+      },
+      {
+        "start": 2.74,
+        "end": 7.22,
+        "hanzi": "今天我想和大家聊的话题是做饭。",
+        "pinyin": "Jīntiān wǒ xiǎng hé dàjiā liáo de huàtí shì zuòfàn.",
+        "vi": "Hôm nay chủ đề mình muốn trò chuyện cùng mọi người là nấu ăn."
+      },
+      {
+        "start": 7.22,
+        "end": 10.52,
+        "hanzi": "你们平时是自己在家做饭吗？",
+        "pinyin": "Nǐmen píngshí shì zìjǐ zài jiā zuòfàn ma?",
+        "vi": "Ngày thường mọi người có tự nấu ăn ở nhà không?"
+      },
+      {
+        "start": 10.52,
+        "end": 13.2,
+        "hanzi": "你们喜不喜欢做饭呢？",
+        "pinyin": "Nǐmen xǐ bu xǐhuan zuòfàn ne?",
+        "vi": "Mọi người có thích nấu ăn không nhỉ?"
+      },
+      {
+        "start": 13.2,
+        "end": 17.08,
+        "hanzi": "我现在平时基本上都是在家做饭的，",
+        "pinyin": "Wǒ xiànzài píngshí jīběnshang dōu shì zài jiā zuòfàn de,",
+        "vi": "Hiện tại ngày thường mình cơ bản đều tự nấu ăn ở nhà,"
+      },
+      {
+        "start": 17.08,
+        "end": 19.1,
+        "hanzi": "很少出去吃。",
+        "pinyin": "hěn shǎo chūqù chī.",
+        "vi": "rất ít khi ra ngoài ăn."
+      },
+      {
+        "start": 19.1,
+        "end": 21.52,
+        "hanzi": "对于做饭这件事，",
+        "pinyin": "Duìyú zuòfàn zhè jiàn shì,",
+        "vi": "Đối với việc nấu ăn này,"
+      },
+      {
+        "start": 21.52,
+        "end": 24.38,
+        "hanzi": "我觉得我有时候很喜欢，",
+        "pinyin": "wǒ juéde wǒ yǒu shíhou hěn xǐhuan,",
+        "vi": "mình thấy có lúc mình rất thích,"
+      },
+      {
+        "start": 24.38,
+        "end": 27.54,
+        "hanzi": "但有时候好像又不太喜欢。",
+        "pinyin": "dàn yǒu shíhou hǎoxiàng yòu bú tài xǐhuan.",
+        "vi": "nhưng có lúc dường như lại không thích lắm."
+      },
+      {
+        "start": 27.54,
+        "end": 31.52,
+        "hanzi": "以前上学和爸妈住在一起的时候，",
+        "pinyin": "Yǐqián shàngxué hé bàmā zhù zài yìqǐ de shíhou,",
+        "vi": "Trước đây hồi còn đi học và sống chung với bố mẹ,"
+      },
+      {
+        "start": 31.52,
+        "end": 34.64,
+        "hanzi": "在家里基本上都是我爸做饭的。",
+        "pinyin": "zài jiālǐ jīběnshang dōu shì wǒ bà zuòfàn de.",
+        "vi": "ở nhà cơ bản đều là bố mình nấu cơm."
+      },
+      {
+        "start": 34.64,
+        "end": 36.58,
+        "hanzi": "因为他很会做饭，",
+        "pinyin": "Yīnwèi tā hěn huì zuòfàn,",
+        "vi": "Vì bố mình nấu ăn rất giỏi,"
+      },
+      {
+        "start": 36.58,
+        "end": 38.44,
+        "hanzi": "也很喜欢做饭。",
+        "pinyin": "yě hěn xǐhuan zuòfàn.",
+        "vi": "và cũng rất thích nấu ăn nữa."
+      },
+      {
+        "start": 38.44,
+        "end": 40.98,
+        "hanzi": "我记得以前他做饭的时候，",
+        "pinyin": "Wǒ jìde yǐqián tā zuòfàn de shíhou,",
+        "vi": "Mình nhớ trước kia mỗi khi bố nấu cơm,"
+      },
+      {
+        "start": 40.98,
+        "end": 42.38,
+        "hanzi": "如果有空的话，",
+        "pinyin": "rúguǒ yǒukòng de huà,",
+        "vi": "nếu có thời gian rảnh,"
+      },
+      {
+        "start": 42.38,
+        "end": 44.58,
+        "hanzi": "我就会在旁边帮忙。",
+        "pinyin": "wǒ jiù huì zài pángbiān bāngmáng.",
+        "vi": "mình sẽ đứng bên cạnh phụ giúp."
+      },
+      {
+        "start": 44.58,
+        "end": 47.7,
+        "hanzi": "帮他洗洗菜、切切菜之类的，",
+        "pinyin": "Bāng tā xǐxi cài, qiēqie cài zhīlèi de,",
+        "vi": "Giúp bố rửa rau, thái rau các kiểu,"
+      },
+      {
+        "start": 47.7,
+        "end": 50.44,
+        "hanzi": "然后看看他是怎么做的。",
+        "pinyin": "ránhòu kànkan tā shì zěnme zuò de.",
+        "vi": "rồi nhìn xem bố làm như thế nào."
+      },
+      {
+        "start": 50.44,
+        "end": 54.38,
+        "hanzi": "我爸爸呢就喜欢一边做菜，一边教我，",
+        "pinyin": "Wǒ bàba ne jiù xǐhuan yìbiān zuò cài, yìbiān jiāo wǒ,",
+        "vi": "Bố mình thì thích vừa nấu món ăn vừa chỉ dạy mình,"
+      },
+      {
+        "start": 54.38,
+        "end": 57.84,
+        "hanzi": "顺便告诉我一些做菜的小妙招。",
+        "pinyin": "shùnbiàn gàosu wǒ yìxiē zuò cài de xiǎo miàozhāo.",
+        "vi": "nhân tiện chỉ cho mình vài mẹo nhỏ khi nấu nướng."
+      },
+      {
+        "start": 57.84,
+        "end": 62.6,
+        "hanzi": "所以我一直对做饭这件事还蛮感兴趣的。",
+        "pinyin": "Suǒyǐ wǒ yìzhí duì zuòfàn zhè jiàn shì hái mán gǎn xìngqù de.",
+        "vi": "Thế nên mình luôn khá hứng thú với việc nấu ăn."
+      },
+      {
+        "start": 62.6,
+        "end": 64.44,
+        "hanzi": "但是只是那时候，",
+        "pinyin": "Dànshì zhǐshì nà shíhou,",
+        "vi": "Nhưng chỉ là hồi đó thôi,"
+      },
+      {
+        "start": 64.44,
+        "end": 66.1,
+        "hanzi": "我也不知道为什么，",
+        "pinyin": "wǒ yě bù zhīdào wèishénme,",
+        "vi": "mình cũng không hiểu tại sao,"
+      },
+      {
+        "start": 66.1,
+        "end": 69.6,
+        "hanzi": "从没想过要尝试自己一个人做饭。",
+        "pinyin": "cóng méi xiǎngguo yào chángshì zìjǐ yígè rén zuòfàn.",
+        "vi": "lại chưa từng nghĩ đến việc thử tự nấu ăn một mình."
+      },
+      {
+        "start": 69.6,
+        "end": 74.58,
+        "hanzi": "可能是小时候我觉得做饭是一件很危险的事情吧。",
+        "pinyin": "Kěnéng shì xiǎoshíhou wǒ juéde zuòfàn shì yí jiàn hěn wēixiǎn de shìqing ba.",
+        "vi": "Có lẽ vì hồi nhỏ mình thấy nấu ăn là một việc rất nguy hiểm chăng."
+      },
+      {
+        "start": 74.58,
+        "end": 77.9,
+        "hanzi": "后来工作以后，我就搬出去住了。",
+        "pinyin": "Hòulái gōngzuò yǐhòu, wǒ jiù bān chūqù zhù le.",
+        "vi": "Sau này khi đi làm rồi, mình liền chuyển ra ngoài ở riêng."
+      },
+      {
+        "start": 77.9,
+        "end": 81.96,
+        "hanzi": "我记得刚工作的那几年，每天工作特别忙。",
+        "pinyin": "Wǒ jìde gāng gōngzuò de nà jǐ nián, měitiān gōngzuò tèbié máng.",
+        "vi": "Mình nhớ mấy năm đầu mới đi làm, ngày nào công việc cũng bận rộn vô cùng."
+      },
+      {
+        "start": 81.96,
+        "end": 84.98,
+        "hanzi": "大概早上七点钟出门上班，",
+        "pinyin": "Dàgài zǎoshang qī diǎn zhōng chūmén shàngbān,",
+        "vi": "Khoảng bảy giờ sáng ra khỏi nhà đi làm,"
+      },
+      {
+        "start": 84.98,
+        "end": 88.38,
+        "hanzi": "晚上下班回到家也要八九点钟了。",
+        "pinyin": "wǎnshang xiàbān huí dào jiā yě yào bā jiǔ diǎn zhōng le.",
+        "vi": "buổi tối tan làm về đến nhà cũng phải tám chín giờ rồi."
+      },
+      {
+        "start": 88.38,
+        "end": 91.92,
+        "hanzi": "所以平时我也懒得自己买菜做饭。",
+        "pinyin": "Suǒyǐ píngshí wǒ yě lǎnde zìjǐ mǎi cài zuòfàn.",
+        "vi": "Vậy nên ngày thường mình cũng lười tự đi chợ nấu cơm."
+      },
+      {
+        "start": 91.92,
+        "end": 97.18,
+        "hanzi": "而且我家附近有很多像早餐店啊、便利店啊、餐馆之类的，",
+        "pinyin": "Érqiě wǒ jiā fùjìn yǒu hěn duō xiàng zǎocāndiàn a, biànlìdiàn a, cānguǎn zhīlèi de,",
+        "vi": "Hơn nữa gần nhà mình có rất nhiều hàng ăn sáng, cửa hàng tiện lợi, quán ăn các kiểu,"
+      },
+      {
+        "start": 97.18,
+        "end": 100.18,
+        "hanzi": "用手机点外卖什么的也很方便。",
+        "pinyin": "yòng shǒujī diǎn wàimài shénme de yě hěn fāngbiàn.",
+        "vi": "dùng điện thoại gọi đồ ăn giao tận nơi cũng rất tiện."
+      },
+      {
+        "start": 100.18,
+        "end": 104.72,
+        "hanzi": "所以那时候一日三餐我基本上都是在外面解决的，",
+        "pinyin": "Suǒyǐ nà shíhou yírì sāncān wǒ jīběnshang dōu shì zài wàimiàn jiějué de,",
+        "vi": "Thế nên hồi đó ba bữa một ngày mình cơ bản đều ăn ở bên ngoài,"
+      },
+      {
+        "start": 104.72,
+        "end": 108.24,
+        "hanzi": "一般只有周末的时候才会在家做饭。",
+        "pinyin": "yìbān zhǐyǒu zhōumò de shíhou cái huì zài jiā zuòfàn.",
+        "vi": "thường chỉ có cuối tuần mới nấu ăn ở nhà."
+      },
+      {
+        "start": 108.24,
+        "end": 112.18,
+        "hanzi": "一开始我也只会做一些很简单的东西，",
+        "pinyin": "Yì kāishǐ wǒ yě zhǐ huì zuò yìxiē hěn jiǎndān de dōngxi,",
+        "vi": "Ban đầu mình cũng chỉ biết làm mấy món rất đơn giản,"
+      },
+      {
+        "start": 112.18,
+        "end": 116.62,
+        "hanzi": "比如煎个鸡蛋啊，煮碗面啊，炒个饭之类的。",
+        "pinyin": "bǐrú jiān ge jīdàn a, zhǔ wǎn miàn a, chǎo ge fàn zhīlèi de.",
+        "vi": "ví dụ như rán quả trứng, nấu bát mì, làm đĩa cơm rang chẳng hạn."
+      },
+      {
+        "start": 116.62,
+        "end": 121.14,
+        "hanzi": "后来呢我就开始慢慢尝试做一些比较复杂的菜。",
+        "pinyin": "Hòulái ne wǒ jiù kāishǐ mànman chángshì zuò yìxiē bǐjiào fùzá de cài.",
+        "vi": "Sau đó thì mình bắt đầu thử làm dần những món phức tạp hơn một chút."
+      },
+      {
+        "start": 121.14,
+        "end": 124.82,
+        "hanzi": "我一般都是先在网上找食谱，",
+        "pinyin": "Wǒ yìbān dōu shì xiān zài wǎngshang zhǎo shípǔ,",
+        "vi": "Mình thường tìm công thức nấu ăn trên mạng trước,"
+      },
+      {
+        "start": 124.82,
+        "end": 127.62,
+        "hanzi": "有不懂的地方再问问我爸。",
+        "pinyin": "yǒu bù dǒng de dìfang zài wènwen wǒ bà.",
+        "vi": "chỗ nào không hiểu thì hỏi thêm bố mình."
+      },
+      {
+        "start": 127.62,
+        "end": 130.7,
+        "hanzi": "可能是因为从小就看我爸爸做菜，",
+        "pinyin": "Kěnéng shì yīnwèi cóngxiǎo jiù kàn wǒ bàba zuò cài,",
+        "vi": "Có lẽ vì từ nhỏ đã xem bố nấu ăn,"
+      },
+      {
+        "start": 130.7,
+        "end": 132.24,
+        "hanzi": "有一些经验。",
+        "pinyin": "yǒu yìxiē jīngyàn.",
+        "vi": "nên có chút kinh nghiệm."
+      },
+      {
+        "start": 132.24,
+        "end": 136.72,
+        "hanzi": "也可能是因为自己买的食材都比较新鲜，",
+        "pinyin": "Yě kěnéng shì yīnwèi zìjǐ mǎi de shícái dōu bǐjiào xīnxiān,",
+        "vi": "Cũng có thể vì nguyên liệu tự mình mua đều khá tươi ngon,"
+      },
+      {
+        "start": 136.72,
+        "end": 140.56,
+        "hanzi": "菜呢又都是按照我个人的喜好来做的，",
+        "pinyin": "cài ne yòu dōu shì ànzhào wǒ gèrén de xǐhào lái zuò de,",
+        "vi": "món ăn lại đều được nấu theo đúng sở thích cá nhân của mình,"
+      },
+      {
+        "start": 140.56,
+        "end": 145.26,
+        "hanzi": "我总是觉得自己做的菜比在外面买的好吃多了。",
+        "pinyin": "wǒ zǒngshì juéde zìjǐ zuò de cài bǐ zài wàimiàn mǎi de hǎochī duō le.",
+        "vi": "nên mình luôn thấy món tự nấu ngon hơn hẳn đồ mua bên ngoài."
+      },
+      {
+        "start": 145.26,
+        "end": 150.18,
+        "hanzi": "所以呢后来慢慢地我就基本上不怎么在外面吃了。",
+        "pinyin": "Suǒyǐ ne hòulái mànmàn de wǒ jiù jīběnshang bù zěnme zài wàimiàn chī le.",
+        "vi": "Thế nên về sau dần dần mình cơ bản không mấy khi ra ngoài ăn nữa."
+      },
+      {
+        "start": 150.18,
+        "end": 152.98,
+        "hanzi": "自从每天在家做饭以后，",
+        "pinyin": "Zìcóng měitiān zài jiā zuòfàn yǐhòu,",
+        "vi": "Kể từ khi ngày nào cũng nấu ăn ở nhà,"
+      },
+      {
+        "start": 152.98,
+        "end": 156.18,
+        "hanzi": "我觉得我的饮食比以前更健康了，",
+        "pinyin": "wǒ juéde wǒ de yǐnshí bǐ yǐqián gèng jiànkāng le,",
+        "vi": "mình thấy chế độ ăn uống của mình lành mạnh hơn trước,"
+      },
+      {
+        "start": 156.18,
+        "end": 159.32,
+        "hanzi": "而且每月也省下了不少钱。",
+        "pinyin": "érqiě měi yuè yě shěngxià le bù shǎo qián.",
+        "vi": "mà mỗi tháng còn tiết kiệm được không ít tiền."
+      },
+      {
+        "start": 159.32,
+        "end": 162.1,
+        "hanzi": "至于喜不喜欢做饭，",
+        "pinyin": "Zhìyú xǐ bu xǐhuan zuòfàn,",
+        "vi": "Còn việc có thích nấu ăn hay không,"
+      },
+      {
+        "start": 162.1,
+        "end": 164.86,
+        "hanzi": "我觉得比起兴趣爱好，",
+        "pinyin": "wǒ juéde bǐqǐ xìngqù àihào,",
+        "vi": "mình thấy so với sở thích,"
+      },
+      {
+        "start": 164.86,
+        "end": 168.5,
+        "hanzi": "做饭在我看来更像是一种家务，",
+        "pinyin": "zuòfàn zài wǒ kànlái gèng xiàng shì yì zhǒng jiāwù,",
+        "vi": "nấu ăn trong mắt mình giống một việc nhà hơn,"
+      },
+      {
+        "start": 168.5,
+        "end": 171.5,
+        "hanzi": "甚至有时候我会觉得很麻烦。",
+        "pinyin": "shènzhì yǒu shíhou wǒ huì juéde hěn máfan.",
+        "vi": "thậm chí đôi lúc mình còn thấy rất phiền phức."
+      },
+      {
+        "start": 171.5,
+        "end": 173.8,
+        "hanzi": "特别是要早起，",
+        "pinyin": "Tèbié shì yào zǎoqǐ,",
+        "vi": "Đặc biệt là những lúc phải dậy sớm,"
+      },
+      {
+        "start": 173.8,
+        "end": 176.96,
+        "hanzi": "或者下班以后，我明明觉得很累，",
+        "pinyin": "huòzhě xiàbān yǐhòu, wǒ míngmíng juéde hěn lèi,",
+        "vi": "hoặc sau khi tan làm, rõ ràng mình cảm thấy rất mệt,"
+      },
+      {
+        "start": 176.96,
+        "end": 180.54,
+        "hanzi": "但还要想一想回家吃什么的时候。",
+        "pinyin": "dàn hái yào xiǎng yì xiǎng huí jiā chī shénme de shíhou.",
+        "vi": "mà vẫn phải nghĩ xem về nhà ăn gì."
+      },
+      {
+        "start": 180.54,
+        "end": 184.88,
+        "hanzi": "这时候呢我一般就会做一些非常简单的东西，",
+        "pinyin": "Zhè shíhou ne wǒ yìbān jiù huì zuò yìxiē fēicháng jiǎndān de dōngxi,",
+        "vi": "Những lúc như thế mình thường làm mấy món cực kỳ đơn giản,"
+      },
+      {
+        "start": 184.88,
+        "end": 189.84,
+        "hanzi": "或者在超市买一些相对比较健康的半成品，",
+        "pinyin": "huòzhě zài chāoshì mǎi yìxiē xiāngduì bǐjiào jiànkāng de bànchéngpǐn,",
+        "vi": "hoặc mua ở siêu thị một ít đồ sơ chế sẵn tương đối lành mạnh,"
+      },
+      {
+        "start": 189.84,
+        "end": 192.92,
+        "hanzi": "这样可以节约很多时间。",
+        "pinyin": "zhèyàng kěyǐ jiéyuē hěn duō shíjiān.",
+        "vi": "như vậy có thể tiết kiệm được rất nhiều thời gian."
+      },
+      {
+        "start": 192.92,
+        "end": 196.2,
+        "hanzi": "但是如果是周末、放假",
+        "pinyin": "Dànshì rúguǒ shì zhōumò, fàngjià",
+        "vi": "Nhưng nếu là cuối tuần, ngày nghỉ"
+      },
+      {
+        "start": 196.2,
+        "end": 198.76,
+        "hanzi": "或者我心情比较好的时候，",
+        "pinyin": "huòzhě wǒ xīnqíng bǐjiào hǎo de shíhou,",
+        "vi": "hoặc lúc tâm trạng mình khá tốt,"
+      },
+      {
+        "start": 198.76,
+        "end": 202.52,
+        "hanzi": "做饭对我来说又会是一件比较有趣的事，",
+        "pinyin": "zuòfàn duì wǒ láishuō yòu huì shì yí jiàn bǐjiào yǒuqù de shì,",
+        "vi": "nấu ăn với mình lại trở thành một việc khá thú vị,"
+      },
+      {
+        "start": 202.52,
+        "end": 206.12,
+        "hanzi": "做饭的过程呢让我觉得非常解压。",
+        "pinyin": "zuòfàn de guòchéng ne ràng wǒ juéde fēicháng jiěyā.",
+        "vi": "quá trình nấu ăn khiến mình cảm thấy rất xả stress."
+      },
+      {
+        "start": 206.12,
+        "end": 208.5,
+        "hanzi": "我会尝试一些新的食谱，",
+        "pinyin": "Wǒ huì chángshì yìxiē xīn de shípǔ,",
+        "vi": "Mình sẽ thử một vài công thức mới,"
+      },
+      {
+        "start": 208.5,
+        "end": 212.78,
+        "hanzi": "或者做一些食物和家人还有朋友分享。",
+        "pinyin": "huòzhě zuò yìxiē shíwù hé jiārén háiyǒu péngyou fēnxiǎng.",
+        "vi": "hoặc nấu vài món ngon để chia sẻ cùng gia đình và bạn bè."
+      },
+      {
+        "start": 212.78,
+        "end": 215.74,
+        "hanzi": "看着大家一边吃自己做的菜，",
+        "pinyin": "Kànzhe dàjiā yìbiān chī zìjǐ zuò de cài,",
+        "vi": "Nhìn mọi người vừa ăn món do chính tay mình nấu,"
+      },
+      {
+        "start": 215.74,
+        "end": 219.36,
+        "hanzi": "一边夸奖自己做的东西很好吃的时候，",
+        "pinyin": "yìbiān kuājiǎng zìjǐ zuò de dōngxi hěn hǎochī de shíhou,",
+        "vi": "vừa khen đồ mình nấu rất ngon,"
+      },
+      {
+        "start": 219.36,
+        "end": 223.04,
+        "hanzi": "我会觉得特别地开心满足。",
+        "pinyin": "wǒ huì juéde tèbié de kāixīn mǎnzú.",
+        "vi": "mình sẽ cảm thấy vô cùng vui vẻ và mãn nguyện."
+      },
+      {
+        "start": 223.04,
+        "end": 226.86,
+        "hanzi": "那这就是我今天想和大家分享的内容。",
+        "pinyin": "Nà zhè jiù shì wǒ jīntiān xiǎng hé dàjiā fēnxiǎng de nèiróng.",
+        "vi": "Đó chính là những điều hôm nay mình muốn chia sẻ với mọi người."
+      },
+      {
+        "start": 226.86,
+        "end": 229.42,
+        "hanzi": "希望对你们有一些些帮助。",
+        "pinyin": "Xīwàng duì nǐmen yǒu yìxiēxiē bāngzhù.",
+        "vi": "Hy vọng sẽ giúp ích phần nào cho các bạn."
+      },
+      {
+        "start": 229.42,
+        "end": 231.96,
+        "hanzi": "我们下次见！",
+        "pinyin": "Wǒmen xiàcì jiàn!",
+        "vi": "Hẹn gặp lại các bạn lần sau!"
+      }
+    ]
+  },
+  {
+    "id": "vid_SSnDb3ffMD4",
+    "youtubeId": "SSnDb3ffMD4",
+    "titleZh": "衣服",
+    "titlePinyin": "Yīfu",
+    "titleVi": "Quần Áo & Mua Sắm",
+    "level": "HSK 4",
+    "durationSec": 221,
+    "durationLabel": "3:41",
+    "channel": "Mandarin Click",
+    "playlistUrl": "https://www.youtube.com/watch?v=SSnDb3ffMD4",
+    "tags": [
+      "Podcast đời sống",
+      "Thời trang & Mua sắm",
+      "Luyện nghe HSK 4"
+    ],
+    "summary": "Tác giả kể lại sự thay đổi trong thói quen mua sắm quần áo: từ chỗ mê chạy theo mốt khiến tủ đồ quá tải, nay chuyển sang chọn trang phục thoải mái, hợp phong cách và thường mua online để tiết kiệm chi phí.",
+    "keyVocab": [
+      {
+        "hanzi": "逛街",
+        "pinyin": "guàngjiē",
+        "vi": "đi dạo phố, mua sắm"
+      },
+      {
+        "hanzi": "时尚",
+        "pinyin": "shíshàng",
+        "vi": "thời trang, mốt"
+      },
+      {
+        "hanzi": "风格",
+        "pinyin": "fēnggé",
+        "vi": "phong cách"
+      },
+      {
+        "hanzi": "衣柜",
+        "pinyin": "yīguì",
+        "vi": "tủ quần áo"
+      },
+      {
+        "hanzi": "款式",
+        "pinyin": "kuǎnshì",
+        "vi": "kiểu dáng, mẫu mã"
+      },
+      {
+        "hanzi": "名牌",
+        "pinyin": "míngpái",
+        "vi": "hàng hiệu, thương hiệu nổi tiếng"
+      },
+      {
+        "hanzi": "尺码",
+        "pinyin": "chǐmǎ",
+        "vi": "kích cỡ, size"
+      }
+    ],
+    "lines": [
+      {
+        "start": 1.31,
+        "end": 5.42,
+        "hanzi": "今天我们要聊的话题是衣服。",
+        "pinyin": "Jīntiān wǒmen yào liáo de huàtí shì yīfu.",
+        "vi": "Hôm nay chủ đề chúng ta trò chuyện là về quần áo."
+      },
+      {
+        "start": 5.43,
+        "end": 8.17,
+        "hanzi": "你们喜欢买衣服吗？",
+        "pinyin": "Nǐmen xǐhuan mǎi yīfu ma?",
+        "vi": "Mọi người có thích mua quần áo không?"
+      },
+      {
+        "start": 8.17,
+        "end": 11.2,
+        "hanzi": "我以前呢很喜欢买衣服。",
+        "pinyin": "Wǒ yǐqián ne hěn xǐhuan mǎi yīfu.",
+        "vi": "Trước đây mình rất thích mua quần áo."
+      },
+      {
+        "start": 11.2,
+        "end": 12.83,
+        "hanzi": "有空的时候，",
+        "pinyin": "Yǒukòng de shíhou,",
+        "vi": "Những lúc rảnh rỗi,"
+      },
+      {
+        "start": 12.83,
+        "end": 17.02,
+        "hanzi": "总爱跟我妈妈或者朋友去逛街买衣服。",
+        "pinyin": "zǒng ài gēn wǒ māma huòzhě péngyou qù guàngjiē mǎi yīfu.",
+        "vi": "mình luôn thích đi dạo phố mua quần áo cùng mẹ hoặc bạn bè."
+      },
+      {
+        "start": 17.02,
+        "end": 19.57,
+        "hanzi": "有时候即使什么都不买，",
+        "pinyin": "Yǒu shíhou jíshǐ shénme dōu bù mǎi,",
+        "vi": "Có lúc dù chẳng mua gì cả,"
+      },
+      {
+        "start": 19.57,
+        "end": 21.86,
+        "hanzi": "只是看看漂亮的衣服，",
+        "pinyin": "zhǐshì kànkan piàoliang de yīfu,",
+        "vi": "chỉ ngắm những bộ quần áo xinh đẹp thôi,"
+      },
+      {
+        "start": 21.86,
+        "end": 25.0,
+        "hanzi": "也会让我觉得特别开心。",
+        "pinyin": "yě huì ràng wǒ juéde tèbié kāixīn.",
+        "vi": "cũng khiến mình cảm thấy vô cùng vui vẻ."
+      },
+      {
+        "start": 25.0,
+        "end": 29.97,
+        "hanzi": "那时候我也很爱看时尚杂志和时尚节目，",
+        "pinyin": "Nà shíhou wǒ yě hěn ài kàn shíshàng zázhì hé shíshàng jiémù,",
+        "vi": "Hồi đó mình cũng rất mê xem tạp chí và các chương trình thời trang,"
+      },
+      {
+        "start": 29.97,
+        "end": 33.57,
+        "hanzi": "很关心现在都流行穿什么，",
+        "pinyin": "hěn guānxīn xiànzài dōu liúxíng chuān shénme,",
+        "vi": "rất quan tâm xem bây giờ đang thịnh hành mặc gì,"
+      },
+      {
+        "start": 33.57,
+        "end": 38.06,
+        "hanzi": "然后自己也会去买一些流行的衣服穿。",
+        "pinyin": "ránhòu zìjǐ yě huì qù mǎi yìxiē liúxíng de yīfu chuān.",
+        "vi": "rồi bản thân cũng đi mua vài bộ hợp mốt về mặc."
+      },
+      {
+        "start": 38.06,
+        "end": 43.2,
+        "hanzi": "但是后来我发现很多衣服其实都不太适合我。",
+        "pinyin": "Dànshì hòulái wǒ fāxiàn hěn duō yīfu qíshí dōu bú tài shìhé wǒ.",
+        "vi": "Nhưng sau này mình nhận ra nhiều bộ đồ thật ra không hợp với mình lắm."
+      },
+      {
+        "start": 43.2,
+        "end": 45.54,
+        "hanzi": "别人穿得好看的衣服，",
+        "pinyin": "Biérén chuān de hǎokàn de yīfu,",
+        "vi": "Những bộ quần áo người khác mặc đẹp,"
+      },
+      {
+        "start": 45.54,
+        "end": 47.68,
+        "hanzi": "我穿不一定好看。",
+        "pinyin": "wǒ chuān bù yídìng hǎokàn.",
+        "vi": "mình mặc vào chưa chắc đã đẹp."
+      },
+      {
+        "start": 47.69,
+        "end": 51.11,
+        "hanzi": "每个人呢都有自己的风格，",
+        "pinyin": "Měi gè rén ne dōu yǒu zìjǐ de fēnggé,",
+        "vi": "Mỗi người đều có phong cách riêng của mình,"
+      },
+      {
+        "start": 51.11,
+        "end": 54.74,
+        "hanzi": "找到适合自己的风格很重要。",
+        "pinyin": "zhǎodào shìhé zìjǐ de fēnggé hěn zhòngyào.",
+        "vi": "tìm được phong cách phù hợp với bản thân rất quan trọng."
+      },
+      {
+        "start": 54.74,
+        "end": 57.37,
+        "hanzi": "而且因为总爱买衣服，",
+        "pinyin": "Érqiě yīnwèi zǒng ài mǎi yīfu,",
+        "vi": "Hơn nữa vì cứ thích mua sắm quần áo,"
+      },
+      {
+        "start": 57.37,
+        "end": 60.11,
+        "hanzi": "我的衣柜里总是满满的，",
+        "pinyin": "wǒ de yīguì lǐ zǒngshì mǎnmǎn de,",
+        "vi": "tủ đồ của mình lúc nào cũng chật ních,"
+      },
+      {
+        "start": 60.11,
+        "end": 63.22,
+        "hanzi": "总要花很多时间整理。",
+        "pinyin": "zǒng yào huā hěn duō shíjiān zhěnglǐ.",
+        "vi": "lúc nào cũng phải tốn rất nhiều thời gian sắp xếp lại."
+      },
+      {
+        "start": 63.23,
+        "end": 67.06,
+        "hanzi": "一些衣服只穿了几次就不穿了，",
+        "pinyin": "Yìxiē yīfu zhǐ chuān le jǐ cì jiù bù chuān le,",
+        "vi": "Có những bộ chỉ mặc vài lần rồi bỏ xó,"
+      },
+      {
+        "start": 67.06,
+        "end": 70.57,
+        "hanzi": "最后都扔掉了或者送人了，",
+        "pinyin": "zuìhòu dōu rēngdiào le huòzhě sòngrén le,",
+        "vi": "cuối cùng toàn đem vứt đi hoặc tặng cho người khác,"
+      },
+      {
+        "start": 70.57,
+        "end": 73.17,
+        "hanzi": "非常浪费钱。",
+        "pinyin": "fēicháng làngfèi qián.",
+        "vi": "vô cùng lãng phí tiền bạc."
+      },
+      {
+        "start": 73.17,
+        "end": 77.08,
+        "hanzi": "后来呢我就不太常买衣服了，",
+        "pinyin": "Hòulái ne wǒ jiù bú tài cháng mǎi yīfu le,",
+        "vi": "Về sau mình không còn mua quần áo thường xuyên nữa,"
+      },
+      {
+        "start": 77.08,
+        "end": 80.65,
+        "hanzi": "因为我觉得衣服不需要很多，",
+        "pinyin": "yīnwèi wǒ juéde yīfu bù xūyào hěn duō,",
+        "vi": "vì mình nghĩ quần áo không cần phải có nhiều,"
+      },
+      {
+        "start": 80.66,
+        "end": 84.0,
+        "hanzi": "也不需要去买流行的款式，",
+        "pinyin": "yě bù xūyào qù mǎi liúxíng de kuǎnshì,",
+        "vi": "cũng chẳng cần chạy theo những mẫu mã đang thịnh hành,"
+      },
+      {
+        "start": 84.0,
+        "end": 88.11,
+        "hanzi": "有几件适合自己的衣服就行了。",
+        "pinyin": "yǒu jǐ jiàn shìhé zìjǐ de yīfu jiù xíng le.",
+        "vi": "chỉ cần vài bộ hợp với mình là đủ rồi."
+      },
+      {
+        "start": 88.11,
+        "end": 92.2,
+        "hanzi": "我平时喜欢穿不同颜色的衣服，",
+        "pinyin": "Wǒ píngshí xǐhuan chuān bùtóng yánsè de yīfu,",
+        "vi": "Ngày thường mình thích mặc quần áo có nhiều màu sắc khác nhau,"
+      },
+      {
+        "start": 92.2,
+        "end": 98.43,
+        "hanzi": "比如：黑色，白色，蓝色，红色等等。",
+        "pinyin": "bǐrú: hēisè, báisè, lánsè, hóngsè děngděng.",
+        "vi": "ví dụ như màu đen, màu trắng, xanh dương, đỏ vân vân."
+      },
+      {
+        "start": 98.43,
+        "end": 102.8,
+        "hanzi": "我不太喜欢穿黄色和紫色的衣服，",
+        "pinyin": "Wǒ bú tài xǐhuan chuān huángsè hé zǐsè de yīfu,",
+        "vi": "Mình không thích mặc đồ màu vàng và màu tím lắm,"
+      },
+      {
+        "start": 102.8,
+        "end": 108.08,
+        "hanzi": "因为我觉得这两种颜色我穿不太好看。",
+        "pinyin": "yīnwèi wǒ juéde zhè liǎng zhǒng yánsè wǒ chuān bú tài hǎokàn.",
+        "vi": "vì mình thấy hai màu này mặc lên không đẹp với mình lắm."
+      },
+      {
+        "start": 108.08,
+        "end": 112.68,
+        "hanzi": "我平常买衣服很少注意衣服的牌子，",
+        "pinyin": "Wǒ píngcháng mǎi yīfu hěn shǎo zhùyì yīfu de páizi,",
+        "vi": "Bình thường khi mua đồ mình ít khi để ý đến nhãn hiệu,"
+      },
+      {
+        "start": 112.69,
+        "end": 116.31,
+        "hanzi": "我不太在乎衣服是不是名牌，",
+        "pinyin": "wǒ bú tài zàihu yīfu shì bu shì míngpái,",
+        "vi": "mình không quá bận tâm xem có phải hàng hiệu hay không,"
+      },
+      {
+        "start": 116.31,
+        "end": 121.57,
+        "hanzi": "我觉得只要质量好，好看，穿着舒服就行，",
+        "pinyin": "wǒ juéde zhǐyào zhìliàng hǎo, hǎokàn, chuānzhe shūfu jiù xíng,",
+        "vi": "mình thấy chỉ cần chất lượng tốt, đẹp, mặc thoải mái là được,"
+      },
+      {
+        "start": 121.57,
+        "end": 125.03,
+        "hanzi": "价格呢最好不要太贵。",
+        "pinyin": "jiàgé ne zuìhǎo búyào tài guì.",
+        "vi": "còn giá cả thì tốt nhất đừng đắt quá."
+      },
+      {
+        "start": 125.03,
+        "end": 128.34,
+        "hanzi": "因为我常常是在家办公的，",
+        "pinyin": "Yīnwèi wǒ chángcháng shì zài jiā bàngōng de,",
+        "vi": "Vì mình thường xuyên làm việc tại nhà,"
+      },
+      {
+        "start": 128.34,
+        "end": 132.25,
+        "hanzi": "所以我喜欢穿舒服的衣服，",
+        "pinyin": "suǒyǐ wǒ xǐhuan chuān shūfu de yīfu,",
+        "vi": "nên mình thích mặc những trang phục thoải mái,"
+      },
+      {
+        "start": 132.26,
+        "end": 137.09,
+        "hanzi": "我最常买的衣服是运动服和居家服。",
+        "pinyin": "wǒ zuì cháng mǎi de yīfu shì yùndòngfú hé jūjiāfú.",
+        "vi": "đồ mình hay mua nhất là đồ thể thao và đồ mặc nhà."
+      },
+      {
+        "start": 137.09,
+        "end": 140.0,
+        "hanzi": "我的衣服都不是很贵，",
+        "pinyin": "Wǒ de yīfu dōu bú shì hěn guì,",
+        "vi": "Quần áo của mình đều không đắt lắm,"
+      },
+      {
+        "start": 140.0,
+        "end": 142.71,
+        "hanzi": "一般都是我在网上买的，",
+        "pinyin": "yìbān dōu shì wǒ zài wǎngshang mǎi de,",
+        "vi": "thường là do mình mua trên mạng,"
+      },
+      {
+        "start": 142.71,
+        "end": 146.42,
+        "hanzi": "或者打折的时候在商场买的。",
+        "pinyin": "huòzhě dǎzhé de shíhou zài shāngchǎng mǎi de.",
+        "vi": "hoặc mua ở trung tâm thương mại lúc giảm giá."
+      },
+      {
+        "start": 146.43,
+        "end": 151.03,
+        "hanzi": "但是现在我已经很久没去商场买过衣服了，",
+        "pinyin": "Dànshì xiànzài wǒ yǐjīng hěn jiǔ méi qù shāngchǎng mǎi guo yīfu le,",
+        "vi": "Nhưng giờ đây đã lâu lắm rồi mình chưa đi trung tâm thương mại mua quần áo,"
+      },
+      {
+        "start": 151.03,
+        "end": 155.0,
+        "hanzi": "因为商场的东西真的是越来越贵了。",
+        "pinyin": "yīnwèi shāngchǎng de dōngxi zhēnde shì yuèláiyuè guì le.",
+        "vi": "vì đồ trong trung tâm thương mại thật sự ngày càng đắt đỏ."
+      },
+      {
+        "start": 155.0,
+        "end": 159.71,
+        "hanzi": "上次我去商场看到很多衣服都要八九百，",
+        "pinyin": "Shàngcì wǒ qù shāngchǎng kàndào hěn duō yīfu dōu yào bā jiǔ bǎi,",
+        "vi": "Lần trước mình đi trung tâm thương mại thấy nhiều bộ đồ có giá tới tám chín trăm tệ,"
+      },
+      {
+        "start": 159.71,
+        "end": 162.0,
+        "hanzi": "甚至上千块。",
+        "pinyin": "shènzhì shàng qiān kuài.",
+        "vi": "thậm chí hơn một nghìn tệ."
+      },
+      {
+        "start": 162.0,
+        "end": 166.43,
+        "hanzi": "现在在网上买衣服方便又便宜，",
+        "pinyin": "Xiànzài zài wǎngshang mǎi yīfu fāngbiàn yòu piányi,",
+        "vi": "Hiện tại mua quần áo trên mạng vừa tiện vừa rẻ,"
+      },
+      {
+        "start": 166.43,
+        "end": 170.17,
+        "hanzi": "但是缺点呢就是不能试穿，",
+        "pinyin": "dànshì quēdiǎn ne jiù shì bù néng shìchuān,",
+        "vi": "nhưng nhược điểm là không thể mặc thử trực tiếp,"
+      },
+      {
+        "start": 170.17,
+        "end": 174.34,
+        "hanzi": "所以有时候难免买到一些不太合适的。",
+        "pinyin": "suǒyǐ yǒu shíhou nánmiǎn mǎidào yìxiē bú tài héshì de.",
+        "vi": "nên đôi khi khó tránh khỏi mua phải những món chưa thật sự vừa vặn."
+      },
+      {
+        "start": 174.34,
+        "end": 176.63,
+        "hanzi": "要么尺码不对，",
+        "pinyin": "Yàome chǐmǎ bú duì,",
+        "vi": "Hoặc là sai kích cỡ,"
+      },
+      {
+        "start": 176.63,
+        "end": 179.06,
+        "hanzi": "太大或者太小，",
+        "pinyin": "tài dà huòzhě tài xiǎo,",
+        "vi": "quá rộng hoặc quá chật,"
+      },
+      {
+        "start": 179.06,
+        "end": 182.97,
+        "hanzi": "要么颜色和图片上不太一样，",
+        "pinyin": "yàome yánsè hé túpiàn shàng bú tài yíyàng,",
+        "vi": "hoặc là màu sắc không giống hẳn trên ảnh,"
+      },
+      {
+        "start": 182.97,
+        "end": 188.68,
+        "hanzi": "要么穿上后才发现衣服不太适合自己。",
+        "pinyin": "yàome chuānshàng hòu cái fāxiàn yīfu bú tài shìhé zìjǐ.",
+        "vi": "hoặc là mặc lên rồi mới phát hiện bộ đồ không hợp với mình lắm."
+      },
+      {
+        "start": 188.69,
+        "end": 193.09,
+        "hanzi": "大多数时候呢我会把衣服退掉。",
+        "pinyin": "Dàduōshù shíhou ne wǒ huì bǎ yīfu tuìdiào.",
+        "vi": "Phần lớn thời gian mình sẽ trả lại hàng."
+      },
+      {
+        "start": 193.09,
+        "end": 195.77,
+        "hanzi": "有时候觉得衣服还行，",
+        "pinyin": "Yǒu shíhou juéde yīfu hái xíng,",
+        "vi": "Có lúc thấy bộ đồ cũng tạm ổn,"
+      },
+      {
+        "start": 195.77,
+        "end": 198.11,
+        "hanzi": "我也懒得找客服退，",
+        "pinyin": "wǒ yě lǎnde zhǎo kèfú tuì,",
+        "vi": "mình cũng ngại liên hệ chăm sóc khách hàng để hoàn trả,"
+      },
+      {
+        "start": 198.11,
+        "end": 202.05,
+        "hanzi": "就留下自己穿或者送人。",
+        "pinyin": "jiù liúxià zìjǐ chuān huòzhě sòngrén.",
+        "vi": "nên giữ lại tự mặc hoặc đem tặng người khác."
+      },
+      {
+        "start": 202.06,
+        "end": 207.14,
+        "hanzi": "这就是关于我对买衣服这件事情的看法。",
+        "pinyin": "Zhè jiù shì guānyú wǒ duì mǎi yīfu zhè jiàn shìqing de kànfǎ.",
+        "vi": "Đó là quan điểm của mình về việc mua sắm quần áo."
+      },
+      {
+        "start": 207.14,
+        "end": 209.57,
+        "hanzi": "也欢迎大家来说一说",
+        "pinyin": "Yě huānyíng dàjiā lái shuō yi shuō",
+        "vi": "Cũng hoan nghênh mọi người cùng chia sẻ xem"
+      },
+      {
+        "start": 209.57,
+        "end": 211.97,
+        "hanzi": "你们喜不喜欢买衣服？",
+        "pinyin": "nǐmen xǐ bu xǐhuan mǎi yīfu?",
+        "vi": "mọi người có thích mua quần áo không?"
+      },
+      {
+        "start": 211.97,
+        "end": 215.31,
+        "hanzi": "或者你们经常去哪儿买衣服呢？",
+        "pinyin": "Huòzhě nǐmen jīngcháng qù nǎr mǎi yīfu ne?",
+        "vi": "Hay các bạn thường đi đâu mua quần áo vậy?"
+      },
+      {
+        "start": 215.31,
+        "end": 217.14,
+        "hanzi": "谢谢大家的收听，",
+        "pinyin": "Xièxie dàjiā de shōutīng,",
+        "vi": "Cảm ơn mọi người đã lắng nghe,"
+      },
+      {
+        "start": 217.14,
+        "end": 219.4,
+        "hanzi": "我们下次见。",
+        "pinyin": "wǒmen xiàcì jiàn.",
+        "vi": "hẹn gặp lại các bạn lần sau."
+      }
+    ]
+  },
+  {
+    "id": "vid_SNvPEg6_tjc",
+    "youtubeId": "SNvPEg6_tjc",
+    "titleZh": "元旦快乐",
+    "titlePinyin": "Yuándàn kuàilè",
+    "titleVi": "Đón Tết Dương Lịch",
+    "level": "HSK 4",
+    "durationSec": 159,
+    "durationLabel": "2:39",
+    "channel": "Mandarin Click",
+    "playlistUrl": "https://www.youtube.com/watch?v=SNvPEg6_tjc",
+    "tags": [
+      "Podcast đời sống",
+      "Du lịch & Lễ hội",
+      "Luyện nghe HSK 4"
+    ],
+    "summary": "Nhân dịp Tết Dương lịch được nghỉ liên tiếp ba ngày, tác giả dự định cùng người bạn miền Nam đi Cáp Nhĩ Tân ngắm tuyết nhưng phải đổi hướng sang Cát Lâm vì khách sạn đã kín chỗ.",
+    "keyVocab": [
+      {
+        "hanzi": "元旦",
+        "pinyin": "Yuándàn",
+        "vi": "Tết Dương lịch"
+      },
+      {
+        "hanzi": "庆祝",
+        "pinyin": "qìngzhù",
+        "vi": "ăn mừng, chúc mừng"
+      },
+      {
+        "hanzi": "隆重",
+        "pinyin": "lóngzhòng",
+        "vi": "long trọng, trang trọng"
+      },
+      {
+        "hanzi": "跨年晚会",
+        "pinyin": "kuànián wǎnhuì",
+        "vi": "chương trình gala đón năm mới"
+      },
+      {
+        "hanzi": "小长假",
+        "pinyin": "xiǎochángjià",
+        "vi": "kỳ nghỉ lễ ngắn ngày"
+      },
+      {
+        "hanzi": "冰雕",
+        "pinyin": "bīngdiāo",
+        "vi": "điêu khắc băng"
+      },
+      {
+        "hanzi": "雾凇",
+        "pinyin": "wùsōng",
+        "vi": "sương muối đóng băng trên cành cây"
+      }
+    ],
+    "lines": [
+      {
+        "start": 1.5,
+        "end": 5.6,
+        "hanzi": "二零二四年元旦马上就要到了，",
+        "pinyin": "Èr líng èr sì nián Yuándàn mǎshàng jiù yào dào le,",
+        "vi": "Tết Dương lịch năm 2024 sắp đến rồi,"
+      },
+      {
+        "start": 5.6,
+        "end": 8.84,
+        "hanzi": "你今年会怎么过元旦呢？",
+        "pinyin": "nǐ jīnnián huì zěnme guò Yuándàn ne?",
+        "vi": "năm nay bạn sẽ đón Tết Dương lịch như thế nào?"
+      },
+      {
+        "start": 8.84,
+        "end": 11.14,
+        "hanzi": "以前元旦的时候",
+        "pinyin": "Yǐqián Yuándàn de shíhou",
+        "vi": "Trước đây vào dịp Tết Dương lịch"
+      },
+      {
+        "start": 11.14,
+        "end": 14.76,
+        "hanzi": "我一般都是跟我父母一起过的。",
+        "pinyin": "wǒ yìbān dōu shì gēn wǒ fùmǔ yìqǐ guò de.",
+        "vi": "mình thường đón lễ cùng với bố mẹ."
+      },
+      {
+        "start": 14.76,
+        "end": 18.06,
+        "hanzi": "我们家一般不怎么庆祝元旦。",
+        "pinyin": "Wǒmen jiā yìbān bù zěnme qìngzhù Yuándàn.",
+        "vi": "Nhà mình thường không mấy khi tổ chức ăn mừng Tết Dương lịch."
+      },
+      {
+        "start": 18.06,
+        "end": 20.66,
+        "hanzi": "因为元旦不像春节，",
+        "pinyin": "Yīnwèi Yuándàn bú xiàng Chūnjié,",
+        "vi": "Bởi vì Tết Dương lịch không giống Tết Nguyên đán,"
+      },
+      {
+        "start": 20.66,
+        "end": 25.24,
+        "hanzi": "也就是农历新年那么热闹和隆重。",
+        "pinyin": "yě jiùshì nónglì xīnnián nàme rènào hé lóngzhòng.",
+        "vi": "tức là năm mới âm lịch, nhộn nhịp và long trọng như thế."
+      },
+      {
+        "start": 25.24,
+        "end": 29.56,
+        "hanzi": "我一般就只是和爸妈在家简单做几道菜，",
+        "pinyin": "Wǒ yìbān jiù zhǐshì hé bàmā zài jiā jiǎndān zuò jǐ dào cài,",
+        "vi": "Mình thường chỉ cùng bố mẹ ở nhà nấu đơn giản vài món ăn,"
+      },
+      {
+        "start": 29.56,
+        "end": 34.72,
+        "hanzi": "吃完晚饭后一起在家看看跨年晚会这样。",
+        "pinyin": "chīwán wǎnfàn hòu yìqǐ zài jiā kànkan kuànián wǎnhuì zhèyàng.",
+        "vi": "ăn tối xong thì cùng nhau ở nhà xem gala đón năm mới vậy thôi."
+      },
+      {
+        "start": 34.72,
+        "end": 37.48,
+        "hanzi": "今年的元旦是周一，",
+        "pinyin": "Jīnnián de Yuándàn shì Zhōuyī,",
+        "vi": "Tết Dương lịch năm nay rơi vào thứ Hai,"
+      },
+      {
+        "start": 37.48,
+        "end": 40.02,
+        "hanzi": "和周末两天连在一起，",
+        "pinyin": "hé zhōumò liǎng tiān lián zài yìqǐ,",
+        "vi": "nối liền với hai ngày cuối tuần,"
+      },
+      {
+        "start": 40.02,
+        "end": 43.02,
+        "hanzi": "刚好可以连休三天，",
+        "pinyin": "gānghǎo kěyǐ liánxiū sān tiān,",
+        "vi": "vừa khéo được nghỉ liền ba ngày,"
+      },
+      {
+        "start": 43.02,
+        "end": 46.66,
+        "hanzi": "我们叫它“小长假”。",
+        "pinyin": "wǒmen jiào tā “xiǎochángjià”.",
+        "vi": "chúng tôi gọi đó là “kỳ nghỉ ngắn ngày”."
+      },
+      {
+        "start": 46.66,
+        "end": 52.3,
+        "hanzi": "所以今年元旦我打算跟朋友一起去旅游。",
+        "pinyin": "Suǒyǐ jīnnián Yuándàn wǒ dǎsuàn gēn péngyou yìqǐ qù lǚyóu.",
+        "vi": "Vậy nên Tết Dương lịch năm nay mình dự định đi du lịch cùng bạn."
+      },
+      {
+        "start": 52.3,
+        "end": 55.0,
+        "hanzi": "我的朋友是南方人，",
+        "pinyin": "Wǒ de péngyou shì nánfāngrén,",
+        "vi": "Bạn của mình là người miền Nam,"
+      },
+      {
+        "start": 55.0,
+        "end": 58.06,
+        "hanzi": "他们那儿冬天从来不下雪。",
+        "pinyin": "tāmen nàr dōngtiān cónglái bú xiàxuě.",
+        "vi": "ở chỗ họ mùa đông chưa bao giờ có tuyết rơi."
+      },
+      {
+        "start": 58.06,
+        "end": 61.26,
+        "hanzi": "她很想去北方看雪。",
+        "pinyin": "Tā hěn xiǎng qù běifāng kàn xuě.",
+        "vi": "Bạn ấy rất muốn lên miền Bắc ngắm tuyết."
+      },
+      {
+        "start": 61.26,
+        "end": 66.66,
+        "hanzi": "我们本来打算在小长假一起去哈尔滨看雪。",
+        "pinyin": "Wǒmen běnlái dǎsuàn zài xiǎochángjià yìqǐ qù Hā'ěrbīn kàn xuě.",
+        "vi": "Ban đầu chúng mình định nhân kỳ nghỉ ngắn ngày này cùng đến Cáp Nhĩ Tân ngắm tuyết."
+      },
+      {
+        "start": 66.66,
+        "end": 68.26,
+        "hanzi": "但是很遗憾，",
+        "pinyin": "Dànshì hěn yíhàn,",
+        "vi": "Nhưng thật đáng tiếc,"
+      },
+      {
+        "start": 68.26,
+        "end": 72.36,
+        "hanzi": "我们没能在网上订到合适的宾馆。",
+        "pinyin": "wǒmen méi néng zài wǎngshang dìngdào héshì de bīnguǎn.",
+        "vi": "chúng mình không đặt được khách sạn phù hợp trên mạng."
+      },
+      {
+        "start": 72.36,
+        "end": 75.56,
+        "hanzi": "今年很多宾馆都客满了。",
+        "pinyin": "Jīnnián hěn duō bīnguǎn dōu kèmǎn le.",
+        "vi": "Năm nay rất nhiều khách sạn đều đã kín phòng."
+      },
+      {
+        "start": 75.56,
+        "end": 80.22,
+        "hanzi": "剩下的不是太贵就是条件不太好。",
+        "pinyin": "Shèngxià de bú shì tài guì jiù shì tiáojiàn bú tài hǎo.",
+        "vi": "Những phòng còn lại không quá đắt thì điều kiện cũng không được tốt lắm."
+      },
+      {
+        "start": 80.22,
+        "end": 86.06,
+        "hanzi": "好像今年很多人都想趁着元旦去旅旅游。",
+        "pinyin": "Hǎoxiàng jīnnián hěn duō rén dōu xiǎng chènzhe Yuándàn qù lǚlǚyóu.",
+        "vi": "Hình như năm nay rất nhiều người đều muốn tranh thủ dịp Tết Dương lịch để đi du lịch."
+      },
+      {
+        "start": 86.06,
+        "end": 88.98,
+        "hanzi": "而且现在又是冬天，",
+        "pinyin": "Érqiě xiànzài yòu shì dōngtiān,",
+        "vi": "Hơn nữa bây giờ lại đang là mùa đông,"
+      },
+      {
+        "start": 88.98,
+        "end": 92.76,
+        "hanzi": "是去北方看雪的最好时机。",
+        "pinyin": "shì qù běifāng kàn xuě de zuìhǎo shíjī.",
+        "vi": "là thời điểm đẹp nhất để ra miền Bắc ngắm tuyết."
+      },
+      {
+        "start": 92.76,
+        "end": 97.42,
+        "hanzi": "所以最后呢我们不得不改变了计划。",
+        "pinyin": "Suǒyǐ zuìhòu ne wǒmen bùdébù gǎibiàn le jìhuà.",
+        "vi": "Vậy nên cuối cùng chúng mình đành phải thay đổi kế hoạch."
+      },
+      {
+        "start": 97.42,
+        "end": 101.06,
+        "hanzi": "最后我们决定去吉林。",
+        "pinyin": "Zuìhòu wǒmen juédìng qù Jílín.",
+        "vi": "Cuối cùng chúng mình quyết định đi Cát Lâm."
+      },
+      {
+        "start": 101.06,
+        "end": 104.0,
+        "hanzi": "吉林也在中国的东北，",
+        "pinyin": "Jílín yě zài Zhōngguó de dōngběi,",
+        "vi": "Cát Lâm cũng nằm ở vùng Đông Bắc Trung Quốc,"
+      },
+      {
+        "start": 104.0,
+        "end": 111.0,
+        "hanzi": "在那儿也可以看雪，滑雪，看冰雕，泡温泉，",
+        "pinyin": "zài nàr yě kěyǐ kàn xuě, huáxuě, kàn bīngdiāo, pào wēnquán,",
+        "vi": "ở đó cũng có thể ngắm tuyết, trượt tuyết, xem điêu khắc băng, ngâm suối nước nóng,"
+      },
+      {
+        "start": 111.0,
+        "end": 113.98,
+        "hanzi": "还有美丽的雾凇。",
+        "pinyin": "háiyǒu měilì de wùsōng.",
+        "vi": "và còn có cảnh sương muối đóng băng tuyệt đẹp trên hàng cây."
+      },
+      {
+        "start": 113.98,
+        "end": 118.7,
+        "hanzi": "我觉得我们在那里一定会玩儿得很开心。",
+        "pinyin": "Wǒ juéde wǒmen zài nàlǐ yídìng huì wánr de hěn kāixīn.",
+        "vi": "Mình tin chắc chúng mình ở đó sẽ chơi rất vui."
+      },
+      {
+        "start": 118.7,
+        "end": 123.74,
+        "hanzi": "好，那这就是我今年元旦的计划。",
+        "pinyin": "Hǎo, nà zhè jiù shì wǒ jīnnián Yuándàn de jìhuà.",
+        "vi": "Rồi, đó chính là kế hoạch Tết Dương lịch năm nay của mình."
+      },
+      {
+        "start": 123.74,
+        "end": 126.96,
+        "hanzi": "你们今年会怎么过元旦呢？",
+        "pinyin": "Nǐmen jīnnián huì zěnme guò Yuándàn ne?",
+        "vi": "Năm nay các bạn sẽ đón Tết Dương lịch thế nào?"
+      },
+      {
+        "start": 126.96,
+        "end": 132.4,
+        "hanzi": "是跟家人还是跟朋友一起庆祝？",
+        "pinyin": "Shì gēn jiārén háishì gēn péngyou yìqǐ qìngzhù?",
+        "vi": "Là đón năm mới cùng gia đình hay cùng bạn bè?"
+      },
+      {
+        "start": 132.4,
+        "end": 134.0,
+        "hanzi": "无论怎样，",
+        "pinyin": "Wúlùn zěnyàng,",
+        "vi": "Dù thế nào đi nữa,"
+      },
+      {
+        "start": 134.0,
+        "end": 138.94,
+        "hanzi": "我都希望大家可以度过一个愉快的新年。",
+        "pinyin": "wǒ dōu xīwàng dàjiā kěyǐ dùguò yígè yúkuài de xīnnián.",
+        "vi": "mình đều chúc mọi người sẽ đón một năm mới thật vui vẻ."
+      },
+      {
+        "start": 138.94,
+        "end": 140.58,
+        "hanzi": "还有就是",
+        "pinyin": "Háiyǒu jiùshì",
+        "vi": "Và một điều nữa là"
+      },
+      {
+        "start": 140.58,
+        "end": 142.42,
+        "hanzi": "非常感谢大家",
+        "pinyin": "fēicháng gǎnxiè dàjiā",
+        "vi": "xin chân thành cảm ơn mọi người"
+      },
+      {
+        "start": 142.42,
+        "end": 147.62,
+        "hanzi": "在二零二三年对我们频道的关注和支持。",
+        "pinyin": "zài èr líng èr sān nián duì wǒmen píndào de guānzhù hé zhīchí.",
+        "vi": "đã quan tâm và ủng hộ kênh của chúng mình trong suốt năm 2023."
+      },
+      {
+        "start": 147.62,
+        "end": 152.2,
+        "hanzi": "在这里呢我想提前和大家说一声：",
+        "pinyin": "Zài zhèlǐ ne wǒ xiǎng tíqián hé dàjiā shuō yì shēng:",
+        "vi": "Tại đây mình xin được gửi lời chúc sớm tới mọi người:"
+      },
+      {
+        "start": 152.2,
+        "end": 155.28,
+        "hanzi": "祝大家元旦快乐！",
+        "pinyin": "Zhù dàjiā Yuándàn kuàilè!",
+        "vi": "Chúc mọi người Tết Dương lịch vui vẻ!"
+      },
+      {
+        "start": 155.28,
+        "end": 158.74,
+        "hanzi": "我们明年见！",
+        "pinyin": "Wǒmen míngnián jiàn!",
+        "vi": "Hẹn gặp lại vào năm sau!"
+      }
+    ]
+  },
+  {
+    "id": "vid_U9RpZ5Ys-iQ",
+    "youtubeId": "U9RpZ5Ys-iQ",
+    "titleZh": "养宠物",
+    "titlePinyin": "Yǎng chǒngwù",
+    "titleVi": "Nuôi Thú Cưng",
+    "level": "HSK 4",
+    "durationSec": 230,
+    "durationLabel": "3:50",
+    "channel": "Mandarin Click",
+    "playlistUrl": "https://www.youtube.com/watch?v=U9RpZ5Ys-iQ",
+    "tags": [
+      "Podcast đời sống",
+      "Thú cưng & Cảm xúc",
+      "Luyện nghe HSK 4"
+    ],
+    "summary": "Dù rất yêu thích động vật và thường xem video thú cưng cho khuây khỏa, tác giả quyết định không nuôi nữa vì việc chăm sóc tốn nhiều thời gian, công sức và bản thân từng quá đau lòng khi thú cưng qua đời.",
+    "keyVocab": [
+      {
+        "hanzi": "宠物",
+        "pinyin": "chǒngwù",
+        "vi": "thú cưng"
+      },
+      {
+        "hanzi": "朋友圈",
+        "pinyin": "péngyouquān",
+        "vi": "vòng bạn bè (WeChat)"
+      },
+      {
+        "hanzi": "治愈",
+        "pinyin": "zhìyù",
+        "vi": "chữa lành, xoa dịu"
+      },
+      {
+        "hanzi": "陪伴",
+        "pinyin": "péibàn",
+        "vi": "bầu bạn, đồng hành"
+      },
+      {
+        "hanzi": "作息时间",
+        "pinyin": "zuòxī shíjiān",
+        "vi": "giờ giấc sinh hoạt"
+      },
+      {
+        "hanzi": "内疚",
+        "pinyin": "nèijiù",
+        "vi": "áy náy, tự trách"
+      },
+      {
+        "hanzi": "表情包",
+        "pinyin": "biǎoqíngbāo",
+        "vi": "nhãn dán, meme biểu cảm"
+      }
+    ],
+    "lines": [
+      {
+        "start": 1.0,
+        "end": 2.84,
+        "hanzi": "大家好！",
+        "pinyin": "Dàjiā hǎo!",
+        "vi": "Xin chào mọi người!"
+      },
+      {
+        "start": 2.84,
+        "end": 7.9,
+        "hanzi": "今天我想和大家聊的话题呢是和宠物有关的。",
+        "pinyin": "Jīntiān wǒ xiǎng hé dàjiā liáo de huàtí ne shì hé chǒngwù yǒuguān de.",
+        "vi": "Hôm nay chủ đề mình muốn trò chuyện cùng mọi người liên quan đến thú cưng."
+      },
+      {
+        "start": 7.9,
+        "end": 12.88,
+        "hanzi": "因为我最近好像发现我身边有很多人都在养宠物。",
+        "pinyin": "Yīnwèi wǒ zuìjìn hǎoxiàng fāxiàn wǒ shēnbiān yǒu hěn duō rén dōu zài yǎng chǒngwù.",
+        "vi": "Vì gần đây mình chợt nhận ra xung quanh mình có rất nhiều người đang nuôi thú cưng."
+      },
+      {
+        "start": 12.88,
+        "end": 15.96,
+        "hanzi": "大多数人家里养了猫或者狗，",
+        "pinyin": "Dàduōshù rén jiālǐ yǎng le māo huòzhě gǒu,",
+        "vi": "Phần lớn mọi người nuôi mèo hoặc chó trong nhà,"
+      },
+      {
+        "start": 15.96,
+        "end": 20.28,
+        "hanzi": "也有一小部分人养的是鸟、兔子和乌龟。",
+        "pinyin": "yě yǒu yì xiǎo bùfen rén yǎng de shì niǎo, tùzi hé wūguī.",
+        "vi": "cũng có một bộ phận nhỏ nuôi chim, thỏ và rùa."
+      },
+      {
+        "start": 20.28,
+        "end": 26.42,
+        "hanzi": "所以呢我经常会在我的微信朋友圈里看到大家晒自己的宠物。",
+        "pinyin": "Suǒyǐ ne wǒ jīngcháng huì zài wǒ de Wēixìn péngyouquān lǐ kàndào dàjiā shài zìjǐ de chǒngwù.",
+        "vi": "Thế nên mình thường xuyên thấy mọi người khoe thú cưng trên Khoảnh khắc WeChat."
+      },
+      {
+        "start": 26.42,
+        "end": 30.08,
+        "hanzi": "因为我的话是一个很喜欢小动物的人，",
+        "pinyin": "Yīnwèi wǒ de huà shì yígè hěn xǐhuan xiǎo dòngwù de rén,",
+        "vi": "Bởi vì bản thân mình là một người rất yêu thích các con vật nhỏ,"
+      },
+      {
+        "start": 30.08,
+        "end": 35.4,
+        "hanzi": "平时闲着无聊的时候也喜欢找一些小动物的视频看，",
+        "pinyin": "píngshí xiánzhe wúliáo de shíhou yě xǐhuan zhǎo yìxiē xiǎo dòngwù de shìpín kàn,",
+        "vi": "ngày thường lúc rảnh rỗi buồn chán cũng thích tìm video về động vật để xem,"
+      },
+      {
+        "start": 35.4,
+        "end": 43.08,
+        "hanzi": "所以对我来说，其实并不讨厌每天在朋友圈里看到很多和宠物相关的内容。",
+        "pinyin": "suǒyǐ duì wǒ láishuō, qíshí bìng bù tǎoyàn měitiān zài péngyouquān lǐ kàndào hěn duō hé chǒngwù xiāngguān de nèiróng.",
+        "vi": "nên với mình mà nói, thật ra chẳng thấy phiền chút nào khi ngày nào cũng thấy nhiều bài đăng về thú cưng trên mạng."
+      },
+      {
+        "start": 43.08,
+        "end": 44.38,
+        "hanzi": "恰恰相反，",
+        "pinyin": "Qiàqià xiāngfǎn,",
+        "vi": "Trái lại hoàn toàn,"
+      },
+      {
+        "start": 44.38,
+        "end": 47.62,
+        "hanzi": "我觉得这些小动物又萌又可爱，",
+        "pinyin": "wǒ juéde zhèxiē xiǎo dòngwù yòu méng yòu kě'ài,",
+        "vi": "mình thấy mấy bé thú cưng này vừa ngây ngô vừa đáng yêu,"
+      },
+      {
+        "start": 47.62,
+        "end": 51.06,
+        "hanzi": "光是看着就觉得非常地治愈。",
+        "pinyin": "guāngshì kànzhe jiù juéde fēicháng de zhìyù.",
+        "vi": "chỉ nhìn thôi cũng cảm thấy được chữa lành vô cùng."
+      },
+      {
+        "start": 51.06,
+        "end": 55.14,
+        "hanzi": "因为身边的人都知道我非常喜欢小动物，",
+        "pinyin": "Yīnwèi shēnbiān de rén dōu zhīdào wǒ fēicháng xǐhuan xiǎo dòngwù,",
+        "vi": "Vì mọi người xung quanh đều biết mình rất thích động vật nhỏ,"
+      },
+      {
+        "start": 55.14,
+        "end": 57.5,
+        "hanzi": "所以呢就会有人问我：",
+        "pinyin": "suǒyǐ ne jiù huì yǒu rén wèn wǒ:",
+        "vi": "nên thỉnh thoảng sẽ có người hỏi mình:"
+      },
+      {
+        "start": 57.5,
+        "end": 61.2,
+        "hanzi": "“你这么喜欢小动物，为什么不自己养一只呢？”",
+        "pinyin": "“Nǐ zhème xǐhuan xiǎo dòngwù, wèishénme bù zìjǐ yǎng yì zhī ne?”",
+        "vi": "“Cậu thích động vật thế sao không tự nuôi một con đi?”"
+      },
+      {
+        "start": 61.2,
+        "end": 63.96,
+        "hanzi": "那我一般就会这样回答：",
+        "pinyin": "Nà wǒ yìbān jiù huì zhèyàng huídá:",
+        "vi": "Lúc đó mình thường trả lời thế này:"
+      },
+      {
+        "start": 63.96,
+        "end": 66.3,
+        "hanzi": "“我是很喜欢小动物啦，",
+        "pinyin": "“Wǒ shì hěn xǐhuan xiǎo dòngwù la,",
+        "vi": "“Mình đúng là rất thích động vật đấy,"
+      },
+      {
+        "start": 66.3,
+        "end": 70.32,
+        "hanzi": "但是我并不是一个适合养宠物的人。”",
+        "pinyin": "dànshì wǒ bìng bú shì yígè shìhé yǎng chǒngwù de rén.”",
+        "vi": "nhưng mình không phải người phù hợp để nuôi thú cưng đâu.”"
+      },
+      {
+        "start": 70.32,
+        "end": 74.84,
+        "hanzi": "之所以这样说呢是因为我曾经有过养宠物的经历，",
+        "pinyin": "Zhīsuǒyǐ zhèyàng shuō ne shì yīnwèi wǒ céngjīng yǒuguo yǎng chǒngwù de jīnglì,",
+        "vi": "Sở dĩ nói vậy là vì mình từng có trải nghiệm nuôi thú cưng rồi,"
+      },
+      {
+        "start": 74.84,
+        "end": 79.3,
+        "hanzi": "所以我知道其实养宠物并不是一件简单的事。",
+        "pinyin": "suǒyǐ wǒ zhīdào qíshí yǎng chǒngwù bìng bú shì yí jiàn jiǎndān de shì.",
+        "vi": "nên mình hiểu rằng nuôi thú cưng thật ra không hề là chuyện đơn giản."
+      },
+      {
+        "start": 79.3,
+        "end": 81.84,
+        "hanzi": "养宠物当然有好的一面，",
+        "pinyin": "Yǎng chǒngwù dāngrán yǒu hǎo de yímiàn,",
+        "vi": "Nuôi thú cưng tất nhiên có mặt tích cực,"
+      },
+      {
+        "start": 81.84,
+        "end": 83.6,
+        "hanzi": "宠物非常可爱，",
+        "pinyin": "chǒngwù fēicháng kě'ài,",
+        "vi": "chúng rất đáng yêu,"
+      },
+      {
+        "start": 83.6,
+        "end": 86.58,
+        "hanzi": "可以陪伴你，逗你开心。",
+        "pinyin": "kěyǐ péibàn nǐ, dòu nǐ kāixīn.",
+        "vi": "có thể bầu bạn và làm bạn vui cười."
+      },
+      {
+        "start": 86.58,
+        "end": 88.42,
+        "hanzi": "但是另一方面呢，",
+        "pinyin": "Dànshì lìng yì fāngmiàn ne,",
+        "vi": "Nhưng ở mặt khác,"
+      },
+      {
+        "start": 88.42,
+        "end": 91.46,
+        "hanzi": "照顾宠物并不是一件轻松的事。",
+        "pinyin": "zhàogù chǒngwù bìng bú shì yí jiàn qīngsōng de shì.",
+        "vi": "chăm sóc thú cưng không phải là việc nhẹ nhàng chút nào."
+      },
+      {
+        "start": 91.46,
+        "end": 97.1,
+        "hanzi": "想要把宠物照顾好，需要付出不少的时间和金钱。",
+        "pinyin": "Xiǎngyào bǎ chǒngwù zhàogù hǎo, xūyào fùchū bù shǎo de shíjiān hé jīnqián.",
+        "vi": "Muốn chăm sóc thú cưng thật tốt thì cần bỏ ra không ít thời gian và tiền bạc."
+      },
+      {
+        "start": 97.1,
+        "end": 100.46,
+        "hanzi": "有时候我甚至觉得有点儿麻烦。",
+        "pinyin": "Yǒu shíhou wǒ shènzhì juéde yǒudiǎnr máfan.",
+        "vi": "Đôi khi mình thậm chí còn thấy hơi phiền phức."
+      },
+      {
+        "start": 100.46,
+        "end": 104.12,
+        "hanzi": "比如每天需要照顾它的饮食，",
+        "pinyin": "Bǐrú měitiān xūyào zhàogù tā de yǐnshí,",
+        "vi": "Ví dụ như mỗi ngày phải lo chuyện ăn uống cho nó,"
+      },
+      {
+        "start": 104.12,
+        "end": 105.7,
+        "hanzi": "帮它洗澡，",
+        "pinyin": "bāng tā xǐzǎo,",
+        "vi": "tắm rửa cho nó,"
+      },
+      {
+        "start": 105.7,
+        "end": 109.08,
+        "hanzi": "教它上厕所，清理粪便，",
+        "pinyin": "jiāo tā shàng cèsuǒ, qīnglǐ fènbiàn,",
+        "vi": "dạy nó đi vệ sinh đúng chỗ, dọn phân,"
+      },
+      {
+        "start": 109.08,
+        "end": 110.8,
+        "hanzi": "还要陪它玩儿。",
+        "pinyin": "hái yào péi tā wánr.",
+        "vi": "rồi còn phải chơi đùa cùng nó nữa."
+      },
+      {
+        "start": 110.8,
+        "end": 113.34,
+        "hanzi": "而且一旦宠物生病了，",
+        "pinyin": "Érqiě yídàn chǒngwù shēngbìng le,",
+        "vi": "Hơn nữa một khi thú cưng bị ốm,"
+      },
+      {
+        "start": 113.34,
+        "end": 116.74,
+        "hanzi": "还要带它去宠物医院检查身体。",
+        "pinyin": "hái yào dài tā qù chǒngwù yīyuàn jiǎnchá shēntǐ.",
+        "vi": "còn phải đưa nó đến bệnh viện thú y để khám bệnh."
+      },
+      {
+        "start": 116.74,
+        "end": 122.0,
+        "hanzi": "偶尔出门不在家的时候，还要找人帮忙照顾宠物。",
+        "pinyin": "Ǒu'ěr chūmén bú zài jiā de shíhou, hái yào zhǎo rén bāngmáng zhàogù chǒngwù.",
+        "vi": "Thỉnh thoảng đi công tác hay vắng nhà lại phải nhờ người trông nom giúp."
+      },
+      {
+        "start": 122.0,
+        "end": 126.9,
+        "hanzi": "除此之外呢，对我来说最最难以接受的就是，",
+        "pinyin": "Chúcǐzhīwài ne, duì wǒ láishuō zuì zuì nányǐ jiēshòu de jiù shì,",
+        "vi": "Ngoài ra, điều mà với mình khó chấp nhận nhất chính là,"
+      },
+      {
+        "start": 126.9,
+        "end": 132.56,
+        "hanzi": "当宠物离开自己的时候，那种伤心难过的感觉。",
+        "pinyin": "dāng chǒngwù líkāi zìjǐ de shíhou, nà zhǒng shāngxīn nánguò de gǎnjué.",
+        "vi": "cảm giác đau buồn khôn nguôi khi thú cưng rời xa mình mãi mãi."
+      },
+      {
+        "start": 132.56,
+        "end": 136.42,
+        "hanzi": "因为宠物不是人类，和人类不同。",
+        "pinyin": "Yīnwèi chǒngwù bú shì rénlèi, hé rénlèi bùtóng.",
+        "vi": "Bởi vì thú cưng không phải con người, chúng khác với chúng ta."
+      },
+      {
+        "start": 136.42,
+        "end": 139.68,
+        "hanzi": "嗯……它们有自己的生活方式。",
+        "pinyin": "Ńg…… tāmen yǒu zìjǐ de shēnghuó fāngshì.",
+        "vi": "Ừm… chúng có lối sống riêng của mình."
+      },
+      {
+        "start": 139.68,
+        "end": 143.88,
+        "hanzi": "每种动物都有自己独特的饮食习惯，",
+        "pinyin": "Měi zhǒng dòngwù dōu yǒu zìjǐ dútè de yǐnshí xíguàn,",
+        "vi": "Mỗi loài vật đều có thói quen ăn uống đặc thù riêng,"
+      },
+      {
+        "start": 143.88,
+        "end": 148.1,
+        "hanzi": "作息时间，适合的环境温度等等。",
+        "pinyin": "zuòxī shíjiān, shìhé de huánjìng wēndù děngděng.",
+        "vi": "giờ giấc sinh hoạt, nhiệt độ môi trường phù hợp vân vân."
+      },
+      {
+        "start": 148.1,
+        "end": 151.34,
+        "hanzi": "有时候因为缺少专业的知识，",
+        "pinyin": "Yǒu shíhou yīnwèi quēshǎo zhuānyè de zhīshi,",
+        "vi": "Đôi khi vì thiếu kiến thức chuyên môn,"
+      },
+      {
+        "start": 151.34,
+        "end": 156.4,
+        "hanzi": "一个不小心，宠物就会生病甚至死亡。",
+        "pinyin": "yígè bù xiǎoxīn, chǒngwù jiù huì shēngbìng shènzhì sǐwáng.",
+        "vi": "chỉ sơ sẩy một chút là thú cưng có thể bị ốm, thậm chí mất mạng."
+      },
+      {
+        "start": 156.4,
+        "end": 161.36,
+        "hanzi": "比如我曾经养过的宠物都因为某些原因死掉了。",
+        "pinyin": "Bǐrú wǒ céngjīng yǎngguo de chǒngwù dōu yīnwèi mǒuxiē yuányīn sǐdiào le.",
+        "vi": "Chẳng hạn những con vật mình từng nuôi trước đây đều đã chết vì một vài lý do."
+      },
+      {
+        "start": 161.36,
+        "end": 164.92,
+        "hanzi": "那每次这些宠物离开我的时候，",
+        "pinyin": "Nà měi cì zhèxiē chǒngwù líkāi wǒ de shíhou,",
+        "vi": "Mỗi lần những bé thú cưng ấy rời bỏ mình mà đi,"
+      },
+      {
+        "start": 164.92,
+        "end": 168.04,
+        "hanzi": "我都会伤心难过好久好久。",
+        "pinyin": "wǒ dōu huì shāngxīn nánguò hǎojiǔ hǎojiǔ.",
+        "vi": "mình đều buồn bã đau lòng suốt một thời gian rất dài."
+      },
+      {
+        "start": 168.04,
+        "end": 173.44,
+        "hanzi": "内疚，自责，后悔自己没有照顾好它们。",
+        "pinyin": "Nèijiù, zìzé, hòuhuǐ zìjǐ méiyǒu zhàogù hǎo tāmen.",
+        "vi": "Áy náy, tự trách, hối hận vì mình đã không chăm sóc chúng chu đáo."
+      },
+      {
+        "start": 173.44,
+        "end": 176.4,
+        "hanzi": "正是因为以上的这些种种原因，",
+        "pinyin": "Zhèng shì yīnwèi yǐshàng de zhèxiē zhǒngzhǒng yuányīn,",
+        "vi": "Chính vì tất cả những lý do kể trên,"
+      },
+      {
+        "start": 176.4,
+        "end": 179.54,
+        "hanzi": "后来我就决定不再养宠物了。",
+        "pinyin": "hòulái wǒ jiù juédìng bú zài yǎng chǒngwù le.",
+        "vi": "sau này mình đã quyết định không nuôi thú cưng nữa."
+      },
+      {
+        "start": 179.54,
+        "end": 183.06,
+        "hanzi": "当然我还是非常喜欢小动物。",
+        "pinyin": "Dāngrán wǒ háishì fēicháng xǐhuan xiǎo dòngwù.",
+        "vi": "Tất nhiên mình vẫn vô cùng yêu quý các loài động vật nhỏ."
+      },
+      {
+        "start": 183.06,
+        "end": 187.02,
+        "hanzi": "但现在仅仅是收集一些可爱的动物表情包，",
+        "pinyin": "Dàn xiànzài jǐnjǐn shì shōují yìxiē kě'ài de dòngwù biǎoqíngbāo,",
+        "vi": "Nhưng bây giờ mình chỉ sưu tầm mấy bộ sticker động vật dễ thương,"
+      },
+      {
+        "start": 187.02,
+        "end": 188.92,
+        "hanzi": "嗯……看看小视频，",
+        "pinyin": "Ńg…… kànkan xiǎo shìpín,",
+        "vi": "ừm… xem vài video ngắn,"
+      },
+      {
+        "start": 188.92,
+        "end": 191.44,
+        "hanzi": "或者当看见别人的宠物时，",
+        "pinyin": "huòzhě dāng kànjiàn biérén de chǒngwù shí,",
+        "vi": "hoặc khi bắt gặp thú cưng của người khác,"
+      },
+      {
+        "start": 191.44,
+        "end": 194.84,
+        "hanzi": "忍不住去摸一摸，逗一逗它们而已。",
+        "pinyin": "rěnbuzhù qù mō yi mō, dòu yi dòu tāmen éryǐ.",
+        "vi": "không kìm được mà lại vuốt ve, trêu đùa chúng một chút thôi."
+      },
+      {
+        "start": 194.84,
+        "end": 197.82,
+        "hanzi": "这样做呢可以让我的心情变好，",
+        "pinyin": "Zhèyàng zuò ne kěyǐ ràng wǒ de xīnqíng biàn hǎo,",
+        "vi": "Làm như vậy giúp tâm trạng mình tốt lên,"
+      },
+      {
+        "start": 197.82,
+        "end": 202.42,
+        "hanzi": "但是却省去了日常照顾宠物的麻烦。",
+        "pinyin": "dànshì què shěngqù le rìcháng zhàogù chǒngwù de máfan.",
+        "vi": "mà lại bớt được bao nhiêu phiền toái khi phải chăm sóc hằng ngày."
+      },
+      {
+        "start": 202.42,
+        "end": 206.82,
+        "hanzi": "那这就是我个人对养宠物这件事情的看法。",
+        "pinyin": "Nà zhè jiù shì wǒ gèrén duì yǎng chǒngwù zhè jiàn shìqing de kànfǎ.",
+        "vi": "Đó chính là suy nghĩ cá nhân của mình về việc nuôi thú cưng."
+      },
+      {
+        "start": 206.82,
+        "end": 211.36,
+        "hanzi": "我觉得家里有宠物确实可以让人变得更加快乐，",
+        "pinyin": "Wǒ juéde jiālǐ yǒu chǒngwù quèshí kěyǐ ràng rén biànde gèngjiā kuàilè,",
+        "vi": "Mình thấy trong nhà có thú cưng quả thực giúp con người trở nên vui vẻ hơn,"
+      },
+      {
+        "start": 211.36,
+        "end": 213.0,
+        "hanzi": "提高幸福感。",
+        "pinyin": "tígāo xìngfúgǎn.",
+        "vi": "nâng cao cảm giác hạnh phúc."
+      },
+      {
+        "start": 213.0,
+        "end": 216.7,
+        "hanzi": "但是同样也需要承担照顾宠物责任。",
+        "pinyin": "Dànshì tóngyàng yě xūyào chéngdān zhàogù chǒngwù zérèn.",
+        "vi": "Nhưng đồng thời cũng cần phải gánh vác trách nhiệm chăm sóc chúng."
+      },
+      {
+        "start": 216.7,
+        "end": 219.86,
+        "hanzi": "如果你对养宠物有什么自己的看法，",
+        "pinyin": "Rúguǒ nǐ duì yǎng chǒngwù yǒu shénme zìjǐ de kànfǎ,",
+        "vi": "Nếu bạn có quan điểm riêng nào về việc nuôi thú cưng,"
+      },
+      {
+        "start": 219.86,
+        "end": 222.44,
+        "hanzi": "也欢迎和我们大家分享。",
+        "pinyin": "yě huānyíng hé wǒmen dàjiā fēnxiǎng.",
+        "vi": "cũng rất hoan nghênh chia sẻ cùng mọi người nhé."
+      },
+      {
+        "start": 222.44,
+        "end": 224.96,
+        "hanzi": "这就是今天全部的内容。",
+        "pinyin": "Zhè jiù shì jīntiān quánbù de nèiróng.",
+        "vi": "Đó là toàn bộ nội dung của ngày hôm nay."
+      },
+      {
+        "start": 224.96,
+        "end": 228.4,
+        "hanzi": "谢谢收听，我们下次见！",
+        "pinyin": "Xièxie shōutīng, wǒmen xiàcì jiàn!",
+        "vi": "Cảm ơn đã lắng nghe, hẹn gặp lại các bạn lần sau!"
+      }
+    ]
+  },
+  {
+    "id": "vid_3gRKUMtCtAQ",
+    "youtubeId": "3gRKUMtCtAQ",
+    "titleZh": "哈利·胡迪尼",
+    "titlePinyin": "Hālì Húdíní",
+    "titleVi": "Ảo Thuật Gia Harry Houdini",
+    "level": "HSK 4",
+    "durationSec": 410,
+    "durationLabel": "6:50",
+    "channel": "talkinchinese_redred",
+    "playlistUrl": "https://www.youtube.com/watch?v=3gRKUMtCtAQ",
+    "tags": [
+      "Kể chuyện HSK 4",
+      "Tâm lý & Động lực",
+      "Ảo thuật gia"
+    ],
+    "summary": "Câu chuyện về ảo thuật gia đại tài Harry Houdini không thể mở nổi cánh cửa nhà tù vốn chưa từng bị khóa, qua đó nhắn nhủ rằng chính nỗi sợ trong tâm trí mới là rào cản lớn nhất của con người.",
+    "keyVocab": [
+      {
+        "hanzi": "魔术师",
+        "pinyin": "móshùshī",
+        "vi": "ảo thuật gia"
+      },
+      {
+        "hanzi": "监狱",
+        "pinyin": "jiānyù",
+        "vi": "nhà tù, nhà giam"
+      },
+      {
+        "hanzi": "狱卒",
+        "pinyin": "yùzú",
+        "vi": "cai ngục, lính gác ngục"
+      },
+      {
+        "hanzi": "皮带",
+        "pinyin": "pídài",
+        "vi": "thắt lưng, dây nịt"
+      },
+      {
+        "hanzi": "铁丝",
+        "pinyin": "tiěsī",
+        "vi": "dây thép, dây sắt"
+      },
+      {
+        "hanzi": "焦虑",
+        "pinyin": "jiāolǜ",
+        "vi": "lo âu, bồn chồn"
+      },
+      {
+        "hanzi": "绝望",
+        "pinyin": "juéwàng",
+        "vi": "tuyệt vọng"
+      }
+    ],
+    "lines": [
+      {
+        "start": 6.2,
+        "end": 8.57,
+        "hanzi": "哈利·胡迪尼",
+        "pinyin": "Hālì Húdíní",
+        "vi": "Harry Houdini"
+      },
+      {
+        "start": 11.93,
+        "end": 15.7,
+        "hanzi": "你们知道哈利·胡迪尼吗",
+        "pinyin": "Nǐmen zhīdào Hālì Húdíní ma",
+        "vi": "Các bạn có biết Harry Houdini không?"
+      },
+      {
+        "start": 18.13,
+        "end": 21.63,
+        "hanzi": "哈利·胡迪尼是谁呢",
+        "pinyin": "Hālì Húdíní shì shéi ne",
+        "vi": "Harry Houdini là ai nhỉ?"
+      },
+      {
+        "start": 23.4,
+        "end": 26.27,
+        "hanzi": "他出生于匈牙利",
+        "pinyin": "Tā chūshēng yú Xiōngyálì",
+        "vi": "Ông sinh ra ở Hungary"
+      },
+      {
+        "start": 28.8,
+        "end": 32.1,
+        "hanzi": "后来去了美国生活",
+        "pinyin": "hòulái qù le Měiguó shēnghuó",
+        "vi": "sau này chuyển sang Mỹ sinh sống"
+      },
+      {
+        "start": 36.77,
+        "end": 40.07,
+        "hanzi": "他是非常有名的魔术师",
+        "pinyin": "Tā shì fēicháng yǒumíng de móshùshī",
+        "vi": "Ông là một ảo thuật gia vô cùng nổi tiếng"
+      },
+      {
+        "start": 42.77,
+        "end": 47.87,
+        "hanzi": "是全世界最有名的魔术师",
+        "pinyin": "shì quán shìjiè zuì yǒumíng de móshùshī",
+        "vi": "là ảo thuật gia nổi tiếng nhất trên toàn thế giới"
+      },
+      {
+        "start": 49.8,
+        "end": 57.33,
+        "hanzi": "哈利保证无论在哪个监狱，他都能逃出来",
+        "pinyin": "Hālì bǎozhèng wúlùn zài nǎge jiānyù, tā dōu néng táo chūlái",
+        "vi": "Harry cam đoan rằng dù ở bất kỳ nhà tù nào, ông cũng đều có thể trốn thoát ra ngoài"
+      },
+      {
+        "start": 59.53,
+        "end": 62.06,
+        "hanzi": "他是怎么做到的呢",
+        "pinyin": "Tā shì zěnme zuòdào de ne",
+        "vi": "Ông ấy đã làm được điều đó bằng cách nào?"
+      },
+      {
+        "start": 64.37,
+        "end": 66.07,
+        "hanzi": "他进了监狱",
+        "pinyin": "Tā jìn le jiānyù",
+        "vi": "Ông bước vào phòng giam"
+      },
+      {
+        "start": 71.57,
+        "end": 76.4,
+        "hanzi": "他正穿着的衣服里藏着一些东西",
+        "pinyin": "tā zhèng chuānzhe de yīfu lǐ cángzhe yìxiē dōngxi",
+        "vi": "trong bộ quần áo ông đang mặc có giấu sẵn một vài đồ vật"
+      },
+      {
+        "start": 78.8,
+        "end": 80.57,
+        "hanzi": "过了一个小时",
+        "pinyin": "Guò le yígè xiǎoshí",
+        "vi": "Chỉ một tiếng đồng hồ trôi qua"
+      },
+      {
+        "start": 83.73,
+        "end": 87.5,
+        "hanzi": "他就从监狱里逃出来了",
+        "pinyin": "tā jiù cóng jiānyù lǐ táo chūlái le",
+        "vi": "ông liền thoát được ra khỏi nhà tù"
+      },
+      {
+        "start": 89.4,
+        "end": 97.03,
+        "hanzi": "听说哈利要从一所很旧的监狱里逃出来了",
+        "pinyin": "Tīngshuō Hālì yào cóng yì suǒ hěn jiù de jiānyù lǐ táo chūlái le",
+        "vi": "Nghe đồn Harry sắp thực hiện màn vượt ngục khỏi một nhà tù rất cũ kỹ"
+      },
+      {
+        "start": 99.37,
+        "end": 105.5,
+        "hanzi": "大家都想知道他是不是真的能做到",
+        "pinyin": "Dàjiā dōu xiǎng zhīdào tā shì bu shì zhēnde néng zuòdào",
+        "vi": "Mọi người đều tò mò muốn biết liệu ông có thật sự làm được không"
+      },
+      {
+        "start": 109.4,
+        "end": 116.33,
+        "hanzi": "所以都想去看看他是如何挑战的",
+        "pinyin": "suǒyǐ dōu xiǎng qù kànkan tā shì rúhé tiǎozhàn de",
+        "vi": "nên ai cũng muốn đến xem ông thực hiện thử thách này ra sao"
+      },
+      {
+        "start": 118.7,
+        "end": 120.37,
+        "hanzi": "到了那天",
+        "pinyin": "Dào le nà tiān",
+        "vi": "Đến ngày hôm ấy"
+      },
+      {
+        "start": 123.4,
+        "end": 126.2,
+        "hanzi": "很多人都来看",
+        "pinyin": "hěn duō rén dōu lái kàn",
+        "vi": "rất đông người đã kéo đến theo dõi"
+      },
+      {
+        "start": 130.43,
+        "end": 139.9,
+        "hanzi": "他们都想看看哈利是不是真的能从监狱里逃出来",
+        "pinyin": "tāmen dōu xiǎng kànkan Hālì shì bu shì zhēnde néng cóng jiānyù lǐ táo chūlái",
+        "vi": "họ đều muốn tận mắt xem Harry có thật sự thoát khỏi nhà tù đó được không"
+      },
+      {
+        "start": 142.7,
+        "end": 145.7,
+        "hanzi": "哈利去了监狱里面",
+        "pinyin": "Hālì qù le jiānyù lǐmiàn",
+        "vi": "Harry đi vào bên trong buồng giam"
+      },
+      {
+        "start": 147.17,
+        "end": 152.6,
+        "hanzi": "然后狱卒就把门给锁上了",
+        "pinyin": "ránhòu yùzú jiù bǎ mén gěi suǒshàng le",
+        "vi": "rồi cai ngục đóng sập và khóa cửa lại"
+      },
+      {
+        "start": 155.1,
+        "end": 157.83,
+        "hanzi": "哈利十分有信心",
+        "pinyin": "Hālì shífēn yǒu xìnxīn",
+        "vi": "Harry vô cùng tự tin"
+      },
+      {
+        "start": 161.3,
+        "end": 162.83,
+        "hanzi": "也很淡定",
+        "pinyin": "yě hěn dàndìng",
+        "vi": "và cũng rất bình tĩnh"
+      },
+      {
+        "start": 165.97,
+        "end": 171.77,
+        "hanzi": "他觉得应该是很容易就能逃出来吧",
+        "pinyin": "Tā juéde yīnggāi shì hěn róngyì jiù néng táo chūlái ba",
+        "vi": "Ông nghĩ chắc hẳn sẽ dễ dàng thoát ra được thôi"
+      },
+      {
+        "start": 174.97,
+        "end": 178.7,
+        "hanzi": "他在监狱里做了什么呢",
+        "pinyin": "Tā zài jiānyù lǐ zuò le shénme ne",
+        "vi": "Ông đã làm gì bên trong buồng giam?"
+      },
+      {
+        "start": 180.53,
+        "end": 183.76,
+        "hanzi": "他先是解开了皮带",
+        "pinyin": "Tā xiānshì jiěkāi le pídài",
+        "vi": "Trước tiên ông tháo chiếc thắt lưng ra"
+      },
+      {
+        "start": 185.87,
+        "end": 191.0,
+        "hanzi": "然后拉出一根很长的铁丝",
+        "pinyin": "ránhòu lāchū yì gēn hěn cháng de tiěsī",
+        "vi": "rồi rút ra một sợi dây thép rất dài"
+      },
+      {
+        "start": 193.9,
+        "end": 197.47,
+        "hanzi": "铁丝藏在了皮带里面",
+        "pinyin": "Tiěsī cáng zài le pídài lǐmiàn",
+        "vi": "Sợi dây thép được giấu khéo léo bên trong chiếc thắt lưng"
+      },
+      {
+        "start": 200.37,
+        "end": 203.47,
+        "hanzi": "哈利想利用铁丝",
+        "pinyin": "Hālì xiǎng lìyòng tiěsī",
+        "vi": "Harry định dùng sợi dây thép này"
+      },
+      {
+        "start": 204.13,
+        "end": 206.36,
+        "hanzi": "打开监狱的门",
+        "pinyin": "dǎkāi jiānyù de mén",
+        "vi": "để mở khóa cánh cửa nhà tù"
+      },
+      {
+        "start": 208.93,
+        "end": 214.63,
+        "hanzi": "可是奇怪的是居然打不开",
+        "pinyin": "Kěshì qíguài de shì jūrán dǎbukāi",
+        "vi": "Nhưng kỳ lạ thay, ông lại không tài nào mở được"
+      },
+      {
+        "start": 217.3,
+        "end": 220.27,
+        "hanzi": "一个小时过去了",
+        "pinyin": "Yígè xiǎoshí guòqù le",
+        "vi": "Một tiếng đồng hồ trôi qua"
+      },
+      {
+        "start": 222.6,
+        "end": 225.9,
+        "hanzi": "三个小时过去了",
+        "pinyin": "Sān gè xiǎoshí guòqù le",
+        "vi": "Ba tiếng đồng hồ trôi qua"
+      },
+      {
+        "start": 228.33,
+        "end": 231.63,
+        "hanzi": "又过去了很长时间",
+        "pinyin": "Yòu guòqù le hěn cháng shíjiān",
+        "vi": "Rồi lại thêm rất nhiều thời gian nữa trôi qua"
+      },
+      {
+        "start": 234.13,
+        "end": 237.96,
+        "hanzi": "监狱门还是没打开",
+        "pinyin": "Jiānyù mén háishì méi dǎkāi",
+        "vi": "Cánh cửa nhà tù vẫn không hề mở ra"
+      },
+      {
+        "start": 240.67,
+        "end": 243.77,
+        "hanzi": "哈利变得焦虑起来了",
+        "pinyin": "Hālì biànde jiāolǜ qǐlái le",
+        "vi": "Harry bắt đầu trở nên lo lắng, bồn chồn"
+      },
+      {
+        "start": 246.87,
+        "end": 253.7,
+        "hanzi": "他开始冒冷汗，也慢慢绝望了",
+        "pinyin": "Tā kāishǐ mào lěnghàn, yě mànman juéwàng le",
+        "vi": "Ông bắt đầu toát mồ hôi lạnh và dần rơi vào tuyệt vọng"
+      },
+      {
+        "start": 256.57,
+        "end": 261.27,
+        "hanzi": "最后在监狱里累倒了",
+        "pinyin": "Zuìhòu zài jiānyù lǐ lèidǎo le",
+        "vi": "Cuối cùng ông kiệt sức và ngã quỵ xuống trong phòng giam"
+      },
+      {
+        "start": 263.9,
+        "end": 267.2,
+        "hanzi": "当他倒在地上时",
+        "pinyin": "Dāng tā dǎo zài dìshang shí",
+        "vi": "Đúng lúc ông ngã xuống nền đất"
+      },
+      {
+        "start": 270.07,
+        "end": 274.44,
+        "hanzi": "监狱门就自己开了",
+        "pinyin": "jiānyù mén jiù zìjǐ kāi le",
+        "vi": "cánh cửa nhà tù bỗng tự động mở ra"
+      },
+      {
+        "start": 276.33,
+        "end": 282.3,
+        "hanzi": "是哈利变了什么魔术让门打开的吗",
+        "pinyin": "Shì Hālì biàn le shénme móshù ràng mén dǎkāi de ma",
+        "vi": "Có phải Harry đã làm phép ảo thuật nào để cửa mở ra không?"
+      },
+      {
+        "start": 284.87,
+        "end": 291.3,
+        "hanzi": "其实监狱的门从一开始就没锁",
+        "pinyin": "Qíshí jiānyù de mén cóng yì kāishǐ jiù méi suǒ",
+        "vi": "Thật ra cánh cửa nhà tù ngay từ đầu vốn chưa hề bị khóa"
+      },
+      {
+        "start": 294.37,
+        "end": 301.14,
+        "hanzi": "只是在哈利心里觉得门是锁着的",
+        "pinyin": "zhǐshì zài Hālì xīnlǐ juéde mén shì suǒzhe de",
+        "vi": "chỉ là trong tâm trí Harry luôn đinh ninh rằng cửa đã bị khóa chặt"
+      },
+      {
+        "start": 303.83,
+        "end": 312.46,
+        "hanzi": "只是他内心的那把强大的钥匙把门锁上罢了",
+        "pinyin": "zhǐshì tā nèixīn de nà bǎ qiángdà de yàoshi bǎ mén suǒshàng bàle",
+        "vi": "chính chiếc chìa khóa vô hình đầy quyền năng trong nội tâm ông đã khóa chặt cánh cửa ấy lại mà thôi"
+      },
+      {
+        "start": 315.3,
+        "end": 316.83,
+        "hanzi": "心里的钥匙",
+        "pinyin": "Xīnlǐ de yàoshi",
+        "vi": "Chiếc chìa khóa trong tâm trí"
+      },
+      {
+        "start": 319.53,
+        "end": 322.23,
+        "hanzi": "你们是怎么想的呢",
+        "pinyin": "Nǐmen shì zěnme xiǎng de ne",
+        "vi": "Các bạn nghĩ sao về điều này?"
+      },
+      {
+        "start": 325.77,
+        "end": 330.8,
+        "hanzi": "大家的内心都有非常强的力量",
+        "pinyin": "Dàjiā de nèixīn dōu yǒu fēicháng qiáng de lìliàng",
+        "vi": "Trong thâm tâm mỗi người đều ẩn chứa một nguồn sức mạnh vô cùng to lớn"
+      },
+      {
+        "start": 333.17,
+        "end": 336.44,
+        "hanzi": "什么事情都能做到",
+        "pinyin": "shénme shìqing dōu néng zuòdào",
+        "vi": "việc gì cũng có thể làm được"
+      },
+      {
+        "start": 340.0,
+        "end": 342.9,
+        "hanzi": "只要集中就可以了",
+        "pinyin": "zhǐyào jízhōng jiù kěyǐ le",
+        "vi": "chỉ cần tập trung là được"
+      },
+      {
+        "start": 347.47,
+        "end": 352.5,
+        "hanzi": "多少人内心的门是被锁上的呢",
+        "pinyin": "Duōshǎo rén nèixīn de mén shì bèi suǒshàng de ne",
+        "vi": "Có biết bao nhiêu người có cánh cửa nội tâm đang bị khóa chặt?"
+      },
+      {
+        "start": 354.77,
+        "end": 360.67,
+        "hanzi": "你们的内心可以成为你们最大的敌人",
+        "pinyin": "Nǐmen de nèixīn kěyǐ chéngwéi nǐmen zuìdà de dírén",
+        "vi": "Chính tâm trí có thể trở thành kẻ thù lớn nhất của các bạn"
+      },
+      {
+        "start": 363.3,
+        "end": 371.03,
+        "hanzi": "明明是可以办到的事，却跟你们说办不到",
+        "pinyin": "Míngmíng shì kěyǐ bàndào de shì, què gēn nǐmen shuō bànbudào",
+        "vi": "rõ ràng là việc có thể làm được, nhưng nó lại thì thầm với bạn rằng không thể nào làm nổi"
+      },
+      {
+        "start": 373.87,
+        "end": 379.1,
+        "hanzi": "就像是哈利经历过的那件事一样",
+        "pinyin": "Jiù xiàng shì Hālì jīnglìguo de nà jiàn shì yíyàng",
+        "vi": "Cũng giống hệt như câu chuyện mà Harry đã trải qua vậy"
+      },
+      {
+        "start": 381.9,
+        "end": 384.83,
+        "hanzi": "唯一关得死死的门",
+        "pinyin": "Wéiyī guān de sǐsǐ de mén",
+        "vi": "Cánh cửa duy nhất bị đóng kín mít"
+      },
+      {
+        "start": 388.9,
+        "end": 392.47,
+        "hanzi": "就只是我们的内心罢了",
+        "pinyin": "jiù zhǐshì wǒmen de nèixīn bàle",
+        "vi": "chỉ nằm ở chính trong tâm trí chúng ta mà thôi"
+      },
+      {
+        "start": 395.47,
+        "end": 400.17,
+        "hanzi": "然而所有的门都是开着的",
+        "pinyin": "Rán'ér suǒyǒu de mén dōu shì kāizhe de",
+        "vi": "Thế nhưng mọi cánh cửa đều đang mở sẵn"
+      },
+      {
+        "start": 402.93,
+        "end": 407.86,
+        "hanzi": "你们可以打开门出去",
+        "pinyin": "Nǐmen kěyǐ dǎkāi mén chūqù",
+        "vi": "các bạn hoàn toàn có thể mở cửa bước ra ngoài."
       }
     ]
   }

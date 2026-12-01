@@ -1,4 +1,4 @@
-/* Dữ liệu 2 đề thi mô phỏng HSK 3.0 Cấp 2 (hsk2_t1 & hsk2_t2 — 120 câu) — Tiếng Trung Dễ Hiểu */
+/* Đề thi mô phỏng & Đề mẫu chính thức HSK 3.0 Cấp 2 (4 đề — 240 câu) — Tiếng Trung Dễ Hiểu */
 window.HSK_EXAMS_DATA = window.HSK_EXAMS_DATA || {};
 
 window.HSK_EXAMS_DATA["hsk2_t1"] = {
@@ -3015,6 +3015,1382 @@ window.HSK_EXAMS_DATA["hsk2_t3"] = {
               "targetPinyin": "xǐ",
               "answer": "洗",
               "explainVi": "洗 (xǐ) trong 洗手 (rửa tay) — “Con trai à, rửa tay xong rồi hãy ăn táo nhé.”"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+window.HSK_EXAMS_DATA["hsk2_t4"] = {
+  "id": "hsk2_t4",
+  "sections": [
+    {
+      "id": "listening",
+      "title": "一、听力 · Nghe hiểu",
+      "parts": [
+        {
+          "id": "l1",
+          "title": "第一部分 · Phần 1 (Câu 1–5)",
+          "type": "mcq",
+          "instruction": "Nghe một câu và chọn bức tranh tương ứng (A, B hoặc C).",
+          "items": [
+            {
+              "num": 1,
+              "type": "mcq",
+              "img": "assets/exams/hsk2_t4_l1_q1.jpg",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "Tranh A"
+                },
+                {
+                  "id": "B",
+                  "text": "Tranh B"
+                },
+                {
+                  "id": "C",
+                  "text": "Tranh C"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "",
+                  "text": "这是谁的红笔？你的吗？"
+                }
+              ],
+              "explainVi": "Câu nghe: “这是谁的红笔？你的吗？” (Đây là cây bút đỏ của ai? Của bạn à?) → Tranh A là hình cây bút."
+            },
+            {
+              "num": 2,
+              "type": "mcq",
+              "img": "assets/exams/hsk2_t4_l1_q2.jpg",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "Tranh A"
+                },
+                {
+                  "id": "B",
+                  "text": "Tranh B"
+                },
+                {
+                  "id": "C",
+                  "text": "Tranh C"
+                }
+              ],
+              "answer": "C",
+              "audioLines": [
+                {
+                  "speaker": "",
+                  "text": "这个女孩儿很喜欢跳舞。"
+                }
+              ],
+              "explainVi": "Câu nghe: “这个女孩儿很喜欢跳舞。” (Cô bé này rất thích múa.) → Tranh C vẽ bé gái mặc đồ múa ba-lê."
+            },
+            {
+              "num": 3,
+              "type": "mcq",
+              "img": "assets/exams/hsk2_t4_l1_q3.jpg",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "Tranh A"
+                },
+                {
+                  "id": "B",
+                  "text": "Tranh B"
+                },
+                {
+                  "id": "C",
+                  "text": "Tranh C"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "",
+                  "text": "我们要去国外旅游。"
+                }
+              ],
+              "explainVi": "Câu nghe: “我们要去国外旅游。” (Chúng tôi sắp đi du lịch nước ngoài.) → Tranh B vẽ gia đình kéo vali chuẩn bị đi du lịch."
+            },
+            {
+              "num": 4,
+              "type": "mcq",
+              "img": "assets/exams/hsk2_t4_l1_q4.jpg",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "Tranh A"
+                },
+                {
+                  "id": "B",
+                  "text": "Tranh B"
+                },
+                {
+                  "id": "C",
+                  "text": "Tranh C"
+                }
+              ],
+              "answer": "B",
+              "audioLines": [
+                {
+                  "speaker": "",
+                  "text": "哥哥跑步跑得比妹妹快一点儿。"
+                }
+              ],
+              "explainVi": "Câu nghe: “哥哥跑步跑得比妹妹快一点儿。” (Anh trai chạy nhanh hơn em gái một chút.) → Tranh B vẽ anh trai và em gái đang chạy bộ."
+            },
+            {
+              "num": 5,
+              "type": "mcq",
+              "img": "assets/exams/hsk2_t4_l1_q5.jpg",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "Tranh A"
+                },
+                {
+                  "id": "B",
+                  "text": "Tranh B"
+                },
+                {
+                  "id": "C",
+                  "text": "Tranh C"
+                }
+              ],
+              "answer": "A",
+              "audioLines": [
+                {
+                  "speaker": "",
+                  "text": "吃了药，她觉得头没那么疼了。"
+                }
+              ],
+              "explainVi": "Câu nghe: “吃了药，她觉得头没那么疼了。” (Uống thuốc xong, cô ấy thấy đầu đỡ đau hơn nhiều rồi.) → Tranh A là tay cầm cốc nước và viên thuốc."
+            }
+          ]
+        },
+        {
+          "id": "l2a",
+          "title": "第二部分 · Phần 2 (Câu 6–10)",
+          "type": "match",
+          "sharedImage": "assets/exams/hsk2_t4_l2a_pool.jpg",
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "instruction": "Nghe đoạn hội thoại ngắn và chọn bức tranh tương ứng (A–F).",
+          "items": [
+            {
+              "num": 6,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你和姐姐谁的个子高？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "姐姐没有我高。"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Nữ hỏi ai cao hơn, Nam đáp chị gái không cao bằng mình → Tranh A vẽ anh/chị đứng đo so chiều cao."
+            },
+            {
+              "num": 7,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "我的本子呢？你看见了吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "你看，就在桌子上呢。"
+                }
+              ],
+              "answer": "F",
+              "explainVi": "Nam hỏi quyển vở đâu rồi, Nữ bảo ở ngay trên bàn → Tranh F vẽ quyển vở đặt trên bàn cạnh máy tính."
+            },
+            {
+              "num": 8,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你喝咖啡还是茶？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "来杯绿茶吧，谢谢！"
+                }
+              ],
+              "answer": "E",
+              "explainVi": "Nam chọn uống một cốc trà xanh (来杯绿茶吧) → Tranh E vẽ cốc trà xanh."
+            },
+            {
+              "num": 9,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "你家离公司远不远？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "不远，我每天都走路上下班。"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Nữ nói nhà gần công ty, ngày nào cũng đi bộ đi làm (走路上下班) → Tranh C vẽ người đi bộ qua đường."
+            },
+            {
+              "num": 10,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "我回来了！"
+                },
+                {
+                  "speaker": "男",
+                  "text": "今天工作很累吧？快过来休息休息。"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Nữ về đến nhà, Nam bảo lại nghỉ ngơi đi → Tranh B vẽ người mở cửa bước vào nhà."
+            }
+          ]
+        },
+        {
+          "id": "l2b",
+          "title": "第二部分 · Phần 2 (Câu 11–15)",
+          "type": "match",
+          "sharedImage": "assets/exams/hsk2_t4_l2b_pool.jpg",
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "instruction": "Nghe đoạn hội thoại ngắn và chọn bức tranh tương ứng (A–E).",
+          "items": [
+            {
+              "num": 11,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "明天是儿子的生日。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我们给他买条新裤子吧。"
+                }
+              ],
+              "answer": "E",
+              "explainVi": "Bố mẹ bàn mua cho con trai một chiếc quần mới (买条新裤子) → Tranh E là chiếc quần dài."
+            },
+            {
+              "num": 12,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "喂，你们到北京了吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "到了，现在已经出机场了。"
+                }
+              ],
+              "answer": "D",
+              "explainVi": "Nam nói đã đến Bắc Kinh và ra khỏi sân bay rồi (出机场了) → Tranh D vẽ máy bay ở sân bay."
+            },
+            {
+              "num": 13,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "快要考试了，你准备得怎么样了？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "我觉得已经准备好了。"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Nữ nói đã chuẩn bị sẵn sàng cho kỳ thi → Tranh B vẽ cô gái vui vẻ học bài bên máy tính."
+            },
+            {
+              "num": 14,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "外面有点儿阴，我们还出去吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "今天没有雨，还是出去走走吧。"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Nữ nói ngoài trời hơi âm u (有点儿阴), không mưa → Tranh C vẽ đám mây xám âm u."
+            },
+            {
+              "num": 15,
+              "type": "match",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "您的爱好是什么？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "画画，我每周都去学画画。"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Sở thích của người nữ là vẽ tranh (画画) → Tranh A vẽ người đang ngồi vẽ tranh."
+            }
+          ]
+        },
+        {
+          "id": "l3",
+          "title": "第三部分 · Phần 3 (Câu 16–25)",
+          "type": "mcq",
+          "instruction": "Nghe hội thoại và câu hỏi, sau đó chọn đáp án đúng nhất (A, B hoặc C).",
+          "items": [
+            {
+              "num": 16,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你多吃点儿，这些都是你爱吃的。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "谢谢妈妈，您和爸爸做的菜比学校里的好吃多了。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "他们现在在哪儿？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "家里",
+                  "pinyin": "jiā li"
+                },
+                {
+                  "id": "B",
+                  "text": "饭馆",
+                  "pinyin": "fànguǎn"
+                },
+                {
+                  "id": "C",
+                  "text": "电影院",
+                  "pinyin": "diànyǐngyuàn"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Con cảm ơn mẹ và khen cơm bố mẹ nấu ngon hơn ở trường → đang ở nhà (A: 家里)."
+            },
+            {
+              "num": 17,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "明天我们去踢球，你也来吧。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "下次吧，明天我有游泳课。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的明天要做什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "上课",
+                  "pinyin": "shàngkè"
+                },
+                {
+                  "id": "B",
+                  "text": "游泳",
+                  "pinyin": "yóuyǒng"
+                },
+                {
+                  "id": "C",
+                  "text": "踢球",
+                  "pinyin": "tī qiú"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Nam rủ: “明天我们去踢球” (Ngày mai bọn mình đi đá bóng) → Nam định đi đá bóng (C: 踢球)."
+            },
+            {
+              "num": 18,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "请问，您知道哪儿有药店吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "从这儿往前走，看到咖啡店再往右走，那里就有一家药店。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的要去哪儿？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "药店",
+                  "pinyin": "yàodiàn"
+                },
+                {
+                  "id": "B",
+                  "text": "学校",
+                  "pinyin": "xuéxiào"
+                },
+                {
+                  "id": "C",
+                  "text": "咖啡店",
+                  "pinyin": "kāfēidiàn"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Nữ hỏi đường đến hiệu thuốc (哪儿有药店) → đáp án A (药店)."
+            },
+            {
+              "num": 19,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "您别忙了！快过来坐坐，我一会儿就回家了。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "菜很快就做好了，你吃了饭再回去吧。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的在做什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "走路",
+                  "pinyin": "zǒulù"
+                },
+                {
+                  "id": "B",
+                  "text": "做菜",
+                  "pinyin": "zuò cài"
+                },
+                {
+                  "id": "C",
+                  "text": "吃饭",
+                  "pinyin": "chī fàn"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Nữ bảo đồ ăn sắp nấu xong rồi (菜很快就做好了) → đang nấu ăn (B: 做菜)."
+            },
+            {
+              "num": 20,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "大明商场离公司很近，你去过吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "去过一次。那儿的东西还不错，但是太贵了。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "大明商场怎么样？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "东西贵",
+                  "pinyin": "dōngxi guì"
+                },
+                {
+                  "id": "B",
+                  "text": "不太近",
+                  "pinyin": "bú tài jìn"
+                },
+                {
+                  "id": "C",
+                  "text": "东西不好",
+                  "pinyin": "dōngxi bù hǎo"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Nam nhận xét đồ ở trung tâm thương mại Đại Minh khá ổn nhưng quá đắt (太贵了) → chọn A (东西贵)."
+            },
+            {
+              "num": 21,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "您好，您去哪里？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "天天烤鸭店。离这儿不远吧？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "不太远，但现在是下班时间，最快也要开四十分钟。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "那我还是去坐地铁吧，不好意思。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的怎么去那家饭店？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "打车",
+                  "pinyin": "dǎchē"
+                },
+                {
+                  "id": "B",
+                  "text": "坐地铁",
+                  "pinyin": "zuò dìtiě"
+                },
+                {
+                  "id": "C",
+                  "text": "坐公交车",
+                  "pinyin": "zuò gōngjiāochē"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Vì giờ tan tầm đi xe mất tới 40 phút nên người nữ quyết định đi tàu điện ngầm (那我还是去坐地铁吧) → chọn B (坐地铁)."
+            },
+            {
+              "num": 22,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "你洗衣服了吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "我去跑步了，还没洗呢。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "快去洗吧，这里还有几件要洗的。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "好的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "男的现在要做什么？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "休息",
+                  "pinyin": "xiūxi"
+                },
+                {
+                  "id": "B",
+                  "text": "去跑步",
+                  "pinyin": "qù pǎobù"
+                },
+                {
+                  "id": "C",
+                  "text": "洗衣服",
+                  "pinyin": "xǐ yīfu"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Nữ giục đi giặt nhanh đi, Nam đáp “好的” → Nam sắp đi giặt quần áo (C: 洗衣服)."
+            },
+            {
+              "num": 23,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "你买到电影票了吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "买到了。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "是星期六的还是星期天的？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "都不是，就是今天的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "他们什么时候去看电影？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "今天",
+                  "pinyin": "jīntiān"
+                },
+                {
+                  "id": "B",
+                  "text": "星期六",
+                  "pinyin": "Xīngqīliù"
+                },
+                {
+                  "id": "C",
+                  "text": "星期天",
+                  "pinyin": "Xīngqītiān"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Nữ bảo không phải vé thứ Bảy hay Chủ nhật mà là vé của hôm nay (就是今天的) → chọn A (今天)."
+            },
+            {
+              "num": 24,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "女",
+                  "text": "喂，小李，你到了吗？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "没呢，我还在出租车上，您已经到了吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "对，我下火车了。你多长时间能到火车站？"
+                },
+                {
+                  "speaker": "男",
+                  "text": "不好意思，还有十分钟就到了，您再等等吧。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的现在在哪儿？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "火车站",
+                  "pinyin": "huǒchēzhàn"
+                },
+                {
+                  "id": "B",
+                  "text": "火车上",
+                  "pinyin": "huǒchē shang"
+                },
+                {
+                  "id": "C",
+                  "text": "出租车上",
+                  "pinyin": "chūzūchē shang"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Nữ đã xuống tàu (下火车了) và đang đợi Tiểu Lý ở ga tàu (火车站) → chọn A (火车站)."
+            },
+            {
+              "num": 25,
+              "type": "mcq",
+              "audioLines": [
+                {
+                  "speaker": "男",
+                  "text": "你昨天买的苹果很好吃。"
+                },
+                {
+                  "speaker": "女",
+                  "text": "是吗？那我今天再买一些。"
+                },
+                {
+                  "speaker": "男",
+                  "text": "你是在楼下的商店买的吗？"
+                },
+                {
+                  "speaker": "女",
+                  "text": "不是，是在我们公司旁边的超市买的。"
+                },
+                {
+                  "speaker": "问",
+                  "text": "女的是在哪儿买的苹果？"
+                }
+              ],
+              "options": [
+                {
+                  "id": "A",
+                  "text": "商店",
+                  "pinyin": "shāngdiàn"
+                },
+                {
+                  "id": "B",
+                  "text": "超市",
+                  "pinyin": "chāoshì"
+                },
+                {
+                  "id": "C",
+                  "text": "水果店",
+                  "pinyin": "shuǐguǒdiàn"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "Nữ nói táo mua ở siêu thị bên cạnh công ty (公司旁边的超市) → chọn B (超市)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "二、阅读 · Đọc hiểu",
+      "parts": [
+        {
+          "id": "r1",
+          "title": "第一部分 · Phần 1 (Câu 26–30)",
+          "instruction": "Đọc câu và chọn bức tranh phù hợp (A–F).",
+          "type": "match",
+          "sharedImage": "assets/exams/hsk2_t4_r1_pool.jpg",
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 26,
+              "type": "match",
+              "text": "这家饭馆的鱼做得真不错！",
+              "pinyin": "Zhè jiā fànguǎn de yú zuò de zhēn búcuò!",
+              "answer": "C",
+              "explainVi": "“这家饭馆的鱼做得真不错！” (Món cá ở quán này làm ngon thật!) → Khớp tranh C (đĩa cá)."
+            },
+            {
+              "num": 27,
+              "type": "match",
+              "text": "这间教室里没有人，我们进去学习吧。",
+              "pinyin": "Zhè jiān jiàoshì li méiyǒu rén, wǒmen jìnqù xuéxí ba.",
+              "answer": "E",
+              "explainVi": "“这间教室里没有人，我们进去学习吧。” (Trong phòng học này không có ai, chúng ta vào học đi.) → Khớp tranh E (phòng học trống có bàn ghế)."
+            },
+            {
+              "num": 28,
+              "type": "match",
+              "text": "我坐地铁过去，这样能快一些。",
+              "pinyin": "Wǒ zuò dìtiě guòqù, zhèyàng néng kuài yìxiē.",
+              "answer": "F",
+              "explainVi": "“我坐地铁过去，这样能快一些。” (Tôi đi tàu điện ngầm qua, thế sẽ nhanh hơn chút.) → Khớp tranh F (bên trong toa tàu điện ngầm)."
+            },
+            {
+              "num": 29,
+              "type": "match",
+              "text": "这是我新买的手表，你觉得怎么样？",
+              "pinyin": "Zhè shì wǒ xīn mǎi de shǒubiǎo, nǐ juéde zěnmeyàng?",
+              "answer": "A",
+              "explainVi": "“这是我新买的手表，你觉得怎么样？” (Đây là đồng hồ đeo tay tôi mới mua, bạn thấy sao?) → Khớp tranh A (chiếc đồng hồ đeo tay)."
+            },
+            {
+              "num": 30,
+              "type": "match",
+              "text": "我身体不舒服，今天没去学校。",
+              "pinyin": "Wǒ shēntǐ bù shūfu, jīntiān méi qù xuéxiào.",
+              "answer": "B",
+              "explainVi": "“我身体不舒服，今天没去学校。” (Trong người không khỏe nên hôm nay không đi học.) → Khớp tranh B (cậu bé ốm nằm trên giường)."
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "title": "第二部分 · Phần 2 (Câu 31–35)",
+          "instruction": "Chọn từ thích hợp (A–F) điền vào chỗ trống ( ).",
+          "type": "match",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "长",
+              "pinyin": "cháng"
+            },
+            {
+              "id": "B",
+              "text": "拿",
+              "pinyin": "ná"
+            },
+            {
+              "id": "C",
+              "text": "丈夫",
+              "pinyin": "zhàngfu"
+            },
+            {
+              "id": "D",
+              "text": "高中",
+              "pinyin": "gāozhōng"
+            },
+            {
+              "id": "E",
+              "text": "完",
+              "pinyin": "wán"
+            },
+            {
+              "id": "F",
+              "text": "告诉",
+              "pinyin": "gàosu"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 31,
+              "type": "match",
+              "text": "你手里（ ）的是什么？",
+              "pinyin": "Nǐ shǒu li ( ) de shì shénme?",
+              "answer": "B",
+              "explainVi": "拿 (ná): cầm — “Thứ bạn đang cầm trong tay là gì vậy?” → B."
+            },
+            {
+              "num": 32,
+              "type": "match",
+              "text": "我弟弟今年16岁，正在上（ ）。",
+              "pinyin": "Wǒ dìdi jīnnián shíliù suì, zhèngzài shàng ( ).",
+              "answer": "D",
+              "explainVi": "上高中 (học cấp ba / THPT) — “Em trai tôi năm nay 16 tuổi, đang học cấp ba.” → D."
+            },
+            {
+              "num": 33,
+              "type": "match",
+              "text": "请（ ）我这个字是什么意思。",
+              "pinyin": "Qǐng ( ) wǒ zhège zì shì shénme yìsi.",
+              "answer": "F",
+              "explainVi": "告诉我 (nói/cho tôi biết) — “Xin cho tôi biết chữ này nghĩa là gì.” → F."
+            },
+            {
+              "num": 34,
+              "type": "match",
+              "text": "女：这些题你做了多（ ）时间？\n男：我做了半个多小时。",
+              "pinyin": "Nǚ: Zhèxiē tí nǐ zuòle duō ( ) shíjiān?\nNán: Wǒ zuòle bàn gè duō xiǎoshí.",
+              "answer": "A",
+              "explainVi": "多长时间 (duō cháng shíjiān): bao lâu — “Những câu này bạn làm mất bao lâu?” → A."
+            },
+            {
+              "num": 35,
+              "type": "match",
+              "text": "男：昨天来找你的那个人是你（ ）吗？\n女：不是，那是我弟弟。",
+              "pinyin": "Nán: Zuótiān lái zhǎo nǐ de nàge rén shì nǐ ( ) ma?\nNǚ: Bú shì, nà shì wǒ dìdi.",
+              "answer": "C",
+              "explainVi": "你丈夫 (chồng bạn) — “Người hôm qua tới tìm bạn là chồng bạn à?” → C."
+            }
+          ]
+        },
+        {
+          "id": "r3a",
+          "title": "第三部分 · Phần 3 (Câu 36–40)",
+          "instruction": "Chọn câu đáp lại phù hợp nhất (A–F) cho mỗi câu sau.",
+          "type": "match",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "回来，我就回去过个年。",
+              "pinyin": "Huílái, wǒ jiù huíqù guò gè nián."
+            },
+            {
+              "id": "B",
+              "text": "您出门往左走，很快就能看到。",
+              "pinyin": "Nín chū mén wǎng zuǒ zǒu, hěn kuài jiù néng kàndào."
+            },
+            {
+              "id": "C",
+              "text": "我也做错了，我们一起去问老师吧。",
+              "pinyin": "Wǒ yě zuòcuò le, wǒmen yìqǐ qù wèn lǎoshī ba."
+            },
+            {
+              "id": "D",
+              "text": "这几天没有好看的电影，还是别去了吧。",
+              "pinyin": "Zhè jǐ tiān méiyǒu hǎokàn de diànyǐng, háishi bié qù le ba."
+            },
+            {
+              "id": "E",
+              "text": "他出去了，一会儿就回来。",
+              "pinyin": "Tā chūqù le, yíhuìr jiù huílái."
+            },
+            {
+              "id": "F",
+              "text": "昨天是我的生日，这是朋友送给我的。",
+              "pinyin": "Zuótiān shì wǒ de shēngrì, zhè shì péngyou sòng gěi wǒ de."
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 36,
+              "type": "match",
+              "text": "请问，洗手间在哪儿？",
+              "pinyin": "Qǐngwèn, xǐshǒujiān zài nǎr?",
+              "answer": "B",
+              "explainVi": "Hỏi nhà vệ sinh ở đâu → B chỉ đường: “Ra cửa rẽ trái, rất nhanh là thấy.”"
+            },
+            {
+              "num": 37,
+              "type": "match",
+              "text": "我们晚上去看电影吧。",
+              "pinyin": "Wǒmen wǎnshang qù kàn diànyǐng ba.",
+              "answer": "D",
+              "explainVi": "Rủ tối đi xem phim → D: “Mấy hôm nay chẳng có phim nào hay, thôi đừng đi nữa.”"
+            },
+            {
+              "num": 38,
+              "type": "match",
+              "text": "你帮我看看这个题怎么做。",
+              "pinyin": "Nǐ bāng wǒ kànkan zhège tí zěnme zuò.",
+              "answer": "C",
+              "explainVi": "Nhờ xem giúp bài tập này làm thế nào → C: “Tớ cũng làm sai rồi, chúng ta cùng đi hỏi cô giáo đi.”"
+            },
+            {
+              "num": 39,
+              "type": "match",
+              "text": "这是你新买的包？真漂亮。",
+              "pinyin": "Zhè shì nǐ xīn mǎi de bāo? Zhēn piàoliang.",
+              "answer": "F",
+              "explainVi": "Khen túi mới đẹp quá → F: “Hôm qua là sinh nhật tôi, đây là bạn tặng cho tôi đấy.”"
+            },
+            {
+              "num": 40,
+              "type": "match",
+              "text": "小李说你要回国了，还回来吗？",
+              "pinyin": "Xiǎo Lǐ shuō nǐ yào huí guó le, hái huílái ma?",
+              "answer": "A",
+              "explainVi": "Hỏi về nước xong có quay lại không → A: “Có về lại chứ, tôi chỉ về ăn cái Tết thôi.”"
+            }
+          ]
+        },
+        {
+          "id": "r3b",
+          "title": "第三部分 · Phần 3 (Câu 41–45)",
+          "instruction": "Chọn câu đáp lại phù hợp nhất (A–E) cho mỗi câu sau.",
+          "type": "match",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "还有一个多星期。",
+              "pinyin": "Hái yǒu yí gè duō xīngqī."
+            },
+            {
+              "id": "B",
+              "text": "女孩儿比男孩儿多一些。",
+              "pinyin": "Nǚháir bǐ nánháir duō yìxiē."
+            },
+            {
+              "id": "C",
+              "text": "因为这是我最喜欢的颜色。",
+              "pinyin": "Yīnwèi zhè shì wǒ zuì xǐhuan de yánsè."
+            },
+            {
+              "id": "D",
+              "text": "爷爷去买菜了，奶奶在准备晚饭。",
+              "pinyin": "Yéye qù mǎi cài le, nǎinai zài zhǔnbèi wǎnfàn."
+            },
+            {
+              "id": "E",
+              "text": "还不错，但我记得家里有一件这样的衣服。",
+              "pinyin": "Hái búcuò, dàn wǒ jìde jiā li yǒu yí jiàn zhèyàng de yīfu."
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "items": [
+            {
+              "num": 41,
+              "type": "match",
+              "text": "你爷爷、奶奶呢？",
+              "pinyin": "Nǐ yéye, nǎinai ne?",
+              "answer": "D",
+              "explainVi": "Hỏi ông bà đâu rồi → D: “Ông đi mua thức ăn rồi, bà đang chuẩn bị cơm tối.”"
+            },
+            {
+              "num": 42,
+              "type": "match",
+              "text": "你们什么时候开学？",
+              "pinyin": "Nǐmen shénme shíhou kāixué?",
+              "answer": "A",
+              "explainVi": "Hỏi khi nào khai giảng → A: “Còn hơn một tuần nữa.”"
+            },
+            {
+              "num": 43,
+              "type": "match",
+              "text": "你怎么买了个绿色的？",
+              "pinyin": "Nǐ zěnme mǎile gè lǜsè de?",
+              "answer": "C",
+              "explainVi": "Hỏi sao lại mua cái màu xanh lá → C: “Vì đây là màu tôi thích nhất.”"
+            },
+            {
+              "num": 44,
+              "type": "match",
+              "text": "你觉得这件衣服怎么样？",
+              "pinyin": "Nǐ juéde zhè jiàn yīfu zěnmeyàng?",
+              "answer": "E",
+              "explainVi": "Hỏi thấy chiếc áo này thế nào → E: “Cũng ổn đấy, nhưng tớ nhớ ở nhà có một chiếc như thế này rồi.”"
+            },
+            {
+              "num": 45,
+              "type": "match",
+              "text": "你们班男孩儿多还是女孩儿多？",
+              "pinyin": "Nǐmen bān nánháir duō háishi nǚháir duō?",
+              "answer": "B",
+              "explainVi": "Hỏi lớp bạn con trai nhiều hơn hay con gái nhiều hơn → B: “Con gái nhiều hơn con trai một chút.”"
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "title": "第四部分 · Phần 4 (Câu 46–50)",
+          "instruction": "Đọc đoạn văn ngắn và chọn đáp án đúng (A, B hoặc C).",
+          "type": "mcq",
+          "items": [
+            {
+              "num": 46,
+              "type": "mcq",
+              "passage": "虽然左边的花比右边的贵一些，但是颜色很好看，还是买左边的吧。",
+              "passagePinyin": "Suīrán zuǒbian de huā bǐ yòubian de guì yìxiē, dànshì yánsè hěn hǎokàn, háishi mǎi zuǒbian de ba.",
+              "question": "为什么买左边的花？",
+              "questionPinyin": "Wèi shénme mǎi zuǒbian de huā?",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "很便宜",
+                  "pinyin": "hěn piányi"
+                },
+                {
+                  "id": "B",
+                  "text": "颜色多",
+                  "pinyin": "yánsè duō"
+                },
+                {
+                  "id": "C",
+                  "text": "很好看",
+                  "pinyin": "hěn hǎokàn"
+                }
+              ],
+              "answer": "C",
+              "explainVi": "Đoạn văn nói tuy hoa bên trái đắt hơn một chút nhưng màu sắc rất đẹp (颜色很好看) → chọn C."
+            },
+            {
+              "num": 47,
+              "type": "mcq",
+              "passage": "我从小就喜欢踢足球，踢球时我不觉得累，每次踢完球都很高兴。",
+              "passagePinyin": "Wǒ cóng xiǎo jiù xǐhuan tī zúqiú, tī qiú shí wǒ bù juéde lèi, měi cì tīwán qiú dōu hěn gāoxìng.",
+              "question": "踢球让他觉得：",
+              "questionPinyin": "Tī qiú ràng tā juéde:",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "很累",
+                  "pinyin": "hěn lèi"
+                },
+                {
+                  "id": "B",
+                  "text": "很快乐",
+                  "pinyin": "hěn kuàilè"
+                },
+                {
+                  "id": "C",
+                  "text": "没意思",
+                  "pinyin": "méi yìsi"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "“每次踢完球都很高兴” (mỗi lần đá bóng xong đều rất vui) → 很快乐 (rất vui vẻ), chọn B."
+            },
+            {
+              "num": 48,
+              "type": "mcq",
+              "passage": "小李的桌子下面放着她的书包，桌子上放着一杯奶茶，那是她最喜欢喝的。",
+              "passagePinyin": "Xiǎo Lǐ de zhuōzi xiàmian fàngzhe tā de shūbāo, zhuōzi shang fàngzhe yì bēi nǎichá, nà shì tā zuì xǐhuan hē de.",
+              "question": "奶茶在哪儿？",
+              "questionPinyin": "Nǎichá zài nǎr?",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "桌子上",
+                  "pinyin": "zhuōzi shang"
+                },
+                {
+                  "id": "B",
+                  "text": "桌子下",
+                  "pinyin": "zhuōzi xià"
+                },
+                {
+                  "id": "C",
+                  "text": "书包里",
+                  "pinyin": "shūbāo li"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "“桌子上放着一杯奶茶” (Trên bàn đặt một cốc trà sữa) → chọn A (桌子上)."
+            },
+            {
+              "num": 49,
+              "type": "mcq",
+              "passage": "我这几周工作很忙，经常头疼，眼睛也不舒服，就去医院看了看。医生说问题不大，让我多休息。",
+              "passagePinyin": "Wǒ zhè jǐ zhōu gōngzuò hěn máng, jīngcháng tóuténg, yǎnjing yě bù shūfu, jiù qù yīyuàn kànle kan. Yīshēng shuō wèntí bú dà, ràng wǒ duō xiūxi.",
+              "question": "医生让他做什么？",
+              "questionPinyin": "Yīshēng ràng tā zuò shénme?",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "工作",
+                  "pinyin": "gōngzuò"
+                },
+                {
+                  "id": "B",
+                  "text": "休息",
+                  "pinyin": "xiūxi"
+                },
+                {
+                  "id": "C",
+                  "text": "去医院",
+                  "pinyin": "qù yīyuàn"
+                }
+              ],
+              "answer": "B",
+              "explainVi": "“医生说问题不大，让我多休息” (Bác sĩ nói không nghiêm trọng, bảo tôi nghỉ ngơi nhiều hơn) → chọn B (休息)."
+            },
+            {
+              "num": 50,
+              "type": "mcq",
+              "passage": "就要过年了，我和丈夫去超市买了一些肉、菜和水果回来。但是，今天去的时候鱼卖完了，所以我们明天还要再去一次。",
+              "passagePinyin": "Jiù yào guò nián le, wǒ hé zhàngfu qù chāoshì mǎile yìxiē ròu, cài hé shuǐguǒ huílái. Dànshì, jīntiān qù de shíhou yú màiwán le, suǒyǐ wǒmen míngtiān hái yào zài qù yí cì.",
+              "question": "他们明天去买什么？",
+              "questionPinyin": "Tāmen míngtiān qù mǎi shénme?",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "鱼",
+                  "pinyin": "yú"
+                },
+                {
+                  "id": "B",
+                  "text": "菜",
+                  "pinyin": "cài"
+                },
+                {
+                  "id": "C",
+                  "text": "水果",
+                  "pinyin": "shuǐguǒ"
+                }
+              ],
+              "answer": "A",
+              "explainVi": "Hôm nay thịt, rau và hoa quả đều đã mua rồi, chỉ có cá bán hết (鱼卖完了) nên ngày mai đi mua tiếp → chọn A (鱼)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writing",
+      "title": "三、书写 · Viết",
+      "parts": [
+        {
+          "id": "w1",
+          "title": "第一部分 · Phần 1 (Câu 51–55)",
+          "instruction": "Chọn bộ thủ/thành phần đúng (A–F) để ghép thành chữ Hán theo Pinyin.",
+          "type": "match",
+          "wordBank": [
+            {
+              "id": "A",
+              "text": "灬"
+            },
+            {
+              "id": "B",
+              "text": "纟"
+            },
+            {
+              "id": "C",
+              "text": "亻"
+            },
+            {
+              "id": "D",
+              "text": "巾"
+            },
+            {
+              "id": "E",
+              "text": "十"
+            },
+            {
+              "id": "F",
+              "text": "忄"
+            }
+          ],
+          "poolOptions": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "items": [
+            {
+              "num": 51,
+              "type": "match",
+              "img": "assets/exams/hsk2_t4_w1_q51.jpg",
+              "text": "Ghép thành từ theo tranh",
+              "pinyin": "bāng máng",
+              "answer": "D",
+              "explainVi": "Chữ 帮 (bāng) gồm 邦 ở trên và bộ 巾 (D) ở dưới → ghép thành 帮忙 (giúp đỡ)."
+            },
+            {
+              "num": 52,
+              "type": "match",
+              "img": "assets/exams/hsk2_t4_w1_q52.jpg",
+              "text": "Ghép thành từ theo tranh",
+              "pinyin": "hóng sè",
+              "answer": "B",
+              "explainVi": "Chữ 红 (hóng) gồm bộ 纟 (mịch, B) bên trái và 工 bên phải → ghép thành 红色 (màu đỏ)."
+            },
+            {
+              "num": 53,
+              "type": "match",
+              "img": "assets/exams/hsk2_t4_w1_q53.jpg",
+              "text": "Ghép thành từ theo tranh",
+              "pinyin": "dàn shì",
+              "answer": "C",
+              "explainVi": "Chữ 但 (dàn) gồm bộ 亻 (nhân đứng, C) bên trái và 旦 bên phải → ghép thành 但是 (nhưng)."
+            },
+            {
+              "num": 54,
+              "type": "match",
+              "img": "assets/exams/hsk2_t4_w1_q54.jpg",
+              "text": "Ghép thành từ theo tranh",
+              "pinyin": "bù dǒng",
+              "answer": "F",
+              "explainVi": "Chữ 懂 (dǒng) gồm bộ 忄 (tâm đứng, F) bên trái và 董 bên phải → ghép thành 不懂 (không hiểu)."
+            },
+            {
+              "num": 55,
+              "type": "match",
+              "img": "assets/exams/hsk2_t4_w1_q55.jpg",
+              "text": "Ghép thành từ theo tranh",
+              "pinyin": "diǎn cài",
+              "answer": "A",
+              "explainVi": "Chữ 点 (diǎn) gồm 占 ở trên và bộ 灬 (hỏa bốn chấm, A) ở dưới → ghép thành 点菜 (gọi món)."
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "title": "第二部分 · Phần 2 (Câu 56–60)",
+          "instruction": "Điền 1 chữ Hán còn thiếu vào ô ( ) dựa theo Pinyin và ngữ cảnh câu.",
+          "type": "fill_char",
+          "items": [
+            {
+              "num": 56,
+              "type": "fill_char",
+              "text": "我到（ ）校门口了，你呢？",
+              "pinyin": "Wǒ dào xuéxiào ménkǒu le, nǐ ne?",
+              "targetPinyin": "xué",
+              "answer": "学",
+              "explainVi": "学 (xué) trong 学校 (trường học) — “Tôi đến cổng trường rồi, còn bạn?”"
+            },
+            {
+              "num": 57,
+              "type": "fill_char",
+              "text": "这次考试他考了第一（ ）。",
+              "pinyin": "Zhè cì kǎoshì tā kǎole dì-yī míng.",
+              "targetPinyin": "míng",
+              "answer": "名",
+              "explainVi": "名 (míng) trong 第一名 (hạng nhất / đứng đầu) — “Kỳ thi lần này anh ấy đứng nhất.”"
+            },
+            {
+              "num": 58,
+              "type": "fill_char",
+              "text": "电影院（ ）面开了一家大超市。",
+              "pinyin": "Diànyǐngyuàn hòumiàn kāile yì jiā dà chāoshì.",
+              "targetPinyin": "hòu",
+              "answer": "后",
+              "explainVi": "后 (hòu) trong 后面 (phía sau) — “Phía sau rạp chiếu phim mới mở một siêu thị lớn.”"
+            },
+            {
+              "num": 59,
+              "type": "fill_char",
+              "text": "我是新来的，所以您（ ）能没见过我。",
+              "pinyin": "Wǒ shì xīn lái de, suǒyǐ nín kěnéng méi jiànguo wǒ.",
+              "targetPinyin": "kě",
+              "answer": "可",
+              "explainVi": "可 (kě) trong 可能 (có thể / có lẽ) — “Tôi là người mới đến, nên có lẽ ngài chưa từng gặp tôi.”"
+            },
+            {
+              "num": 60,
+              "type": "fill_char",
+              "text": "都十点了，你（ ）什么还不去机场？",
+              "pinyin": "Dōu shí diǎn le, nǐ wèi shénme hái bú qù jīchǎng?",
+              "targetPinyin": "wèi",
+              "answer": "为",
+              "explainVi": "为 (wèi) trong 为什么 (tại sao) — “Mười giờ rồi, sao bạn vẫn chưa ra sân bay?”"
             }
           ]
         }

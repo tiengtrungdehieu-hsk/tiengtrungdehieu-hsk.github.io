@@ -95,7 +95,7 @@ function renderHomeView() {
   // Số liệu thật
   const totalLessons = BOOK_ORDER.reduce((sum, id) => sum + ((BOOK_META[id] && BOOK_META[id].totalLessons) || 0), 0);
   const exManifest = Array.isArray(window.HSK_EXAMS_MANIFEST) ? window.HSK_EXAMS_MANIFEST : null;
-  const exTotal = exManifest ? exManifest.length : 12;
+  const exTotal = exManifest ? exManifest.length : 15;
   const shList = getShadowingVideos();
   const shTotal = shList.length || 50;
   const statsEl = document.getElementById("tdhStats");

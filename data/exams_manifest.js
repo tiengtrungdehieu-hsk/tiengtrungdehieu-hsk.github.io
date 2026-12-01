@@ -1,4 +1,4 @@
-/* Danh mục 12 đề thi mô phỏng & đề mẫu chuẩn HSK 3.0 (HSK 1–4) — Tiếng Trung Dễ Hiểu */
+/* Danh mục 15 đề thi mô phỏng & đề mẫu chuẩn HSK 3.0 (HSK 1–4) — Tiếng Trung Dễ Hiểu */
 window.HSK_EXAMS_MANIFEST = [
   {
     id: "hsk1_t1",
@@ -52,6 +52,25 @@ window.HSK_EXAMS_MANIFEST = [
     audioDriveUrl: "https://drive.google.com/file/d/1XJ6gQjDcDB9hC_ZGwb_uaEIeLxXZo965/view",
     dataSrc: "data/exams_hsk1.js",
     summary: "Đề mẫu chính thức của CLEC (样卷 2026) gồm 20 câu Nghe & 20 câu Đọc kèm tranh màu gốc, Pinyin đầy đủ và lời thoại Audio chuẩn.",
+    sectionsMeta: [
+      { id: "listening", label: "Nghe hiểu", count: 20, minutes: 12, maxScore: 100 },
+      { id: "reading", label: "Đọc hiểu", count: 20, minutes: 20, maxScore: 100 }
+    ]
+  },
+  {
+    id: "hsk1_t4",
+    level: "HSK 1",
+    levelNum: 1,
+    testNum: 4,
+    title: "HSK 1 · Đề Sách bài tập (Số 4)",
+    titleZh: "新HSK教程 1 学练手册 · 模拟测试（一级）",
+    questionCount: 40,
+    durationMin: 40,
+    maxScore: 200,
+    passScore: 120,
+    audioDriveUrl: "",
+    dataSrc: "data/exams_hsk1.js",
+    summary: "Đề mô phỏng cuối Sách bài tập chính thức FLTRP (新HSK教程 1 学练手册) gồm 20 câu Nghe & 20 câu Đọc kèm tranh, Pinyin đầy đủ và lời thoại chuẩn.",
     sectionsMeta: [
       { id: "listening", label: "Nghe hiểu", count: 20, minutes: 12, maxScore: 100 },
       { id: "reading", label: "Đọc hiểu", count: 20, minutes: 20, maxScore: 100 }
@@ -118,6 +137,26 @@ window.HSK_EXAMS_MANIFEST = [
     ]
   },
   {
+    id: "hsk2_t4",
+    level: "HSK 2",
+    levelNum: 2,
+    testNum: 4,
+    title: "HSK 2 · Đề Sách bài tập (Số 4)",
+    titleZh: "新HSK教程 2 学练手册 · 模拟测试（二级）",
+    questionCount: 60,
+    durationMin: 60,
+    maxScore: 300,
+    passScore: 180,
+    audioDriveUrl: "",
+    dataSrc: "data/exams_hsk2.js",
+    summary: "Đề mô phỏng cuối Sách bài tập chính thức FLTRP (新HSK教程 2 学练手册) đầy đủ 3 kỹ năng Nghe (25) – Đọc (25) – Viết (10), có Pinyin & giải thích chi tiết.",
+    sectionsMeta: [
+      { id: "listening", label: "Nghe hiểu", count: 25, minutes: 17, maxScore: 100 },
+      { id: "reading", label: "Đọc hiểu", count: 25, minutes: 25, maxScore: 100 },
+      { id: "writing", label: "Viết", count: 10, minutes: 10, maxScore: 100 }
+    ]
+  },
+  {
     id: "hsk3_t1",
     level: "HSK 3",
     levelNum: 3,
@@ -171,6 +210,26 @@ window.HSK_EXAMS_MANIFEST = [
     audioDriveUrl: "https://drive.google.com/file/d/1Le4upyRzsHRpfoF1R7969aRrNHeGjGbD/view",
     dataSrc: "data/exams_hsk3.js",
     summary: "Đề mẫu chính thức của CLEC (样卷 2026) gồm 30 Nghe, 30 Đọc không Pinyin, 10 Viết (điền chữ & nhìn tranh màu đặt câu).",
+    sectionsMeta: [
+      { id: "listening", label: "Nghe hiểu", count: 30, minutes: 23, maxScore: 100 },
+      { id: "reading", label: "Đọc hiểu", count: 30, minutes: 30, maxScore: 100 },
+      { id: "writing", label: "Viết", count: 10, minutes: 20, maxScore: 100 }
+    ]
+  },
+  {
+    id: "hsk3_t4",
+    level: "HSK 3",
+    levelNum: 3,
+    testNum: 4,
+    title: "HSK 3 · Đề Sách bài tập (Số 4)",
+    titleZh: "新HSK教程 3 学练手册 · 模拟测试（三级）",
+    questionCount: 70,
+    durationMin: 83,
+    maxScore: 300,
+    passScore: 180,
+    audioDriveUrl: "",
+    dataSrc: "data/exams_hsk3.js",
+    summary: "Đề mô phỏng cuối Sách bài tập chính thức FLTRP (新HSK教程 3 学练手册) gồm 30 Nghe, 30 Đọc không Pinyin, 10 Viết (điền chữ & nhìn tranh đặt câu).",
     sectionsMeta: [
       { id: "listening", label: "Nghe hiểu", count: 30, minutes: 23, maxScore: 100 },
       { id: "reading", label: "Đọc hiểu", count: 30, minutes: 30, maxScore: 100 },

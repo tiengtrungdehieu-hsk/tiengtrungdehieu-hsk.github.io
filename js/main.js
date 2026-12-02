@@ -7,7 +7,8 @@
 //   - home.js: handleHomeNavClick
 //   - lesson.js: handleStudyAudioClick, handleVocabLabClick, handleStudyControlsClick, handleWriteRecallClick, handleLessonFooterClick, handleWorkbookClick … (+7)
 //   - tools.js: handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick … (+17)
-//   - cloud.js: handleFeedbackClick, handleAuthClick, feedbackUiState, submitUserFeedback, authUiState, renderAuthModalBody … (+6)
+//   - cloud.js: handleFeedbackClick, handleAuthClick, feedbackUiState, submitUserFeedback, authUiState, renderAuthModalBody … (+6),
+//     handleCloudOnline, handleCloudOffline, handleCloudVisibility, flushCloudSyncOnUnload (phiếu 005)
 //   - shadowing.js: handleShadowingClick, shadowingState, shSeekTo, shFinishOrNextDictation, shCheckDictation, shJumpToLine … (+7)
 //   - exams.js: handleExamsClick, examState, getActiveExamData, flattenExamQuestions, countHanziChars, isExAnswered … (+3)
 "use strict";
@@ -110,6 +111,8 @@ function initMain() {
         e.target.setAttribute("aria-invalid", "false");
         e.target.setAttribute("aria-describedby", "shDictHelp");
       }
+    } else if (e.target.id === "shSearchInput") {
+      handleShadowingSearchInput(e.target.value);
     } else if (e.target.id === "shSeekRange") {
       shSeekTo(Number(e.target.value), shadowingState.playing);
     } else if (e.target.dataset && e.target.dataset.exInputQ) {
@@ -194,10 +197,17 @@ function initMain() {
     if (window.matchMedia("(min-width: 1024px)").matches) closeMobileDrawer();
     if (state.activeTab === "study" && memoState.open) redrawStudyMemo();
   });
-  window.addEventListener("beforeunload", flushExamDraftNow);
+  window.addEventListener("beforeunload", () => {
+    flushExamDraftNow();
+    flushCloudSyncOnUnload();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushExamDraftNow();
+    handleCloudVisibility(document.visibilityState !== "hidden");
   });
+  // Đồng bộ cloud (phiếu 005): có mạng lại thì tự gửi phần tiến độ đang chờ, mất mạng thì báo trong cửa sổ Tài khoản.
+  window.addEventListener("online", handleCloudOnline);
+  window.addEventListener("offline", handleCloudOffline);
   document.getElementById("searchInput").addEventListener("input", (e) => {
     renderSearchResults(e.target.value);
   });

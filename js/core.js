@@ -28,7 +28,7 @@ function formatLessonDisplayNum(bookId, lessonNum) {
 let curriculum; // trước là const; gán trong initCore() (chạy lúc DOMContentLoaded)
 
 /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-const DATA_ASSET_VER = "20261201b";
+const DATA_ASSET_VER = "20261203b";
 const _lazyScriptCache = {};
 function loadDataScriptOnce(src) {
   if (_lazyScriptCache[src]) return _lazyScriptCache[src];
@@ -250,8 +250,9 @@ function computeHistoryStreak(dailyXp, studyDays, todayKey) {
   return count;
 }
 
-function loadState() {
-  const defaults = {
+// Trạng thái mặc định của người học mới (dùng cho loadState và khi đổi sang tài khoản khác, xem cloud.js).
+function getDefaultState() {
+  return {
     view: "home",
     bookId: "hsk1",
     lessonNum: 1,
@@ -288,6 +289,10 @@ function loadState() {
     dailyGoalXp: 30,
     lastStudyDay: getLocalDateKey(),
   };
+}
+
+function loadState() {
+  const defaults = getDefaultState();
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return defaults;
@@ -823,7 +828,112 @@ function resizeImageFileToDataUrl(file, maxDim, callback) {
   reader.readAsDataURL(file);
 }
 
+/* Dấu vết đồng bộ (phiếu 005). Ghi trong state để đi theo lên cloud:
+   - state.syncLedger: sổ XP theo từng máy { v, base: { xp, daily }, dev: { <mã máy>: { xp, daily } } }.
+     XP tổng = base + cộng các máy. Mỗi máy chỉ tự tăng phần của mình, nên khi gộp 2 máy lấy max từng phần
+     là không mất XP và không đếm trùng. base = XP cũ có trước khi có sổ này.
+   - state.syncClock: mốc thêm/xoá của các mục có thể bị xoá { completed, masteredWords, savedWords, customWords,
+     customWordImages }: { <khóa>: số ms }. Số dương = có mặt từ lúc đó, số âm = đã xoá lúc |số|.
+     Khi gộp, mốc mới hơn thắng, nên từ đã xoá không tự sống lại.
+   - state.posAt: lúc đổi bài đang học (bookId/lessonNum) gần nhất, để máy mới nhận đúng bài đang học dở.
+   - state.ownerUserId: tài khoản sở hữu tiến độ trên trình duyệt này (null = chưa từng đăng nhập).
+   Các mục được ghi tự động trong saveState() bằng cách so với lần lưu trước (_syncShadow). */
+const SYNC_DEVICE_KEY = "hoangu_device_v1";
+const SYNC_CLOCK_SETS = ["completed", "masteredWords", "savedWords", "customWords", "customWordImages"];
+let _syncDeviceId = "";
+let _syncShadow = null;
+
+function getSyncDeviceId() {
+  if (_syncDeviceId) return _syncDeviceId;
+  let id = "";
+  try { id = localStorage.getItem(SYNC_DEVICE_KEY) || ""; } catch (e) {}
+  if (!/^[a-z0-9]{6,32}$/.test(id)) {
+    id = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 20);
+    try { localStorage.setItem(SYNC_DEVICE_KEY, id); } catch (e) {}
+  }
+  _syncDeviceId = id;
+  return id;
+}
+
+// Khóa của một mục trong tập (từ vựng theo chữ Hán, còn lại theo khóa object).
+function getSyncSetKeys(st, name) {
+  const v = st && st[name];
+  if (Array.isArray(v)) return v.filter((w) => w && w.hanzi).map((w) => String(w.hanzi));
+  if (v && typeof v === "object") return Object.keys(v).filter((k) => v[k]);
+  return [];
+}
+
+function sumSyncLedger(led) {
+  let xp = Number(led.base.xp) || 0;
+  const daily = Object.assign({}, led.base.daily);
+  Object.values(led.dev).forEach((d) => {
+    xp += Number(d.xp) || 0;
+    Object.entries(d.daily || {}).forEach(([k, n]) => { daily[k] = (Number(daily[k]) || 0) + (Number(n) || 0); });
+  });
+  return { xp, daily };
+}
+
+// Tạo/chuẩn hoá sổ XP. Nếu xp/dailyXp đang lớn hơn sổ (dữ liệu cũ, bản sao lưu…) thì dồn phần chênh vào base.
+function ensureSyncLedger(st) {
+  let led = st.syncLedger;
+  if (!led || typeof led !== "object" || !led.base || typeof led.base !== "object" || !led.dev || typeof led.dev !== "object") {
+    led = { v: 1, base: { xp: Number(st.xp) || 0, daily: {} }, dev: {} };
+    Object.entries(st.dailyXp || {}).forEach(([k, n]) => { if (Number(n) > 0) led.base.daily[k] = Number(n); });
+    st.syncLedger = led;
+  }
+  if (!led.base.daily || typeof led.base.daily !== "object") led.base.daily = {};
+  const sum = sumSyncLedger(led);
+  if ((Number(st.xp) || 0) > sum.xp) led.base.xp = (Number(led.base.xp) || 0) + (Number(st.xp) - sum.xp);
+  Object.entries(st.dailyXp || {}).forEach(([k, n]) => {
+    const diff = (Number(n) || 0) - (Number(sum.daily[k]) || 0);
+    if (diff > 0) led.base.daily[k] = (Number(led.base.daily[k]) || 0) + diff;
+  });
+  const total = sumSyncLedger(led);
+  st.xp = total.xp;
+  st.dailyXp = total.daily;
+  return led;
+}
+
+function refreshSyncShadow() {
+  const sh = { pos: `${state.bookId}|${state.lessonNum}` };
+  SYNC_CLOCK_SETS.forEach((name) => { sh[name] = new Set(getSyncSetKeys(state, name)); });
+  _syncShadow = sh;
+}
+
+// So state hiện tại với lần lưu trước, ghi mốc thêm/xoá vào state.syncClock và mốc đổi bài vào state.posAt.
+function recordSyncChanges() {
+  if (!state) return;
+  if (!_syncShadow) { refreshSyncShadow(); return; }
+  const now = Date.now();
+  if (!state.syncClock || typeof state.syncClock !== "object") state.syncClock = {};
+  SYNC_CLOCK_SETS.forEach((name) => {
+    const prev = _syncShadow[name];
+    const cur = new Set(getSyncSetKeys(state, name));
+    let clock = state.syncClock[name];
+    cur.forEach((k) => {
+      const t = clock && clock[k];
+      if (!prev.has(k) || (typeof t === "number" && t < 0)) {
+        if (!clock) clock = state.syncClock[name] = {};
+        clock[k] = now;
+      }
+    });
+    prev.forEach((k) => {
+      if (!cur.has(k)) {
+        if (!clock) clock = state.syncClock[name] = {};
+        clock[k] = -now;
+      }
+    });
+    _syncShadow[name] = cur;
+  });
+  const pos = `${state.bookId}|${state.lessonNum}`;
+  if (pos !== _syncShadow.pos) {
+    state.posAt = now;
+    _syncShadow.pos = pos;
+  }
+}
+
 function saveState(skipCloud = false) {
+  recordSyncChanges();
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
   } catch (e) {}
@@ -1123,6 +1233,13 @@ function touchStudyDay(silent = false) {
 function addXp(points) {
   const today = getLocalDateKey();
   touchStudyDay(true);
+  // Ghi vào phần XP của máy này trong sổ (phiếu 005) rồi mới cộng tổng, để 2 máy cùng học không mất XP.
+  const led = ensureSyncLedger(state);
+  const devId = getSyncDeviceId();
+  const mine = led.dev[devId] || (led.dev[devId] = { xp: 0, daily: {} });
+  if (!mine.daily || typeof mine.daily !== "object") mine.daily = {};
+  mine.xp = (Number(mine.xp) || 0) + points;
+  mine.daily[today] = (Number(mine.daily[today]) || 0) + points;
   state.xp = (Number(state.xp) || 0) + points;
   state.dailyXp[today] = (state.dailyXp[today] || 0) + points;
   saveState();
@@ -1715,6 +1832,8 @@ function initCore() {
   curriculum = window.HSK_CURRICULUM = window.HSK_CURRICULUM || {};
   window.__ensureAllCurriculumData = () => Promise.all([ensureAllBooksLoaded(), ensureVocabImages(), ensureHanVietData()]);
   state = loadState();
+  ensureSyncLedger(state);
+  refreshSyncShadow();
   memoStore = loadMemoStore();
   Object.entries(TONE_VOWELS).forEach(([base, forms]) => {
     forms.forEach((ch) => { STRIP_TONE[ch] = base; });

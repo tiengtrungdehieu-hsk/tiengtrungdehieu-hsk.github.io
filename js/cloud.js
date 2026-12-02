@@ -2,7 +2,9 @@
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: escapeHtml, state, ico, touchStudyDay, saveState, renderAll … (+4)
+//   - core.js: escapeHtml, state, ico, touchStudyDay, saveState, renderAll, getDefaultState, ensureSyncLedger,
+//     sumSyncLedger, recordSyncChanges, refreshSyncShadow, SYNC_CLOCK_SETS … (+4)
+//   - tools.js: renderNotebook (vẽ lại Sổ tay nếu đang mở sau khi gộp)
 //   - ui.js: I18N, closeMobileDrawer
 //   - shadowing.js: getActiveShadowingVideo, shadowingState
 //   - exams.js: MAX_EXAM_HISTORY_PER_EXAM
@@ -18,7 +20,8 @@ const authUiState = {
   busy: false,
   msg: null, // { type: "ok" | "bad" | "info", text }
   lastSyncAt: "",
-  syncStatus: "", // "" | "syncing" | "ok" | "error"
+  syncStatus: "", // "" | "syncing" | "ok" | "error" | "offline"
+  pending: false, // còn thay đổi chưa gửi lên cloud
 };
 let authSession; // gán trong initCloud() (chạy lúc DOMContentLoaded)
 let _cloudSyncTimer = null;
@@ -35,6 +38,11 @@ function loadAuthSession() {
 }
 
 function saveAuthSession(sess) {
+  // Đổi người dùng (đăng nhập, đăng xuất, đổi tài khoản) → tăng số hiệu phiên để lượt đồng bộ cũ còn đang chờ mạng
+  // biết mình đã hết hiệu lực (xem cloudSyncOnce). Làm mới token của cùng người dùng thì giữ nguyên số hiệu.
+  const prevUid = authSession && authSession.user ? authSession.user.id : "";
+  const nextUid = sess && sess.user ? sess.user.id : "";
+  if (prevUid !== nextUid) _cloudAuthGen += 1;
   authSession = sess;
   try {
     if (sess) localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(sess));
@@ -44,8 +52,21 @@ function saveAuthSession(sess) {
 
 function clearAuthSession() {
   saveAuthSession(null);
+  _cloudAuthGen += 1;
+  // Bỏ lượt đồng bộ đang chạy của phiên cũ: lượt đó tự dừng ở lần kiểm tra _cloudAuthGen kế tiếp,
+  // còn lần đăng nhập sau sẽ chạy lượt mới thay vì nhập vào lượt cũ.
+  _cloudSyncRun = null;
+  _cloudSyncAgain = false;
+  _cloudSyncAgainForce = false;
+  _cloudSeenPos = null;
+  if (_cloudSyncTimer) { clearTimeout(_cloudSyncTimer); _cloudSyncTimer = null; }
+  if (_cloudRetryTimer) { clearTimeout(_cloudRetryTimer); _cloudRetryTimer = null; }
+  _cloudRetryDelay = 0;
+  _cloudSyncedSeq = _cloudDirtySeq;
+  _cloudRowUpdatedAt = "";
   authUiState.lastSyncAt = "";
   authUiState.syncStatus = "";
+  authUiState.pending = false;
   updateAuthButton();
 }
 
@@ -63,8 +84,12 @@ function updateAuthButton() {
   if (!btn) return;
   if (authSession && authSession.user) {
     const name = getAuthDisplayName();
-    btn.innerHTML = `<span class="auth-dot"></span><span class="auth-name">${escapeHtml(name)}</span>`;
-    btn.title = `Đã đăng nhập: ${authSession.user.email || name} (Bấm để đồng bộ / đăng xuất)`;
+    const warn = authUiState.syncStatus === "offline" || authUiState.syncStatus === "error";
+    const dotStyle = warn ? ' style="background:var(--warning);"' : "";
+    btn.innerHTML = `<span class="auth-dot"${dotStyle}></span><span class="auth-name">${escapeHtml(name)}</span>`;
+    btn.title = warn
+      ? `Đã đăng nhập: ${authSession.user.email || name} · Có tiến độ chưa đồng bộ lên đám mây (sẽ tự gửi khi có mạng)`
+      : `Đã đăng nhập: ${authSession.user.email || name} (Bấm để đồng bộ / đăng xuất)`;
   } else {
     const label = (I18N[state.uiLang] && I18N[state.uiLang].navLogin) || "Đăng nhập";
     btn.innerHTML = `${ico("user")} <span>${escapeHtml(label)}</span>`;
@@ -129,6 +154,69 @@ async function ensureValidAccessToken() {
   return authSession ? authSession.access_token : null;
 }
 
+/* ===== Đồng bộ tiến độ với Supabase (viết lại ở phiếu 005) =====
+   Mỗi lần đồng bộ luôn: KÉO bản trên cloud → GỘP vào máy này → ĐẨY bản đã gộp lên, kèm điều kiện
+   "updated_at trên cloud vẫn là giá trị vừa kéo". Nếu máy khác vừa ghi chen vào giữa, lệnh ghi không
+   khớp dòng nào → kéo lại và gộp lại (tối đa 4 lần). Nhờ vậy 2 máy học cùng lúc không đè mất bài của nhau.
+   Cách gộp: xem mergeProgressState() và ghi chú syncLedger/syncClock/posAt trong js/core.js. */
+const ACCOUNT_STASH_PREFIX = "hoangu_hsk30_v1_acct_";
+// Các trường là tiến độ của riêng một tài khoản (còn lại là cài đặt giao diện, dùng chung trên trình duyệt).
+const PROGRESS_FIELDS = [
+  "completed", "lessonModesDone", "masteredWords", "studyDays", "onboardingChecks", "customWordImages",
+  "dailyXp", "savedWords", "customWords", "shadowingProgress", "examProgress", "xp", "streak",
+  "longestStreak", "lastStudyDay", "syncLedger", "syncClock", "posAt",
+];
+let _cloudSyncRun = null;       // Promise của lượt đồng bộ đang chạy (mỗi lúc chỉ 1 lượt)
+let _cloudSyncAgain = false;    // có thay đổi mới trong lúc đang đồng bộ → chạy thêm 1 vòng
+let _cloudDirtySeq = 0;         // tăng mỗi lần có thay đổi cần gửi lên
+let _cloudSyncedSeq = 0;        // giá trị _cloudDirtySeq đã gửi lên thành công
+let _cloudRetryTimer = null;
+let _cloudRetryDelay = 0;
+let _cloudRowUpdatedAt = "";    // updated_at của dòng trên cloud lần cuối máy này đọc/ghi
+let _cloudLastOkMs = 0;
+let _cloudAuthGen = 0;          // số hiệu phiên đăng nhập; tăng khi đổi người dùng/đăng xuất (lượt đồng bộ cũ tự bỏ)
+let _cloudSyncAgainForce = false; // runCloudSync({forceRender:true}) gọi lúc đang chạy → vòng sau vẫn vẽ lại cả trang
+let _cloudSeenPos = null;       // {bookId, lessonNum, posAt} trên cloud lần cuối đọc/ghi (giữ bài mới hơn của máy khác)
+// Chrome/Edge giới hạn tổng thân các lệnh fetch keepalive ở 64 KiB (đo theo byte UTF-8, không phải số ký tự).
+const CLOUD_KEEPALIVE_MAX_BYTES = 56000;
+
+function getUtf8ByteLength(str) {
+  try {
+    return new TextEncoder().encode(String(str)).length;
+  } catch (e) {
+    return String(str).length * 3;
+  }
+}
+
+// Gửi lệnh ghi; dùng keepalive (để lệnh không bị huỷ khi trang bị ẩn/đóng) chỉ khi được yêu cầu và thân đủ nhỏ.
+// Nếu trình duyệt từ chối lệnh keepalive (vượt hạn mức) thì gửi lại một lần không keepalive.
+async function fetchCloudWrite(url, init, wantKeepalive) {
+  const useKeepalive = !!wantKeepalive && getUtf8ByteLength(init.body) < CLOUD_KEEPALIVE_MAX_BYTES;
+  if (!useKeepalive) return fetch(url, init);
+  try {
+    return await fetch(url, Object.assign({}, init, { keepalive: true }));
+  } catch (err) {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) throw err;
+    return fetch(url, init);
+  }
+}
+
+// Bản state gửi lên cloud. Nếu cloud đang giữ bài học dở MỚI HƠN (máy khác vừa chuyển bài) mà máy này chưa nhận
+// (đang mở bài học nên không chuyển giữa chừng), thì giữ nguyên bài đó trên cloud thay vì ghi đè bằng bài cũ của máy này.
+function buildCloudPayloadState() {
+  const seen = _cloudSeenPos;
+  if (seen && seen.bookId && (Number(seen.posAt) || 0) > (Number(state.posAt) || 0)) {
+    return Object.assign({}, state, { bookId: seen.bookId, lessonNum: seen.lessonNum, posAt: seen.posAt });
+  }
+  return state;
+}
+
+function rememberCloudPos(st) {
+  if (st && typeof st === "object" && st.bookId) {
+    _cloudSeenPos = { bookId: st.bookId, lessonNum: Number(st.lessonNum) || 1, posAt: Number(st.posAt) || 0 };
+  }
+}
+
 function mergeWordLists(localArr, cloudArr) {
   const out = [];
   const seen = new Set();
@@ -140,27 +228,111 @@ function mergeWordLists(localArr, cloudArr) {
   return out;
 }
 
-function mergeProgressState(localSt, cloudSt) {
-  if (!cloudSt || typeof cloudSt !== "object") return;
-  localSt.completed = Object.assign({}, cloudSt.completed || {}, localSt.completed || {});
+// Mốc của một khóa trong syncClock: số dương = có mặt từ lúc đó (0 = dữ liệu cũ chưa có mốc),
+// số âm = đã xoá lúc |số|, undefined = máy đó không biết gì về khóa này.
+function getSyncClockStamp(st, name, key, present) {
+  const c = st && st.syncClock && st.syncClock[name];
+  const t = c && typeof c[key] === "number" ? c[key] : undefined;
+  if (present) return t !== undefined && t > 0 ? t : 0;
+  return t !== undefined && t < 0 ? t : undefined;
+}
+
+// Gộp một tập có thể xoá (object khóa→giá trị hoặc mảng từ vựng theo hanzi): mốc mới hơn thắng.
+function mergeClockedSet(localSt, cloudSt, name) {
+  const isArr = name === "savedWords" || name === "customWords";
+  const toMap = (v) => {
+    const m = new Map();
+    if (Array.isArray(v)) v.forEach((w) => { if (w && w.hanzi && !m.has(String(w.hanzi))) m.set(String(w.hanzi), w); });
+    else if (v && typeof v === "object") Object.keys(v).forEach((k) => { if (v[k]) m.set(k, v[k]); });
+    return m;
+  };
+  const lMap = toMap(localSt[name]);
+  const cMap = toMap(cloudSt[name]);
+  const keys = new Set([...lMap.keys(), ...cMap.keys()]);
+  [localSt, cloudSt].forEach((st) => {
+    const c = st.syncClock && st.syncClock[name];
+    if (c && typeof c === "object") Object.keys(c).forEach((k) => keys.add(k));
+  });
+  const outClock = {};
+  const keep = new Map();
+  keys.forEach((k) => {
+    const lv = getSyncClockStamp(localSt, name, k, lMap.has(k));
+    const cv = getSyncClockStamp(cloudSt, name, k, cMap.has(k));
+    let win;
+    if (lv === undefined) win = cv;
+    else if (cv === undefined) win = lv;
+    else if (Math.abs(cv) > Math.abs(lv)) win = cv;
+    else if (Math.abs(lv) > Math.abs(cv)) win = lv;
+    else win = lv >= 0 || cv >= 0 ? Math.max(lv, cv) : lv;
+    if (win === undefined) return;
+    if (win !== 0) outClock[k] = win;
+    if (win >= 0) {
+      const useCloud = cMap.has(k) && (!lMap.has(k) || (cv !== undefined && lv !== undefined && cv > lv));
+      keep.set(k, useCloud ? cMap.get(k) : lMap.get(k));
+    }
+  });
+  if (isArr) {
+    const order = [...lMap.keys(), ...[...cMap.keys()].filter((k) => !lMap.has(k))];
+    localSt[name] = order.filter((k) => keep.has(k)).map((k) => keep.get(k));
+  } else {
+    const obj = {};
+    keep.forEach((v, k) => { obj[k] = v; });
+    localSt[name] = obj;
+  }
+  if (!localSt.syncClock || typeof localSt.syncClock !== "object") localSt.syncClock = {};
+  localSt.syncClock[name] = outClock;
+}
+
+// Gộp sổ XP theo máy (xem ensureSyncLedger trong core.js): lấy max từng phần, rồi tính lại xp/dailyXp.
+function mergeSyncLedger(localSt, cloudSt) {
+  const L = ensureSyncLedger(localSt);
+  const C = cloudSt.syncLedger;
+  const maxDaily = (a, b) => {
+    const out = Object.assign({}, a || {});
+    Object.entries(b || {}).forEach(([k, n]) => { out[k] = Math.max(Number(out[k]) || 0, Number(n) || 0); });
+    return out;
+  };
+  if (C && typeof C === "object" && C.base && C.dev && typeof C.dev === "object") {
+    L.base.xp = Math.max(Number(L.base.xp) || 0, Number(C.base.xp) || 0);
+    L.base.daily = maxDaily(L.base.daily, C.base.daily);
+    Object.entries(C.dev).forEach(([id, d]) => {
+      if (!d || typeof d !== "object") return;
+      const mine = L.dev[id] || { xp: 0, daily: {} };
+      L.dev[id] = { xp: Math.max(Number(mine.xp) || 0, Number(d.xp) || 0), daily: maxDaily(mine.daily, d.daily) };
+    });
+  }
+  // Bản trên cloud do bản web cũ ghi (chưa có sổ) hoặc tổng lớn hơn sổ: giữ cách cũ là lấy max, dồn phần chênh vào base.
+  const sum = sumSyncLedger(L);
+  const cXp = Number(cloudSt.xp) || 0;
+  if (cXp > sum.xp) L.base.xp = (Number(L.base.xp) || 0) + (cXp - sum.xp);
+  Object.entries(cloudSt.dailyXp || {}).forEach(([k, n]) => {
+    const diff = (Number(n) || 0) - (Number(sum.daily[k]) || 0);
+    if (diff > 0) L.base.daily[k] = (Number(L.base.daily[k]) || 0) + diff;
+  });
+  const total = sumSyncLedger(L);
+  localSt.xp = total.xp;
+  localSt.dailyXp = total.daily;
+}
+
+// Gộp tiến độ cloudSt (bản trên cloud, bản cất của tài khoản, hoặc tệp sao lưu) vào localSt.
+// opts.adoptPosition: có được chuyển sang bài đang học dở của bản kia không (mặc định: chỉ khi đang ở Trang chủ).
+// Trả về true nếu tiến độ trên máy này thay đổi.
+function mergeProgressState(localSt, cloudSt, opts = {}) {
+  if (!cloudSt || typeof cloudSt !== "object") return false;
+  if (localSt === state) recordSyncChanges();
+  const before = JSON.stringify(PROGRESS_FIELDS.map((k) => localSt[k]).concat([localSt.bookId, localSt.lessonNum]));
+  const localWasEmpty = !Object.keys(localSt.completed || {}).length && !(Number(localSt.xp) > 0) && !(Number(localSt.posAt) > 0);
+
+  SYNC_CLOCK_SETS.forEach((name) => mergeClockedSet(localSt, cloudSt, name));
   const mergedModes = Object.assign({}, cloudSt.lessonModesDone || {});
   Object.entries(localSt.lessonModesDone || {}).forEach(([k, arr]) => {
     mergedModes[k] = Array.from(new Set([...(Array.isArray(mergedModes[k]) ? mergedModes[k] : []), ...(Array.isArray(arr) ? arr : [])]));
   });
   localSt.lessonModesDone = mergedModes;
-  localSt.masteredWords = Object.assign({}, cloudSt.masteredWords || {}, localSt.masteredWords || {});
   localSt.studyDays = Object.assign({}, cloudSt.studyDays || {}, localSt.studyDays || {});
   localSt.onboardingChecks = Object.assign({}, cloudSt.onboardingChecks || {}, localSt.onboardingChecks || {});
-  localSt.customWordImages = Object.assign({}, cloudSt.customWordImages || {}, localSt.customWordImages || {});
+  mergeSyncLedger(localSt, cloudSt);
 
-  const mergedDaily = Object.assign({}, cloudSt.dailyXp || {});
-  Object.entries(localSt.dailyXp || {}).forEach(([dKey, val]) => {
-    mergedDaily[dKey] = Math.max(Number(mergedDaily[dKey]) || 0, Number(val) || 0);
-  });
-  localSt.dailyXp = mergedDaily;
-
-  localSt.savedWords = mergeWordLists(localSt.savedWords, cloudSt.savedWords);
-  localSt.customWords = mergeWordLists(localSt.customWords, cloudSt.customWords);
   const mergedSh = Object.assign({}, cloudSt.shadowingProgress || {});
   Object.entries(localSt.shadowingProgress || {}).forEach(([k, val]) => {
     const prev = mergedSh[k] || {};
@@ -211,102 +383,314 @@ function mergeProgressState(localSt, cloudSt) {
     });
   });
   localSt.examProgress = mergedEx;
-  localSt.xp = Math.max(Number(localSt.xp) || 0, Number(cloudSt.xp) || 0);
   localSt.longestStreak = Math.max(Number(localSt.longestStreak) || 1, Number(cloudSt.longestStreak) || 1);
   localSt.streak = Math.max(Number(localSt.streak) || 1, Number(cloudSt.streak) || 1);
 
-  if (cloudSt.bookId && !Object.keys(localSt.completed).length && (localSt.xp === (Number(cloudSt.xp) || 0))) {
+  // Bài đang học dở: bản nào đổi bài sau cùng thì thắng (bản cloud cũ chưa có posAt: chỉ nhận khi máy này còn trống).
+  const canMove = opts.adoptPosition !== undefined ? !!opts.adoptPosition : (!localSt.view || localSt.view === "home");
+  const cloudPosAt = Number(cloudSt.posAt) || 0;
+  const localPosAt = Number(localSt.posAt) || 0;
+  if (canMove && cloudSt.bookId && BOOK_META[cloudSt.bookId] && (cloudPosAt > localPosAt || (!cloudPosAt && !localPosAt && localWasEmpty))) {
     localSt.bookId = cloudSt.bookId;
     localSt.lessonNum = Number(cloudSt.lessonNum) || 1;
+    if (cloudPosAt) localSt.posAt = cloudPosAt;
+  }
+  if (localSt === state) {
+    touchStudyDay(true);
+    refreshSyncShadow();
+  }
+  const after = JSON.stringify(PROGRESS_FIELDS.map((k) => localSt[k]).concat([localSt.bookId, localSt.lessonNum]));
+  return before !== after;
+}
+
+// Đăng nhập tài khoản uid trên trình duyệt này. Tiến độ chưa có chủ (chưa từng đăng nhập) được gộp vào uid.
+// Nếu tiến độ đang thuộc tài khoản khác: cất bản đó vào localStorage (khóa ACCOUNT_STASH_PREFIX + uid cũ),
+// bắt đầu tiến độ trống cho uid (giữ cài đặt giao diện), và lấy lại bản cất của uid nếu có.
+// Trả về true nếu tiến độ trên máy đã được thay.
+function switchProgressOwner(uid) {
+  if (!uid) return false;
+  const owner = state.ownerUserId || "";
+  if (owner === uid) return false;
+  if (!owner) {
+    state.ownerUserId = uid;
+    saveState(true);
+    return false;
+  }
+  recordSyncChanges();
+  const stashOut = {};
+  PROGRESS_FIELDS.concat(["bookId", "lessonNum"]).forEach((k) => { stashOut[k] = state[k]; });
+  try { localStorage.setItem(ACCOUNT_STASH_PREFIX + owner, JSON.stringify(stashOut)); } catch (e) {}
+  const fresh = getDefaultState();
+  PROGRESS_FIELDS.forEach((k) => { state[k] = fresh[k]; });
+  // Bài đang học dở cũng là của tài khoản cũ (đã cất ở trên): về HSK 1 · Bài 01 và Trang chủ.
+  state.bookId = fresh.bookId;
+  state.lessonNum = fresh.lessonNum;
+  if (state.view === "lesson" || state.view === "book") {
+    if (typeof stopFcStrokeAnim === "function") stopFcStrokeAnim();
+    state.view = "home";
+    state.activeTab = fresh.activeTab;
+  }
+  state.ownerUserId = uid;
+  ensureSyncLedger(state);
+  refreshSyncShadow();
+  let stashIn = null;
+  try { stashIn = JSON.parse(localStorage.getItem(ACCOUNT_STASH_PREFIX + uid) || "null"); } catch (e) {}
+  if (stashIn && typeof stashIn === "object") {
+    mergeProgressState(state, stashIn, { adoptPosition: true });
+    try { localStorage.removeItem(ACCOUNT_STASH_PREFIX + uid); } catch (e) {}
   }
   touchStudyDay(true);
+  saveState(true);
+  return true;
 }
 
-async function pushCloudProgress() {
+function isCloudSyncDirty() {
+  return _cloudDirtySeq > _cloudSyncedSeq || !!_cloudSyncTimer;
+}
+
+function refreshAuthUi() {
+  updateAuthButton();
+  const modal = document.getElementById("authModal");
+  if (modal && !modal.classList.contains("hidden")) renderAuthModalBody();
+}
+
+// Sau khi gộp dữ liệu từ máy khác: luôn cập nhật số XP/chuỗi ngày; chỉ vẽ lại cả trang khi đang ở
+// Trang chủ / danh sách bài (hoặc khi bắt buộc), để không làm gián đoạn bài học, video hay phòng thi đang mở.
+function applyMergedStateToUi(force) {
+  if (typeof updateHeaderStats === "function") updateHeaderStats();
+  if (force || state.view === "home" || state.view === "book") renderAll();
+  const nb = document.getElementById("notebookModal");
+  if (nb && !nb.classList.contains("hidden") && typeof renderNotebook === "function") renderNotebook();
+}
+
+function markCloudSyncOk(seqAtStart) {
+  _cloudSyncedSeq = Math.max(_cloudSyncedSeq, seqAtStart);
+  _cloudLastOkMs = Date.now();
+  _cloudRetryDelay = 0;
+  if (_cloudRetryTimer) { clearTimeout(_cloudRetryTimer); _cloudRetryTimer = null; }
+  const now = new Date();
+  authUiState.lastSyncAt = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  authUiState.syncStatus = "ok";
+  authUiState.pending = isCloudSyncDirty();
+}
+
+// kind: "offline" (mất mạng, chờ sự kiện online) | "error" (lỗi khác, tự thử lại sau 15s → 30s → … tối đa 5 phút).
+function markCloudSyncFailed(kind) {
+  authUiState.syncStatus = kind === "offline" ? "offline" : "error";
+  authUiState.pending = true;
+  if (!authSession) return;
+  if (_cloudRetryTimer) clearTimeout(_cloudRetryTimer);
+  _cloudRetryDelay = Math.min(300000, _cloudRetryDelay ? _cloudRetryDelay * 2 : 15000);
+  _cloudRetryTimer = setTimeout(() => {
+    _cloudRetryTimer = null;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    runCloudSync();
+  }, kind === "offline" ? Math.max(_cloudRetryDelay, 60000) : _cloudRetryDelay);
+}
+
+async function cloudSyncOnce(opts) {
+  // Số hiệu phiên lúc bắt đầu: sau mỗi lần chờ mạng, nếu người dùng đã đăng xuất / đổi tài khoản thì lượt này
+  // dừng ngay, không gộp vào state, không đổi trạng thái, không hẹn thử lại (tránh trộn tiến độ 2 tài khoản).
+  const gen = _cloudAuthGen;
+  const stale = () => gen !== _cloudAuthGen;
   const token = await ensureValidAccessToken();
-  if (!token || !authSession || !authSession.user) return false;
+  if (stale() || !token || !authSession || !authSession.user) return false;
+  const uid = authSession.user.id;
+  let forceRender = !!opts.forceRender;
+  if (state.ownerUserId !== uid && switchProgressOwner(uid)) {
+    forceRender = true;
+    applyMergedStateToUi(true);
+  }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    markCloudSyncFailed("offline");
+    return false;
+  }
+  const seqAtStart = _cloudDirtySeq;
   authUiState.syncStatus = "syncing";
+  refreshAuthUi();
+  const uidQ = `user_id=eq.${encodeURIComponent(uid)}`;
+  const baseHeaders = { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${token}` };
   try {
-    const payload = {
-      user_id: authSession.user.id,
-      display_name: getAuthDisplayName(),
-      state_json: state,
-      updated_at: new Date().toISOString(),
-    };
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?on_conflict=user_id`, {
-      method: "POST",
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": `Bearer ${token}`,
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?${uidQ}&select=state_json,updated_at`, {
+        headers: baseHeaders,
+        cache: "no-store",
+      });
+      if (stale()) return false;
+      if (!res.ok) {
+        const errTxt = await parseSupabaseError(res, `HTTP ${res.status}`);
+        if (stale()) return false;
+        if (res.status === 404 || String(errTxt).includes("user_progress")) {
+          authUiState.msg = { type: "bad", text: "Chưa tạo bảng user_progress trên Supabase. Hãy chạy script SQL trong Supabase Dashboard." };
+        }
+        markCloudSyncFailed("error");
+        return false;
+      }
+      const rows = await res.json();
+      if (stale()) return false;
+      const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+      if (row && row.state_json && typeof row.state_json === "object") {
+        rememberCloudPos(row.state_json);
+        const changed = mergeProgressState(state, row.state_json);
+        saveState(true);
+        if (changed || forceRender) applyMergedStateToUi(forceRender);
+        forceRender = false;
+      } else if (forceRender) {
+        applyMergedStateToUi(true);
+        forceRender = false;
+      }
+      state.ownerUserId = uid;
+      const nowIso = new Date().toISOString();
+      const payloadState = buildCloudPayloadState();
+      const body = JSON.stringify({
+        user_id: uid,
+        display_name: getAuthDisplayName(),
+        state_json: payloadState,
+        updated_at: nowIso,
+      });
+      const writeHeaders = Object.assign({}, baseHeaders, {
         "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=minimal",
-      },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      const errTxt = await parseSupabaseError(res, `HTTP ${res.status}`);
-      if (res.status === 404 || String(errTxt).includes("user_progress")) {
-        authUiState.msg = { type: "bad", text: "Chưa tạo bảng user_progress trên Supabase. Vui lòng chạy đoạn SQL setup một lần trong SQL Editor." };
+        "Prefer": "return=representation",
+      });
+      // Trang đang bị ẩn (chuyển tab, khoá máy, sắp đóng): dùng keepalive nếu thân đủ nhỏ để lệnh không bị huỷ giữa chừng.
+      const hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
+      let wres;
+      if (row) {
+        // Chỉ ghi nếu không ai ghi chen vào từ lúc kéo về (khóa lạc quan theo updated_at).
+        const cond = row.updated_at ? `&updated_at=eq.${encodeURIComponent(row.updated_at)}` : "";
+        wres = await fetchCloudWrite(`${SUPABASE_URL}/rest/v1/user_progress?${uidQ}${cond}&select=updated_at`, {
+          method: "PATCH",
+          headers: writeHeaders,
+          body,
+        }, hidden);
       } else {
+        wres = await fetchCloudWrite(`${SUPABASE_URL}/rest/v1/user_progress?select=updated_at`, {
+          method: "POST",
+          headers: writeHeaders,
+          body,
+        }, hidden);
+      }
+      if (stale()) return false;
+      if (wres.status === 409) continue; // máy khác vừa tạo dòng trước: kéo lại rồi gộp
+      if (!wres.ok) {
+        const errTxt = await parseSupabaseError(wres, `HTTP ${wres.status}`);
+        if (stale()) return false;
         authUiState.msg = { type: "bad", text: `Lỗi đồng bộ: ${translateAuthError(errTxt)}` };
+        markCloudSyncFailed("error");
+        return false;
       }
-      authUiState.syncStatus = "error";
-      return false;
+      let out = null;
+      try { out = await wres.json(); } catch (e) {}
+      if (stale()) return false;
+      if (row && row.updated_at && (!Array.isArray(out) || !out.length)) continue; // bị ghi chen: thử lại
+      _cloudRowUpdatedAt = (Array.isArray(out) && out[0] && out[0].updated_at) || nowIso;
+      rememberCloudPos(payloadState);
+      markCloudSyncOk(seqAtStart);
+      return true;
     }
-    const now = new Date();
-    authUiState.lastSyncAt = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    authUiState.syncStatus = "ok";
-    return true;
+    markCloudSyncFailed("error");
+    return false;
   } catch (err) {
-    authUiState.syncStatus = "error";
+    if (stale()) return false;
+    markCloudSyncFailed(typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "error");
     return false;
   }
 }
 
-async function pullAndMergeCloudProgress() {
-  const token = await ensureValidAccessToken();
-  if (!token || !authSession || !authSession.user) return false;
-  authUiState.syncStatus = "syncing";
-  try {
-    const uid = encodeURIComponent(authSession.user.id);
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?user_id=eq.${uid}&select=state_json,display_name,updated_at`, {
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": `Bearer ${token}`,
-      },
-    });
-    if (!res.ok) {
-      const errTxt = await parseSupabaseError(res, `HTTP ${res.status}`);
-      if (res.status === 404 || String(errTxt).includes("user_progress")) {
-        authUiState.msg = { type: "bad", text: "Chưa tạo bảng user_progress trên Supabase. Hãy chạy script SQL trong Supabase Dashboard." };
-      }
-      authUiState.syncStatus = "error";
-      return false;
-    }
-    const rows = await res.json();
-    if (Array.isArray(rows) && rows.length && rows[0].state_json) {
-      mergeProgressState(state, rows[0].state_json);
-      saveState(true);
-      renderAll();
-    }
-    await pushCloudProgress();
-    return true;
-  } catch (err) {
-    authUiState.syncStatus = "error";
-    return false;
+// Chạy một lượt đồng bộ (nếu đang có lượt chạy thì nhập vào lượt đó và chạy thêm 1 vòng sau).
+// opts.forceRender: vẽ lại cả trang sau khi gộp (đăng nhập, mở trang, bấm "Đồng bộ ngay").
+function runCloudSync(opts = {}) {
+  if (!authSession || !authSession.access_token) return Promise.resolve(false);
+  if (_cloudSyncTimer) { clearTimeout(_cloudSyncTimer); _cloudSyncTimer = null; }
+  if (_cloudSyncRun) {
+    _cloudSyncAgain = true;
+    if (opts.forceRender) _cloudSyncAgainForce = true;
+    return _cloudSyncRun;
   }
+  _cloudSyncAgainForce = false;
+  const run = (async () => {
+    let ok = false;
+    let roundOpts = opts;
+    do {
+      _cloudSyncAgain = false;
+      ok = await cloudSyncOnce(roundOpts);
+      if (_cloudSyncRun !== run) return false; // đã đăng xuất / đổi tài khoản giữa chừng
+      roundOpts = { forceRender: _cloudSyncAgainForce };
+      _cloudSyncAgainForce = false;
+    } while (_cloudSyncAgain && ok);
+    return ok;
+  })().finally(() => {
+    if (_cloudSyncRun === run) _cloudSyncRun = null;
+    refreshAuthUi();
+  });
+  _cloudSyncRun = run;
+  return run;
 }
 
+// Kéo + gộp + đẩy ngay (khi mở trang, đăng nhập, bấm "Đồng bộ ngay").
+function pullAndMergeCloudProgress() {
+  return runCloudSync({ forceRender: true });
+}
+
+// Gọi sau mỗi saveState(): gom thay đổi trong 1,2 giây rồi đồng bộ.
 function scheduleCloudSync() {
   if (!authSession || !authSession.access_token) return;
+  _cloudDirtySeq += 1;
+  authUiState.pending = true;
   if (_cloudSyncTimer) clearTimeout(_cloudSyncTimer);
   _cloudSyncTimer = setTimeout(() => {
     _cloudSyncTimer = null;
-    pushCloudProgress().then(() => {
-      const modal = document.getElementById("authModal");
-      if (modal && !modal.classList.contains("hidden")) renderAuthModalBody();
-    });
+    runCloudSync();
   }, 1200);
+}
+
+// Sự kiện từ js/main.js
+function handleCloudOnline() {
+  if (!authSession) return;
+  _cloudRetryDelay = 0;
+  runCloudSync();
+}
+function handleCloudOffline() {
+  if (!authSession) return;
+  if (isCloudSyncDirty() || authUiState.pending) authUiState.syncStatus = "offline";
+  refreshAuthUi();
+}
+function handleCloudVisibility(visible) {
+  if (!authSession) return;
+  if (!visible) {
+    if (isCloudSyncDirty()) runCloudSync();
+  } else if (Date.now() - _cloudLastOkMs > 60000) {
+    runCloudSync();
+  }
+}
+// Đóng/tải lại trang khi còn thay đổi chưa gửi: gửi một lệnh ghi có điều kiện (keepalive). Nếu máy khác đã ghi
+// chen thì lệnh không khớp và bị bỏ qua; tiến độ vẫn nằm trong localStorage và sẽ được gộp ở lần mở trang sau.
+function flushCloudSyncOnUnload() {
+  if (!authSession || !authSession.user || !authSession.access_token || !_cloudRowUpdatedAt) return;
+  if (!isCloudSyncDirty()) return;
+  if (state.ownerUserId !== authSession.user.id) return;
+  try {
+    recordSyncChanges();
+    const body = JSON.stringify({
+      user_id: authSession.user.id,
+      display_name: getAuthDisplayName(),
+      state_json: buildCloudPayloadState(),
+      updated_at: new Date().toISOString(),
+    });
+    // Giới hạn keepalive tính theo byte UTF-8 (chữ Hán/tiếng Việt chiếm 2–3 byte mỗi ký tự).
+    if (getUtf8ByteLength(body) >= CLOUD_KEEPALIVE_MAX_BYTES) return;
+    fetch(`${SUPABASE_URL}/rest/v1/user_progress?user_id=eq.${encodeURIComponent(authSession.user.id)}&updated_at=eq.${encodeURIComponent(_cloudRowUpdatedAt)}`, {
+      method: "PATCH",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${authSession.access_token}`,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal",
+      },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+  } catch (e) {}
 }
 
 async function authSignIn(email, password) {
@@ -336,9 +720,19 @@ async function authSignIn(email, password) {
       user: data.user,
     });
     updateAuthButton();
+    // Tiến độ trên máy thuộc tài khoản khác thì cất riêng, không trộn vào tài khoản vừa đăng nhập.
+    const switched = switchProgressOwner(data.user && data.user.id);
+    if (switched) applyMergedStateToUi(true);
     const ok = await pullAndMergeCloudProgress();
     if (ok && !authUiState.msg) {
-      authUiState.msg = { type: "ok", text: "Đăng nhập & đồng bộ dữ liệu thành công!" };
+      authUiState.msg = {
+        type: "ok",
+        text: switched
+          ? "Đăng nhập thành công! Đã chuyển sang tiến độ của tài khoản này (tiến độ của tài khoản trước được cất riêng trên máy)."
+          : "Đăng nhập & đồng bộ dữ liệu thành công!",
+      };
+    } else if (!ok && !authUiState.msg) {
+      authUiState.msg = { type: "info", text: "Đã đăng nhập. Chưa đồng bộ được (có thể đang mất mạng), web sẽ tự thử lại." };
     }
   } catch (err) {
     authUiState.msg = { type: "bad", text: translateAuthError(err && err.message) };
@@ -381,9 +775,15 @@ async function authSignUp(displayName, email, password) {
         user: data.user,
       });
       updateAuthButton();
-      await pushCloudProgress();
+      const switched = switchProgressOwner(data.user && data.user.id);
+      if (switched) applyMergedStateToUi(true);
+      const ok = await pullAndMergeCloudProgress();
       if (!authUiState.msg) {
-        authUiState.msg = { type: "ok", text: "Tạo tài khoản thành công & đã lưu tiến trình hiện tại lên đám mây!" };
+        authUiState.msg = switched
+          ? { type: "ok", text: "Tạo tài khoản thành công! Tài khoản mới bắt đầu tiến độ riêng (tiến độ của tài khoản trước được cất riêng trên máy)." }
+          : ok
+            ? { type: "ok", text: "Tạo tài khoản thành công & đã lưu tiến trình hiện tại lên đám mây!" }
+            : { type: "info", text: "Tạo tài khoản thành công. Chưa đồng bộ được (có thể đang mất mạng), web sẽ tự thử lại." };
       }
     } else {
       authUiState.mode = "login";
@@ -402,9 +802,27 @@ async function authSignUp(displayName, email, password) {
 }
 
 async function authSignOut() {
+  if (authUiState.busy || !authSession) return;
+  // Gửi nốt thay đổi đang chờ (ví dụ bài vừa đóng dấu < 1,2 giây trước) rồi mới đăng xuất. Tối đa 8 giây.
+  let flushed = true;
+  if (isCloudSyncDirty() || _cloudSyncRun || authUiState.pending) {
+    authUiState.busy = true;
+    authUiState.msg = { type: "info", text: "Đang lưu tiến độ mới nhất lên đám mây trước khi đăng xuất..." };
+    renderAuthModalBody();
+    flushed = await Promise.race([
+      runCloudSync().catch(() => false),
+      new Promise((resolve) => setTimeout(() => resolve(false), 8000)),
+    ]);
+    authUiState.busy = false;
+  }
   const token = authSession && authSession.access_token;
   clearAuthSession();
-  authUiState.msg = { type: "info", text: "Đã đăng xuất. Tiến trình hiện tại vẫn được giữ an toàn trên trình duyệt này." };
+  // state.ownerUserId vẫn giữ tài khoản vừa đăng xuất: đăng nhập lại đúng tài khoản này thì gộp tiếp,
+  // đăng nhập tài khoản khác thì tiến độ này được cất riêng (switchProgressOwner).
+  saveState(true);
+  authUiState.msg = flushed
+    ? { type: "info", text: "Đã đăng xuất. Tiến độ đã lưu lên đám mây và vẫn được giữ trên trình duyệt này." }
+    : { type: "bad", text: "Đã đăng xuất nhưng chưa gửi được phần tiến độ mới nhất lên đám mây (có thể đang mất mạng). Phần đó vẫn giữ trên trình duyệt này và sẽ được gộp khi bạn đăng nhập lại đúng tài khoản này." };
   renderAuthModalBody();
   if (token) {
     fetch(`${SUPABASE_URL}/auth/v1/logout`, {
@@ -437,11 +855,15 @@ function renderAuthModalBody() {
   if (authSession && authSession.user) {
     const doneCount = Object.keys(state.completed || {}).length;
     const masteredCount = Object.keys(state.masteredWords || {}).length;
-    const syncTxt = authUiState.syncStatus === "syncing"
-      ? "Đang đồng bộ..."
-      : authUiState.lastSyncAt
-        ? `Đã đồng bộ lúc ${authUiState.lastSyncAt}`
-        : "Tự động đồng bộ khi bạn học bài";
+    const st = authUiState.syncStatus;
+    const syncWarn = st === "offline" || st === "error";
+    let syncTxt;
+    if (st === "syncing") syncTxt = "Đang đồng bộ...";
+    else if (st === "offline") syncTxt = "⚠ Đang mất mạng: tiến độ mới đã lưu trên máy này và sẽ tự gửi lên đám mây khi có mạng lại.";
+    else if (st === "error") syncTxt = `⚠ Chưa đồng bộ được${authUiState.lastSyncAt ? ` (lần cuối thành công lúc ${authUiState.lastSyncAt})` : ""}. Tiến độ vẫn lưu trên máy này, web sẽ tự thử lại.`;
+    else if (authUiState.pending) syncTxt = "Có thay đổi mới, sắp đồng bộ...";
+    else if (authUiState.lastSyncAt) syncTxt = `Đã đồng bộ lúc ${authUiState.lastSyncAt}`;
+    else syncTxt = "Tự động đồng bộ khi bạn học bài";
 
     host.innerHTML = `
             ${msgHtml}
@@ -461,11 +883,11 @@ function renderAuthModalBody() {
                 <span><strong>${masteredCount}</strong> từ thuộc</span>
                 <span><strong>${doneCount}/${TOTAL_LESSONS}</strong> bài</span>
               </div>
-              <div style="font-size:11.5px;color:var(--text-soft);margin-top:8px;">${escapeHtml(syncTxt)}</div>
+              <div id="authSyncStatus" style="font-size:11.5px;color:${syncWarn ? "var(--warning)" : "var(--text-soft)"};margin-top:8px;${syncWarn ? "font-weight:700;" : ""}">${escapeHtml(syncTxt)}</div>
             </div>
             <div class="toolbar-row" style="justify-content:space-between;">
               <button type="button" class="btn-pill primary" id="btnSyncNow" ${authUiState.busy ? "disabled" : ""}>${ico("refresh")} ${authUiState.busy ? "Đang đồng bộ..." : "Đồng bộ ngay"}</button>
-              <button type="button" class="btn-pill" id="btnAuthLogout" style="color:var(--danger);border-color:var(--danger-border);">${ico("logout")} Đăng xuất</button>
+              <button type="button" class="btn-pill" id="btnAuthLogout" style="color:var(--danger);border-color:var(--danger-border);" ${authUiState.busy ? "disabled" : ""}>${ico("logout")} Đăng xuất</button>
             </div>
             ${backupSectionHtml}
           `;
@@ -777,6 +1199,10 @@ async function submitUserFeedback() {
 // giữ đúng thứ tự gốc. Được initHoanguApp() trong js/main.js gọi lúc DOMContentLoaded.
 function initCloud() {
   authSession = loadAuthSession();
+  // Người dùng đang đăng nhập từ bản cũ (chưa ghi chủ tiến độ): tiến độ trên máy là của tài khoản này.
+  if (authSession && authSession.user && authSession.user.id && !state.ownerUserId) {
+    state.ownerUserId = authSession.user.id;
+  }
 }
 
 // ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====

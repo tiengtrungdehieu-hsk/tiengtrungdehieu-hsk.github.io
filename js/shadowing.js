@@ -182,7 +182,7 @@ function openShadowingView(targetVideoId) {
       }
       const needsMount = shadowingState.subView === "studio"
         ? !document.getElementById("shPlayerShell")
-        : !document.querySelector("#viewShadowing .sh-lib-card");
+        : !document.querySelector("#viewShadowing .tdh-sh-wrap");
       if (!hadData || needsMount) {
         renderShadowingView(true);
       }
@@ -1227,6 +1227,26 @@ function renderShadowingRightPane() {
     : renderShadowingTranscriptHtml(video);
 }
 
+const SH_TOPICS = [
+  { key: "life", seal: "家", sealBg: "#bb3a30", sealInk: "#fcf3ea", name: "Gia đình & Đời sống", shortName: "Gia đình", desc: "Hội thoại tại nhà, tình cảm gia đình, sinh hoạt cuối tuần" },
+  { key: "safety", seal: "安", sealBg: "#c96f2d", sealInk: "#fcf3ea", name: "An toàn & Sơ cứu", shortName: "An toàn", desc: "Xử lý sự cố bất ngờ, sơ cứu cơ bản, kỹ năng thoát hiểm" },
+  { key: "shop", seal: "食", sealBg: "#a9722a", sealInk: "#fcf3ea", name: "Mua sắm & Ẩm thực", shortName: "Mua sắm", desc: "Đi siêu thị, đi chợ, gọi món nhà hàng, nấu ăn & đặt hàng" },
+  { key: "health", seal: "康", sealBg: "#3e7355", sealInk: "#fcf3ea", name: "Sức khỏe & Thói quen", shortName: "Sức khỏe", desc: "Ăn uống, giấc ngủ, vệ sinh cá nhân và khám bệnh" },
+  { key: "travel", seal: "旅", sealBg: "#2e5d8f", sealInk: "#fcf3ea", name: "Du lịch, Đi lại & Thời tiết", shortName: "Du lịch", desc: "Đặt vé máy bay, khách sạn, đi lại và thời tiết bốn mùa" },
+  { key: "story", seal: "读", sealBg: "#5e4b8b", sealInk: "#fcf3ea", name: "Học tập, Nghề nghiệp & Truyện kể", shortName: "Học tập", desc: "Trường học, định hướng việc làm, truyện ngụ ngôn & cảm hứng" },
+];
+
+const SH_FALLBACK_SEAL_COLORS = ["#6b5b4d", "#4b6b5c", "#7c4d3a", "#3d5a80", "#6e4e7a"];
+
+const SH_LEVEL_ORDER = { "HSK 1": 1, "HSK 2": 2, "HSK 3": 3, "HSK 4": 4 };
+
+const SH_LEVEL_META = {
+  "HSK 1": { title: "HSK 1 · Nhập môn", desc: "Hội thoại sinh hoạt & kỹ năng an toàn hằng ngày, câu ngắn dễ bắt nhịp (~1:30–4:40)." },
+  "HSK 2": { title: "HSK 2 · Sơ trung", desc: "Tình huống đời sống thực tế: du lịch, đặt phòng, gọi món, sức khỏe và giao tiếp hằng ngày." },
+  "HSK 3": { title: "HSK 3 · Trung cấp", desc: "Hội thoại dài & truyện đọc chậm giàu biểu cảm, giúp luyện sức bền nghe hiểu (đến 87 câu)." },
+  "HSK 4": { title: "HSK 4 · Trung cao cấp", desc: "Podcast & truyện kể đời sống tự nhiên (việc làm, mua sắm, cuối tuần, thời tiết)." },
+};
+
 function getShLevelClass(lvl) {
   if (lvl === "HSK 1") return "lvl-hsk1";
   if (lvl === "HSK 2") return "lvl-hsk2";
@@ -1235,69 +1255,375 @@ function getShLevelClass(lvl) {
   return "lvl-hsk1";
 }
 
+function getShVideoTopicKey(v) {
+  const raw = v && typeof v.topic === "string" ? v.topic.trim() : "";
+  return raw || "other";
+}
+
+function getShTopics(videos) {
+  const base = (Array.isArray(window.SHADOWING_TOPICS) && window.SHADOWING_TOPICS.length)
+    ? window.SHADOWING_TOPICS
+    : SH_TOPICS;
+  const list = [];
+  const seen = new Set();
+  base.forEach((t, idx) => {
+    if (!t || !t.key || seen.has(t.key)) return;
+    seen.add(t.key);
+    const name = String(t.name || t.key);
+    list.push({
+      key: String(t.key),
+      seal: String(t.seal || "题"),
+      sealBg: String(t.sealBg || SH_FALLBACK_SEAL_COLORS[idx % SH_FALLBACK_SEAL_COLORS.length]),
+      sealInk: String(t.sealInk || "#fcf3ea"),
+      name,
+      shortName: String(t.shortName || name),
+      desc: String(t.desc || "Các video luyện nghe & nhại lại theo chủ đề."),
+    });
+  });
+
+  const vids = Array.isArray(videos) ? videos : getShadowingVideos();
+  let extraIdx = 0;
+  vids.forEach((v) => {
+    const key = getShVideoTopicKey(v);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const name = String((v && v.topicName) || (key === "other" ? "Chủ đề khác" : key));
+    const rawSeal = (v && typeof v.topicSeal === "string") ? Array.from(v.topicSeal.trim())[0] : "";
+    list.push({
+      key,
+      seal: rawSeal || (key === "other" ? "杂" : "题"),
+      sealBg: SH_FALLBACK_SEAL_COLORS[extraIdx++ % SH_FALLBACK_SEAL_COLORS.length],
+      sealInk: "#fcf3ea",
+      name,
+      shortName: String((v && v.topicShortName) || name),
+      desc: String((v && v.topicDesc) || "Các video luyện nghe & nhại lại theo chủ đề."),
+    });
+  });
+  return list;
+}
+
+function getShTopicMeta(topicKey, videos) {
+  return getShTopics(videos).find((t) => t.key === topicKey) || null;
+}
+
+function normalizeShSearchText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getShSearchPool(allVideos) {
+  const q = normalizeShSearchText(shadowingState && shadowingState.searchQuery);
+  if (!q) return allVideos;
+  const topics = getShTopics(allVideos);
+  const topicMap = new Map(topics.map((t) => [t.key, t]));
+  return allVideos.filter((v) => {
+    const tp = topicMap.get(getShVideoTopicKey(v));
+    const hay = normalizeShSearchText([
+      v.titleZh,
+      v.titleVi,
+      v.titlePinyin,
+      v.summary,
+      v.channel,
+      v.level,
+      Array.isArray(v.tags) ? v.tags.join(" ") : "",
+      tp ? tp.name : "",
+    ].join(" "));
+    return hay.includes(q);
+  });
+}
+
+function getFilteredShadowingVideos() {
+  const pool = getShSearchPool(getShadowingVideos());
+  const lvl = shadowingState ? shadowingState.levelFilter : "all";
+  const tp = shadowingState ? shadowingState.topicFilter : "all";
+  return pool
+    .filter((v) => (lvl === "all" || v.level === lvl) && (tp === "all" || getShVideoTopicKey(v) === tp))
+    .slice()
+    .sort((a, b) => (SH_LEVEL_ORDER[a.level] || 9) - (SH_LEVEL_ORDER[b.level] || 9));
+}
+
+function pickShPreviewVideos(list, maxCount, spreadBy = "level") {
+  if (list.length <= maxCount) return list;
+  const buckets = new Map();
+  list.forEach((v) => {
+    const k = spreadBy === "topic" ? getShVideoTopicKey(v) : (v.level || "");
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(v);
+  });
+  const out = [];
+  for (const arr of buckets.values()) {
+    if (out.length < maxCount && arr.length) out.push(arr[0]);
+  }
+  for (const v of list) {
+    if (out.length < maxCount && !out.includes(v)) out.push(v);
+  }
+  return out.sort((a, b) => (SH_LEVEL_ORDER[a.level] || 9) - (SH_LEVEL_ORDER[b.level] || 9));
+}
+
+function renderShadowingCardHtml(v, showTopicBadge = false, topicMap = null) {
+  const progMap = (state.shadowingProgress && typeof state.shadowingProgress === "object") ? state.shadowingProgress : {};
+  const prog = progMap[v.id] || {};
+  const hasScore = typeof prog.bestScorePct === "number";
+  const lvlCls = getShLevelClass(v.level);
+  const tpKey = getShVideoTopicKey(v);
+  const tp = showTopicBadge ? (topicMap ? topicMap.get(tpKey) : getShTopicMeta(tpKey)) : null;
+  return `
+          <button type="button" class="tdh-sh-card-v2" data-sh-open-video="${escapeHtml(v.id)}">
+            <span class="tdh-sh-card-top">
+              <span class="tdh-sh-card-badges">
+                <span class="tdh-sh-lvl ${lvlCls}">${escapeHtml(v.level)}</span>
+                ${tp ? `<span class="tdh-sh-tbadge">${tp.seal} ${escapeHtml(tp.shortName)}</span>` : ""}
+              </span>
+              <span class="tdh-sh-meta">${escapeHtml(v.durationLabel)} · ${v.lines.length} câu</span>
+            </span>
+            <span class="tdh-sh-zh-v2 zh">${escapeHtml(v.titleZh)}</span>
+            <span class="tdh-sh-vi-v2">${escapeHtml(v.titleVi)}</span>
+            <span class="tdh-sh-sum">${escapeHtml(v.summary || "")}</span>
+            <span class="tdh-sh-foot">
+              <span class="tdh-sh-stat ${hasScore ? "done" : ""}">${hasScore ? `✓ Chính tả ${prog.bestScorePct}%` : "Chưa luyện"}</span>
+              <span class="tdh-sh-chan">${escapeHtml(v.channel || "")}</span>
+            </span>
+          </button>
+        `;
+}
+
+function renderShadowingLibraryBodyHtml(allVideos, filtered) {
+  const progMap = (state.shadowingProgress && typeof state.shadowingProgress === "object") ? state.shadowingProgress : {};
+  const activeLevel = shadowingState.levelFilter || "all";
+  const activeTopic = shadowingState.topicFilter || "all";
+  const groupBy = shadowingState.groupBy === "level" ? "level" : "topic";
+  const hasSearch = Boolean(String(shadowingState.searchQuery || "").trim());
+  const isOverview = activeLevel === "all" && activeTopic === "all" && !hasSearch;
+  const topics = getShTopics(allVideos);
+  const topicMap = new Map(topics.map((t) => [t.key, t]));
+
+  const levelBannerHtml = (groupBy === "topic" && activeLevel !== "all" && SH_LEVEL_META[activeLevel]) ? `
+          <div class="tdh-sh-lvl-banner">
+            <div class="tdh-sh-lvl-banner-l">
+              <span class="tdh-sh-lvl ${getShLevelClass(activeLevel)}">${escapeHtml(activeLevel)}</span>
+              <span>${escapeHtml(SH_LEVEL_META[activeLevel].desc)}</span>
+            </div>
+            <span class="tdh-sh-meta">${filtered.length} video phù hợp</span>
+          </div>
+        ` : "";
+
+  if (!filtered.length) {
+    return `${levelBannerHtml}
+          <div class="tdh-sh-empty" role="status">
+            <strong>Không tìm thấy video phù hợp</strong>
+            <p>Thử đổi cấp độ, chọn chủ đề khác hoặc xóa từ khóa tìm kiếm hiện tại.</p>
+            <button type="button" class="tdh-sh-more-btn" data-sh-reset-filters="1">Đặt lại bộ lọc</button>
+          </div>
+        `;
+  }
+
+  let shelvesHtml = "";
+  if (groupBy === "topic") {
+    const visibleTopics = topics.filter((t) => activeTopic === "all" || t.key === activeTopic);
+    shelvesHtml = visibleTopics.map((t) => {
+      const items = filtered.filter((v) => getShVideoTopicKey(v) === t.key);
+      if (!items.length) return "";
+      const isPreview = isOverview && items.length > 3;
+      const shown = isPreview ? pickShPreviewVideos(items, 3, "level") : items;
+      const doneT = items.filter((v) => progMap[v.id] && typeof progMap[v.id].bestScorePct === "number").length;
+      const pct = Math.round((doneT / items.length) * 100);
+      return `
+              <section class="tdh-sh-shelf">
+                <div class="tdh-sh-shelf-head">
+                  <div class="tdh-sh-shelf-id">
+                    <span class="tdh-sh-seal-box" style="background:${t.sealBg};color:${t.sealInk};">${t.seal}</span>
+                    <div>
+                      <h2 class="tdh-sh-shelf-title">${escapeHtml(t.name)}</h2>
+                      <p class="tdh-sh-shelf-desc">${escapeHtml(t.desc)}</p>
+                    </div>
+                  </div>
+                  <div class="tdh-sh-shelf-right">
+                    <div class="tdh-sh-prog-box">
+                      <span>Đã luyện ${doneT}/${items.length} video</span>
+                      <span class="tdh-sh-prog-track"><span class="tdh-sh-prog-fill" style="width:${pct}%;"></span></span>
+                    </div>
+                    ${isPreview
+          ? `<button type="button" class="tdh-sh-more-btn" data-sh-expand-topic="${escapeHtml(t.key)}">Xem tất cả ${items.length} video →</button>`
+          : (activeTopic === t.key ? `<button type="button" class="tdh-sh-more-btn" data-sh-topic="all">← Tất cả chủ đề</button>` : "")}
+                  </div>
+                </div>
+                <div class="tdh-sh-cards3">
+                  ${shown.map((v) => renderShadowingCardHtml(v, false, topicMap)).join("")}
+                </div>
+              </section>
+            `;
+    }).join("");
+  } else {
+    const lvls = ["HSK 1", "HSK 2", "HSK 3", "HSK 4"].filter((lv) => activeLevel === "all" || lv === activeLevel);
+    shelvesHtml = lvls.map((lv) => {
+      const items = filtered.filter((v) => v.level === lv);
+      if (!items.length) return "";
+      const meta = SH_LEVEL_META[lv] || { title: lv, desc: "" };
+      const isPreview = isOverview && items.length > 6;
+      const shown = isPreview ? pickShPreviewVideos(items, 6, "topic") : items;
+      const doneL = items.filter((v) => progMap[v.id] && typeof progMap[v.id].bestScorePct === "number").length;
+      const pct = Math.round((doneL / items.length) * 100);
+      return `
+              <section class="tdh-sh-shelf">
+                <div class="tdh-sh-shelf-head">
+                  <div class="tdh-sh-shelf-id">
+                    <span class="tdh-sh-seal-box tdh-sh-lvl-seal ${getShLevelClass(lv)}">${escapeHtml(lv.replace("HSK ", ""))}</span>
+                    <div>
+                      <h2 class="tdh-sh-shelf-title">${escapeHtml(meta.title)}</h2>
+                      <p class="tdh-sh-shelf-desc">${escapeHtml(meta.desc)}</p>
+                    </div>
+                  </div>
+                  <div class="tdh-sh-shelf-right">
+                    <div class="tdh-sh-prog-box">
+                      <span>Đã luyện ${doneL}/${items.length} video</span>
+                      <span class="tdh-sh-prog-track"><span class="tdh-sh-prog-fill" style="width:${pct}%;"></span></span>
+                    </div>
+                    ${isPreview
+          ? `<button type="button" class="tdh-sh-more-btn" data-sh-expand-level="${escapeHtml(lv)}">Xem tất cả ${items.length} video →</button>`
+          : (activeLevel === lv ? `<button type="button" class="tdh-sh-more-btn" data-sh-level="all">← Tất cả cấp độ</button>` : "")}
+                  </div>
+                </div>
+                <div class="tdh-sh-cards3">
+                  ${shown.map((v) => renderShadowingCardHtml(v, true, topicMap)).join("")}
+                </div>
+              </section>
+            `;
+    }).join("");
+  }
+
+  return `${levelBannerHtml}<div class="tdh-sh-shelves">${shelvesHtml}</div>`;
+}
+
+function getShFilterCounts(allVideos) {
+  const topics = getShTopics(allVideos);
+  const searchPool = getShSearchPool(allVideos);
+  const lvl = shadowingState.levelFilter || "all";
+  const tp = shadowingState.topicFilter || "all";
+  const byTopicPool = tp === "all" ? searchPool : searchPool.filter((v) => getShVideoTopicKey(v) === tp);
+  const byLevelPool = lvl === "all" ? searchPool : searchPool.filter((v) => v.level === lvl);
+  const lvlCounts = {
+    all: byTopicPool.length,
+    "HSK 1": byTopicPool.filter((v) => v.level === "HSK 1").length,
+    "HSK 2": byTopicPool.filter((v) => v.level === "HSK 2").length,
+    "HSK 3": byTopicPool.filter((v) => v.level === "HSK 3").length,
+    "HSK 4": byTopicPool.filter((v) => v.level === "HSK 4").length,
+  };
+  const topicCounts = { all: byLevelPool.length };
+  topics.forEach((t) => {
+    topicCounts[t.key] = byLevelPool.filter((v) => getShVideoTopicKey(v) === t.key).length;
+  });
+  return { lvlCounts, topicCounts, topics };
+}
+
+function handleShadowingSearchInput(val) {
+  shadowingState.searchQuery = String(val || "");
+  const allVideos = getShadowingVideos();
+  const filtered = getFilteredShadowingVideos();
+  const { lvlCounts, topicCounts } = getShFilterCounts(allVideos);
+
+  const clr = document.getElementById("shSearchClear");
+  if (clr) clr.classList.toggle("hidden", !shadowingState.searchQuery.trim());
+
+  document.querySelectorAll("#viewShadowing [data-sh-level]").forEach((btn) => {
+    const k = btn.dataset.shLevel;
+    const cnt = lvlCounts[k] ?? 0;
+    const cntEl = btn.querySelector("[data-sh-lvl-cnt]");
+    if (cntEl) cntEl.textContent = String(cnt);
+    btn.classList.toggle("muted", k !== "all" && cnt === 0);
+  });
+  document.querySelectorAll("#viewShadowing [data-sh-topic]").forEach((btn) => {
+    const k = btn.dataset.shTopic;
+    const cnt = topicCounts[k] ?? 0;
+    const cntEl = btn.querySelector("[data-sh-topic-cnt]");
+    if (cntEl) cntEl.textContent = String(cnt);
+    btn.classList.toggle("muted", k !== "all" && cnt === 0);
+  });
+
+  const host = document.getElementById("shLibraryResultsHost");
+  if (host) host.innerHTML = renderShadowingLibraryBodyHtml(allVideos, filtered);
+}
+
 function renderShadowingLibraryHtml() {
   const allVideos = getShadowingVideos();
-  const totalLines = allVideos.reduce((acc, v) => acc + (Array.isArray(v.lines) ? v.lines.length : 0), 0);
-  const counts = {
-    all: allVideos.length,
-    "HSK 1": allVideos.filter((v) => v.level === "HSK 1").length,
-    "HSK 2": allVideos.filter((v) => v.level === "HSK 2").length,
-    "HSK 3": allVideos.filter((v) => v.level === "HSK 3").length,
-    "HSK 4": allVideos.filter((v) => v.level === "HSK 4").length,
-  };
-  const activeFilter = counts[shadowingState.levelFilter] !== undefined ? shadowingState.levelFilter : "all";
-  const filtered = activeFilter === "all" ? allVideos : allVideos.filter((v) => v.level === activeFilter);
-  const progMap = (state.shadowingProgress && typeof state.shadowingProgress === "object") ? state.shadowingProgress : {};
-  const doneFiltered = filtered.filter((v) => progMap[v.id] && typeof progMap[v.id].bestScorePct === "number").length;
+  const validLvls = new Set(["all", "HSK 1", "HSK 2", "HSK 3", "HSK 4"]);
+  const activeLevel = validLvls.has(shadowingState.levelFilter) ? shadowingState.levelFilter : "all";
+  shadowingState.levelFilter = activeLevel;
+  const activeTopic = (shadowingState.topicFilter === "all" || getShTopicMeta(shadowingState.topicFilter, allVideos))
+    ? shadowingState.topicFilter
+    : "all";
+  shadowingState.topicFilter = activeTopic;
+  const groupBy = shadowingState.groupBy === "level" ? "level" : "topic";
+  const q = String(shadowingState.searchQuery || "");
 
-  const levelMeta = {
-    all: "Toàn bộ video được trích và đồng bộ phụ đề chuẩn từng giây cấp độ HSK 1–4, sắp xếp từ dễ đến nâng cao.",
-    "HSK 1": "HSK 1 · Nhập môn: Hội thoại sinh hoạt & kỹ năng an toàn hằng ngày, câu ngắn dễ bắt nhịp (~1:30–2:05).",
-    "HSK 2": "HSK 2 · Sơ trung: Tình huống đời sống thực tế (sức khỏe, đi lại, cảm xúc), từ vựng giao tiếp thông dụng.",
-    "HSK 3": "HSK 3 · Trung cấp: Hội thoại dài & truyện đọc chậm giàu biểu cảm, giúp luyện sức bền nghe hiểu (đến 87 câu).",
-    "HSK 4": "HSK 4 · Trung cao cấp: Podcast & truyện kể đời sống tự nhiên (việc làm, mua sắm, cuối tuần, thời tiết).",
-  };
+  const { lvlCounts, topicCounts, topics } = getShFilterCounts(allVideos);
+  const filtered = getFilteredShadowingVideos();
+  const progMap = (state.shadowingProgress && typeof state.shadowingProgress === "object") ? state.shadowingProgress : {};
+  const doneAll = allVideos.filter((v) => progMap[v.id] && typeof progMap[v.id].bestScorePct === "number").length;
 
   const resumeVid = (shadowingState.lastOpenedVideoId && allVideos.find((v) => v.id === shadowingState.lastOpenedVideoId))
     || filtered[0]
     || allVideos[0];
   const resumeLabel = shadowingState.lastOpenedVideoId && resumeVid ? "Xem tiếp video gần nhất" : "Bắt đầu video đầu tiên";
-  const doneAll = allVideos.filter((v) => progMap[v.id] && typeof progMap[v.id].bestScorePct === "number").length;
-  const filterTabs = [
-    { key: "all", label: "Tất cả" },
-    { key: "HSK 1", label: "HSK 1" },
-    { key: "HSK 2", label: "HSK 2" },
-    { key: "HSK 3", label: "HSK 3" },
-    { key: "HSK 4", label: "HSK 4" },
+
+  const lvlDefs = [
+    { key: "all", label: "Tất cả", dot: "" },
+    { key: "HSK 1", label: "HSK 1", dot: "h1" },
+    { key: "HSK 2", label: "HSK 2", dot: "h2" },
+    { key: "HSK 3", label: "HSK 3", dot: "h3" },
+    { key: "HSK 4", label: "HSK 4", dot: "h4" },
   ];
 
   return `
-          <div class="tdh-page">
+          <div class="tdh-sh-wrap">
             <div class="tdh-pagehead">
               <div>
                 <h1 class="tdh-h2"><span class="tdh-seal ink">听</span>Shadowing</h1>
-                <p>${allVideos.length} video HSK 1 đến 4. Nghe từng câu rồi nói lại theo. Đã luyện ${doneAll}/${allVideos.length}.</p>
+                <p class="tdh-sh-substat"><b>${allVideos.length} video HSK 1 đến 4</b> · Chia theo ${topics.length} chủ đề &amp; 4 cấp độ · Đã luyện <b>${doneAll}/${allVideos.length}</b>.</p>
               </div>
               ${resumeVid ? `<button type="button" class="tdh-cta" data-sh-open-video="${escapeHtml(resumeVid.id)}">${escapeHtml(resumeLabel)}</button>` : ""}
             </div>
-            <div class="tdh-filter" role="tablist" aria-label="Lọc video theo cấp">
-              ${filterTabs.map((t) => `<button type="button" role="tab" class="${activeFilter === t.key ? "active" : ""}" data-sh-level="${escapeHtml(t.key)}" aria-selected="${activeFilter === t.key ? "true" : "false"}">${escapeHtml(t.label)}</button>`).join("")}
-            </div>
-            <div class="sh-library-grid tdh-sh-grid">
-              ${filtered.map((v) => {
-          const prog = progMap[v.id] || {};
-          const lvlCls = getShLevelClass(v.level);
-          const hasScore = typeof prog.bestScorePct === "number";
-          return `
-                  <button type="button" class="tdh-sh-card" data-sh-open-video="${escapeHtml(v.id)}">
-                    <span class="tdh-ex-top"><span class="sh-level-badge ${lvlCls}">${escapeHtml(v.level)}</span><span class="tdh-ex-meta">${escapeHtml(v.durationLabel)}, ${v.lines.length} câu</span></span>
-                    <span class="tdh-sh-zh zh">${escapeHtml(v.titleZh)}</span>
-                    <span class="tdh-sh-vi">${escapeHtml(v.titleVi)}</span>
-                    <span class="tdh-ex-status ${hasScore ? "pass" : ""}">${hasScore ? `Chính tả đạt ${prog.bestScorePct}%` : "Chưa luyện"}</span>
-                  </button>
-                `;
+
+            <div class="tdh-sh-panel">
+              <div class="tdh-sh-row1">
+                <div class="tdh-sh-lvl-tabs" role="tablist" aria-label="Lọc video theo cấp độ HSK">
+                  ${lvlDefs.map((d) => {
+          const cnt = lvlCounts[d.key] ?? 0;
+          const isMuted = d.key !== "all" && cnt === 0;
+          return `<button type="button" role="tab" class="tdh-sh-pill ${activeLevel === d.key ? "active" : ""} ${isMuted ? "muted" : ""}" data-sh-level="${escapeHtml(d.key)}" aria-selected="${activeLevel === d.key ? "true" : "false"}">${d.dot ? `<span class="tdh-sh-dot ${d.dot}" aria-hidden="true"></span>` : ""}<span>${escapeHtml(d.label)}</span><span class="cnt" data-sh-lvl-cnt="${escapeHtml(d.key)}">${cnt}</span></button>`;
         }).join("")}
+                </div>
+                <div class="tdh-sh-tools">
+                  <div class="tdh-sh-seg" role="group" aria-label="Cách xếp nhóm video">
+                    <span class="tdh-sh-seg-lbl">Xếp theo</span>
+                    <button type="button" data-sh-group="topic" class="${groupBy === "topic" ? "active" : ""}" aria-pressed="${groupBy === "topic" ? "true" : "false"}">Chủ đề</button>
+                    <button type="button" data-sh-group="level" class="${groupBy === "level" ? "active" : ""}" aria-pressed="${groupBy === "level" ? "true" : "false"}">Cấp độ</button>
+                  </div>
+                  <div class="tdh-sh-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="text" id="shSearchInput" value="${escapeHtml(q)}" placeholder="Tìm tên bài, từ khóa..." aria-label="Tìm video shadowing" />
+                    <button type="button" id="shSearchClear" class="tdh-sh-search-clear ${q.trim() ? "" : "hidden"}" data-sh-clear-search="1" aria-label="Xóa từ khóa tìm kiếm">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tdh-sh-row2" role="tablist" aria-label="Lọc video theo chủ đề">
+                <button type="button" role="tab" class="tdh-sh-topic-chip plain ${activeTopic === "all" ? "active" : ""}" data-sh-topic="all" aria-selected="${activeTopic === "all" ? "true" : "false"}">
+                  <span>Tất cả chủ đề</span>
+                  <span class="cnt" data-sh-topic-cnt="all">${topicCounts.all}</span>
+                </button>
+                ${topics.map((t) => {
+          const cnt = topicCounts[t.key] ?? 0;
+          return `<button type="button" role="tab" class="tdh-sh-topic-chip ${activeTopic === t.key ? "active" : ""} ${cnt === 0 ? "muted" : ""}" data-sh-topic="${escapeHtml(t.key)}" aria-selected="${activeTopic === t.key ? "true" : "false"}"><span class="tdh-sh-chip-seal" style="background:${t.sealBg};color:${t.sealInk};" aria-hidden="true">${t.seal}</span><span>${escapeHtml(t.name)}</span><span class="cnt" data-sh-topic-cnt="${escapeHtml(t.key)}">${cnt}</span></button>`;
+        }).join("")}
+              </div>
             </div>
+
+            <div id="shLibraryResultsHost">${renderShadowingLibraryBodyHtml(allVideos, filtered)}</div>
           </div>
         `;
 }
@@ -1316,6 +1642,7 @@ function renderShadowingView(forceRebuild = false) {
     return;
   }
   const video = getActiveShadowingVideo();
+  const studioTopic = getShTopicMeta(getShVideoTopicKey(video), videos);
   const curLine = video.lines[shadowingState.activeIdx] || video.lines[0];
   const alreadyMounted = !forceRebuild && document.getElementById("shPlayerShell") && shadowingState.mountedVideoId === video.id;
   if (alreadyMounted) {
@@ -1340,9 +1667,10 @@ function renderShadowingView(forceRebuild = false) {
               <div class="sh-card">
                 <div class="sh-video-header">
                   <div class="sh-video-title-row">
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                       <h2 class="sh-video-h2 zh">${escapeHtml(video.titleZh)}</h2>
-                      <span class="sh-level-badge ${getShLevelClass(video.level)}">${escapeHtml(video.level)}</span>
+                      <span class="tdh-sh-lvl ${getShLevelClass(video.level)}">${escapeHtml(video.level)}</span>
+                      ${studioTopic ? `<span class="tdh-sh-tbadge">${studioTopic.seal} ${escapeHtml(studioTopic.name)}</span>` : ""}
                     </div>
                     ${getShadowingVideos().length > 1 ? `
                       <div class="sh-video-nav-mini">
@@ -1421,7 +1749,10 @@ function renderShadowingView(forceRebuild = false) {
 function initShadowing() {
   shadowingState = {
     subView: "library", // "library" | "studio"
-    levelFilter: "all", // "all" | "HSK 1" | "HSK 2" | "HSK 3"
+    levelFilter: "all", // "all" | "HSK 1" | "HSK 2" | "HSK 3" | "HSK 4"
+    topicFilter: "all", // "all" | "life" | "safety" | "shop" | "health" | "travel" | "story"
+    groupBy: "topic", // "topic" | "level"
+    searchQuery: "",
     lastOpenedVideoId: "",
     videoId: "vid_5f63WpG43u0",
     mountedVideoId: "",
@@ -1503,6 +1834,54 @@ function handleShadowingClick(e) {
     return true;
   }
 
+  const shTopicBtn = e.target.closest("[data-sh-topic]");
+  if (shTopicBtn) {
+    shadowingState.topicFilter = shTopicBtn.dataset.shTopic || "all";
+    renderShadowingView(true);
+    return true;
+  }
+
+  const shGroupBtn = e.target.closest("[data-sh-group]");
+  if (shGroupBtn) {
+    shadowingState.groupBy = shGroupBtn.dataset.shGroup === "level" ? "level" : "topic";
+    renderShadowingView(true);
+    return true;
+  }
+
+  const shExpandTopicBtn = e.target.closest("[data-sh-expand-topic]");
+  if (shExpandTopicBtn) {
+    shadowingState.topicFilter = shExpandTopicBtn.dataset.shExpandTopic || "all";
+    renderShadowingView(true);
+    document.getElementById("viewShadowing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+
+  const shExpandLevelBtn = e.target.closest("[data-sh-expand-level]");
+  if (shExpandLevelBtn) {
+    shadowingState.levelFilter = shExpandLevelBtn.dataset.shExpandLevel || "all";
+    renderShadowingView(true);
+    document.getElementById("viewShadowing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+
+  const shClearSearchBtn = e.target.closest("[data-sh-clear-search]");
+  if (shClearSearchBtn) {
+    const inp = document.getElementById("shSearchInput");
+    if (inp) inp.value = "";
+    handleShadowingSearchInput("");
+    if (inp) inp.focus();
+    return true;
+  }
+
+  const shResetBtn = e.target.closest("[data-sh-reset-filters]");
+  if (shResetBtn) {
+    shadowingState.levelFilter = "all";
+    shadowingState.topicFilter = "all";
+    shadowingState.searchQuery = "";
+    renderShadowingView(true);
+    return true;
+  }
+
   const shOpenVidBtn = e.target.closest("[data-sh-open-video]");
   if (shOpenVidBtn) {
     openShadowingView(shOpenVidBtn.dataset.shOpenVideo);
@@ -1534,7 +1913,10 @@ function handleShadowingClick(e) {
       shadowingState.subView = "studio";
       renderShadowingView(true);
     } else if (act === "prev-video" || act === "next-video") {
-      const list = getShadowingVideos();
+      const filteredList = getFilteredShadowingVideos();
+      const list = (filteredList.length > 1 && filteredList.some((v) => v.id === shadowingState.videoId))
+        ? filteredList
+        : getShadowingVideos();
       if (list.length > 1) {
         const curIdx = Math.max(0, list.findIndex((v) => v.id === shadowingState.videoId));
         const step = act === "next-video" ? 1 : -1;

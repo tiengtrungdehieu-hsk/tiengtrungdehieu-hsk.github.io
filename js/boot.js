@@ -9,3 +9,12 @@
     d.setAttribute("data-font-scale", String(Number(s.fontScale) || 100));
   } catch (e) {}
 })();
+
+// PWA (phiếu 007): gắn manifest chỉ khi mở qua web; trên file:// Chrome/Edge sẽ báo lỗi CORS nếu có thẻ này.
+(function () {
+  if (location.protocol !== "https:" && location.protocol !== "http:") return;
+  var link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = "manifest.webmanifest";
+  document.head.appendChild(link);
+})();

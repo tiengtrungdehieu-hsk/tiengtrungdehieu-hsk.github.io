@@ -400,6 +400,13 @@ function initMain() {
   if (authSession && authSession.access_token) {
     pullAndMergeCloudProgress().catch(() => {});
   }
+  // PWA (phiếu 007): chỉ đăng ký trên bản web (HTTPS) hoặc máy thử localhost; file:// không đụng tới.
+  // Bản mới tự có ở lần mở sau (sw.js lấy mạng trước), không tự tải lại trang khi học viên đang học/thi.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    const registerSw = () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
+    if (document.readyState === "complete") registerSw();
+    else window.addEventListener("load", registerSw, { once: true });
+  }
 }
 
 // Khởi chạy ứng dụng: gọi các initXxx theo đúng thứ tự các câu lệnh trong bản app.js một hàm cũ.

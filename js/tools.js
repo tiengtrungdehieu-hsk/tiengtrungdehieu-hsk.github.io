@@ -755,46 +755,241 @@ function openWordPeekPopover(word, anchorEl) {
   pop.style.top = `${top}px`;
 }
 
-function buildCharTreeSvg(ch, rad, compounds) {
-  const shownCompounds = (compounds || []).filter((w) => w.hanzi !== ch).slice(0, 5);
-  const h = Math.max(170, 44 * Math.max(2, shownCompounds.length) + 20);
-  const cy = Math.round(h / 2);
-  const cx = rad ? 245 : 105;
-  const compX = rad ? 370 : 230;
-  const svgW = rad ? 595 : 460;
-  const radLines = rad ? `
-          <line x1="115" y1="${cy}" x2="${cx - 30}" y2="${cy}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4,3"/>
-          <g data-speak="${escapeHtml((rad.ex || ch).split(/\s+/)[0])}" style="cursor:pointer;">
-            <rect x="14" y="${cy - 26}" width="102" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
-            <text x="65" y="${cy - 4}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--accent)" font-family="var(--font-zh)">${escapeHtml(rad.r.split(" ")[0])}</text>
-            <text x="65" y="${cy + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-main)">Bộ ${escapeHtml(rad.hv)}</text>
-          </g>
-        ` : "";
-  const compNodes = shownCompounds.map((w, i) => {
-    const y = Math.round(((i + 0.5) / shownCompounds.length) * (h - 20) + 10);
-    const midX = Math.round((cx + 30 + compX) / 2);
-    return `
-            <path d="M ${cx + 30} ${cy} C ${midX} ${cy}, ${midX} ${y}, ${compX} ${y}" fill="none" stroke="var(--primary-border)" stroke-width="2"/>
-            <g data-speak="${escapeHtml(w.hanzi)}" style="cursor:pointer;">
-              <rect x="${compX}" y="${y - 18}" width="210" height="36" rx="9" fill="var(--bg-surface)" stroke="var(--primary)" stroke-width="1.4"/>
-              <text x="${compX + 12}" y="${y + 5}" font-size="15" font-weight="700" fill="var(--text-main)" font-family="var(--font-zh)">${escapeHtml(w.hanzi)}</text>
-              <text x="${compX + 198}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--primary)">${escapeHtml(w.pinyin)}</text>
-            </g>
-          `;
+/* Phiếu 009: Bản đồ "Học 1 biết 5" (Họ chữ HSK 1-4B & Hán-Việt) */
+const charFamilyUiState = {
+  filter: "all", // "all" | "learned" | "upcoming"
+  expanded: false,
+  history: [],
+};
+
+function getFamilyCharHanViet(ch) {
+  const fam = window.HANZI_FAMILY_INDEX;
+  if (fam && fam.c && fam.c[ch] && fam.c[ch][0]) return fam.c[ch][0];
+  const hvMap = window.HANVIET_CHAR_MAP;
+  if (hvMap && hvMap[ch]) return hvMap[ch];
+  return "";
+}
+
+function getFamilyWordHanViet(hanzi) {
+  if (!hanzi) return "";
+  const fam = window.HANZI_FAMILY_INDEX;
+  if (fam && fam.o && fam.o[hanzi]) return fam.o[hanzi];
+  if (window.HANVIET_WORD_MAP && Array.isArray(window.HANVIET_WORD_MAP[hanzi])) {
+    return window.HANVIET_WORD_MAP[hanzi].join(" ");
+  }
+  const chars = Array.from(String(hanzi)).filter((c) => /[\u4e00-\u9fff]/.test(c));
+  const parts = chars.map((c) => getFamilyCharHanViet(c)).filter(Boolean);
+  return parts.length === chars.length ? parts.join(" ") : parts.join(" · ");
+}
+
+function getFamilyWordStatus(item) {
+  if (!item) return "upcoming";
+  const mastered = state && state.masteredWords;
+  if (mastered && (mastered[item.hanzi] || (item.origHanzi && mastered[item.origHanzi]))) {
+    return "learned";
+  }
+  const doneKey = lessonKey(item.bookId, item.lesson);
+  if (state && state.completed && state.completed[doneKey]) {
+    return "learned";
+  }
+  if (state && state.view === "lesson" && state.bookId === item.bookId && Number(state.lessonNum) === Number(item.lesson)) {
+    return "current";
+  }
+  return "upcoming";
+}
+
+function getHanziFamilyItems(ch) {
+  const fam = window.HANZI_FAMILY_INDEX;
+  if (fam && fam.c && fam.w && fam.b) {
+    const entry = fam.c[ch];
+    if (!entry || !Array.isArray(entry[1]) || !entry[1].length) return [];
+    return entry[1].map((wid) => {
+      const row = fam.w[wid];
+      if (!row) return null;
+      const bookId = fam.b[row[3]] || "hsk1";
+      const lesson = Number(row[4] || 1);
+      const bookShort = (BOOK_META[bookId] && BOOK_META[bookId].shortName) || bookId.toUpperCase();
+      const item = {
+        hanzi: row[0],
+        pinyin: row[1] || "",
+        vi: row[2] || "",
+        bookId,
+        bookShort,
+        lesson,
+        lessonDisplay: formatLessonDisplayNum(bookId, lesson),
+        origHanzi: row[5] || "",
+        hv: getFamilyWordHanViet(row[0]),
+      };
+      item.status = getFamilyWordStatus(item);
+      return item;
+    }).filter(Boolean);
+  }
+  // Fallback when HANZI_FAMILY_INDEX is unavailable: scan loaded curriculum books
+  const seen = new Set();
+  const list = [];
+  BOOK_ORDER.forEach((bId) => {
+    const b = curriculum[bId];
+    if (!b || !b.lessons) return;
+    b.lessons.forEach((l) => {
+      (l.vocab || []).forEach((v) => {
+        if (!v.hanzi || !v.hanzi.includes(ch) || seen.has(v.hanzi)) return;
+        if (/[…\.+×A-Za-z，,/]/.test(v.hanzi)) return;
+        seen.add(v.hanzi);
+        const item = {
+          hanzi: v.hanzi,
+          pinyin: v.pinyin || "",
+          vi: v.vi || "",
+          bookId: bId,
+          bookShort: b.shortName,
+          lesson: l.lesson,
+          lessonDisplay: formatLessonDisplayNum(bId, l.lesson),
+          origHanzi: "",
+          hv: getFamilyWordHanViet(v.hanzi),
+        };
+        item.status = getFamilyWordStatus(item);
+        list.push(item);
+      });
+    });
+  });
+  return list;
+}
+
+function renderHighlightedFamilyHanzi(word, rootCh) {
+  return Array.from(String(word || "")).map((c) => (
+    c === rootCh
+      ? `<mark class="tdh-fam-hl">${escapeHtml(c)}</mark>`
+      : escapeHtml(c)
+  )).join("");
+}
+
+function renderFamilySiblingChips(word, rootCh) {
+  const sibs = [];
+  Array.from(String(word || "")).forEach((c) => {
+    if (/[\u4e00-\u9fff]/.test(c) && c !== rootCh && !sibs.includes(c)) sibs.push(c);
+  });
+  if (!sibs.length) return "";
+  return sibs.slice(0, 3).map((c) => {
+    const shv = getFamilyCharHanViet(c);
+    const title = shv ? `Xem họ chữ của ${c} (${shv})` : `Xem họ chữ của ${c}`;
+    return `<button type="button" class="tdh-fam-sib" data-inspect-char="${escapeHtml(c)}" title="${escapeHtml(title)}"><span class="zh">${escapeHtml(c)}</span>${shv ? `<span class="tdh-fam-sib-hv">${escapeHtml(shv)}</span>` : ""}</button>`;
   }).join("");
-  return `
-          <div class="char-tree-box">
-            <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:4px;">Sơ đồ Bộ thủ &amp; Mạng từ ghép (Bấm vào nút bất kỳ để nghe):</div>
-            <svg viewBox="0 0 ${svgW} ${h}" style="width:100%;max-width:${svgW}px;height:auto;display:block;margin:0 auto;">
-              ${radLines}
-              ${compNodes}
-              <g data-speak="${escapeHtml(ch)}" style="cursor:pointer;">
-                <circle cx="${cx}" cy="${cy}" r="30" fill="var(--primary)" stroke="var(--border-strong)" stroke-width="2"/>
-                <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="28" font-weight="700" fill="#ffffff" font-family="var(--font-zh)">${escapeHtml(ch)}</text>
-              </g>
-            </svg>
+}
+
+function renderHanziFamilySection(ch, rad, pyList) {
+  const allItems = getHanziFamilyItems(ch);
+  const hv = getFamilyCharHanViet(ch) || (rad && rad.hv ? String(rad.hv).toUpperCase() : "");
+  const total = allItems.length;
+  const learnedCount = allItems.filter((w) => w.status === "learned").length;
+  const upcomingCount = total - learnedCount;
+  const pct = total ? Math.round((learnedCount / total) * 100) : 0;
+
+  if (!total) {
+    return `
+      <section class="tdh-fam-section tdh-fam-empty-wrap" id="tdhFamHost" aria-label="Bản đồ Học 1 biết 5">
+        <div class="tdh-fam-head">
+          <div>
+            <div class="tdh-fam-eyebrow">HỌC 1 BIẾT 5 · GIÁO TRÌNH HSK 1–4</div>
+            <h3 class="tdh-fam-title">Họ chữ “<span class="zh">${escapeHtml(ch)}</span>”${hv ? ` · <span class="tdh-fam-title-hv">${escapeHtml(hv)}</span>` : ""}</h3>
           </div>
+        </div>
+        <p class="tdh-fam-empty">Chữ “<span class="zh">${escapeHtml(ch)}</span>”${hv ? ` (Hán-Việt: <strong>${escapeHtml(hv)}</strong>)` : ""} xuất hiện trong bài đọc/hội thoại và chưa nằm trong danh mục từ mới chính thức của 68 bài HSK 1–4. Xem các từ ghép mở rộng ở mục từ điển bên dưới.</p>
+      </section>
+    `;
+  }
+
+  const filter = charFamilyUiState.filter || "all";
+  const filtered = filter === "learned"
+    ? allItems.filter((w) => w.status === "learned")
+    : filter === "upcoming"
+    ? allItems.filter((w) => w.status !== "learned")
+    : allItems;
+
+  const limit = 6;
+  const visible = charFamilyUiState.expanded ? filtered : filtered.slice(0, limit);
+  const remain = Math.max(0, filtered.length - visible.length);
+  const eyebrowText = total >= 2
+    ? `HỌC 1 BIẾT ${total} · HỌ CHỮ HSK 1–4`
+    : "HỌ CHỮ TRONG GIÁO TRÌNH HSK 1–4";
+
+  const cardsHtml = visible.length
+    ? `<div class="tdh-fam-grid">${visible.map((w) => {
+        const isSaved = isWordSaved(w.hanzi);
+        const srcLabel = `${w.bookShort} B${w.lessonDisplay}`;
+        const statusHtml = w.status === "learned"
+          ? `<span class="tdh-fam-status is-learned">✓ Đã học</span>`
+          : w.status === "current"
+          ? `<span class="tdh-fam-status is-current">● Đang học</span>`
+          : `<span class="tdh-fam-status is-upcoming">Sắp gặp</span>`;
+        const sibHtml = renderFamilySiblingChips(w.hanzi, ch);
+        return `
+          <article class="tdh-fam-card is-${w.status}">
+            <div class="tdh-fam-card-top">
+              <div class="tdh-fam-word-wrap">
+                <span class="tdh-fam-word zh">${renderHighlightedFamilyHanzi(w.hanzi, ch)}</span>
+                <span class="tdh-fam-py">${w.pinyin ? renderColoredPinyin(w.pinyin) : ""}</span>
+              </div>
+              ${statusHtml}
+            </div>
+            <div class="tdh-fam-meaning">
+              ${w.hv ? `<span class="tdh-fam-hv">${escapeHtml(w.hv)}</span>` : ""}
+              <span class="tdh-fam-vi">${escapeHtml(w.vi)}</span>
+            </div>
+            <div class="tdh-fam-card-foot">
+              <div class="tdh-fam-foot-left">
+                <button type="button" class="tdh-fam-lesson-btn" data-char-jump-book="${escapeHtml(w.bookId)}" data-char-jump-lesson="${w.lesson}" title="Mở ${escapeHtml(w.bookShort)} Bài ${escapeHtml(w.lessonDisplay)}">${escapeHtml(w.bookShort)} · B${escapeHtml(w.lessonDisplay)}</button>
+                ${sibHtml}
+              </div>
+              <div class="tdh-fam-foot-right">
+                <button type="button" class="tdh-fam-act-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe phát âm ${escapeHtml(w.hanzi)}" title="Nghe phát âm">${ico("volume")}</button>
+                <button type="button" class="star-btn tdh-fam-star ${isSaved ? "saved" : ""}" data-save-word='${escapeHtml(JSON.stringify({ hanzi: w.hanzi, pinyin: w.pinyin, vi: w.vi, source: srcLabel }))}' aria-label="Lưu từ ${escapeHtml(w.hanzi)} vào sổ tay" title="${isSaved ? "Đã lưu trong Sổ tay" : "Lưu vào Sổ tay"}">${isSaved ? "★" : "☆"}</button>
+              </div>
+            </div>
+          </article>
         `;
+      }).join("")}</div>`
+    : `<div class="tdh-fam-empty">${filter === "learned"
+        ? `Bạn chưa đóng dấu bài chứa chữ “<span class="zh">${escapeHtml(ch)}</span>”. Hãy xem mục <strong>Sắp gặp (${upcomingCount})</strong> để biết trước các từ sẽ học nhé!`
+        : `Tuyệt vời! Bạn đã học trọn bộ <strong>${total}/${total}</strong> từ họ “<span class="zh">${escapeHtml(ch)}</span>” trong giáo trình HSK 1–4.`}</div>`;
+
+  const moreBtnHtml = filtered.length > limit
+    ? `<div class="tdh-fam-more-row"><button type="button" class="btn-pill tdh-fam-more-btn" data-fam-expand="1">${charFamilyUiState.expanded ? "Thu gọn bớt" : `Xem thêm ${remain} từ cùng họ (${filtered.length} từ)`}</button></div>`
+    : "";
+
+  return `
+    <section class="tdh-fam-section" id="tdhFamHost" aria-label="Bản đồ Học 1 biết 5">
+      <div class="tdh-fam-head">
+        <div>
+          <div class="tdh-fam-eyebrow">${eyebrowText}</div>
+          <h3 class="tdh-fam-title">Bản đồ họ chữ “<span class="zh">${escapeHtml(ch)}</span>”${hv ? ` · <span class="tdh-fam-title-hv">${escapeHtml(hv)}</span>` : ""}</h3>
+        </div>
+        ${total >= 2 ? `
+          <div class="tdh-fam-filters" role="tablist" aria-label="Lọc theo trạng thái học">
+            <button type="button" class="tdh-fam-pill ${filter === "all" ? "active" : ""}" data-fam-filter="all">Tất cả <span>${total}</span></button>
+            <button type="button" class="tdh-fam-pill is-learned-tab ${filter === "learned" ? "active" : ""}" data-fam-filter="learned">Đã học <span>${learnedCount}</span></button>
+            <button type="button" class="tdh-fam-pill is-upcoming-tab ${filter === "upcoming" ? "active" : ""}" data-fam-filter="upcoming">Sắp gặp <span>${upcomingCount}</span></button>
+          </div>
+        ` : ""}
+      </div>
+
+      <div class="tdh-fam-tree">
+        <div class="tdh-fam-root-col">
+          <button type="button" class="tdh-fam-root" data-speak="${escapeHtml(ch)}" title="Bấm để nghe phát âm ${escapeHtml(ch)}">
+            <span class="tdh-fam-seal zh">${escapeHtml(ch)}</span>
+            <div class="tdh-fam-root-meta">
+              ${hv ? `<span class="tdh-fam-root-hv">${escapeHtml(hv)}</span>` : ""}
+              ${pyList && pyList.length ? `<span class="tdh-fam-root-py">${escapeHtml(pyList[0])}</span>` : ""}
+              <span class="tdh-fam-root-stat">Đã học <strong>${learnedCount}/${total}</strong></span>
+              <span class="tdh-fam-root-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+            </div>
+          </button>
+        </div>
+        <div class="tdh-fam-branches">
+          ${cardsHtml}
+          ${moreBtnHtml}
+        </div>
+      </div>
+    </section>
+  `;
 }
 
 let strokeAnimState = { rafId: 0, timerId: 0, runId: 0 };
@@ -1168,15 +1363,30 @@ function renderCharModalBody() {
   const pyList = singleEntry
     ? [singleEntry.pinyin]
     : (idxData.pinyinHints[ch] || (rad ? [rad.py] : []));
+  const hv = getFamilyCharHanViet(ch) || (rad && rad.hv ? String(rad.hv).toUpperCase() : "");
+  const familyItems = getHanziFamilyItems(ch);
+  const familyWordSet = new Set(familyItems.map((w) => w.hanzi));
+  const familyOrigSet = new Set(familyItems.map((w) => w.origHanzi).filter(Boolean));
+  const learnedFamCount = familyItems.filter((w) => w.status === "learned").length;
+  const upcomingFamCount = familyItems.length - learnedFamCount;
+  const extraCompounds = compounds.filter((w) => !familyWordSet.has(w.hanzi) && !familyOrigSet.has(w.hanzi));
   const savedSingle = isWordSaved(ch);
   const curLesson = getCurrentLesson();
   const inCurVocabIdx = curLesson ? curLesson.vocab.findIndex((v) => v.hanzi.includes(ch)) : -1;
   const strokeInfo = getCharStrokeData(ch);
   const hasStrokeData = Boolean(strokeInfo && strokeInfo.s && strokeInfo.s.length);
   const isStrokeMode = charInspectorState.mode !== "draw" && hasStrokeData;
+  const prevCh = charFamilyUiState.history.length ? charFamilyUiState.history[charFamilyUiState.history.length - 1] : "";
+  const prevHv = prevCh ? getFamilyCharHanViet(prevCh) : "";
 
   const host = document.getElementById("charModalBody");
   host.innerHTML = `
+          ${prevCh ? `
+            <div class="tdh-char-nav-bar">
+              <button type="button" class="btn-pill tdh-char-back-btn" data-char-back="1">← Quay lại chữ <span class="zh">${escapeHtml(prevCh)}</span>${prevHv ? ` (${escapeHtml(prevHv)})` : ""}</button>
+              <span class="tdh-char-trail">Đang duyệt mạng họ chữ · ${charFamilyUiState.history.map((c) => `<span class="zh">${escapeHtml(c)}</span>`).join(" → ")} → <strong class="zh">${escapeHtml(ch)}</strong></span>
+            </div>
+          ` : ""}
           <div class="char-top-layout">
             <div style="text-align:center;">
               <div class="char-mini-stage">
@@ -1200,11 +1410,14 @@ function renderCharModalBody() {
             </div>
 
             <div>
-              <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
-                <span class="zh" style="font-size:46px;font-weight:700;line-height:1.1;">${escapeHtml(ch)}</span>
-                <div>
-                  <div style="font-size:18px;font-weight:800;color:var(--primary);">${escapeHtml(pyList.join(" · ") || "Chưa có phiên âm đơn")}</div>
-                  ${singleEntry ? `<div style="font-size:14.5px;font-weight:700;">Nghĩa gốc: ${escapeHtml(singleEntry.vi)} <span class="pos-tag">${escapeHtml(singleEntry.lesson ? `${singleEntry.bookShort} B${singleEntry.lesson}` : (singleEntry.bookShort || "Mở rộng"))}</span></div>` : ""}
+              <div class="tdh-char-head-row">
+                <span class="zh tdh-char-glyph">${escapeHtml(ch)}</span>
+                <div class="tdh-char-head-meta">
+                  <div class="tdh-char-py-row">
+                    <span class="tdh-char-py">${pyList.length ? renderColoredPinyin(pyList.join(" · ")) : '<span style="color:var(--text-muted);font-weight:600;font-size:14px;">Chưa có phiên âm đơn</span>'}</span>
+                    ${hv ? `<span class="tdh-char-hv-pill" title="Âm Hán-Việt">${escapeHtml(hv)}</span>` : ""}
+                  </div>
+                  ${singleEntry ? `<div class="tdh-char-gloss">Nghĩa gốc: <strong>${escapeHtml(singleEntry.vi)}</strong> <span class="pos-tag">${escapeHtml(singleEntry.lesson ? `${singleEntry.bookShort} B${formatLessonDisplayNum(singleEntry.bookId, singleEntry.lesson)}` : (singleEntry.bookShort || "Mở rộng"))}</span></div>` : ""}
                 </div>
               </div>
 
@@ -1221,39 +1434,52 @@ function renderCharModalBody() {
                 </button>
                 ${inCurVocabIdx >= 0 ? `<button type="button" class="btn-pill" id="btnCharJumpWrite" data-vidx="${inCurVocabIdx}">Mở bảng Tập Viết bài này</button>` : ""}
               </div>
-              ${(rad || compounds.length > 1) ? buildCharTreeSvg(ch, rad, compounds) : ""}
+
+              ${familyItems.length ? `
+                <div class="tdh-char-fam-brief">
+                  <span class="tdh-fam-brief-dot" aria-hidden="true"></span>
+                  <span>Học 1 chữ <strong class="zh">${escapeHtml(ch)}</strong>${hv ? ` (<strong>${escapeHtml(hv)}</strong>)` : ""} → mở khoá <strong>${familyItems.length} từ</strong> HSK 1–4 (<strong>${learnedFamCount}</strong> đã học · <strong>${upcomingFamCount}</strong> sắp gặp).</span>
+                </div>
+              ` : ""}
             </div>
           </div>
 
           ${hasStrokeData ? buildStrokeStepStripHtml(ch, isStrokeMode ? (charInspectorState.stepIdx || 0) : -1, "data-stroke-step") : ""}
 
-          <div style="border-top:1px solid var(--border);padding-top:12px;">
-            <strong style="font-size:14px;">Từ vựng &amp; từ ghép chứa chữ “<span class="zh">${escapeHtml(ch)}</span>” trong từ điển (${compounds.length} từ):</strong>
-            <div style="margin-top:8px;max-height:34vh;overflow-y:auto;">
-              ${compounds.length
-          ? compounds.slice(0, 40).map((w) => {
-              const isSaved = isWordSaved(w.hanzi);
-              const srcLabel = w.lesson ? `${w.bookShort} B${w.lesson}` : (w.bookShort || "HSK 3.0");
-              return `
-                      <div class="char-compound-row">
-                        <div>
-                          <span class="zh" style="font-size:19px;font-weight:700;">${escapeHtml(w.hanzi)}</span>
-                          <span style="font-size:13px;color:var(--primary);font-weight:700;margin-left:6px;">${escapeHtml(w.pinyin)}</span>
-                          <div style="font-size:13px;color:var(--text-muted);">${escapeHtml(w.vi)}</div>
-                        </div>
-                        <div class="toolbar-row">
-                          ${w.lesson
-                      ? `<button type="button" class="btn-pill" data-char-jump-book="${w.bookId}" data-char-jump-lesson="${w.lesson}" style="padding:3px 9px;font-size:11.5px;">${escapeHtml(w.bookShort)} · B${formatLessonDisplayNum(w.bookId, w.lesson)}</button>`
-                      : `<span class="pos-tag" style="font-size:11px;">${escapeHtml(srcLabel)}</span>`}
-                          <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe phát âm ${escapeHtml(w.hanzi)}">🔊</button>
-                          <button type="button" class="star-btn ${isSaved ? "saved" : ""}" data-save-word='${escapeHtml(JSON.stringify({ hanzi: w.hanzi, pinyin: w.pinyin, vi: w.vi, source: srcLabel }))}' aria-label="Lưu từ ${escapeHtml(w.hanzi)} vào sổ tay">${isSaved ? "★" : "☆"}</button>
-                        </div>
+          ${renderHanziFamilySection(ch, rad, pyList)}
+
+          ${extraCompounds.length ? `
+            <details class="tdh-fam-extra" ${familyItems.length ? "" : "open"}>
+              <summary class="tdh-fam-extra-sum">
+                <strong>Từ ghép mở rộng trong từ điển (${extraCompounds.length} từ ngoài giáo trình HSK 1–4)</strong>
+                <span>Bấm để mở rộng</span>
+              </summary>
+              <div class="tdh-fam-extra-list">
+                ${extraCompounds.slice(0, 36).map((w) => {
+                  const isSaved = isWordSaved(w.hanzi);
+                  const srcLabel = w.lesson ? `${w.bookShort} B${formatLessonDisplayNum(w.bookId, w.lesson)}` : (w.bookShort || "HSK 3.0");
+                  const wHv = getFamilyWordHanViet(w.hanzi);
+                  return `
+                    <div class="char-compound-row">
+                      <div>
+                        <span class="zh" style="font-size:18px;font-weight:700;">${renderHighlightedFamilyHanzi(w.hanzi, ch)}</span>
+                        <span style="font-size:13px;font-weight:700;margin-left:6px;">${w.pinyin ? renderColoredPinyin(w.pinyin) : ""}</span>
+                        ${wHv ? `<span class="tdh-fam-hv-mini">${escapeHtml(wHv)}</span>` : ""}
+                        <div style="font-size:13px;color:var(--text-muted);">${escapeHtml(w.vi)}</div>
                       </div>
-                    `;
-            }).join("")
-          : '<p style="color:var(--text-muted);font-size:13px;">Chữ này xuất hiện trong hội thoại/ví dụ và chưa nằm trong danh sách từ mới chính thức của 68 bài.</p>'}
-            </div>
-          </div>
+                      <div class="toolbar-row">
+                        ${w.lesson
+                          ? `<button type="button" class="btn-pill" data-char-jump-book="${w.bookId}" data-char-jump-lesson="${w.lesson}" style="padding:3px 9px;font-size:11.5px;">${escapeHtml(w.bookShort)} · B${formatLessonDisplayNum(w.bookId, w.lesson)}</button>`
+                          : `<span class="pos-tag" style="font-size:11px;">${escapeHtml(srcLabel)}</span>`}
+                        <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe phát âm ${escapeHtml(w.hanzi)}">🔊</button>
+                        <button type="button" class="star-btn ${isSaved ? "saved" : ""}" data-save-word='${escapeHtml(JSON.stringify({ hanzi: w.hanzi, pinyin: w.pinyin, vi: w.vi, source: srcLabel }))}' aria-label="Lưu từ ${escapeHtml(w.hanzi)} vào sổ tay">${isSaved ? "★" : "☆"}</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </details>
+          ` : ""}
         `;
   if (isStrokeMode) {
     renderStrokeFrame(document.getElementById("charStrokeHost"), ch, charInspectorState.stepIdx || 0, 1);
@@ -1262,25 +1488,40 @@ function renderCharModalBody() {
   }
 }
 
-function openCharModal(ch) {
+function openCharModal(ch, opts) {
   if (!ch || !/[\u4e00-\u9fff]/.test(ch)) return;
   touchStudyDay();
   stopStrokeAnim();
+  const modal = document.getElementById("charModal");
+  const wasOpen = modal && !modal.classList.contains("hidden");
+  const isBack = Boolean(opts && opts.fromBack);
+  if (!wasOpen) {
+    charFamilyUiState.history = [];
+  } else if (!isBack && charInspectorState.char && charInspectorState.char !== ch) {
+    charFamilyUiState.history.push(charInspectorState.char);
+    if (charFamilyUiState.history.length > 8) charFamilyUiState.history.shift();
+  }
+  charFamilyUiState.filter = "all";
+  charFamilyUiState.expanded = false;
   charInspectorState.char = ch;
-  const needLazy = !strokeDataReadyFor(ch) ||!window.EXTENDED_DICT || !window.PINYIN_REF || BOOK_ORDER.some((id) => !curriculum[id]);
+  const needLazy = !strokeDataReadyFor(ch) || !window.EXTENDED_DICT || !window.PINYIN_REF || !window.HANVIET_CHAR_MAP || BOOK_ORDER.some((id) => !curriculum[id]);
   charInspectorState.mode = getCharStrokeData(ch) ? "stroke" : "draw";
   charInspectorState.stepIdx = 0;
   charInspectorState.strokes = [];
   renderCharModalBody();
-  document.getElementById("charModal").classList.remove("hidden");
+  if (modal) {
+    modal.classList.remove("hidden");
+    const bodyEl = document.getElementById("charModalBody");
+    if (bodyEl) bodyEl.scrollTop = 0;
+  }
   if (charInspectorState.mode === "stroke") {
     playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", ch, 0, true);
   }
   if (needLazy) {
     const hadStrokes = !!getCharStrokeData(ch);
-    Promise.all([ensureStrokeData(ch), ensureExtendedDict(), ensureReferenceData(), ensureAllBooksLoaded()]).then(() => {
-      const modal = document.getElementById("charModal");
-      if (!modal || modal.classList.contains("hidden") || charInspectorState.char !== ch) return;
+    Promise.all([ensureStrokeData(ch), ensureExtendedDict(), ensureReferenceData(), ensureHanVietData(), ensureAllBooksLoaded()]).then(() => {
+      const curModal = document.getElementById("charModal");
+      if (!curModal || curModal.classList.contains("hidden") || charInspectorState.char !== ch) return;
       if (!hadStrokes && getCharStrokeData(ch) && !charInspectorState.strokes.length) {
         charInspectorState.mode = "stroke";
         charInspectorState.stepIdx = 0;
@@ -2019,6 +2260,7 @@ function handleSaveWordClick(e) {
       const vStrip = document.getElementById("shVocabStripCard");
       const activeVid = getActiveShadowingVideo();
       if (vStrip && activeVid) vStrip.innerHTML = renderShadowingVocabStripHtml(activeVid);
+      if (typeof refreshShadowingCoverageUi === "function") refreshShadowingCoverageUi();
     }
     if (!document.getElementById("charModal").classList.contains("hidden")) renderCharModalBody();
     const pop = document.getElementById("wordPeekPopover");
@@ -2077,7 +2319,41 @@ function handleCharModalClick(e) {
   }
   if (e.target.id === "btnCloseCharModal" || e.target.id === "charModal") {
     stopStrokeAnim();
+    charFamilyUiState.history = [];
     document.getElementById("charModal").classList.add("hidden");
+    return true;
+  }
+  if (e.target.closest("[data-char-back]")) {
+    const prev = charFamilyUiState.history.pop();
+    if (prev) openCharModal(prev, { fromBack: true });
+    return true;
+  }
+  const famFilterBtn = e.target.closest("[data-fam-filter]");
+  if (famFilterBtn) {
+    charFamilyUiState.filter = famFilterBtn.dataset.famFilter || "all";
+    charFamilyUiState.expanded = false;
+    const famHost = document.getElementById("tdhFamHost");
+    if (famHost) {
+      const ch = charInspectorState.char;
+      const idxData = getCharIndex();
+      const rad = idxData.radicalByChar[ch];
+      const singleEntry = idxData.wordExact[ch];
+      const pyList = singleEntry ? [singleEntry.pinyin] : (idxData.pinyinHints[ch] || (rad ? [rad.py] : []));
+      famHost.outerHTML = renderHanziFamilySection(ch, rad, pyList);
+    }
+    return true;
+  }
+  if (e.target.closest("[data-fam-expand]")) {
+    charFamilyUiState.expanded = !charFamilyUiState.expanded;
+    const famHost = document.getElementById("tdhFamHost");
+    if (famHost) {
+      const ch = charInspectorState.char;
+      const idxData = getCharIndex();
+      const rad = idxData.radicalByChar[ch];
+      const singleEntry = idxData.wordExact[ch];
+      const pyList = singleEntry ? [singleEntry.pinyin] : (idxData.pinyinHints[ch] || (rad ? [rad.py] : []));
+      famHost.outerHTML = renderHanziFamilySection(ch, rad, pyList);
+    }
     return true;
   }
   if (e.target.id === "btnCharReplayStroke") {

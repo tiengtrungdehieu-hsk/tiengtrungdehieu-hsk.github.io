@@ -18,9 +18,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" /></noscript>
 
-  <!-- Only HSK 1 loads initially (deferred, 100% file:// offline safe); HSK 2-4B, vocab images, stroke/dict/reference load on demand -->
+  <!-- Only HSK 1 + compact Hanzi family index load initially (deferred, 100% file:// offline safe); HSK 2-4B, vocab images, stroke/dict/reference load on demand -->
   <script defer src="data/hsk1_data.js"></script>
   <script defer src="data/textbook_texts_hsk1.js"></script>
+  <script defer src="data/hanzi_family_index.js"></script>
   <script src="js/boot.js"></script>
 
   <!-- Giao diện: 7 tệp CSS, nạp đúng thứ tự (07-redesign ghi đè cuối cùng) -->
@@ -321,11 +322,11 @@
     </div>
   </div>
 
-  <!-- Character Quick Inspector Modal (Package 3) -->
+  <!-- Character Quick Inspector Modal (Package 3 + Phiếu 009 Học 1 biết 5) -->
   <div class="modal-backdrop hidden" id="charModal">
     <div class="modal-card wide">
       <div class="modal-head">
-        <strong>Chiết tự &amp; Thứ tự nét viết chữ Hán</strong>
+        <strong>Chiết tự, Nét viết &amp; Bản đồ Họ chữ</strong>
         <button class="btn-pill" id="btnCloseCharModal">✕ Đóng</button>
       </div>
       <div class="modal-body" id="charModalBody"></div>

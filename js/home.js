@@ -5,7 +5,7 @@
 //   - core.js: stripMatchedLatinFromPinyin, PY_SYL_RE, expandErhuaSyls, escapeHtml, state, detectToneClass … (+19)
 //   - ui.js: tr, applyAppearance, closeMobileDrawer
 //   - cloud.js: authSession, getAuthDisplayName
-//   - shadowing.js: getShadowingVideos
+//   - shadowing.js: getShadowingVideos, hydrateLessonShadowingRecs
 //   - exams.js: getAllExamDrafts
 "use strict";
 
@@ -382,6 +382,8 @@ function renderHero() {
               <div class="tdh-finish-copy"><b>Học xong bài ${disp}?</b><span>Xong bài khóa, từ vựng và bài tập thì đóng dấu nhé.</span></div>
               <button type="button" class="tdh-cta" data-tdh-complete="1">Đóng dấu bài ${disp}</button>
             </div>`;
+    finishHost.insertAdjacentHTML("beforeend", '<div id="tdhLessonShadowingHost"></div>');
+    if (state.view === "lesson" && typeof hydrateLessonShadowingRecs === "function") hydrateLessonShadowingRecs(b.id, l.lesson);
   }
 }
 

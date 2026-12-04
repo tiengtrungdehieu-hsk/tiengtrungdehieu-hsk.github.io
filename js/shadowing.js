@@ -146,6 +146,15 @@ function teardownShadowingPlayback(destroyPlayer) {
 }
 
 function openShadowingView(targetVideoId) {
+  if (state.view !== "shadowing") {
+    // Mở từ màn hình khác (vd. gợi ý cuối bài học): dọn âm thanh/animation bài học rồi chuyển màn hình.
+    stopDialoguePlayback(true);
+    stopFcStrokeAnim();
+    state.view = "shadowing";
+    closeMobileDrawer();
+    syncTopNav();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   const hadData = getShadowingVideos().length > 0 && Boolean(window.HANVIET_CHAR_MAP);
   if (targetVideoId) {
     shadowingState.lastOpenedVideoId = targetVideoId;
@@ -1006,17 +1015,21 @@ function renderShadowingRecorderInnerHtml() {
 
 function renderShadowingVocabStripHtml(video) {
   if (!video || !Array.isArray(video.keyVocab) || !video.keyVocab.length) return "";
+  const stripKnown = getLearnerKnownVocab();
+  const stripNewCount = video.keyVocab.filter((w) => !isShKeyVocabKnown(w, stripKnown)).length;
   return `
           <summary>
-            <span>Từ vựng trọng điểm trong video (${video.keyVocab.length} từ)</span>
+            <span>Từ vựng trọng điểm trong video (${video.keyVocab.length} từ${stripNewCount ? ` · ${stripNewCount} từ mới` : " · bạn đã biết hết"})</span>
             <span class="sh-caption" style="display:inline-flex;align-items:center;gap:6px;">Bấm để mở/thu gọn · Lưu ⭐ vào Sổ tay <span class="sh-accordion-arrow" aria-hidden="true">▼</span></span>
           </summary>
           <div class="sh-vocab-strip">
             ${video.keyVocab.map((w) => {
         const isSaved = state.savedWords.some((sw) => sw.hanzi === w.hanzi);
         const payload = escapeHtml(JSON.stringify({ hanzi: w.hanzi, pinyin: w.pinyin, vi: w.vi }));
+        const chipKnown = isShKeyVocabKnown(w, stripKnown);
         return `
                 <div class="sh-vocab-chip">
+                  <span class="tdh-sh-new-tag ${chipKnown ? "known" : "new"}">${chipKnown ? "Đã biết" : "Mới"}</span>
                   <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" style="min-width:32px;min-height:32px;" aria-label="Nghe ${escapeHtml(w.hanzi)}">🔊</button>
                   <strong class="zh" style="font-size:16px;">${renderColoredHanzi(w.hanzi, w.pinyin)}</strong>
                   <span class="sh-caption">${escapeHtml(w.pinyin)}</span>
@@ -1032,7 +1045,13 @@ function renderShadowingVocabStripHtml(video) {
 function renderShadowingTranscriptHtml(video) {
   const total = video.lines.length;
   const pct = total ? Math.round(((shadowingState.activeIdx + 1) / total) * 100) : 0;
+  const cov = getVideoCoverage(video);
+  const hl = shadowingState.highlightUnknown;
   return `
+          <div class="tdh-sh-cov-bar tdh-sh-cov-${cov.tier}" id="shCovSummary">
+            <span class="tdh-sh-cov-text"><b>Bạn đã biết ${cov.pct}% từ trong video này</b> · ${cov.newUnique} từ/chữ mới chưa học</span>
+            <button type="button" class="sh-toggle-pill" data-sh-action="toggle-highlight-new" aria-pressed="${hl}">${hl ? "✓ " : ""}Tô nổi từ mới</button>
+          </div>
           <div class="sh-transcript-head">
             <div>
               <strong style="font-size:16px;">Phụ đề đồng bộ</strong>
@@ -1052,7 +1071,7 @@ function renderShadowingTranscriptHtml(video) {
                     <span class="sh-line-time">Câu ${idx + 1} · ${formatShClock(ln.start)}</span>
                     <button type="button" class="sh-line-loop-btn" data-sh-line-loop="${idx}" title="Lặp câu ${idx + 1}" aria-label="Lặp câu ${idx + 1}">Lặp</button>
                   </div>
-                  <div class="sh-line-zh zh">${renderColoredHanzi(ln.hanzi, ln.pinyin)}</div>
+                  <div class="sh-line-zh zh">${renderShadowingLineHanzi(ln, video, idx)}</div>
                   ${shadowingState.showPinyin ? `<div class="sh-line-py">${escapeHtml(ln.pinyin)}</div>` : ""}
                   ${shadowingState.showVi ? `<div class="sh-line-vi">${escapeHtml(ln.vi)}</div>` : ""}
                 </div>
@@ -1372,6 +1391,7 @@ function renderShadowingCardHtml(v, showTopicBadge = false, topicMap = null) {
   const lvlCls = getShLevelClass(v.level);
   const tpKey = getShVideoTopicKey(v);
   const tp = showTopicBadge ? (topicMap ? topicMap.get(tpKey) : getShTopicMeta(tpKey)) : null;
+  const cov = getVideoCoverage(v);
   return `
           <button type="button" class="tdh-sh-card-v2" data-sh-open-video="${escapeHtml(v.id)}">
             <span class="tdh-sh-card-top">
@@ -1384,6 +1404,7 @@ function renderShadowingCardHtml(v, showTopicBadge = false, topicMap = null) {
             <span class="tdh-sh-zh-v2 zh">${escapeHtml(v.titleZh)}</span>
             <span class="tdh-sh-vi-v2">${escapeHtml(v.titleVi)}</span>
             <span class="tdh-sh-sum">${escapeHtml(v.summary || "")}</span>
+            <span class="tdh-sh-cov tdh-sh-cov-${cov.tier}" title="Bạn đã biết ${cov.pct}% từ trong video này · ${cov.newUnique} từ mới">Bạn đã biết ${cov.pct}% từ</span>
             <span class="tdh-sh-foot">
               <span class="tdh-sh-stat ${hasScore ? "done" : ""}">${hasScore ? `✓ Chính tả ${prog.bestScorePct}%` : "Chưa luyện"}</span>
               <span class="tdh-sh-chan">${escapeHtml(v.channel || "")}</span>
@@ -1744,6 +1765,254 @@ function renderShadowingView(forceRebuild = false) {
   mountShadowingPlayer(video);
 }
 
+/* ============================================================
+   Phiếu 010: "% Từ bạn đã biết" & gợi ý video cuối bài
+   (CHỈ ĐỌC state; không ghi/không thêm khóa vào state)
+============================================================ */
+const SH_HAN_ONLY_RE = /^[一-鿿]+$/;
+const SH_BOOK_LEVEL = { hsk1: 1, hsk2: 2, hsk3: 3, hsk4a: 4, hsk4b: 4 };
+let _shKnownCache = null;
+let _shTokCache = {};
+let _shCovCache = {};
+let _shCovSig = "";
+let _shBaseDict = null;
+
+function shSplitHanWords(raw) {
+  return String(raw || "").split(/[\/／,，;；\s]+/).filter((x) => SH_HAN_ONLY_RE.test(x));
+}
+
+function getLearnerKnownVocab() {
+  const completed = (state.completed && typeof state.completed === "object") ? state.completed : {};
+  const doneKeys = Object.keys(completed).filter((k) => completed[k]).sort();
+  const masteredKeys = Object.keys(state.masteredWords || {}).filter((k) => state.masteredWords[k]).sort();
+  const savedList = (state.savedWords || []).map((w) => w && w.hanzi).filter(Boolean);
+  const customList = (state.customWords || []).map((w) => w && w.hanzi).filter(Boolean);
+  const fam = window.HANZI_FAMILY_INDEX;
+  const famReady = Boolean(fam && Array.isArray(fam.w));
+  const sig = [doneKeys.join(","), masteredKeys.join(","), savedList.join(","), customList.join(","), famReady ? 1 : 0].join("|");
+  if (_shKnownCache && _shKnownCache.sig === sig) return _shKnownCache;
+  const words = new Set();
+  const addWord = (raw) => { shSplitHanWords(raw).forEach((w) => words.add(w)); };
+  if (famReady) {
+    const doneSet = new Set(doneKeys);
+    fam.w.forEach((it) => {
+      if (doneSet.has(lessonKey(fam.b[it[3]], it[4]))) {
+        addWord(it[0]);
+        if (it[5]) addWord(it[5]);
+      }
+    });
+  } else {
+    doneKeys.forEach((k) => {
+      const m = /^(.+)-(\d+)$/.exec(k);
+      const b = m && curriculum[m[1]];
+      const l = b && Array.isArray(b.lessons) ? b.lessons.find((x) => Number(x.lesson) === Number(m[2])) : null;
+      if (l && Array.isArray(l.vocab)) l.vocab.forEach((v) => addWord(v.hanzi));
+    });
+  }
+  masteredKeys.forEach(addWord);
+  savedList.forEach(addWord);
+  customList.forEach(addWord);
+  const chars = new Set();
+  words.forEach((w) => Array.from(w).forEach((c) => chars.add(c)));
+  _shKnownCache = { words, chars, hasAny: words.size > 0, sig };
+  return _shKnownCache;
+}
+
+function isShKeyVocabKnown(w, known) {
+  const parts = shSplitHanWords(w && w.hanzi);
+  if (!parts.length) return true;
+  return parts.every((p) => known.words.has(p));
+}
+
+function getShBaseDict() {
+  if (_shBaseDict) return _shBaseDict;
+  const fam = window.HANZI_FAMILY_INDEX;
+  const set = new Set();
+  if (fam && Array.isArray(fam.w)) {
+    fam.w.forEach((it) => {
+      shSplitHanWords(it[0]).forEach((w) => { if (w.length >= 2) set.add(w); });
+      if (it[5]) shSplitHanWords(it[5]).forEach((w) => { if (w.length >= 2) set.add(w); });
+    });
+    _shBaseDict = set;
+  }
+  return set;
+}
+
+// Tách từ (khớp dài nhất, tối đa 5 chữ) 1 lần cho mỗi video: mảng theo câu, mỗi token { t, s, e } (s/e = thứ tự chữ Hán trong câu).
+function getShVideoTokens(video) {
+  if (_shTokCache[video.id]) return _shTokCache[video.id];
+  const base = getShBaseDict();
+  const kv = new Set();
+  (video.keyVocab || []).forEach((w) => shSplitHanWords(w.hanzi).forEach((x) => { if (x.length >= 2) kv.add(x); }));
+  const hasWord = (x) => base.has(x) || kv.has(x);
+  const out = video.lines.map((ln) => {
+    const toks = [];
+    let hi = 0;
+    String(ln.hanzi || "").split(/([^一-鿿]+)/).forEach((run) => {
+      if (!run || !SH_HAN_ONLY_RE.test(run)) return;
+      const arr = Array.from(run);
+      let i = 0;
+      while (i < arr.length) {
+        let took = 1;
+        for (let len = Math.min(5, arr.length - i); len >= 2; len--) {
+          if (hasWord(arr.slice(i, i + len).join(""))) { took = len; break; }
+        }
+        toks.push({ t: arr.slice(i, i + took).join(""), s: hi + i, e: hi + i + took - 1 });
+        i += took;
+      }
+      hi += arr.length;
+    });
+    return toks;
+  });
+  if (_shBaseDict) _shTokCache[video.id] = out;
+  return out;
+}
+
+function isShTokenKnown(tok, known) {
+  return known.words.has(tok) || (Array.from(tok).length === 1 && known.chars.has(tok));
+}
+
+function getVideoCoverage(video) {
+  const known = getLearnerKnownVocab();
+  if (_shCovSig !== known.sig) { _shCovSig = known.sig; _shCovCache = {}; }
+  if (_shCovCache[video.id]) return _shCovCache[video.id];
+  let total = 0, knownCount = 0;
+  const unknownSet = new Set();
+  getShVideoTokens(video).forEach((toks) => toks.forEach((tk) => {
+    total++;
+    if (isShTokenKnown(tk.t, known)) knownCount++;
+    else unknownSet.add(tk.t);
+  }));
+  const pct = total ? Math.round((knownCount / total) * 100) : 0;
+  const res = {
+    pct, total, known: knownCount, newUnique: unknownSet.size,
+    keyNewCount: (video.keyVocab || []).filter((w) => !isShKeyVocabKnown(w, known)).length,
+    tier: pct >= 75 ? "high" : (pct >= 45 ? "mid" : "low"),
+  };
+  if (_shBaseDict) _shCovCache[video.id] = res;
+  return res;
+}
+
+// Dòng phụ đề: vẫn dùng renderColoredHanzi (giữ màu thanh điệu + data-inspect-char), chỉ thêm class cho chữ thuộc từ chưa học.
+function renderShadowingLineHanzi(line, video, lineIdx) {
+  const base = renderColoredHanzi(line.hanzi, line.pinyin);
+  if (!shadowingState.highlightUnknown || shadowingState.mode === "dictation") return base;
+  const toks = getShVideoTokens(video)[lineIdx];
+  if (!toks || !toks.length) return base;
+  const known = getLearnerKnownVocab();
+  const mark = {};
+  toks.forEach((tk) => {
+    if (isShTokenKnown(tk.t, known)) return;
+    for (let p = tk.s; p <= tk.e; p++) {
+      mark[p] = "tdh-sh-new-ch" + (tk.e > tk.s ? (p === tk.s ? " tdh-sh-new-start" : (p === tk.e ? " tdh-sh-new-end" : " tdh-sh-new-mid")) : "");
+    }
+  });
+  let n = 0;
+  return base.replace(/<span class="(hz-char-link[^"]*)" data-inspect-char="([^"]*)" title="([^"]*)"/g, (m, cls, ch, title) => {
+    const extra = mark[n++];
+    if (!extra) return m;
+    return `<span class="${cls} ${extra}" data-inspect-char="${ch}" title="${title} · Từ mới chưa học"`;
+  });
+}
+
+// Cập nhật % đã biết, tô nổi & nhãn Mới/Đã biết mà không dựng lại iframe YouTube.
+function refreshShadowingCoverageUi() {
+  if (state.view !== "shadowing" || shadowingState.subView !== "studio") return;
+  const video = getActiveShadowingVideo();
+  if (!video) return;
+  const vStrip = document.getElementById("shVocabStripCard");
+  if (vStrip) vStrip.innerHTML = renderShadowingVocabStripHtml(video);
+  if (shadowingState.mode !== "dictation") {
+    const top = document.getElementById("shTranscriptList")?.scrollTop || 0;
+    renderShadowingRightPane();
+    const list2 = document.getElementById("shTranscriptList");
+    if (list2) list2.scrollTop = top;
+  }
+}
+
+function getRecommendedShadowingForLesson(bookId, lessonNum, limit) {
+  const videos = getShadowingVideos();
+  if (!videos.length) return [];
+  const fam = window.HANZI_FAMILY_INDEX;
+  let words = [];
+  if (fam && Array.isArray(fam.w)) {
+    fam.w.forEach((it) => { if (fam.b[it[3]] === bookId && Number(it[4]) === Number(lessonNum)) words.push(...shSplitHanWords(it[0])); });
+  }
+  if (!words.length && state.bookId === bookId) {
+    const l = getCurrentLesson();
+    if (l && Array.isArray(l.vocab)) l.vocab.forEach((v) => words.push(...shSplitHanWords(v.hanzi)));
+  }
+  words = Array.from(new Set(words));
+  const lessonLevel = SH_BOOK_LEVEL[bookId] || 1;
+  const lessonChars = new Set();
+  words.forEach((w) => Array.from(w).forEach((c) => lessonChars.add(c)));
+  const scored = videos.map((v) => {
+    const kvText = (v.keyVocab || []).map((k) => k.hanzi).join("|");
+    const text = v.lines.map((ln) => ln.hanzi).join("|") + "|" + kvText;
+    const matched = [];
+    let score = 0;
+    words.forEach((w) => {
+      if (!text.includes(w)) return;
+      if (w.length >= 2) { score += 3 + (kvText.includes(w) ? 1 : 0); matched.push(w); }
+      else score += 0.3;
+    });
+    const textChars = new Set(Array.from(text));
+    let charHits = 0;
+    lessonChars.forEach((c) => { if (textChars.has(c)) charHits++; });
+    score += charHits * 0.2;
+    const diff = (SH_LEVEL_ORDER[v.level] || lessonLevel) - lessonLevel;
+    if (diff === 0) score += 4;
+    else if (Math.abs(diff) === 1) score += 1;
+    else if (diff > 1) score -= 5 * (diff - 1);
+    else score -= (Math.abs(diff) - 1);
+    let hints = matched;
+    if (!hints.length) hints = words.filter((w) => Array.from(w).some((c) => textChars.has(c)));
+    return { video: v, score, matched: hints.slice(0, 4) };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit || 2);
+}
+
+function renderLessonShadowingRecsHtml(bookId, lessonNum) {
+  const recs = getRecommendedShadowingForLesson(bookId, lessonNum, 2);
+  if (!recs.length) return "";
+  return `
+          <div class="tdh-lesson-sh">
+            <div class="tdh-lesson-sh-head"><b>Luyện nghe thêm với video Shadowing</b><span>Video có từ vựng của bài này. Bấm để mở thẳng phòng luyện.</span></div>
+            <div class="tdh-lesson-sh-list">
+              ${recs.map((r) => {
+    const v = r.video;
+    const cov = getVideoCoverage(v);
+    return `
+              <button type="button" class="tdh-lesson-sh-card" data-sh-open-video="${escapeHtml(v.id)}">
+                <span class="tdh-sh-card-top">
+                  <span class="tdh-sh-lvl ${getShLevelClass(v.level)}">${escapeHtml(v.level)}</span>
+                  <span class="tdh-sh-meta">${escapeHtml(v.durationLabel)} · ${v.lines.length} câu</span>
+                </span>
+                <span class="tdh-sh-zh-v2 zh">${escapeHtml(v.titleZh)}</span>
+                <span class="tdh-sh-vi-v2">${escapeHtml(v.titleVi)}</span>
+                <span class="tdh-sh-cov tdh-sh-cov-${cov.tier}">Bạn đã biết ${cov.pct}% từ</span>
+                ${r.matched.length ? `<span class="tdh-lesson-sh-match">Khớp: <span class="zh">${r.matched.map(escapeHtml).join(", ")}</span></span>` : ""}
+              </button>`;
+  }).join("")}
+            </div>
+          </div>`;
+}
+
+function hydrateLessonShadowingRecs(bookId, lessonNum) {
+  if (!document.getElementById("tdhLessonShadowingHost")) return;
+  const paint = () => {
+    const h = document.getElementById("tdhLessonShadowingHost");
+    if (!h || state.view !== "lesson" || state.bookId !== bookId || Number(state.lessonNum) !== Number(lessonNum)) return;
+    h.innerHTML = renderLessonShadowingRecsHtml(bookId, lessonNum);
+  };
+  if (getShadowingVideos().length) { paint(); return; }
+  ensureShadowingData().then(paint).catch(() => {
+    const h = document.getElementById("tdhLessonShadowingHost");
+    if (h) h.innerHTML = "";
+  });
+}
+
 // Các lệnh trước đây chạy ngay trong thân initHoanguApp (đọc DOM/localStorage/window hoặc gắn listener),
 // giữ đúng thứ tự gốc. Được initHoanguApp() trong js/main.js gọi lúc DOMContentLoaded.
 function initShadowing() {
@@ -1767,6 +2036,7 @@ function initShadowing() {
     showPinyin: true,
     showVi: true,
     showShortcuts: false,
+    highlightUnknown: true, // phiếu 010: tô nổi từ chưa học (không lưu localStorage)
     rate: 1.0,
     useTtsFallback: location.protocol === "file:",
     ytReady: false,
@@ -1958,6 +2228,9 @@ function handleShadowingClick(e) {
       shadowingState.showPinyin = !shadowingState.showPinyin;
       syncShadowingControlsUi();
       renderShadowingRightPane();
+    } else if (act === "toggle-highlight-new") {
+      shadowingState.highlightUnknown = !shadowingState.highlightUnknown;
+      refreshShadowingCoverageUi();
     } else if (act === "toggle-vi") {
       shadowingState.showVi = !shadowingState.showVi;
       syncShadowingControlsUi();

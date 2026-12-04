@@ -1,10 +1,12 @@
 // Tiếng Trung Dễ Hiểu · js/core.js — Lõi dùng chung: hằng số sách (BOOK_META…), curriculum, nạp dữ liệu lười (loadDataScriptOnce, ensureBookLoaded…), icon ICO, ngày/streak, loadState/state và các biến trạng thái (vocabLabState, toolsState, memoState…), pinyin & thanh điệu, ảnh từ vựng, saveState, escapeHtml, tô màu chữ Hán, âm thanh, touchStudyDay/addXp, trình phát bài khóa, đóng vai, speak, getCurrentBook/Lesson, bộ nhớ đệm bài tập khó; cuối tệp: renderTabContent, setView, selectBook, selectLesson, renderAll, setFirstUnfilledCloze, computeCharDiffHtml.
-// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
+// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - ui.js: updateHeaderStats, closeMobileDrawer, applyTheme, applyAppearance, renderStaticUiLabels
 //   - home.js: syncTopNav, renderHomeView, renderBookView, renderLessonView
-//   - lesson.js: renderStudyTab, renderVocabLabTab, redrawWritePad, renderGrammarTab, renderWorkbookTab, renderSkillsTab … (+1)
+//   - lesson.js: renderStudyTab, renderGrammarTab
+//   - vocab.js: renderVocabLabTab, redrawWritePad, resetVocabLabForLesson
+//   - workbook.js: renderWorkbookTab, renderSkillsTab
 //   - tools.js: _charIndexCache, _dictMapCache, getCharIndex, stopFcStrokeAnim, memoKey, redrawStudyMemo … (+2)
 //   - cloud.js: scheduleCloudSync
 //   - shadowing.js: teardownShadowingPlayback, openShadowingView, renderShadowingView
@@ -28,7 +30,7 @@ function formatLessonDisplayNum(bookId, lessonNum) {
 let curriculum; // trước là const; gán trong initCore() (chạy lúc DOMContentLoaded)
 
 /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-const DATA_ASSET_VER = "20261203b";
+const DATA_ASSET_VER = "20261203c";
 const _lazyScriptCache = {};
 function loadDataScriptOnce(src) {
   if (_lazyScriptCache[src]) return _lazyScriptCache[src];
@@ -72,6 +74,15 @@ function ensureAllBooksLoaded() {
 }
 function ensureVocabImages() {
   return window.VOCAB_IMAGE_MAP ? Promise.resolve(true) : loadDataScriptOnce("data/vocab_images.js");
+}
+const GRAMMAR_COMIC_BOOKS = { hsk1: "data/grammar_comics_hsk1.js" };
+const grammarTabState = { mode: "comic" };
+function ensureGrammarComics(bookId) {
+  const src = GRAMMAR_COMIC_BOOKS[bookId];
+  if (!src) return Promise.resolve(false);
+  return (window.GRAMMAR_COMICS && window.GRAMMAR_COMICS[`${bookId}-1`])
+    ? Promise.resolve(true)
+    : loadDataScriptOnce(src);
 }
 /* Nét viết chữ Hán chia 64 mảnh data/strokes/sNN.js (phiếu 006, scripts/split_stroke_data.py):
    chữ ch nằm ở mảnh ch.codePointAt(0) % 64. Chỉ nạp mảnh chứa các chữ cần vẽ. */
@@ -1666,6 +1677,12 @@ function renderTabContent() {
     }
   } else if (state.activeTab === "grammar") {
     host.innerHTML = renderGrammarTab(l);
+    const bid = state.bookId;
+    if (GRAMMAR_COMIC_BOOKS[bid] && !(window.GRAMMAR_COMICS && window.GRAMMAR_COMICS[`${bid}-1`])) {
+      ensureGrammarComics(bid).then((ok) => {
+        if (ok && state.activeTab === "grammar" && state.bookId === bid) renderTabContent();
+      });
+    }
   } else if (state.activeTab === "workbook") {
     host.innerHTML = renderWorkbookTab(l);
   } else {

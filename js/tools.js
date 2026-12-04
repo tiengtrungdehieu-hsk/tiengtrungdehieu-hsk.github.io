@@ -1,11 +1,11 @@
 // Tiếng Trung Dễ Hiểu · js/tools.js — Công cụ & cửa sổ: memo vẽ trên bài + listener pointerdown/move/up/cancel (gắn trong initTools), Bảng tra Pinyin/bộ thủ, Tìm kiếm, Sổ tay, tra chữ & từ điển, nét viết động, cửa sổ chữ Hán, Print Studio, Cài đặt, Lộ trình, Tiến độ. Cuối tệp: xử lý click của mảng này (handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick, handleProgressClick, handleRoadmapClick, handleRefToolsClick, handleSearchClick, handleNotebookClick), gọi từ listener click trong main.js.
-// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
+// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - core.js: lessonKey, state, studyTextState, memoStore, memoState, ico … (+30)
 //   - ui.js: UI_LANG_OPTIONS, FONT_VI_OPTIONS, FONT_ZH_OPTIONS, updateHeaderStats, closeMobileDrawer, applyAppearance … (+1)
 //   - home.js: isWordSaved
-//   - lesson.js: writeDrawing, writeKey, writeStore, canvasPoint, redrawWritePad
+//   - vocab.js: writeDrawing, writeKey, writeStore, canvasPoint, redrawWritePad
 //   - shadowing.js: getActiveShadowingVideo, renderShadowingVocabStripHtml
 "use strict";
 

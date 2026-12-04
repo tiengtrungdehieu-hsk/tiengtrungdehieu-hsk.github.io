@@ -1,5 +1,5 @@
 // Tiếng Trung Dễ Hiểu · js/exams.js — Luyện đề HSK: thư viện đề, phòng thi, bản nháp, chấm điểm, renderExamsView. Cuối tệp: xử lý click của mảng này (handleExamsClick), gọi từ listener click trong main.js.
-// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
+// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - core.js: normalizeZh, state, pickZhVoice, renderAll, ensureExamsManifest, ensureExamLevelData … (+4)

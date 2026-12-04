@@ -1,11 +1,13 @@
-// Tiếng Trung Dễ Hiểu · js/main.js — Khởi chạy: initMain (event delegation: listener click gọi lần lượt các hàm handleXxxClick nằm cuối tệp của từng mảng (cloud, tools, shadowing, exams, home, lesson) cùng handleViewClick/handleQuickModalClick ở tệp này; input/change/submit/keydown, resize, beforeunload, visibilitychange; các lệnh Boot cuối) và initHoanguApp gọi lần lượt các hàm initXxx đúng thứ tự cũ lúc DOMContentLoaded.
-// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
+// Tiếng Trung Dễ Hiểu · js/main.js — Khởi chạy: initMain (event delegation: listener click gọi lần lượt các hàm handleXxxClick nằm cuối tệp của từng mảng (cloud, tools, shadowing, exams, home, lesson, vocab, workbook) cùng handleViewClick/handleQuickModalClick ở tệp này; input/change/submit/keydown, resize, beforeunload, visibilitychange; các lệnh Boot cuối) và initHoanguApp gọi lần lượt các hàm initXxx đúng thứ tự cũ lúc DOMContentLoaded.
+// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - core.js: setView, bindPinyinIme, vocabLabState, toolsState, printStudioState, hardNoHintInputs … (+20)
 //   - ui.js: closeMobileDrawer, updateHeaderStats
 //   - home.js: handleHomeNavClick
-//   - lesson.js: handleStudyAudioClick, handleVocabLabClick, handleStudyControlsClick, handleWriteRecallClick, handleLessonFooterClick, handleWorkbookClick … (+7)
+//   - lesson.js: handleStudyAudioClick, handleStudyControlsClick, handleLessonFooterClick, handleRoleplayClick, handleStudyTextClick, handleFloatingPlayerClick … (+1)
+//   - vocab.js: handleVocabLabClick, handleWriteRecallClick, handleMixedReviewClick, renderMixedReviewModal
+//   - workbook.js: handleWorkbookClick, handleHardWorkbookClick
 //   - tools.js: handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick … (+17)
 //   - cloud.js: handleFeedbackClick, handleAuthClick, feedbackUiState, submitUserFeedback, authUiState, renderAuthModalBody … (+6),
 //     handleCloudOnline, handleCloudOffline, handleCloudVisibility, flushCloudSyncOnUnload (phiếu 005)
@@ -410,7 +412,7 @@ function initMain() {
 }
 
 // Khởi chạy ứng dụng: gọi các initXxx theo đúng thứ tự các câu lệnh trong bản app.js một hàm cũ.
-// (ui.js, home.js, exams.js không có lệnh chạy ngay nên không có initXxx.)
+// (ui.js, home.js, vocab.js, workbook.js, exams.js không có lệnh chạy ngay nên không có initXxx.)
 function initHoanguApp() {
   initCore();
   initLesson();

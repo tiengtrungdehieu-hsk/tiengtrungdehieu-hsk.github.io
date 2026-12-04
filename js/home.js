@@ -1,5 +1,5 @@
 // Tiếng Trung Dễ Hiểu · js/home.js — Trang chủ REDESIGN 2026-11 (renderHomeView, tdhHomeTarget, Sổ dấu, TDH_BOOK_STYLE), renderRubyHanzi, syncTopNav, renderBookView, renderLessonView, renderHero, isWordSaved. Cuối tệp: xử lý click của mảng này (handleHomeNavClick), gọi từ listener click trong main.js.
-// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → tools → cloud → shadowing → exams → main.
+// Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - core.js: stripMatchedLatinFromPinyin, PY_SYL_RE, expandErhuaSyls, escapeHtml, state, detectToneClass … (+19)

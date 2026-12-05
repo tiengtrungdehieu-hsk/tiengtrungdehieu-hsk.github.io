@@ -34,8 +34,8 @@
   <link rel="apple-touch-icon" href="assets/icon-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
 
   <!-- Only HSK 1 + compact Hanzi family index load initially (deferred, 100% file:// offline safe); HSK 2-4B, vocab images, stroke/dict/reference load on demand -->
   <script defer src="data/hsk1_data.js"></script>
@@ -523,6 +523,9 @@
     </div>
   </div>
 
+  <!-- Trợ lý AI "Thầy Alex AI": nút nổi 2 nấc + hộp chat (phiếu 015, js/ai.js vẽ nội dung) -->
+  <div class="tdh-ai-host is-fab" id="aiTutorHost"></div>
+
   <!-- Floating Right-Edge Study Memo Button & Vertical Ink Dock -->
   <div class="floating-memo-host hidden" id="floatingMemoHost"></div>
 
@@ -543,6 +546,7 @@
   <script src="js/workbook.js"></script>
   <script src="js/tools.js"></script>
   <script src="js/cloud.js"></script>
+  <script src="js/ai.js"></script>
   <script src="js/shadowing.js"></script>
   <script src="js/exams.js"></script>
   <script src="js/main.js"></script>

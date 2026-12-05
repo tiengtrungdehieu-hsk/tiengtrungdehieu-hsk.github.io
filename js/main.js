@@ -12,6 +12,7 @@
 //     openDailyReviewModal, closeDailyReviewModal, handleDailyReviewClick, handleDailyReviewKeydown, resetDailyReviewSession (phiếu 014), handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick … (+17)
 //   - cloud.js: handleFeedbackClick, handleAuthClick, feedbackUiState, submitUserFeedback, authUiState, renderAuthModalBody … (+6),
 //     handleCloudOnline, handleCloudOffline, handleCloudVisibility, flushCloudSyncOnUnload (phiếu 005)
+//   - ai.js: initAiTutor, handleAiTutorClick, handleAiTutorKeydown, closeAiTutorPanel, syncAiNetworkStatus (phiếu 015)
 //   - shadowing.js: handleShadowingClick, shadowingState, shSeekTo, shFinishOrNextDictation, shCheckDictation, shJumpToLine … (+7)
 //   - exams.js: handleExamsClick, examState, getActiveExamData, flattenExamQuestions, countHanziChars, isExAnswered … (+3)
 "use strict";
@@ -57,6 +58,7 @@ function initMain() {
     if (handleFeedbackClick(e)) return;
     if (handleAuthClick(e)) return;
     if (handleWordPeekClick(e)) return;
+    if (handleAiTutorClick(e)) return;
     if (handleViewClick(e)) return;
     if (handleShadowingClick(e)) return;
     if (handleQuickModalClick(e)) return;
@@ -219,8 +221,14 @@ function initMain() {
     handleCloudVisibility(document.visibilityState !== "hidden");
   });
   // Đồng bộ cloud (phiếu 005): có mạng lại thì tự gửi phần tiến độ đang chờ, mất mạng thì báo trong cửa sổ Tài khoản.
-  window.addEventListener("online", handleCloudOnline);
-  window.addEventListener("offline", handleCloudOffline);
+  window.addEventListener("online", () => {
+    handleCloudOnline();
+    syncAiNetworkStatus();
+  });
+  window.addEventListener("offline", () => {
+    handleCloudOffline();
+    syncAiNetworkStatus();
+  });
   document.getElementById("searchInput").addEventListener("input", (e) => {
     renderSearchResults(e.target.value);
   });
@@ -299,6 +307,7 @@ function initMain() {
   document.addEventListener("keydown", (e) => {
     if (handlePlacementKeydown(e)) return;
     if (handleDailyReviewKeydown(e)) return;
+    if (handleAiTutorKeydown(e)) return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -318,6 +327,7 @@ function initMain() {
       closeWordPeekPopover();
       closePlacementModal();
       closeDailyReviewModal();
+      closeAiTutorPanel();
       document.getElementById("searchModal").classList.add("hidden");
       document.getElementById("notebookModal").classList.add("hidden");
       document.getElementById("toolsModal").classList.add("hidden");
@@ -434,6 +444,7 @@ function initHoanguApp() {
   initLesson();
   initTools();
   initCloud();
+  initAiTutor();
   initShadowing();
   initMain();
 }

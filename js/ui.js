@@ -7,8 +7,8 @@
 "use strict";
 
 const FONT_VI_OPTIONS = [
-  { id: "be-vietnam", name: "Be Vietnam Pro", desc: "Mặc định · Rõ nét", css: '"Be Vietnam Pro", "Be Vietnam Pro Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
-  { id: "nunito", name: "Nunito", desc: "Tròn mềm, dịu mắt", css: '"Nunito", "Be Vietnam Pro", "Segoe UI Rounded", sans-serif' },
+  { id: "inter", name: "Inter", desc: "Mặc định · Sắc nét", css: '"Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
+  { id: "nunito", name: "Nunito", desc: "Tròn mềm, dịu mắt", css: '"Nunito", "Inter", "Segoe UI Rounded", sans-serif' },
   { id: "system", name: "Hệ thống", desc: "Nhanh, mặc định máy", css: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
 ];
 

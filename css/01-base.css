@@ -2,16 +2,16 @@
    Thứ tự nạp trong index.html: 01 → 07 (đừng đổi thứ tự). */
 
 @font-face {
-  font-family: "Be Vietnam Pro Fallback";
-  src: local("Roboto"), local("Segoe UI"), local("Arial");
-  size-adjust: 105%;
-  ascent-override: 96%;
-  descent-override: 25%;
+  font-family: "Inter Fallback";
+  src: local("Segoe UI"), local("Roboto"), local("Arial");
+  size-adjust: 100%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
 }
 @font-face {
   font-family: "Pinyin Patch";
-  src: local("Be Vietnam Pro"), local("Nunito"), local("Segoe UI"), local("Roboto");
+  src: local("Inter"), local("Segoe UI"), local("Roboto"), local("Nunito");
   unicode-range: U+0100-017F, U+01CD-01DC, U+0300-030C;
 }
 
@@ -91,7 +91,7 @@
   --karaoke-word-bg: rgba(240, 184, 93, 0.62);
   --quote-bar: var(--ink-900);
 
-  --font-vi: "Be Vietnam Pro", "Be Vietnam Pro Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-vi: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-zh: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", "Heiti SC", sans-serif;
 }
 

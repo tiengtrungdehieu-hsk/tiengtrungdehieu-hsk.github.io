@@ -9,6 +9,7 @@
 //   - lesson.js: shuffleArr, formatGrammarInline (phiếu 014)
 //   - vocab.js: writeDrawing, writeKey, writeStore, canvasPoint, redrawWritePad
 //   - shadowing.js: getActiveShadowingVideo, renderShadowingVocabStripHtml
+//   - ai.js: getAiFabMode, setAiFabMode, openAiTutorPanel (phiếu 015, hàng Trợ lý AI trong Cài đặt)
 "use strict";
 
 /* Study Memo Overlay Drawing */
@@ -1812,6 +1813,7 @@ function renderSettingsModal() {
   const activeRate = activeRateMatch ? activeRateMatch[0] : 1.0;
   const isDark = state.theme === "dark";
   const sfxOn = state.sfx !== false;
+  const aiFabOn = typeof getAiFabMode !== "function" || getAiFabMode() !== "hidden";
   host.innerHTML = `
           <div class="tdh-set-card tdh-set-quick">
             <div class="tdh-set-col">
@@ -1886,6 +1888,19 @@ function renderSettingsModal() {
                 <span class="tdh-set-switch-track" aria-hidden="true"><span class="tdh-set-switch-thumb"></span></span>
                 <span class="tdh-set-switch-txt">${sfxOn ? "Bật" : "Tắt"}</span>
               </button>
+            </div>
+            <div class="tdh-set-row is-switch tdh-set-ai-row">
+              <div class="tdh-set-row-info">
+                <div class="tdh-set-row-title">Nút Trợ lý AI nổi</div>
+                <div class="tdh-set-row-sub">Ẩn để màn hình gọn hơn; vẫn mở được từ đây</div>
+              </div>
+              <div class="tdh-set-ai-controls">
+                <button type="button" class="tdh-set-switch ${aiFabOn ? "is-on" : ""}" role="switch" aria-checked="${aiFabOn ? "true" : "false"}" aria-label="Nút Trợ lý AI nổi" data-set-ai-fab="toggle">
+                  <span class="tdh-set-switch-track" aria-hidden="true"><span class="tdh-set-switch-thumb"></span></span>
+                  <span class="tdh-set-switch-txt">${aiFabOn ? "Hiện" : "Ẩn"}</span>
+                </button>
+                <button type="button" class="tdh-set-ai-open-btn" data-open-ai-from-settings>Mở AI ngay</button>
+              </div>
             </div>
           </div>
 
@@ -2603,6 +2618,16 @@ function handleSettingsClick(e) {
     if (state.sfx) playSfx("ok");
     saveState();
     renderSettingsModal();
+    return true;
+  }
+  if (e.target.closest("[data-set-ai-fab]")) {
+    setAiFabMode(getAiFabMode() === "hidden" ? "fab" : "hidden");
+    renderSettingsModal();
+    return true;
+  }
+  if (e.target.closest("[data-open-ai-from-settings]")) {
+    document.getElementById("settingsModal").classList.add("hidden");
+    openAiTutorPanel();
     return true;
   }
   return false;

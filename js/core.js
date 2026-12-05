@@ -1930,6 +1930,7 @@ function renderAll() {
   else if (v === "exams") renderExamsView();
   else renderLessonView();
   renderFloatingMemoDock();
+  if (typeof syncAiContextUi === "function") syncAiContextUi();
 }
 
 function setFirstUnfilledCloze(l) {

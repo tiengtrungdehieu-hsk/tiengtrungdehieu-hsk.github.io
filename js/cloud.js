@@ -8,6 +8,7 @@
 //   - ui.js: I18N, closeMobileDrawer
 //   - shadowing.js: getActiveShadowingVideo, shadowingState
 //   - exams.js: MAX_EXAM_HISTORY_PER_EXAM
+//   - ai.js: handleAiAuthChanged (phiếu 015: xoá hội thoại AI khi đổi người dùng)
 "use strict";
 
 /* Supabase Account Auth & Cloud Progress Sync */
@@ -48,6 +49,7 @@ function saveAuthSession(sess) {
     if (sess) localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(sess));
     else localStorage.removeItem(AUTH_STORE_KEY);
   } catch (e) {}
+  if (prevUid !== nextUid && typeof handleAiAuthChanged === "function") handleAiAuthChanged(nextUid);
 }
 
 function clearAuthSession() {

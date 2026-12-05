@@ -7,7 +7,7 @@
 //   - Chỉ APP_SHELL được tải sẵn; bài, đề, nét viết, ảnh khác vào cache khi học viên mở tới.
 //
 // Xuất bản nội dung mới KHÔNG cần sửa tệp này. Chỉ tăng CACHE_VERSION khi đổi sw.js hoặc APP_SHELL.
-const CACHE_VERSION = "20261204-2";
+const CACHE_VERSION = "20261205-1";
 const CACHE_PREFIX = "tdh-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const NETWORK_TIMEOUT_MS = 4000;
@@ -31,6 +31,7 @@ const APP_SHELL = [
   "js/workbook.js",
   "js/tools.js",
   "js/cloud.js",
+  "js/ai.js",
   "js/shadowing.js",
   "js/exams.js",
   "js/main.js",
@@ -41,6 +42,7 @@ const APP_SHELL = [
   "data/vocab_images.js",
   "assets/logo_avatar.jpg",
   "assets/logo_favicon.png",
+  "assets/grammar/alex_teach.webp",
   "assets/icon-180.png",
   "assets/icon-192.png",
 ];

@@ -1171,7 +1171,7 @@ html[data-theme="dark"] .vocab-subtab:hover { background: rgba(255, 255, 255, 0.
   color: var(--primary);
 }
 .vocab-tip-formula {
-  font-family: var(--font-zh), var(--font-vi);
+  font-family: var(--font-vi), var(--font-zh);
   font-size: 13px;
   font-weight: 800;
   color: var(--text-main);

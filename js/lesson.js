@@ -313,7 +313,10 @@ function renderGrammarComicsHtml(l, comics, key) {
             <span class="gm-ch-index">${String(idx + 1).padStart(2, "0")}</span>
             <h3 class="gm-ch-title">${escapeHtml(g.title)}</h3>
           </div>
-          ${c.formula ? `<span class="gm-ch-formula">${escapeHtml(c.formula)}</span>` : ""}
+          <div class="gm-chapter-right">
+            ${c.formula ? `<span class="gm-ch-formula">${escapeHtml(c.formula)}</span>` : ""}
+            <button type="button" class="tdh-share-btn" data-share-grammar="${idx}" title="Lưu ảnh PNG thẻ ngữ pháp này"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Lưu ảnh thẻ</span></button>
+          </div>
         </div>
         <div class="gm-page cols-${c.cols === 3 ? 3 : 2}">${panelsHtml}</div>
         ${footnotesHtml}
@@ -329,10 +332,15 @@ function renderGrammarTab(l) {
   const hasComics = Array.isArray(comics) && comics.length > 0;
   const activeMode = hasComics && grammarTabState.mode !== "text" ? "comic" : "text";
 
-  const grammarHtml = (l.grammarPoints || []).map((g) => `
+  const grammarHtml = (l.grammarPoints || []).map((g, idx) => `
           <div class="grammar-card">
-            <span class="bento-label">Cấu trúc</span>
-            <h3 class="grammar-title">${escapeHtml(g.title)}</h3>
+            <div class="tdh-gm-text-head">
+              <div>
+                <span class="bento-label">Cấu trúc</span>
+                <h3 class="grammar-title">${escapeHtml(g.title)}</h3>
+              </div>
+              <button type="button" class="tdh-share-btn" data-share-grammar="${idx}" title="Lưu ảnh PNG thẻ ngữ pháp này"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Lưu ảnh thẻ</span></button>
+            </div>
             <div class="bento-grid">
               <div class="bento-cell"><span class="bento-label">Cách dùng</span><p class="grammar-exp" style="margin:0">${escapeHtml(g.explanation)}</p></div>
               <div class="bento-cell"><span class="bento-label">Ví dụ</span>

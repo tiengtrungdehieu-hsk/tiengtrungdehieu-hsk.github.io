@@ -1,10 +1,12 @@
-// Tiếng Trung Dễ Hiểu · js/tools.js — Công cụ & cửa sổ: memo vẽ trên bài + listener pointerdown/move/up/cancel (gắn trong initTools), Bảng tra Pinyin/bộ thủ, Tìm kiếm, Sổ tay, tra chữ & từ điển, nét viết động, cửa sổ chữ Hán, Print Studio, Cài đặt, Lộ trình, Tiến độ. Cuối tệp: xử lý click của mảng này (handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick, handleProgressClick, handleRoadmapClick, handleRefToolsClick, handleSearchClick, handleNotebookClick), gọi từ listener click trong main.js.
+// Tiếng Trung Dễ Hiểu · js/tools.js — Công cụ & cửa sổ: memo vẽ trên bài + listener pointerdown/move/up/cancel (gắn trong initTools), Bảng tra Pinyin/bộ thủ, Tìm kiếm, Sổ tay, tra chữ & từ điển, nét viết động, cửa sổ chữ Hán, Print Studio, Cài đặt, Lộ trình, Tiến độ. Cuối tệp: xử lý click của mảng này (handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick, handleProgressClick, handleRoadmapClick, handleRefToolsClick, handleSearchClick, handleNotebookClick), gọi từ listener click trong main.js. Hộp Ôn 5 phút SRS (phiếu 014: openDailyReviewModal, buildDailyReviewQueue, handleDailyReviewClick, handleDailyReviewKeydown) nằm sau handlePlacementClick.
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: lessonKey, state, studyTextState, memoStore, memoState, ico … (+30)
+//   - core.js: lessonKey, state, studyTextState, memoStore, memoState, ico … (+30),
+//     recordVocabSrs, computeSrsNext, normalizeSrsEntry, pruneDailyReviewDone, collectSrsLearnedWords (phiếu 014)
 //   - ui.js: UI_LANG_OPTIONS, FONT_VI_OPTIONS, FONT_ZH_OPTIONS, updateHeaderStats, closeMobileDrawer, applyAppearance … (+1)
-//   - home.js: isWordSaved
+//   - home.js: isWordSaved, renderHomeView, tdhCollectHomeAlexTips, tdhDailyAlexTipBase (phiếu 014)
+//   - lesson.js: shuffleArr, formatGrammarInline (phiếu 014)
 //   - vocab.js: writeDrawing, writeKey, writeStore, canvasPoint, redrawWritePad
 //   - shadowing.js: getActiveShadowingVideo, renderShadowingVocabStripHtml
 "use strict";
@@ -1794,77 +1796,104 @@ function printNotebookA4() {
 function renderSettingsModal() {
   const host = document.getElementById("settingsModalBody");
   if (!host) return;
+  FONT_VI_OPTIONS.forEach((f) => ensureOptionalFontLoaded(f.id));
+  FONT_ZH_OPTIONS.forEach((f) => ensureOptionalFontLoaded(f.id));
+  const activeFontVi = (FONT_VI_OPTIONS.find((f) => f.id === state.fontVi) || FONT_VI_OPTIONS[0]).id;
+  const activeFontZh = (FONT_ZH_OPTIONS.find((f) => f.id === state.fontZh) || FONT_ZH_OPTIONS[0]).id;
   const scales = [100, 110, 120, 130];
+  const activeScale = scales.includes(Number(state.fontScale)) ? Number(state.fontScale) : 100;
   const rates = [
-    [0.65, "0.65x Chậm"],
-    [0.85, "0.85x Vừa"],
-    [1.0, "1.0x Chuẩn"],
-    [1.25, "1.25x Nhanh"],
+    [0.65, "0.65×", "Chậm"],
+    [0.85, "0.85×", "Vừa"],
+    [1.0, "1.0×", "Chuẩn"],
+    [1.25, "1.25×", "Nhanh"],
   ];
+  const activeRateMatch = rates.find(([r]) => Math.abs(Number(state.speechRate) - r) < 0.01);
+  const activeRate = activeRateMatch ? activeRateMatch[0] : 1.0;
+  const isDark = state.theme === "dark";
+  const sfxOn = state.sfx !== false;
   host.innerHTML = `
-          <div class="settings-group">
-            <span class="settings-label">Ngôn ngữ hiển thị giao diện (UI Language)</span>
-            <div class="toolbar-row">
-              ${UI_LANG_OPTIONS.map((opt) => `
-                <button type="button" class="btn-pill ${state.uiLang === opt.id ? "primary" : ""}" data-set-lang="${opt.id}">${opt.label}</button>
-              `).join("")}
+          <div class="tdh-set-card tdh-set-quick">
+            <div class="tdh-set-col">
+              <span class="tdh-set-k">Giao diện</span>
+              <div class="tdh-set-seg" role="group" aria-label="Giao diện Sáng hoặc Tối">
+                <button type="button" class="tdh-set-seg-btn ${!isDark ? "is-active" : ""}" data-set-theme="light" aria-pressed="${!isDark ? "true" : "false"}">${ico("sun")} <span>Sáng</span></button>
+                <button type="button" class="tdh-set-seg-btn ${isDark ? "is-active" : ""}" data-set-theme="dark" aria-pressed="${isDark ? "true" : "false"}">${ico("moon")} <span>Tối</span></button>
+              </div>
             </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Chỉ đổi ngôn ngữ của nút và nhãn, bài học vẫn song ngữ Trung–Việt.</div>
-          </div>
-
-          <div class="settings-group">
-            <span class="settings-label">Font chữ Giao diện (UI Typography)</span>
-            <div class="font-choice-grid">
-              ${FONT_VI_OPTIONS.map((f) => `
-                <button type="button" class="font-choice-card ${state.fontVi === f.id ? "active" : ""}" data-set-fontvi="${f.id}">
-                  <div style="font-size:13px;font-weight:800;color:var(--primary);">${escapeHtml(f.name)}</div>
-                  <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">${escapeHtml(f.desc)}</div>
-                  <div style="font-family:${escapeHtml(f.css)};font-size:14.5px;font-weight:600;">Aa Bb Tiếng Việt 123</div>
-                </button>
-              `).join("")}
+            <div class="tdh-set-col">
+              <span class="tdh-set-k">Cỡ chữ</span>
+              <div class="tdh-set-seg" role="group" aria-label="Cỡ chữ hiển thị">
+                ${scales.map((s) => `<button type="button" class="tdh-set-seg-btn ${activeScale === s ? "is-active" : ""}" data-set-scale="${s}" aria-pressed="${activeScale === s ? "true" : "false"}">${s}%</button>`).join("")}
+              </div>
             </div>
           </div>
 
-          <div class="settings-group">
-            <span class="settings-label">🈷️ Font chữ Chữ Hán (Hanzi Font Style)</span>
-            <div class="font-choice-grid">
-              ${FONT_ZH_OPTIONS.map((f) => `
-                <button type="button" class="font-choice-card ${state.fontZh === f.id ? "active" : ""}" data-set-fontzh="${f.id}">
-                  <div style="font-size:13px;font-weight:800;color:var(--primary);">${escapeHtml(f.name)}</div>
-                  <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">${escapeHtml(f.desc)}</div>
-                  <div style="font-family:${escapeHtml(f.css)};font-size:22px;font-weight:600;">汉字书写 好学</div>
-                </button>
-              `).join("")}
+          <div class="tdh-set-card tdh-set-fonts">
+            <div>
+              <span class="tdh-set-k">Font chữ tiếng Việt</span>
+              <div class="tdh-set-font-grid">
+                ${FONT_VI_OPTIONS.map((f) => `
+                  <button type="button" class="tdh-set-font ${activeFontVi === f.id ? "active" : ""}" data-set-fontvi="${f.id}" aria-pressed="${activeFontVi === f.id ? "true" : "false"}">
+                    <div class="tdh-set-font-top">
+                      <div>
+                        <div class="tdh-set-font-name">${escapeHtml(f.name)}</div>
+                        <div class="tdh-set-font-desc">${escapeHtml(f.desc)}</div>
+                      </div>
+                      <span class="tdh-set-check" aria-hidden="true">${ico("check")}</span>
+                    </div>
+                    <div class="tdh-set-font-sample" style="font-family:${escapeHtml(f.css)};">Aa Tiếng Việt 123</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="tdh-set-divider" aria-hidden="true"></div>
+            <div>
+              <span class="tdh-set-k">Font chữ Hán</span>
+              <div class="tdh-set-font-grid">
+                ${FONT_ZH_OPTIONS.map((f) => `
+                  <button type="button" class="tdh-set-font is-zh ${activeFontZh === f.id ? "active" : ""}" data-set-fontzh="${f.id}" aria-pressed="${activeFontZh === f.id ? "true" : "false"}">
+                    <div class="tdh-set-font-top">
+                      <div>
+                        <div class="tdh-set-font-name">${escapeHtml(f.name)}</div>
+                        <div class="tdh-set-font-desc">${escapeHtml(f.desc)}</div>
+                      </div>
+                      <span class="tdh-set-check" aria-hidden="true">${ico("check")}</span>
+                    </div>
+                    <div class="tdh-set-font-sample is-zh" style="font-family:${escapeHtml(f.css)};">汉字书写</div>
+                  </button>
+                `).join("")}
+              </div>
             </div>
           </div>
 
-          <div class="settings-group" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
-            <div>
-              <span class="settings-label">Phong cách thẩm mỹ (Dual Skin)</span>
-              <div class="toolbar-row">
-                <button type="button" class="btn-pill ${(state.uiStyle !== "sketch" && state.uiStyle !== "clean") ? "primary" : ""}" data-set-style="neo">Neo (Nổi khối)</button>
-                <button type="button" class="btn-pill ${(state.uiStyle === "sketch" || state.uiStyle === "clean") ? "primary" : ""}" data-set-style="sketch">Vẽ tay (Sketch)</button>
+          <div class="tdh-set-card tdh-set-audio">
+            <div class="tdh-set-row">
+              <div class="tdh-set-row-info">
+                <div class="tdh-set-row-title">Tốc độ đọc mẫu</div>
+                <div class="tdh-set-row-sub">Áp dụng cho bài khóa, từ vựng và ví dụ</div>
+              </div>
+              <div class="tdh-set-seg is-rate" role="group" aria-label="Tốc độ đọc mẫu">
+                ${rates.map(([r, val, lbl]) => `<button type="button" class="tdh-set-seg-btn ${activeRate === r ? "is-active" : ""}" data-set-rate="${r}" aria-pressed="${activeRate === r ? "true" : "false"}"><strong>${val}</strong><span>${lbl}</span></button>`).join("")}
               </div>
             </div>
-            <div>
-              <span class="settings-label">Cỡ chữ hiển thị</span>
-              <div class="toolbar-row">
-                ${scales.map((s) => `<button type="button" class="btn-pill ${Number(state.fontScale) === s ? "primary" : ""}" data-set-scale="${s}">${s}%</button>`).join("")}
+            <div class="tdh-set-row is-switch">
+              <div class="tdh-set-row-info">
+                <div class="tdh-set-row-title">Âm thanh phản hồi</div>
+                <div class="tdh-set-row-sub">Tiếng báo nhẹ khi làm bài tập và thẻ từ</div>
               </div>
+              <button type="button" class="tdh-set-switch ${sfxOn ? "is-on" : ""}" role="switch" aria-checked="${sfxOn ? "true" : "false"}" data-set-sfx="toggle">
+                <span class="tdh-set-switch-track" aria-hidden="true"><span class="tdh-set-switch-thumb"></span></span>
+                <span class="tdh-set-switch-txt">${sfxOn ? "Bật" : "Tắt"}</span>
+              </button>
             </div>
-            <div>
-              <span class="settings-label">Giao diện Sáng / Tối</span>
-              <div class="toolbar-row">
-                <button type="button" class="btn-pill ${state.theme === "light" ? "primary" : ""}" data-set-theme="light">Sáng</button>
-                <button type="button" class="btn-pill ${state.theme === "dark" ? "primary" : ""}" data-set-theme="dark">Tối</button>
-              </div>
-            </div>
-            <div>
-              <span class="settings-label">Tốc độ đọc &amp; Âm thanh Game</span>
-              <div class="toolbar-row" style="margin-bottom:6px;">
-                ${rates.map(([r, lbl]) => `<button type="button" class="btn-pill ${Number(state.speechRate) === r ? "primary" : ""}" data-set-rate="${r}">${lbl}</button>`).join("")}
-              </div>
-              <button type="button" class="btn-pill ${state.sfx !== false ? "primary" : ""}" data-set-sfx="toggle">${state.sfx !== false ? "Âm thanh Đúng/Sai: Bật" : "Âm thanh Đúng/Sai: Tắt"}</button>
+          </div>
+
+          <div class="tdh-set-foot">
+            <span class="tdh-set-foot-k">Ngôn ngữ giao diện</span>
+            <div class="tdh-set-foot-v">
+              <span class="tdh-set-lang-chip">${escapeHtml(UI_LANG_OPTIONS[0].label)}</span>
+              <span class="tdh-set-foot-note">Bài học song ngữ Trung – Việt</span>
             </div>
           </div>
         `;
@@ -1964,6 +1993,11 @@ function renderRoadmapModal() {
             <div>
               <strong style="color:var(--ink-900);font-size:15px;">Mỗi bài 5 bước, 30 đến 45 phút một ngày.</strong>
             </div>
+          </div>
+
+          <div class="tdh-pl-roadmap-strip">
+            <span><b>Chưa biết chọn quyển nào?</b> Làm bài test 12–15 câu, khoảng 3 phút, để biết nên vào từ bài nào.</span>
+            <button type="button" class="btn-pill primary" data-open-modal="placement">测 Test trình độ 3 phút</button>
           </div>
 
           <strong style="display:block;font-size:15px;margin-bottom:8px;">Mỗi bài học thế nào</strong>
@@ -2212,6 +2246,28 @@ function initTools() {
   });
   document.addEventListener("pointerup", endWriteStroke);
   document.addEventListener("pointercancel", endWriteStroke);
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      const scModal = document.getElementById("shareCardModal");
+      if (scModal && !scModal.classList.contains("hidden")) closeShareCardModal();
+    }
+  });
+  document.addEventListener("input", (ev) => {
+    if (ev.target && ev.target.id === "shareCardNameInput") {
+      shareCardState.nameTouched = true;
+      shareCardState.learnerName = String(ev.target.value || "").slice(0, 28);
+      shareCardState.statusMsg = "";
+      const stEl = document.getElementById("shareCardStatusMsg");
+      if (stEl) stEl.textContent = "";
+      const cvs = document.getElementById("shareCardCanvas");
+      if (cvs && shareCardState.payload) {
+        renderShareCardToCanvas(cvs, shareCardState.payload, {
+          format: shareCardState.format,
+          learnerName: shareCardState.learnerName,
+        });
+      }
+    }
+  });
 }
 
 // ===== Xử lý click của tệp này (tách từ listener click trong js/main.js, phiếu tasks/003) =====
@@ -2487,7 +2543,7 @@ function handlePrintStudioClick(e) {
   return false;
 }
 
-// Click: cửa sổ Cài đặt (ngôn ngữ, font, cỡ chữ, giao diện, tốc độ, kiểu, âm hiệu ứng).
+// Click: cửa sổ Cài đặt (giao diện, cỡ chữ, font Việt/Hán, tốc độ đọc, âm thanh phản hồi).
 // Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
 function handleSettingsClick(e) {
   // Settings Modal controls
@@ -2499,14 +2555,6 @@ function handleSettingsClick(e) {
   }
   if (e.target.id === "btnCloseSettings" || e.target.id === "settingsModal") {
     document.getElementById("settingsModal").classList.add("hidden");
-    return true;
-  }
-  const setLangBtn = e.target.closest("[data-set-lang]");
-  if (setLangBtn) {
-    state.uiLang = setLangBtn.dataset.setLang;
-    saveState();
-    renderAll();
-    renderSettingsModal();
     return true;
   }
   const setFontViBtn = e.target.closest("[data-set-fontvi]");
@@ -2549,14 +2597,6 @@ function handleSettingsClick(e) {
     if (state.activeTab === "study") renderTabContent();
     return true;
   }
-  const setStyleBtn = e.target.closest("[data-set-style]");
-  if (setStyleBtn) {
-    state.uiStyle = setStyleBtn.dataset.setStyle;
-    saveState();
-    applyAppearance();
-    renderSettingsModal();
-    return true;
-  }
   const setSfxBtn = e.target.closest("[data-set-sfx]");
   if (setSfxBtn) {
     state.sfx = state.sfx === false;
@@ -2571,6 +2611,7 @@ function handleSettingsClick(e) {
 // Click: cửa sổ Tiến độ.
 // Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
 function handleProgressClick(e) {
+  if (handleShareCardClick(e)) return true;
   // Progress Dashboard & Heatmap controls
   if (e.target.closest("#streakBadge") || e.target.closest("#btnOpenProgressRail")) {
     closeMobileDrawer();
@@ -2586,6 +2627,2731 @@ function handleProgressClick(e) {
   if (progJumpBtn) {
     document.getElementById("progressModal").classList.add("hidden");
     selectBook(progJumpBtn.dataset.progJump, 1, "book");
+    return true;
+  }
+  return false;
+}
+
+/* ========================================================================
+   Test trình độ HSK 3.0 nhanh trong 3 phút (phiếu tasks/011, 2026-12-04)
+   - Chỉ ĐỌC window.HSK_PLACEMENT_TEST (nạp lười qua loadDataScriptOnce khi mở cửa sổ).
+   - KHÔNG chạm state / STORE_KEY / addXp / saveState / cloud: kết quả gần nhất lưu riêng ở PLACEMENT_STORE_KEY.
+   - Nút "Vào đúng lộ trình" chỉ gọi selectBook(...) (không đổi completed/xp/streak).
+   ======================================================================== */
+const PLACEMENT_STORE_KEY = "tdh_placement_v1";
+const PLACEMENT_SKILL_ORDER = ["listening", "vocab", "grammar"];
+const PLACEMENT_PRESETS = { beginner: 1.4, basic: 2.3, intermediate: 3.2 };
+let placementState = {
+  step: "intro", // "intro" | "question" | "result"
+  loadStatus: "idle", // "idle" | "loading" | "ready" | "error"
+  preset: "basic",
+  ability: 2.3,
+  targetTotal: 12,
+  answers: [],
+  current: null,
+  selected: -1,
+  showTranscript: false,
+  startedAt: 0,
+  elapsedSec: 0,
+  result: null,
+  timerId: 0,
+};
+
+function loadLastPlacementResult() {
+  try {
+    const raw = localStorage.getItem(PLACEMENT_STORE_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return v && typeof v === "object" && v.bookId && v.label ? v : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveLastPlacementResult(res) {
+  try {
+    localStorage.setItem(PLACEMENT_STORE_KEY, JSON.stringify({
+      ts: Date.now(),
+      bandId: res.band.id,
+      label: res.band.label,
+      bookId: res.band.bookId,
+      lessonNum: res.band.lessonNum,
+      correct: res.correct,
+      total: res.total,
+      skills: res.skills.map((s) => ({ id: s.id, pct: s.pct })),
+    }));
+  } catch (_) { /* bỏ qua: không lưu được vẫn dùng bình thường */ }
+}
+
+function stopPlacementAudio() {
+  try {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  } catch (_) { /* ignore */ }
+}
+
+function speakPlacementText(text, rate) {
+  if (!("speechSynthesis" in window) || !text) return false;
+  try {
+    stopDialoguePlayback(true);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN";
+    u.rate = rate || 1.0;
+    const v = pickZhVoice();
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function stopPlacementTimer() {
+  if (placementState.timerId) {
+    clearInterval(placementState.timerId);
+    placementState.timerId = 0;
+  }
+}
+
+function formatPlacementClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function getPlacementQuestion(id) {
+  const D = window.HSK_PLACEMENT_TEST;
+  return D && D.questions ? D.questions.find((q) => q.id === id) || null : null;
+}
+
+function openPlacementModal() {
+  closeMobileDrawer();
+  stopStrokeAnim();
+  ["roadmapModal", "searchModal", "notebookModal", "toolsModal", "settingsModal", "progressModal", "mixedReviewModal"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+  const modal = document.getElementById("placementModal");
+  if (!modal) return;
+  stopPlacementTimer();
+  stopPlacementAudio();
+  placementState.step = "intro";
+  placementState.result = null;
+  placementState.current = null;
+  modal.classList.remove("hidden");
+  if (window.HSK_PLACEMENT_TEST) {
+    placementState.loadStatus = "ready";
+    renderPlacementModal();
+    return;
+  }
+  placementState.loadStatus = "loading";
+  renderPlacementModal();
+  loadDataScriptOnce("data/placement_test.js").then((ok) => {
+    placementState.loadStatus = ok && window.HSK_PLACEMENT_TEST ? "ready" : "error";
+    if (!modal.classList.contains("hidden")) renderPlacementModal();
+  });
+}
+
+function closePlacementModal() {
+  stopPlacementTimer();
+  stopPlacementAudio();
+  const modal = document.getElementById("placementModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function isPlacementOpen() {
+  const modal = document.getElementById("placementModal");
+  return !!modal && !modal.classList.contains("hidden");
+}
+
+function startPlacementTest(preset) {
+  const D = window.HSK_PLACEMENT_TEST;
+  if (!D) return;
+  const key = PLACEMENT_PRESETS[preset] ? preset : "basic";
+  placementState.preset = key;
+  placementState.ability = PLACEMENT_PRESETS[key];
+  placementState.targetTotal = D.minQuestions || 12;
+  placementState.answers = [];
+  placementState.result = null;
+  placementState.startedAt = Date.now();
+  placementState.elapsedSec = 0;
+  placementState.step = "question";
+  placementState.selected = -1;
+  placementState.showTranscript = !("speechSynthesis" in window);
+  placementState.current = pickNextPlacementQuestion();
+  stopPlacementTimer();
+  placementState.timerId = setInterval(() => {
+    const el = document.getElementById("plTimer");
+    if (!el || !isPlacementOpen()) { stopPlacementTimer(); return; }
+    el.textContent = formatPlacementClock((Date.now() - placementState.startedAt) / 1000);
+  }, 1000);
+  renderPlacementModal();
+}
+
+function pickNextPlacementQuestion() {
+  const D = window.HSK_PLACEMENT_TEST;
+  const ps = placementState;
+  const skill = PLACEMENT_SKILL_ORDER[ps.answers.length % 3];
+  const asked = ps.answers.map((a) => a.id);
+  const targetLevel = Math.max(1, Math.min(4, Math.round(ps.ability)));
+  const pos = Math.max(0, Math.min(1, ps.ability - targetLevel + 0.5));
+  const targetTier = pos < 0.35 ? 1 : pos <= 0.7 ? 2 : 3;
+  const dist = (q) => Math.abs(q.level - targetLevel) * 10 + Math.abs(q.tier - targetTier);
+  let pool = D.questions.filter((q) => !asked.includes(q.id) && q.skill === skill);
+  if (!pool.length) pool = D.questions.filter((q) => !asked.includes(q.id));
+  pool.sort((a, b) => dist(a) - dist(b));
+  return pool[0] || null;
+}
+
+function submitPlacementAnswer(choiceIdx, skipped) {
+  const ps = placementState;
+  const q = ps.current;
+  if (!q) return;
+  const correct = !skipped && choiceIdx === q.answer;
+  const early = ps.answers.length < 6;
+  const base = early ? 0.45 : 0.28;
+  if (correct) {
+    ps.ability += base + (q.level > ps.ability ? 0.08 : 0);
+  } else {
+    ps.ability -= base + (q.level < ps.ability ? 0.08 : 0);
+  }
+  ps.ability = Math.max(1.0, Math.min(5.0, ps.ability));
+  ps.answers.push({ id: q.id, skill: q.skill, level: q.level, choice: skipped ? -1 : choiceIdx, skipped: !!skipped, correct });
+  stopPlacementAudio();
+
+  const D = window.HSK_PLACEMENT_TEST;
+  const minQ = D.minQuestions || 12;
+  const maxQ = D.maxQuestions || 15;
+  if (ps.answers.length === minQ && ps.targetTotal === minQ) {
+    // Vùng biên giữa 2 nấc + 4 câu cuối lẫn đúng/sai → hỏi thêm 1 vòng 3 câu để phân định.
+    const rating = computePlacementResult().rating;
+    const nearEdge = D.bands.slice(0, -1).some((b) => Math.abs(rating - b.maxRating) <= 0.12);
+    const last4 = ps.answers.slice(-4);
+    const mixed = last4.some((a) => a.correct) && last4.some((a) => !a.correct);
+    if (nearEdge && mixed) ps.targetTotal = maxQ;
+  }
+  if (ps.answers.length >= ps.targetTotal) {
+    finishPlacementTest();
+    return;
+  }
+  ps.selected = -1;
+  ps.showTranscript = !("speechSynthesis" in window);
+  ps.current = pickNextPlacementQuestion();
+  if (!ps.current) { finishPlacementTest(); return; }
+  renderPlacementModal();
+}
+
+function computePlacementResult() {
+  const D = window.HSK_PLACEMENT_TEST;
+  const answers = placementState.answers;
+  const total = answers.length;
+  const correct = answers.filter((a) => a.correct).length;
+  const weighted = total
+    ? answers.reduce((s, a) => s + (a.correct ? a.level + 0.8 : a.level - 0.8), 0) / total
+    : 1;
+  let rating = 0.65 * placementState.ability + 0.35 * Math.max(1, Math.min(5, weighted));
+  if (total && correct === 0) rating = 1.0;
+  else if (total && correct === total && answers.some((a) => a.level === 4)) rating = Math.max(rating, 4.8);
+  rating = Math.max(1.0, Math.min(5.0, rating));
+  const band = D.bands.find((b) => rating >= b.minRating && rating < b.maxRating) || D.bands[D.bands.length - 1];
+  const skills = PLACEMENT_SKILL_ORDER.map((id) => {
+    const list = answers.filter((a) => a.skill === id);
+    const ok = list.filter((a) => a.correct).length;
+    const pct = list.length ? Math.round((ok / list.length) * 100) : 0;
+    const tier = pct >= 75 ? "high" : pct >= 45 ? "mid" : "low";
+    const word = tier === "high" ? "Khá vững" : tier === "mid" ? "Đang lên" : "Cần củng cố";
+    return { id, ok, total: list.length, pct, tier, word };
+  });
+  return { rating, band, correct, total, skills };
+}
+
+function finishPlacementTest() {
+  const ps = placementState;
+  stopPlacementTimer();
+  ps.elapsedSec = Math.round((Date.now() - ps.startedAt) / 1000);
+  ps.result = computePlacementResult();
+  ps.step = "result";
+  ps.current = null;
+  saveLastPlacementResult(ps.result);
+  renderPlacementModal();
+}
+
+function renderPlacementReview() {
+  const D = window.HSK_PLACEMENT_TEST;
+  const letters = ["A", "B", "C", "D"];
+  return placementState.answers.map((a, i) => {
+    const q = getPlacementQuestion(a.id);
+    if (!q) return "";
+    const sk = D.skills[q.skill] || {};
+    const isViStem = q.skill !== "listening" && !/[\u4e00-\u9fff]/.test(q.zh || "");
+    const stem = q.skill === "listening"
+      ? `<div class="tdh-pl-rv-zh">${escapeHtml(q.audioText || "")}</div>${q.audioPinyin ? `<div class="tdh-pl-rv-py">${escapeHtml(q.audioPinyin)}</div>` : ""}`
+      : `<div class="tdh-pl-rv-zh${isViStem ? " is-vi" : ""}">${escapeHtml(q.zh || "")}</div>`;
+    const mine = a.skipped ? "Bạn chọn: chưa biết" : `Bạn chọn: ${letters[a.choice]}. ${escapeHtml(q.options[a.choice].text)}`;
+    return `
+        <div class="tdh-pl-rv-item ${a.correct ? "ok" : "bad"}">
+          <div class="tdh-pl-rv-head"><b>${i + 1}. <span class="zh">${escapeHtml(sk.zh || "")}</span> ${escapeHtml(sk.label || "")}</b><span>${a.correct ? "✓ Đúng" : "✗ Sai"}</span></div>
+          <div class="tdh-pl-rv-prompt">${escapeHtml(q.prompt)}</div>
+          ${stem}
+          <div class="tdh-pl-rv-ans">${mine} · Đáp án: ${letters[q.answer]}. ${escapeHtml(q.options[q.answer].text)}</div>
+          <div class="tdh-pl-rv-exp">${escapeHtml(q.explain || "")} <em>(${escapeHtml(q.ref ? q.ref.label : "")})</em></div>
+        </div>`;
+  }).join("");
+}
+
+function renderPlacementModal() {
+  const host = document.getElementById("placementModalBody");
+  const titleEl = document.getElementById("lblPlacementTitle");
+  if (!host) return;
+  const ps = placementState;
+  const D = window.HSK_PLACEMENT_TEST;
+  const arrow = "→";
+  if (titleEl) titleEl.innerHTML = `<span class="tdh-seal sm">${ps.step === "result" ? "印" : "测"}</span>${ps.step === "result" ? "Kết quả xếp trình độ" : "Test trình độ HSK 3.0"}`;
+
+  if (ps.loadStatus === "loading") {
+    host.innerHTML = `<div class="tdh-pl-state">Đang tải bài test trình độ...</div>`;
+    return;
+  }
+  if (ps.loadStatus === "error" || !D) {
+    host.innerHTML = `<div class="tdh-pl-state">Chưa tải được bài test (kiểm tra kết nối nếu đang học bản web).<br><button type="button" class="btn-pill" data-pl-act="retry-load" style="margin-top:12px;">Thử lại</button></div>`;
+    return;
+  }
+
+  if (ps.step === "intro") {
+    const last = loadLastPlacementResult();
+    const lastHtml = last ? `
+            <div class="tdh-pl-last">
+              <span>Lần test gần nhất: <b>${escapeHtml(last.label)}</b> (${last.correct}/${last.total} câu đúng, ${new Date(last.ts).toLocaleDateString("vi-VN")})</span>
+              <button type="button" class="btn-pill" data-pl-act="go-last">Vào lộ trình này</button>
+            </div>` : "";
+    const presets = [
+      ["beginner", "Mới tinh", "Chưa học hoặc biết vài câu chào"],
+      ["basic", "Biết cơ bản", "Đọc được câu ngắn HSK 1–2"],
+      ["intermediate", "Khá vững", "Từng học HSK 3 trở lên"],
+    ];
+    host.innerHTML = `
+            <div class="tdh-pl-intro-hero">
+              <h3>Biết chính xác bạn nên học từ bài nào trong 3 phút</h3>
+              <p>Bài test tự điều chỉnh độ khó theo từng câu trả lời (12–15 câu), không cần đăng nhập và không ảnh hưởng tiến độ cũ của bạn.</p>
+              <div class="tdh-pl-meta-pills">
+                ${PLACEMENT_SKILL_ORDER.map((id) => `<span class="tdh-pl-pill"><span class="zh">${escapeHtml(D.skills[id].zh)}</span>${escapeHtml(D.skills[id].label)}</span>`).join("")}
+              </div>
+            </div>
+            ${lastHtml}
+            <div class="tdh-pl-start-pick">
+              <label>Bạn tự ước lượng mình đang ở đâu? (để chọn câu mở màn)</label>
+              <div class="tdh-pl-level-choices">
+                ${presets.map(([k, t, d]) => `<button type="button" class="tdh-pl-lv-btn ${ps.preset === k ? "active" : ""}" data-pl-preset="${k}" aria-pressed="${ps.preset === k}"><b>${t}</b><span>${d}</span></button>`).join("")}
+              </div>
+            </div>
+            <button type="button" class="tdh-cta" data-pl-act="start" style="width:calc(100% - 4px);">Bắt đầu test (3 phút) ${arrow}</button>`;
+    return;
+  }
+
+  if (ps.step === "question" && ps.current) {
+    const q = ps.current;
+    const sk = D.skills[q.skill];
+    const n = ps.answers.length + 1;
+    const pct = Math.round((ps.answers.length / ps.targetTotal) * 100);
+    const letters = ["A", "B", "C", "D"];
+    const hasSpeech = "speechSynthesis" in window;
+    let stem = "";
+    if (q.skill === "listening") {
+      stem = `
+              <div class="tdh-pl-audio-box">
+                ${hasSpeech ? `<button type="button" class="tdh-pl-audio-main" data-pl-act="speak" data-pl-rate="1">▶ Nghe câu tiếng Trung</button>
+                <button type="button" class="tdh-pl-audio-sub" data-pl-act="speak" data-pl-rate="0.8">Chậm 0.8×</button>` : ""}
+              </div>
+              ${ps.showTranscript
+          ? `<p class="tdh-pl-zh">${escapeHtml(q.audioText)}</p>${q.level === 1 && q.audioPinyin ? `<p class="tdh-pl-py">${escapeHtml(q.audioPinyin)}</p>` : ""}`
+          : `<button type="button" class="tdh-pl-audio-help" data-pl-act="transcript">Không nghe thấy loa? Hiện chữ để đọc thay</button>`}`;
+    } else {
+      const isViStem = !/[\u4e00-\u9fff]/.test(q.zh || "");
+      stem = `<p class="tdh-pl-zh${isViStem ? " is-vi" : ""}">${escapeHtml(q.zh || "")}</p>${q.showPinyinInStem && q.py ? `<p class="tdh-pl-py">${escapeHtml(q.py)}</p>` : ""}`;
+    }
+    host.innerHTML = `
+            <div class="tdh-pl-top">
+              <div class="tdh-pl-top-row">
+                <span class="tdh-pl-skill-tag"><span class="zh">${escapeHtml(sk.zh)}</span>${escapeHtml(sk.label)}</span>
+                <span><b>Câu ${n} / ${ps.targetTotal}</b> · <span id="plTimer">${formatPlacementClock((Date.now() - ps.startedAt) / 1000)}</span></span>
+              </div>
+              <div class="tdh-pl-bar"><i style="width:${pct}%;"></i></div>
+            </div>
+            <div class="tdh-pl-stem">
+              <p class="tdh-pl-prompt">${escapeHtml(q.prompt)}</p>
+              ${stem}
+            </div>
+            <div class="tdh-pl-opts">
+              ${q.options.map((o, i) => `
+              <button type="button" class="tdh-pl-opt ${ps.selected === i ? "selected" : ""}" data-pl-opt="${i}" aria-pressed="${ps.selected === i}">
+                <span class="tdh-pl-opt-key">${letters[i]}</span>
+                <span class="tdh-pl-opt-txt"><b>${escapeHtml(o.text)}</b>${q.showPinyinInStem && o.py ? `<span>${escapeHtml(o.py)}</span>` : ""}</span>
+              </button>`).join("")}
+            </div>
+            <div class="tdh-pl-foot">
+              <button type="button" class="tdh-pl-skip" data-pl-act="skip">Mình chưa biết câu này</button>
+              <button type="button" class="tdh-cta" data-pl-act="next" ${ps.selected < 0 ? "disabled" : ""} style="min-height:44px;padding:0 18px;font-size:14.5px;">${ps.answers.length + 1 >= ps.targetTotal ? "Xem kết quả" : "Câu tiếp theo"} ${arrow}</button>
+            </div>`;
+    return;
+  }
+
+  if (ps.step === "result" && ps.result) {
+    const r = ps.result;
+    const b = r.band;
+    host.innerHTML = `
+            <div class="tdh-pl-res-hero">
+              <span class="tdh-seal" style="flex:none;">${escapeHtml(b.seal)}</span>
+              <div>
+                <div class="tdh-pl-res-kicker">Bạn đang ở</div>
+                <div class="tdh-pl-res-level">${escapeHtml(b.label)}</div>
+                <p class="tdh-pl-res-sub"><b>${escapeHtml(b.title)}</b> — ${escapeHtml(b.summary)}</p>
+              </div>
+            </div>
+            <div class="tdh-pl-skills">
+              ${r.skills.map((s) => `
+              <div class="tdh-pl-sk-row">
+                <div class="tdh-pl-sk-head"><b><span class="zh" style="color:var(--seal);margin-right:4px;">${escapeHtml(D.skills[s.id].zh)}</span>${escapeHtml(D.skills[s.id].label)}</b><span>${s.ok}/${s.total} đúng · ${s.pct}% · ${s.word}</span></div>
+                <div class="tdh-pl-sk-track"><i class="tier-${s.tier}" style="width:${s.pct}%;"></i></div>
+              </div>`).join("")}
+            </div>
+            <div class="tdh-pl-res-tip"><b>Gợi ý bước đầu:</b> ${escapeHtml(b.nextTip)}</div>
+            <div class="tdh-pl-res-actions">
+              <button type="button" class="tdh-cta" data-pl-act="go">Vào đúng lộ trình: ${escapeHtml(b.label)} ${arrow}</button>
+              <div class="tdh-pl-res-sub-acts">
+                <button type="button" class="btn-pill" data-pl-act="restart">↺ Làm lại bài test</button>
+                <span style="font-size:12px;color:var(--ink-500-aa);">${r.correct}/${r.total} câu đúng · ${formatPlacementClock(ps.elapsedSec)}</span>
+              </div>
+            </div>
+            <details class="tdh-pl-review">
+              <summary>Xem lại ${r.total} câu vừa làm &amp; giải thích</summary>
+              ${renderPlacementReview()}
+            </details>`;
+  }
+}
+
+function goToPlacementLesson(bookId, lessonNum) {
+  closePlacementModal();
+  selectBook(bookId, lessonNum, "lesson");
+}
+
+// Phím tắt trong cửa sổ Test trình độ: 1–4 chọn phương án, Enter sang câu kế. Trả về true khi đã xử lý.
+function handlePlacementKeydown(e) {
+  if (!isPlacementOpen() || placementState.step !== "question" || !placementState.current) return false;
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (e.key >= "1" && e.key <= "4") {
+    const i = Number(e.key) - 1;
+    if (i < placementState.current.options.length) {
+      e.preventDefault();
+      placementState.selected = i;
+      renderPlacementModal();
+      return true;
+    }
+  } else if (e.key === "Enter" && placementState.selected >= 0) {
+    e.preventDefault();
+    submitPlacementAnswer(placementState.selected, false);
+    return true;
+  }
+  return false;
+}
+
+// Click: cửa sổ Test trình độ HSK 3.0 (mở bằng [data-open-modal="placement"] nằm ở handleQuickModalClick).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handlePlacementClick(e) {
+  if (e.target.id === "btnClosePlacement" || e.target.id === "placementModal") {
+    closePlacementModal();
+    return true;
+  }
+  if (!e.target.closest("#placementModal")) return false;
+  const presetBtn = e.target.closest("[data-pl-preset]");
+  if (presetBtn) {
+    placementState.preset = presetBtn.dataset.plPreset;
+    renderPlacementModal();
+    return true;
+  }
+  const optBtn = e.target.closest("[data-pl-opt]");
+  if (optBtn) {
+    placementState.selected = Number(optBtn.dataset.plOpt);
+    renderPlacementModal();
+    return true;
+  }
+  const actBtn = e.target.closest("[data-pl-act]");
+  if (actBtn) {
+    const act = actBtn.dataset.plAct;
+    if (act === "start") {
+      startPlacementTest(placementState.preset);
+    } else if (act === "restart") {
+      placementState.step = "intro";
+      renderPlacementModal();
+    } else if (act === "next") {
+      if (placementState.selected >= 0) submitPlacementAnswer(placementState.selected, false);
+    } else if (act === "skip") {
+      submitPlacementAnswer(-1, true);
+    } else if (act === "speak") {
+      const q = placementState.current;
+      if (q) speakPlacementText(q.audioText, Number(actBtn.dataset.plRate) || 1.0);
+    } else if (act === "transcript") {
+      placementState.showTranscript = true;
+      renderPlacementModal();
+    } else if (act === "go" && placementState.result) {
+      goToPlacementLesson(placementState.result.band.bookId, placementState.result.band.lessonNum);
+    } else if (act === "go-last") {
+      const last = loadLastPlacementResult();
+      if (last && BOOK_META[last.bookId]) goToPlacementLesson(last.bookId, last.lessonNum);
+    } else if (act === "retry-load") {
+      _lazyScriptCache["data/placement_test.js"] = null;
+      openPlacementModal();
+    }
+    return true;
+  }
+  return false;
+}
+
+/* ========================================================================
+   Hộp Ôn 5 phút hôm nay — phiên ôn SRS 8–10 câu (phiếu tasks/014)
+   - Lõi dữ liệu ở js/core.js: recordVocabSrs, computeSrsNext, normalizeSrsEntry, pruneDailyReviewDone,
+     collectSrsLearnedWords, getDailyReviewSummary. Gộp 2 máy ở js/cloud.js (mergeVocabSrs, mergeDailyReviewDone).
+   - Nguồn từ: HANZI_FAMILY_INDEX (nạp sẵn) + sách đã nạp + Sổ tay/từ tự thêm. Không nạp thêm hsk2..4b.
+   - Bẫy ngữ pháp: cặp Sai ↔ Chuẩn từ tdhCollectHomeAlexTips() (home.js); thiếu dữ liệu thì bù câu từ vựng.
+   - XP: lần hoàn thành đầu tiên trong ngày addXp(20); lượt ôn thêm cùng ngày không cộng XP.
+   ======================================================================== */
+let dailyReviewState = {
+  status: "idle", // "idle" | "loading" | "question" | "done"
+  mode: "normal", // "normal" | "starter"
+  day: "",
+  queue: [],
+  idx: 0,
+  origTotal: 0,
+  answered: null,
+  showHint: false,
+  firstTryOk: 0,
+  touched: {},
+  touchOrder: 0,
+  result: null,
+  sessionNo: 0,
+  runId: 0,
+  owner: "", // state.ownerUserId lúc tạo phiên: phiên dở chỉ được làm tiếp bởi đúng tài khoản đó
+};
+let _drIndexLookup = null;
+
+function isDailyReviewOpen() {
+  const modal = document.getElementById("dailyReviewModal");
+  return !!modal && !modal.classList.contains("hidden");
+}
+
+// Bỏ phiên ôn đang làm dở trên RAM (gọi khi đổi tài khoản / khôi phục sao lưu), để tiến độ của
+// người khác không bị làm tiếp hay ghi sang vocabSrs/dailyReviewDone của tài khoản mới.
+function resetDailyReviewSession() {
+  const ds = dailyReviewState;
+  closeDailyReviewModal();
+  ds.runId += 1; // lượt nạp truyện tranh đang chờ (startDailyReviewSession) tự bỏ
+  ds.status = "idle";
+  ds.mode = "normal";
+  ds.day = "";
+  ds.queue = [];
+  ds.idx = 0;
+  ds.origTotal = 0;
+  ds.answered = null;
+  ds.showHint = false;
+  ds.firstTryOk = 0;
+  ds.touched = {};
+  ds.touchOrder = 0;
+  ds.result = null;
+  ds.owner = "";
+}
+
+// Âm Hán-Việt cho khung phản hồi: hanviet_data.js nạp lười nên có thể chưa có khi mở từ Trang chủ;
+// khi đó tra HANZI_FAMILY_INDEX (nạp sẵn ở <head>, có .o từ đa âm và .c từng chữ).
+function drHanVietLabel(hanzi) {
+  return getHanVietLabel(hanzi) || getFamilyWordHanViet(hanzi);
+}
+
+function stopDailyReviewAudio() {
+  try {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  } catch (_) { /* ignore */ }
+}
+
+// Đọc chữ Hán bằng giọng zh-CN. Không gọi speak() vì speak() ghi state (touchStudyDay) trước khi học viên trả lời.
+function speakDailyReviewText(text, rate) {
+  if (!("speechSynthesis" in window) || !text) return false;
+  try {
+    stopDialoguePlayback(true);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN";
+    u.rate = rate || 1.0;
+    const v = pickZhVoice();
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+// Bảng tra từ từ HANZI_FAMILY_INDEX (tĩnh, tạo 1 lần). Từ ghép dạng "上去 / 下去" của bài học cũng tra được.
+function getDailyReviewIndexLookup() {
+  if (_drIndexLookup) return _drIndexLookup;
+  const map = new Map();
+  const idx = window.HANZI_FAMILY_INDEX;
+  if (!idx || !Array.isArray(idx.w) || !Array.isArray(idx.b)) return map;
+  const combos = new Map();
+  idx.w.forEach((row) => {
+    if (!row || !row[0] || !row[2]) return;
+    const info = { hanzi: String(row[0]), pinyin: String(row[1] || ""), vi: String(row[2]), bookId: idx.b[row[3]] || "hsk1", lessonNum: Number(row[4]) || 1 };
+    if (!map.has(info.hanzi)) map.set(info.hanzi, info);
+    if (row[5]) {
+      const list = combos.get(row[5]) || [];
+      list.push(info);
+      combos.set(row[5], list);
+    }
+  });
+  combos.forEach((list, orig) => {
+    if (map.has(orig)) return;
+    map.set(orig, {
+      hanzi: orig,
+      pinyin: list.map((x) => x.pinyin).join(" / "),
+      vi: list.map((x) => x.vi).join(" / "),
+      bookId: list[0].bookId,
+      lessonNum: list[0].lessonNum,
+      combo: true,
+    });
+  });
+  _drIndexLookup = map;
+  return map;
+}
+
+// Bảng tra đầy đủ cho 1 phiên: chỉ mục + các sách đã nạp + Sổ tay + từ tự thêm.
+function getDailyReviewLookup() {
+  const map = new Map(getDailyReviewIndexLookup());
+  BOOK_ORDER.forEach((bookId) => {
+    const book = curriculum && curriculum[bookId];
+    if (!book || !Array.isArray(book.lessons)) return;
+    book.lessons.forEach((l) => {
+      (l.vocab || []).forEach((v) => {
+        if (!v || !v.hanzi || !v.vi || map.has(v.hanzi)) return;
+        map.set(String(v.hanzi), { hanzi: String(v.hanzi), pinyin: String(v.pinyin || ""), vi: String(v.vi), bookId, lessonNum: l.lesson, combo: /\//.test(v.hanzi) });
+      });
+    });
+  });
+  [].concat(Array.isArray(state.savedWords) ? state.savedWords : [], Array.isArray(state.customWords) ? state.customWords : []).forEach((w) => {
+    if (!w || !w.hanzi || !w.vi || map.has(String(w.hanzi))) return;
+    map.set(String(w.hanzi), { hanzi: String(w.hanzi), pinyin: String(w.pinyin || ""), vi: String(w.vi), bookId: "", lessonNum: 0, custom: true });
+  });
+  return map;
+}
+
+function drNormVi(s) {
+  return String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+// 4 phương án: đáp án + 3 từ nhiễu (ưu tiên cùng quyển), khác chữ Hán và khác nghĩa.
+function buildDailyReviewOptions(target, pool) {
+  const usedHz = new Set([target.hanzi]);
+  const usedVi = new Set([drNormVi(target.vi)]);
+  const picks = [];
+  const tryAdd = (list) => {
+    for (const w of list) {
+      if (picks.length >= 3) break;
+      const nv = drNormVi(w.vi);
+      if (!w.vi || w.combo || usedHz.has(w.hanzi) || usedVi.has(nv)) continue;
+      usedHz.add(w.hanzi);
+      usedVi.add(nv);
+      picks.push(w);
+    }
+  };
+  if (target.bookId) tryAdd(shuffleArr(pool.filter((w) => w.bookId === target.bookId)));
+  if (picks.length < 3) tryAdd(shuffleArr(pool));
+  return shuffleArr([Object.assign({}, target, { isTarget: true })].concat(picks.map((w) => Object.assign({}, w, { isTarget: false }))));
+}
+
+function drCjkCount(s) {
+  return (String(s || "").match(/[一-鿿]/g) || []).length;
+}
+
+// Chọn 1–2 bẫy ngữ pháp HSK 1 (ưu tiên bài đã học / đang học), xoay vòng theo ngày và số lượt ôn.
+function pickDailyReviewGrammarTips(count, starter) {
+  if (!count || !(window.GRAMMAR_COMICS && window.GRAMMAR_COMICS["hsk1-1"]) || typeof tdhCollectHomeAlexTips !== "function") return [];
+  let tips = [];
+  try {
+    tips = tdhCollectHomeAlexTips().filter((t) => t.mode === "trap" && t.wrongBubble && t.wrongBubble.zh && t.goodBubble && t.goodBubble.zh && t.wrongBubble.zh !== t.goodBubble.zh);
+  } catch (_) {
+    tips = [];
+  }
+  if (!tips.length) return [];
+  let pref;
+  if (starter) {
+    pref = tips.filter((t) => t.lessonNum === 1);
+  } else {
+    const completed = state.completed || {};
+    pref = tips.filter((t) => completed[`hsk1-${t.lessonNum}`] || (state.bookId === "hsk1" && t.lessonNum === state.lessonNum));
+  }
+  if (pref.length < count) pref = tips;
+  const base = tdhDailyAlexTipBase(pref.length) + 1 + (dailyReviewState.sessionNo || 0) * count;
+  const out = [];
+  for (let i = 0; i < count && i < pref.length; i++) out.push(pref[(base + i) % pref.length]);
+  return out;
+}
+
+function buildDailyReviewGrammarItem(tip) {
+  const w = tip.wrongBubble;
+  const g = tip.goodBubble;
+  return {
+    kind: "grammar",
+    tip,
+    options: shuffleArr([
+      { zh: String(w.zh), py: String(w.py || ""), vi: String(w.vi || ""), isGood: false },
+      { zh: String(g.zh), py: String(g.py || ""), vi: String(g.vi || ""), isGood: true },
+    ]),
+  };
+}
+
+// Bốc 8–10 câu: 5 từ vựng SRS + 2 nghe ngắn + 2 bẫy ngữ pháp (người mới tinh: 1 bẫy, tổng 8).
+function buildDailyReviewQueue() {
+  const today = getLocalDateKey();
+  const lookup = getDailyReviewLookup();
+  const pool = Array.from(getDailyReviewIndexLookup().values()).filter((w) => !w.combo);
+  const learned = collectSrsLearnedWords();
+  const starter = learned.size === 0 && !Object.keys(state.completed || {}).length;
+  const srs = state.vocabSrs || {};
+  const savedSet = new Set((Array.isArray(state.savedWords) ? state.savedWords : []).map((w) => w && w.hanzi).filter(Boolean));
+
+  const cands = [];
+  learned.forEach((hz) => {
+    const info = lookup.get(hz);
+    if (!info || !info.vi || !drCjkCount(info.hanzi)) return;
+    const e = srs[hz] ? normalizeSrsEntry(srs[hz]) : null;
+    let score;
+    let reason;
+    if (e && e.b > 0 && e.d && e.d <= today) {
+      const overdue = Math.max(0, diffLocalDays(e.d, today));
+      score = 1000 + overdue * 20 + e.l * 35 + (6 - e.b) * 15;
+      reason = e.l > 0 ? "weak-due" : overdue > 0 ? "overdue" : "due";
+    } else if (e && e.b > 0 && (e.l > 0 || e.b <= 1)) {
+      score = 500 + e.l * 30;
+      reason = e.l > 0 ? "weak" : "fresh";
+    } else if (!e || !e.b) {
+      const bi = Math.max(0, BOOK_ORDER.indexOf(info.bookId));
+      score = 200 + (savedSet.has(hz) ? 50 : 0) + (info.bookId ? (bi * 20 + (Number(info.lessonNum) || 0)) * 0.4 : 0);
+      reason = savedSet.has(hz) ? "saved" : "new";
+    } else {
+      const ahead = Math.max(0, diffLocalDays(today, e.d));
+      score = 100 - Math.min(60, ahead) - e.b * 0.5;
+      reason = "ahead";
+    }
+    cands.push({ info, score: score + Math.random() * 0.5, reason });
+  });
+  cands.sort((a, b) => b.score - a.score);
+
+  const grammarWant = starter ? 1 : 2;
+  const tips = pickDailyReviewGrammarTips(grammarWant, starter);
+  const vocabN = 5 + (grammarWant - tips.length);
+  const listenN = 2;
+
+  // Từ bù khi chưa đủ (người mới tinh / ít từ): HSK 1 · Bài 01–02, rồi các bài đầu trong chỉ mục.
+  const fillers = [];
+  const h1 = curriculum && curriculum.hsk1;
+  if (h1 && Array.isArray(h1.lessons)) {
+    h1.lessons.slice(0, 2).forEach((l) => (l.vocab || []).forEach((v) => {
+      if (v && v.hanzi && v.vi && drCjkCount(v.hanzi) && !/\//.test(v.hanzi)) {
+        fillers.push(lookup.get(v.hanzi) && !lookup.get(v.hanzi).combo ? lookup.get(v.hanzi) : { hanzi: v.hanzi, pinyin: v.pinyin || "", vi: v.vi, bookId: "hsk1", lessonNum: l.lesson });
+      }
+    }));
+  }
+  const fillOrdered = shuffleArr(fillers).concat(pool);
+
+  const used = new Set();
+  const take = (list, pred) => {
+    const i = list.findIndex((c) => !used.has(c.info.hanzi) && (!pred || pred(c)));
+    if (i < 0) return null;
+    used.add(list[i].info.hanzi);
+    return list[i];
+  };
+  const fillList = fillOrdered.map((info) => ({ info, reason: starter ? "starter" : "fill" }));
+  const vocabPicks = [];
+  for (let i = 0; i < vocabN; i++) {
+    const c = take(cands) || take(fillList);
+    if (c) vocabPicks.push(c);
+  }
+  const listenPicks = [];
+  for (let i = 0; i < listenN; i++) {
+    const rest = cands.filter((c) => !used.has(c.info.hanzi) && !c.info.combo);
+    const windowed = rest.slice(0, 6);
+    const multi = windowed.find((c) => drCjkCount(c.info.hanzi) >= 2);
+    let c = multi || rest[0] || null;
+    if (c) used.add(c.info.hanzi);
+    else c = take(fillList, (x) => drCjkCount(x.info.hanzi) >= 2 && !x.info.combo) || take(fillList, (x) => !x.info.combo);
+    if (c) listenPicks.push(c);
+  }
+
+  const mkVocab = (c, i) => ({
+    kind: "vocab",
+    dir: c.info.combo || i % 2 === 0 ? "zh_to_vi" : "vi_to_zh",
+    word: c.info,
+    reason: c.reason,
+    options: buildDailyReviewOptions(c.info, pool),
+  });
+  const mkListen = (c) => ({ kind: "listen", word: c.info, reason: c.reason, options: buildDailyReviewOptions(c.info, pool) });
+  const V = vocabPicks.map(mkVocab);
+  const L = listenPicks.map(mkListen);
+  const G = tips.map(buildDailyReviewGrammarItem);
+  // Thứ tự: V V V L V V L (V bù…) G G — câu dễ vào nhịp trước, bẫy ngữ pháp chốt cuối.
+  const items = [];
+  V.slice(0, 3).forEach((x) => items.push(x));
+  if (L[0]) items.push(L[0]);
+  V.slice(3, 5).forEach((x) => items.push(x));
+  if (L[1]) items.push(L[1]);
+  V.slice(5).forEach((x) => items.push(x));
+  G.forEach((x) => items.push(x));
+  return { items, mode: starter ? "starter" : "normal" };
+}
+
+function openDailyReviewModal() {
+  closeMobileDrawer();
+  stopStrokeAnim();
+  closePlacementModal();
+  ["roadmapModal", "searchModal", "notebookModal", "toolsModal", "settingsModal", "progressModal", "mixedReviewModal"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+  const modal = document.getElementById("dailyReviewModal");
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  const ds = dailyReviewState;
+  // Đóng giữa chừng rồi mở lại trong cùng ngày: làm tiếp câu đang dở.
+  if (ds.status === "question" && ds.day === getLocalDateKey() && ds.idx < ds.queue.length && ds.owner === (state.ownerUserId || "")) {
+    renderDailyReviewModal();
+    return;
+  }
+  startDailyReviewSession();
+}
+
+function closeDailyReviewModal() {
+  stopDailyReviewAudio();
+  const modal = document.getElementById("dailyReviewModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function startDailyReviewSession() {
+  const ds = dailyReviewState;
+  stopDailyReviewAudio();
+  ds.runId += 1;
+  ds.sessionNo += 1;
+  const runId = ds.runId;
+  if (window.GRAMMAR_COMICS && window.GRAMMAR_COMICS["hsk1-1"]) {
+    beginDailyReviewQueue();
+    return;
+  }
+  ds.status = "loading";
+  renderDailyReviewModal();
+  // Mất mạng / tải lỗi: sau tối đa 5 giây vẫn mở phiên, bù câu từ vựng thay bẫy ngữ pháp.
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 5000));
+  Promise.race([ensureGrammarComics("hsk1").catch(() => false), timeout]).then(() => {
+    if (runId !== ds.runId) return;
+    beginDailyReviewQueue();
+  });
+}
+
+function beginDailyReviewQueue() {
+  const ds = dailyReviewState;
+  const built = buildDailyReviewQueue();
+  ds.status = "question";
+  ds.mode = built.mode;
+  ds.day = getLocalDateKey();
+  ds.owner = state.ownerUserId || "";
+  ds.queue = built.items;
+  ds.idx = 0;
+  ds.origTotal = built.items.length;
+  ds.answered = null;
+  ds.showHint = !("speechSynthesis" in window);
+  ds.firstTryOk = 0;
+  ds.touched = {};
+  ds.touchOrder = 0;
+  ds.result = null;
+  if (!ds.queue.length) {
+    ds.status = "idle";
+  }
+  if (isDailyReviewOpen()) {
+    renderDailyReviewModal();
+    const first = ds.queue[0];
+    if (first && first.kind === "listen") speakDailyReviewText(first.word.hanzi, 1.0);
+  }
+}
+
+function drTouchWord(word, res, forgot) {
+  const ds = dailyReviewState;
+  let t = ds.touched[word.hanzi];
+  if (!t) {
+    ds.touchOrder += 1;
+    t = ds.touched[word.hanzi] = { word, startBox: res.prevBox, order: ds.touchOrder, forgot: false, res };
+  }
+  t.res = res;
+  if (forgot) t.forgot = true;
+}
+
+function submitDailyReviewAnswer(choiceIdx, skipped) {
+  const ds = dailyReviewState;
+  if (ds.status !== "question" || ds.answered) return;
+  const item = ds.queue[ds.idx];
+  if (!item) return;
+  if (item.kind === "grammar") {
+    const correct = !skipped && !!(item.options[choiceIdx] && item.options[choiceIdx].isGood);
+    if (correct) ds.firstTryOk += 1;
+    ds.answered = { choice: skipped ? -1 : choiceIdx, correct, skipped: !!skipped };
+    playSfx(correct ? "ok" : "bad");
+    renderDailyReviewModal();
+    return;
+  }
+  const key = item.word.hanzi;
+  const raw = state.vocabSrs && state.vocabSrs[key];
+  const prevEntry = raw && typeof raw === "object" ? Object.assign({}, raw) : null;
+  const correct = !skipped && !!(item.options[choiceIdx] && item.options[choiceIdx].isTarget);
+  let srs = null;
+  let canRate = false;
+  if (!item.isRetry) {
+    if (correct) ds.firstTryOk += 1;
+    srs = recordVocabSrs(key, correct ? "good" : "again");
+    if (srs) drTouchWord(item.word, srs, !correct);
+    canRate = correct && !!srs;
+    if (!correct) {
+      // Đẩy lại 1 lần cuối phiên (không cộng XP, không ghi SRS lần 2).
+      const retry = Object.assign({}, item, { isRetry: true, options: buildDailyReviewOptions(item.word, Array.from(getDailyReviewIndexLookup().values()).filter((w) => !w.combo)) });
+      ds.queue.push(retry);
+    }
+  }
+  ds.answered = { choice: skipped ? -1 : choiceIdx, correct, skipped: !!skipped, prevEntry, srs, rating: correct ? "good" : "again", canRate };
+  playSfx(correct ? "ok" : "bad");
+  renderDailyReviewModal();
+  speakDailyReviewText(key, 1.0);
+}
+
+// Nút chỉnh nhịp sau câu đúng: tính lại từ bản trước câu hỏi nên r không bị cộng đúp.
+function adjustDailyReviewSrs(rating) {
+  const ds = dailyReviewState;
+  const a = ds.answered;
+  const item = ds.queue[ds.idx];
+  if (!a || !a.canRate || !item || !item.word || !["hard", "good", "easy"].includes(rating)) return;
+  if (a.rating === rating) return;
+  const res = recordVocabSrs(item.word.hanzi, rating, { base: a.prevEntry });
+  if (!res) return;
+  a.srs = res;
+  a.rating = rating;
+  drTouchWord(item.word, res, false);
+  renderDailyReviewModal();
+}
+
+function advanceDailyReview() {
+  const ds = dailyReviewState;
+  if (ds.status !== "question" || !ds.answered) return;
+  stopDailyReviewAudio();
+  ds.idx += 1;
+  ds.answered = null;
+  ds.showHint = !("speechSynthesis" in window);
+  if (ds.idx >= ds.queue.length) {
+    finishDailyReviewSession();
+    return;
+  }
+  renderDailyReviewModal();
+  const it = ds.queue[ds.idx];
+  if (it && it.kind === "listen") speakDailyReviewText(it.word.hanzi, 1.0);
+}
+
+function finishDailyReviewSession() {
+  const ds = dailyReviewState;
+  const today = getLocalDateKey();
+  if (!state.dailyReviewDone || typeof state.dailyReviewDone !== "object" || Array.isArray(state.dailyReviewDone)) state.dailyReviewDone = {};
+  const prev = state.dailyReviewDone[today];
+  const alreadyDoneToday = Boolean(prev);
+  const prevC = prev ? Number(prev.c) || 0 : 0;
+  const prevOk = prev ? Number(prev.ok) || 0 : 0;
+  state.dailyReviewDone[today] = { c: Math.max(prevC, ds.origTotal), ok: Math.max(prevOk, ds.firstTryOk), at: Date.now() };
+  state.dailyReviewDone = pruneDailyReviewDone(state.dailyReviewDone);
+  if (!alreadyDoneToday) {
+    addXp(20); // touchStudyDay + sổ syncLedger + saveState + updateHeaderStats
+  } else {
+    saveState();
+  }
+  const tomorrow = shiftLocalDateKey(today, 1);
+  const rows = Object.values(ds.touched).sort((a, b) => a.order - b.order);
+  ds.result = {
+    firstTime: !alreadyDoneToday,
+    ok: ds.firstTryOk,
+    total: ds.origTotal,
+    up: rows.filter((t) => !t.forgot && t.res && t.res.nextBox > t.startBox).length,
+    tomorrow: rows.filter((t) => t.res && t.res.due === tomorrow).length,
+    rows,
+    streak: Number(state.streak) || 1,
+  };
+  ds.status = "done";
+  ds.answered = null;
+  renderDailyReviewModal();
+  if (state.view === "home") renderHomeView();
+  updateHeaderStats();
+}
+
+function drColoredHanzi(hanzi, pinyin) {
+  const syls = splitVocabPinyinForChars(hanzi, pinyin);
+  let i = 0;
+  return Array.from(String(hanzi || "")).map((ch) => {
+    if (!/[一-鿿]/.test(ch)) return escapeHtml(ch);
+    const syl = syls[i++] || "";
+    const cls = state.toneColors && syl ? detectToneClass(syl) : "";
+    return cls ? `<span class="${cls}">${escapeHtml(ch)}</span>` : escapeHtml(ch);
+  }).join("");
+}
+
+function drDaysLabel(days) {
+  return days <= 1 ? "ngày mai" : `${days} ngày nữa`;
+}
+
+function drSourceLabel(item) {
+  const w = item.word;
+  const meta = w.bookId && BOOK_META[w.bookId];
+  const where = meta ? `${meta.shortName} · Bài ${formatLessonDisplayNum(w.bookId, w.lessonNum)}` : "Sổ tay";
+  const raw = state.vocabSrs && state.vocabSrs[w.hanzi];
+  const e = raw ? normalizeSrsEntry(raw) : null;
+  const today = dailyReviewState.day || getLocalDateKey();
+  let why = "";
+  let warn = false;
+  if (item.isRetry) { why = "Nhắc lại cuối phiên"; warn = true; }
+  else if (item.reason === "weak-due" || item.reason === "weak") { why = `Hay sai (${e ? e.l : 1} lần)`; warn = true; }
+  else if (item.reason === "overdue") { why = `Quá hạn ${Math.max(1, diffLocalDays(e && e.d ? e.d : today, today))} ngày`; warn = true; }
+  else if (item.reason === "due") why = "Đến hạn hôm nay";
+  else if (item.reason === "fresh") why = "Mới vào hộp ôn";
+  else if (item.reason === "saved") why = "Từ trong Sổ tay";
+  else if (item.reason === "new") why = "Từ đã học";
+  else if (item.reason === "ahead") why = "Ôn trước hạn";
+  else if (item.reason === "starter") why = "Khởi động";
+  else why = "Từ cơ bản";
+  return { text: `${where} · ${why}`, warn };
+}
+
+function drBoxDotsHtml(hanzi) {
+  const raw = state.vocabSrs && state.vocabSrs[hanzi];
+  const b = raw ? normalizeSrsEntry(raw).b : 0;
+  if (!b) return `<span class="tdh-srs-box-dots" title="Từ chưa có lịch ôn">Từ mới <i></i><i></i><i></i><i></i><i></i></span>`;
+  return `<span class="tdh-srs-box-dots" title="Bậc nhớ SRS ${b}/5">Hộp ${b}/5 ${[1, 2, 3, 4, 5].map((n) => `<i${n <= b ? ' class="on"' : ""}></i>`).join("")}</span>`;
+}
+
+function renderDailyReviewModal() {
+  const host = document.getElementById("dailyReviewModalBody");
+  if (!host) return;
+  const ds = dailyReviewState;
+  const arrow = "→";
+  const hasSpeech = "speechSynthesis" in window;
+  const vol = ico("volume");
+
+  if (ds.status === "loading") {
+    host.innerHTML = `<p class="tdh-srs-card-sub">Đang bốc câu cho hộp ôn hôm nay…</p>`;
+    return;
+  }
+  if (ds.status === "done" && ds.result) {
+    const r = ds.result;
+    const sub = r.firstTime
+      ? `+20 XP · Chuỗi học ${r.streak} ngày liên tiếp. Hôm nay bạn đã có dấu trên Sổ chuỗi ngày rồi.`
+      : "Hoàn thành lượt ôn thêm · Đã giữ chuỗi hôm nay rồi (lượt ôn thêm không cộng XP, lịch ôn các từ vẫn được cập nhật).";
+    const rowsHtml = r.rows.map((t) => {
+      const due = t.forgot
+        ? `<span class="tdh-srs-rv-due is-reset">Quên · Ôn lại mai</span>`
+        : `<span class="tdh-srs-rv-due${t.res.nextBox > t.startBox ? " is-up" : ""}">Hộp ${t.res.nextBox} · ${t.res.days <= 1 ? "mai" : `+${t.res.days} ngày`}</span>`;
+      return `
+              <div class="tdh-srs-rv-row">
+                <div class="tdh-srs-rv-main"><span class="zh">${escapeHtml(t.word.hanzi)}</span><span>${escapeHtml(t.word.pinyin)} · ${escapeHtml(t.word.vi)}</span></div>
+                ${due}
+              </div>`;
+    }).join("");
+    host.innerHTML = `
+            <div class="tdh-srs-done-hero">
+              <div class="tdh-srs-stamp-seal">温<small>ĐÃ KÝ</small></div>
+              <div>
+                <div class="tdh-srs-done-kicker">${r.firstTime ? "Hoàn thành hộp ôn hôm nay" : "Lượt ôn thêm"}</div>
+                <h3 class="tdh-srs-done-title">${r.firstTime ? "Đã đóng dấu giữ chuỗi!" : "Ôn thêm xong, nhớ chắc hơn!"}</h3>
+                <p class="tdh-srs-done-sub" id="drDoneSub">${sub}</p>
+              </div>
+            </div>
+            <div class="tdh-srs-summary-grid">
+              <div class="tdh-srs-stat-box"><b>${r.ok} / ${r.total}</b><span>Câu đúng</span></div>
+              <div class="tdh-srs-stat-box"><b>${r.up} từ</b><span>Lên bậc nhớ</span></div>
+              <div class="tdh-srs-stat-box"><b>${r.tomorrow} từ</b><span>Hẹn ôn ngày mai</span></div>
+            </div>
+            ${r.rows.length ? `<details class="tdh-srs-review-list">
+              <summary>Xem lịch ôn tiếp theo của ${r.rows.length} từ vừa luyện</summary>
+              ${rowsHtml}
+            </details>` : ""}
+            <div class="tdh-srs-done-acts">
+              <button type="button" class="tdh-cta" data-dr-act="home">Về Trang chủ</button>
+              <div class="tdh-srs-done-sub-acts">
+                <button type="button" class="tdh-mini-link" data-dr-act="again">Ôn thêm 1 lượt nữa</button>
+                <button type="button" class="tdh-mini-link" data-dr-act="mixed">Mở Tổng ôn nhiều bài ${arrow}</button>
+              </div>
+            </div>`;
+    return;
+  }
+  const item = ds.status === "question" ? ds.queue[ds.idx] : null;
+  if (!item) {
+    host.innerHTML = `<p class="tdh-srs-card-sub">Chưa bốc được câu ôn nào. Học thêm một bài rồi quay lại nhé.</p>`;
+    return;
+  }
+
+  const a = ds.answered;
+  const letters = ["A", "B", "C", "D"];
+  const n = ds.idx + 1;
+  const total = ds.queue.length;
+  const pct = Math.round(((ds.idx + (a ? 1 : 0)) / Math.max(1, total)) * 100);
+  const kind = item.kind === "grammar" ? ["法", "Bẫy ngữ pháp"] : item.kind === "listen" ? ["听", "Nghe ngắn"] : ["词", "Từ vựng SRS"];
+  const top = `
+            <div class="tdh-srs-top">
+              <div class="tdh-srs-top-row">
+                <span class="tdh-srs-kind-wrap">
+                  <span class="tdh-srs-kind-tag"><span class="zh">${kind[0]}</span>${kind[1]}</span>
+                  ${item.isRetry ? `<span class="tdh-srs-retry-tag">Nhắc lại</span>` : ""}
+                </span>
+                <span id="drCounter">Câu ${n} / ${total} · Đúng ${ds.firstTryOk}</span>
+              </div>
+              <div class="tdh-srs-bar"><i style="width:${pct}%"></i></div>
+            </div>`;
+
+  const optState = (isRight, i) => {
+    if (!a) return "";
+    if (isRight) return " is-correct";
+    if (i === a.choice) return " is-wrong";
+    return " is-dim";
+  };
+
+  let stem = "";
+  let opts = "";
+  let fb = "";
+  if (item.kind === "grammar") {
+    const t = item.tip;
+    stem = `
+            <div class="tdh-srs-stem">
+              <div class="tdh-srs-stem-top"><span class="tdh-srs-source">HSK 1 · Bài ${escapeHtml(t.lessonDisp)} · ${escapeHtml(t.title)}</span></div>
+              <p class="tdh-srs-prompt">Câu nào nói đúng, tự nhiên theo điểm ngữ pháp này?</p>
+            </div>`;
+    opts = item.options.map((o, i) => `
+              <button type="button" class="tdh-srs-opt${optState(o.isGood, i)}" data-dr-opt="${i}" ${a ? "disabled" : ""}>
+                <span class="tdh-srs-opt-key">${letters[i]}</span>
+                <span class="tdh-srs-opt-txt"><b class="zh">${escapeHtml(o.zh)}</b>${a && (o.py || o.vi) ? `<span>${escapeHtml([o.py, o.vi].filter(Boolean).join(" · "))}</span>` : ""}</span>
+              </button>`).join("");
+    if (a) {
+      const good = item.options.find((o) => o.isGood);
+      fb = `
+            <div class="tdh-srs-fb ${a.correct ? "is-ok" : "is-bad"}">
+              <div class="tdh-srs-fb-head">
+                <span class="tdh-srs-fb-verdict">${a.correct ? "✓ Chuẩn rồi, không dính bẫy!" : a.skipped ? "Cùng xem câu chuẩn nhé" : "✗ Dính bẫy rồi!"}</span>
+                <button type="button" class="tdh-srs-audio-sub" data-dr-act="speak-good" data-dr-text="${escapeHtml(good ? good.zh : "")}">${vol} Nghe câu chuẩn</button>
+              </div>
+              <p class="tdh-srs-fb-note"><strong>*Mẹo Thầy Alex:</strong> ${formatGrammarInline(t.note)}</p>
+            </div>`;
+    }
+  } else {
+    const w = item.word;
+    const src = drSourceLabel(item);
+    const stemTop = `<div class="tdh-srs-stem-top"><span class="tdh-srs-source${src.warn ? " is-warn" : ""}">${escapeHtml(src.text)}</span>${drBoxDotsHtml(w.hanzi)}</div>`;
+    if (item.kind === "listen") {
+      stem = `
+            <div class="tdh-srs-stem">
+              ${stemTop}
+              <p class="tdh-srs-prompt">Nghe phát âm và chọn đúng từ bạn nghe được:</p>
+              ${hasSpeech ? `<div class="tdh-srs-audio-row">
+                <button type="button" class="tdh-srs-audio-main" data-dr-act="speak" data-dr-speed="1">${vol} Nghe mẫu (1.0×)</button>
+                <button type="button" class="tdh-srs-audio-sub" data-dr-act="speak" data-dr-speed="0.75">Chậm 0.75×</button>
+              </div>` : ""}
+              ${ds.showHint || a
+          ? `<p class="tdh-srs-py" id="drPinyinHint">Gợi ý Pinyin: ${escapeHtml(w.pinyin)}</p>`
+          : `<button type="button" class="tdh-srs-audio-help" data-dr-act="hint">Không nghe thấy loa? Hiện Pinyin gợi ý</button>`}
+            </div>`;
+      opts = item.options.map((o, i) => `
+              <button type="button" class="tdh-srs-opt${optState(o.isTarget, i)}" data-dr-opt="${i}" ${a ? "disabled" : ""}>
+                <span class="tdh-srs-opt-key">${letters[i]}</span>
+                <span class="tdh-srs-opt-txt"><b class="zh">${escapeHtml(o.hanzi)}</b><span>${escapeHtml(a ? `${o.pinyin} · ${o.vi}` : o.vi)}</span></span>
+              </button>`).join("");
+    } else if (item.dir === "vi_to_zh") {
+      stem = `
+            <div class="tdh-srs-stem">
+              ${stemTop}
+              <p class="tdh-srs-prompt">Chọn chữ Hán đúng với nghĩa:</p>
+              <p class="tdh-srs-zh is-vi">${escapeHtml(w.vi)}</p>
+            </div>`;
+      opts = item.options.map((o, i) => `
+              <button type="button" class="tdh-srs-opt${optState(o.isTarget, i)}" data-dr-opt="${i}" ${a ? "disabled" : ""}>
+                <span class="tdh-srs-opt-key">${letters[i]}</span>
+                <span class="tdh-srs-opt-txt"><b class="zh">${escapeHtml(o.hanzi)}</b>${a ? `<span>${escapeHtml(`${o.pinyin} · ${o.vi}`)}</span>` : ""}</span>
+              </button>`).join("");
+    } else {
+      stem = `
+            <div class="tdh-srs-stem">
+              ${stemTop}
+              <p class="tdh-srs-prompt">Chọn nghĩa tiếng Việt đúng của từ sau:</p>
+              <div class="tdh-srs-zh-row">
+                <p class="tdh-srs-zh">${drColoredHanzi(w.hanzi, w.pinyin)}</p>
+                ${hasSpeech ? `<button type="button" class="tdh-srs-audio-sub" data-dr-act="speak" data-dr-speed="1">${vol} Nghe</button>` : ""}
+              </div>
+            </div>`;
+      opts = item.options.map((o, i) => `
+              <button type="button" class="tdh-srs-opt${optState(o.isTarget, i)}" data-dr-opt="${i}" ${a ? "disabled" : ""}>
+                <span class="tdh-srs-opt-key">${letters[i]}</span>
+                <span class="tdh-srs-opt-txt"><b>${escapeHtml(o.vi)}</b>${a ? `<span>${escapeHtml(`${o.hanzi} · ${o.pinyin}`)}</span>` : ""}</span>
+              </button>`).join("");
+    }
+    if (a) {
+      const hv = drHanVietLabel(w.hanzi);
+      let rateRow = "";
+      if (a.canRate && a.srs) {
+        const base = normalizeSrsEntry(a.prevEntry);
+        const pv = (o) => computeSrsNext(base, o).days;
+        const btn = (o, label) => `<button type="button" class="tdh-srs-rate-btn${a.rating === o ? " is-active" : ""}" data-dr-rate="${o}" aria-pressed="${a.rating === o}">${label} (${pv(o) <= 1 ? "1 ngày" : `${pv(o)} ngày`})</button>`;
+        rateRow = `
+              <div class="tdh-srs-rate-row">
+                <span class="tdh-srs-rate-label" id="drRateLabel">Lịch ôn lại: <strong>${drDaysLabel(a.srs.days)}</strong> · Hộp ${a.srs.nextBox}/5</span>
+                <div class="tdh-srs-rate-pills">${btn("hard", "Hơi khó")}${btn("good", "Tốt")}${btn("easy", "Quá dễ")}</div>
+              </div>`;
+      } else if (!a.correct) {
+        rateRow = `<p class="tdh-srs-fb-note">${item.isRetry ? "Từ này vẫn hẹn ôn lại vào ngày mai." : "Đã đặt lại về Hộp 1, hẹn ôn ngày mai. Từ này sẽ quay lại 1 lần ở cuối phiên."}</p>`;
+      } else {
+        rateRow = `<p class="tdh-srs-fb-note">Nhớ lại rồi! Từ này vẫn hẹn ôn ngày mai cho chắc.</p>`;
+      }
+      fb = `
+            <div class="tdh-srs-fb ${a.correct ? "is-ok" : "is-bad"}">
+              <div class="tdh-srs-fb-head">
+                <span class="tdh-srs-fb-verdict">${a.correct ? "✓ Chính xác!" : a.skipped ? "Đã ghi: cần ôn lại từ này" : "✗ Chưa đúng"}</span>
+                ${hv ? `<span class="tdh-srs-fb-hv">${escapeHtml(hv.toUpperCase())}</span>` : ""}
+              </div>
+              <div class="tdh-srs-fb-word">
+                <span class="zh">${drColoredHanzi(w.hanzi, w.pinyin)}</span>
+                <span>${escapeHtml(w.pinyin)} — ${escapeHtml(w.vi)}</span>
+              </div>
+              ${rateRow}
+            </div>`;
+    }
+  }
+
+  const isLast = ds.idx >= ds.queue.length - 1;
+  const foot = a
+    ? `<div class="tdh-srs-foot">
+              <span class="tdh-srs-card-meta">Bấm Enter để ${isLast ? "xem kết quả" : "sang câu kế"}</span>
+              <button type="button" class="tdh-cta" data-dr-act="next">${isLast ? "Xem kết quả &amp; Đóng dấu" : "Câu tiếp theo"} ${arrow}</button>
+            </div>`
+    : `<div class="tdh-srs-foot">
+              <button type="button" class="tdh-srs-skip-btn" data-dr-act="skip">${item.kind === "grammar" ? "Mình chưa chắc câu này" : "Mình quên từ này"}</button>
+              <button type="button" class="tdh-cta" disabled>Chọn đáp án để tiếp</button>
+            </div>`;
+
+  host.innerHTML = `${top}${stem}<div class="tdh-srs-opts">${opts}</div>${fb}${foot}`;
+}
+
+// Phím tắt trong Hộp Ôn: 1–4 chọn phương án, Enter sang câu kế. Trả về true khi đã xử lý.
+function handleDailyReviewKeydown(e) {
+  if (!isDailyReviewOpen() || dailyReviewState.status !== "question") return false;
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+  if (tag === "input" || tag === "textarea") return false;
+  const item = dailyReviewState.queue[dailyReviewState.idx];
+  if (!item) return false;
+  if (!dailyReviewState.answered && e.key >= "1" && e.key <= "4") {
+    const i = Number(e.key) - 1;
+    if (i < item.options.length) {
+      e.preventDefault();
+      submitDailyReviewAnswer(i, false);
+      return true;
+    }
+  } else if (dailyReviewState.answered && e.key === "Enter") {
+    e.preventDefault();
+    advanceDailyReview();
+    return true;
+  }
+  return false;
+}
+
+// Click: Hộp Ôn 5 phút (mở bằng [data-open-modal="daily-review"] ở handleQuickModalClick, js/main.js).
+// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
+function handleDailyReviewClick(e) {
+  if (e.target.id === "btnCloseDailyReview" || e.target.id === "dailyReviewModal") {
+    closeDailyReviewModal();
+    return true;
+  }
+  if (!e.target.closest("#dailyReviewModal")) return false;
+  const optBtn = e.target.closest("[data-dr-opt]");
+  if (optBtn) {
+    if (!optBtn.disabled) submitDailyReviewAnswer(Number(optBtn.dataset.drOpt), false);
+    return true;
+  }
+  const rateBtn = e.target.closest("[data-dr-rate]");
+  if (rateBtn) {
+    adjustDailyReviewSrs(rateBtn.dataset.drRate);
+    return true;
+  }
+  const actBtn = e.target.closest("[data-dr-act]");
+  if (actBtn) {
+    const act = actBtn.dataset.drAct;
+    const ds = dailyReviewState;
+    const item = ds.queue[ds.idx];
+    if (act === "next") {
+      advanceDailyReview();
+    } else if (act === "skip") {
+      submitDailyReviewAnswer(-1, true);
+    } else if (act === "speak") {
+      if (item && item.word) speakDailyReviewText(item.word.hanzi, Number(actBtn.dataset.drSpeed) || 1.0);
+    } else if (act === "speak-good") {
+      speakDailyReviewText(actBtn.dataset.drText || "", 1.0);
+    } else if (act === "hint") {
+      ds.showHint = true;
+      renderDailyReviewModal();
+    } else if (act === "home") {
+      closeDailyReviewModal();
+      if (state.view !== "home") setView("home");
+    } else if (act === "again") {
+      startDailyReviewSession();
+    } else if (act === "mixed") {
+      closeDailyReviewModal();
+      const mrBtn = document.getElementById("btnOpenMixedReview");
+      if (mrBtn) mrBtn.click();
+    }
+    return true;
+  }
+  return false;
+}
+
+/* ========================================================================
+   Thẻ khoe thành tích đóng dấu đỏ — Xuất ảnh PNG 1 chạm (phiếu tasks/012)
+   - Vẽ 100% bằng HTML Canvas 2D thuần (vector + chữ + con dấu), KHÔNG vẽ ảnh ngoài
+     để tải PNG 100% offline qua file:/// không bao giờ bị lỗi Tainted Canvas.
+   - 2 khổ ảnh: Vuông 1:1 (1080×1080) & Story 9:16 (1080×1920).
+   - 3 loại thẻ: "stamp" (Sổ dấu), "grammar" (Thẻ Ngữ pháp / Truyện tranh),
+     "exam" (Chứng nhận Đề thi HSK 3.0 — Claude nối nút từ js/exams.js).
+   - KHÔNG chạm state / STORE_KEY / addXp / saveState / cloud.
+   ======================================================================== */
+const SHARE_CARD_FORMATS = {
+  square: { id: "square", label: "Vuông 1:1", sub: "Facebook / Zalo", w: 1080, h: 1080 },
+  story: { id: "story", label: "Story 9:16", sub: "Story / Reels", w: 1080, h: 1920 },
+};
+let shareCardState = {
+  payload: null,
+  format: "square",
+  stampScope: "all",
+  learnerName: "",
+  nameTouched: false,
+  statusMsg: "",
+};
+
+function scRoundRect(ctx, x, y, w, h, r) {
+  const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+function scStripMd(str) {
+  return String(str || "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/_(.+?)_/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function scWrapLines(ctx, text, maxWidth, maxLines) {
+  const raw = String(text || "").replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
+  if (!raw) return [];
+  const tokens = raw.match(/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]\s*|[^\s\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+\s*/g) || [raw];
+  const lines = [];
+  let cur = "";
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    const next = cur ? cur + tok : tok.trimStart();
+    if (ctx.measureText(next.trimEnd()).width <= maxWidth) {
+      cur = next;
+    } else if (!cur) {
+      let chunk = "";
+      for (const ch of Array.from(tok)) {
+        if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+          lines.push(chunk.trimEnd());
+          chunk = ch;
+        } else {
+          chunk += ch;
+        }
+      }
+      cur = chunk;
+    } else {
+      lines.push(cur.trimEnd());
+      cur = tok.trimStart();
+    }
+    if (maxLines && lines.length >= maxLines) {
+      let last = lines[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) {
+        last = last.slice(0, -1).trimEnd();
+      }
+      lines[maxLines - 1] = last + "…";
+      return lines.slice(0, maxLines);
+    }
+  }
+  if (cur.trim()) {
+    if (maxLines && lines.length >= maxLines) {
+      let last = lines[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) {
+        last = last.slice(0, -1).trimEnd();
+      }
+      lines[maxLines - 1] = last + "…";
+    } else {
+      lines.push(cur.trimEnd());
+    }
+  }
+  return maxLines ? lines.slice(0, maxLines) : lines;
+}
+
+function scFormatDateVi(isoOrDate) {
+  const d = isoOrDate ? new Date(isoOrDate) : new Date();
+  const safe = Number.isNaN(d.getTime()) ? new Date() : d;
+  const dd = String(safe.getDate()).padStart(2, "0");
+  const mm = String(safe.getMonth() + 1).padStart(2, "0");
+  const yyyy = safe.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function scFormatDuration(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+function scDrawPaperBg(ctx, W, H) {
+  ctx.fillStyle = "#fcf3ea";
+  ctx.fillRect(0, 0, W, H);
+
+  const step = 32;
+  ctx.save();
+  ctx.strokeStyle = "rgba(122, 107, 93, 0.085)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = step; x < W; x += step) {
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, H);
+  }
+  for (let y = step; y < H; y += step) {
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(W, y + 0.5);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = "#bb3a30";
+  ctx.fillRect(0, 0, W, 10);
+
+  const m = 34;
+  ctx.strokeStyle = "rgba(187, 58, 48, 0.24)";
+  ctx.lineWidth = 2;
+  scRoundRect(ctx, m, m + 6, W - m * 2, H - m * 2 - 6, 22);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(43, 43, 43, 0.12)";
+  ctx.lineWidth = 1;
+  scRoundRect(ctx, m + 9, m + 15, W - (m + 9) * 2, H - (m + 9) * 2 - 6, 16);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function scDrawSeal(ctx, cx, cy, size, text, opts = {}) {
+  const angle = opts.angle !== undefined ? opts.angle : -0.11;
+  const color = opts.color || "#bb3a30";
+  const style = opts.style || "solid";
+  const sub = opts.sub || "";
+  const half = size / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+
+  if (style === "solid") {
+    scRoundRect(ctx, -half, -half, size, size, Math.round(size * 0.14));
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(252, 243, 234, 0.55)";
+    ctx.lineWidth = Math.max(2, size * 0.032);
+    scRoundRect(ctx, -half + size * 0.075, -half + size * 0.075, size * 0.85, size * 0.85, Math.round(size * 0.09));
+    ctx.stroke();
+    ctx.fillStyle = "#fcf3ea";
+  } else {
+    scRoundRect(ctx, -half, -half, size, size, Math.round(size * 0.14));
+    ctx.fillStyle = opts.fillBg || "rgba(252, 243, 234, 0.92)";
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(4, size * 0.055);
+    ctx.stroke();
+    ctx.lineWidth = Math.max(1.8, size * 0.02);
+    scRoundRect(ctx, -half + size * 0.09, -half + size * 0.09, size * 0.82, size * 0.82, Math.round(size * 0.08));
+    ctx.stroke();
+    ctx.fillStyle = color;
+  }
+
+  const chars = Array.from(String(text || "印"));
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const zhFont = '"Noto Serif SC", "Kaiti SC", "KaiTi", "Microsoft YaHei", serif';
+  if (chars.length === 1) {
+    ctx.font = `900 ${Math.round(size * 0.56)}px ${zhFont}`;
+    ctx.fillText(chars[0], 0, sub ? -size * 0.08 : size * 0.03);
+  } else if (chars.length === 2) {
+    ctx.font = `900 ${Math.round(size * (sub ? 0.34 : 0.40))}px ${zhFont}`;
+    ctx.fillText(chars.join(""), 0, sub ? -size * 0.12 : size * 0.03);
+  } else {
+    ctx.font = `900 ${Math.round(size * 0.28)}px ${zhFont}`;
+    ctx.fillText(chars.slice(0, 2).join(""), 0, -size * 0.18);
+    ctx.fillText(chars.slice(2, 4).join(""), 0, size * 0.18);
+  }
+
+  if (sub) {
+    ctx.font = `800 ${Math.round(size * 0.125)}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.fillText(sub, 0, size * 0.27);
+  }
+
+  ctx.fillStyle = style === "solid" ? "rgba(252, 243, 234, 0.22)" : "rgba(252, 243, 234, 0.28)";
+  for (let i = 0; i < 18; i++) {
+    const px = (((i * 73 + 17) % 100) / 100 - 0.5) * size * 0.88;
+    const py = (((i * 41 + 29) % 100) / 100 - 0.5) * size * 0.88;
+    const pr = ((i % 3) + 1) * (size / 140);
+    ctx.beginPath();
+    ctx.arc(px, py, pr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function scDrawCatMascot(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = "#1c1a18";
+  ctx.beginPath();
+  ctx.moveTo(16, 34); ctx.lineTo(22, 4); ctx.lineTo(40, 22); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(76, 34); ctx.lineTo(70, 4); ctx.lineTo(52, 22); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = "#db8a6a";
+  ctx.beginPath();
+  ctx.moveTo(21, 14); ctx.lineTo(24, 6); ctx.lineTo(31, 16); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(71, 14); ctx.lineTo(68, 6); ctx.lineTo(61, 16); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = "#1c1a18";
+  ctx.beginPath();
+  ctx.ellipse(46, 40, 32, 24, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#f0b85d";
+  ctx.beginPath(); ctx.ellipse(34, 36, 5.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(58, 36, 5.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#1c1a18";
+  scRoundRect(ctx, 33, 31, 2.2, 10, 1.1); ctx.fill();
+  scRoundRect(ctx, 57, 31, 2.2, 10, 1.1); ctx.fill();
+
+  ctx.fillStyle = "#db8a6a";
+  ctx.beginPath();
+  ctx.moveTo(43, 46); ctx.lineTo(49, 46); ctx.lineTo(46, 49); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = "#1c1a18";
+  ctx.strokeStyle = "#4a453f";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(26, 58, 10, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(66, 58, 10, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.restore();
+}
+
+function scDrawMiniAvatar(ctx, cx, cy, r, role) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (role === "mao") {
+    ctx.fillStyle = "#f1e2d1";
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#1c1a18";
+    ctx.beginPath(); ctx.moveTo(-r * 0.56, -r * 0.1); ctx.lineTo(-r * 0.44, -r * 0.78); ctx.lineTo(-r * 0.08, -r * 0.42); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(r * 0.56, -r * 0.1); ctx.lineTo(r * 0.44, -r * 0.78); ctx.lineTo(r * 0.08, -r * 0.42); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, r * 0.12, r * 0.58, r * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f0b85d";
+    ctx.beginPath(); ctx.arc(-r * 0.2, r * 0.06, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(r * 0.2, r * 0.06, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1c1a18";
+    ctx.fillRect(-r * 0.22, -r * 0.02, r * 0.04, r * 0.16);
+    ctx.fillRect(r * 0.18, -r * 0.02, r * 0.04, r * 0.16);
+  } else {
+    ctx.fillStyle = "#2b2b2b";
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#bb3a30"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = "#f6d8be";
+    ctx.beginPath(); ctx.arc(0, r * 0.04, r * 0.54, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#2b2b2b";
+    ctx.beginPath(); ctx.arc(0, -r * 0.18, r * 0.54, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+    ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(-r * 0.2, r * 0.04, r * 0.17, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(r * 0.2, r * 0.04, r * 0.17, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r * 0.03, r * 0.04); ctx.lineTo(r * 0.03, r * 0.04); ctx.stroke();
+    ctx.strokeStyle = "#bb3a30"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, r * 0.22, r * 0.13, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function scDrawWatermarkFooter(ctx, W, H, dateStr, learnerName) {
+  const fy = H - 96;
+  ctx.save();
+  ctx.strokeStyle = "#e3d2bf";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(74, fy - 20);
+  ctx.lineTo(W - 74, fy - 20);
+  ctx.stroke();
+
+  scDrawSeal(ctx, 98, fy + 16, 44, "懂", { angle: -0.07, style: "solid" });
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#2b2b2b";
+  ctx.font = '800 24px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.fillText("Tiếng Trung Dễ Hiểu", 134, fy + 13);
+
+  ctx.fillStyle = "#7a6e63";
+  ctx.font = '600 17px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.fillText("Lộ trình HSK 3.0 chuẩn giáo trình · Tự học 100% miễn phí", 134, fy + 38);
+
+  ctx.textAlign = "right";
+  const rightTop = learnerName ? learnerName : "HSK 3.0 · 新HSK教程";
+  ctx.fillStyle = "#524a42";
+  ctx.font = '700 18px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.fillText(rightTop, W - 74, fy + 13);
+
+  ctx.fillStyle = "#8c7f73";
+  ctx.font = '600 16px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.fillText(dateStr || scFormatDateVi(), W - 74, fy + 38);
+  ctx.restore();
+}
+
+function scDrawStampCard(ctx, W, H, payload, opts) {
+  const isStory = H > W;
+  const padX = 76;
+  const contentW = W - padX * 2;
+  const learner = String(opts.learnerName || payload.learnerName || "").trim();
+  const dateStr = payload.dateStr || scFormatDateVi();
+
+  const scope = payload.scope || "all";
+  const books = Array.isArray(payload.books) ? payload.books : [];
+  const activeBook = scope !== "all" ? books.find((b) => b.id === scope) : null;
+  const shownDone = activeBook ? activeBook.doneCount : (payload.totalDone || 0);
+  const shownTotal = activeBook ? activeBook.totalLessons : (payload.totalLessons || 68);
+  const pct = shownTotal > 0 ? Math.round((shownDone / shownTotal) * 100) : 0;
+  const isComplete = shownTotal > 0 && shownDone >= shownTotal;
+
+  let y = isStory ? 124 : 96;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  const eyebrowTxt = activeBook
+    ? `SỔ DẤU HSK 3.0 · ${activeBook.label.toUpperCase()}`
+    : "SỔ DẤU HÀNH TRÌNH HSK 3.0";
+  ctx.fillStyle = "#bb3a30";
+  ctx.font = '800 20px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.fillText(eyebrowTxt, padX, y);
+
+  const sealChar = isComplete ? "满印" : "印";
+  const sealSub = isComplete ? "HOÀN THÀNH" : `${pct}%`;
+  scDrawSeal(ctx, W - padX - 66, y + (isStory ? 62 : 44), isStory ? 136 : 118, sealChar, {
+    angle: -0.1,
+    style: isComplete ? "solid" : "outline",
+    sub: sealSub,
+  });
+
+  y += isStory ? 62 : 52;
+  ctx.fillStyle = "#2b2b2b";
+  ctx.font = `800 ${isStory ? 54 : 46}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+  const titleText = activeBook
+    ? (isComplete ? `Hoàn thành ${activeBook.label}!` : `Sổ dấu ${activeBook.label}`)
+    : (isComplete ? "Đầy sổ HSK 1 → 4!" : "Từng con dấu, từng bước tiến");
+  const titleLines = scWrapLines(ctx, titleText, contentW - 156, 2);
+  titleLines.forEach((ln) => {
+    ctx.fillText(ln, padX, y);
+    y += isStory ? 64 : 54;
+  });
+
+  ctx.fillStyle = "#62584f";
+  ctx.font = `600 ${isStory ? 24 : 21}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+  const subTxt = learner
+    ? `${learner} · Đã đóng ${shownDone}/${shownTotal} con dấu bài học`
+    : (activeBook
+      ? `${activeBook.level} · Đã hoàn thành ${shownDone} trên ${shownTotal} bài giáo trình`
+      : `Đã chinh phục ${shownDone} trên ${shownTotal} bài chuẩn giáo trình 新HSK教程`);
+  ctx.fillText(subTxt, padX, y + 2);
+
+  y += isStory ? 44 : 30;
+  const kpiGap = 18;
+  const kpiW = (contentW - kpiGap * 2) / 3;
+  const kpiH = isStory ? 118 : 96;
+  const kpis = [
+    { val: `${shownDone}/${shownTotal}`, lbl: "Bài đã đóng dấu", accent: "#bb3a30" },
+    { val: `${payload.streak || 0} ngày`, lbl: "Chuỗi học liên tiếp", accent: "#2b2b2b" },
+    { val: activeBook ? `${pct}%` : `${payload.xp || 0} XP`, lbl: activeBook ? "Tiến độ quyển" : "Điểm tích lũy", accent: "#b87614" },
+  ];
+  kpis.forEach((k, idx) => {
+    const kx = padX + idx * (kpiW + kpiGap);
+    scRoundRect(ctx, kx, y, kpiW, kpiH, 16);
+    ctx.fillStyle = "#fffcf7";
+    ctx.fill();
+    ctx.strokeStyle = "#e3d2bf";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = k.accent;
+    ctx.font = `800 ${isStory ? 38 : 33}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.fillText(k.val, kx + 22, y + (isStory ? 58 : 48));
+
+    ctx.fillStyle = "#7a6e63";
+    ctx.font = `600 ${isStory ? 19 : 17}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.fillText(k.lbl, kx + 22, y + (isStory ? 92 : 76));
+  });
+
+  y += kpiH + (isStory ? 54 : 34);
+  const footerTop = H - 134;
+  const catExtraSpace = isStory ? 140 : 0;
+  const bookCardH = footerTop - y - catExtraSpace;
+
+  scDrawCatMascot(ctx, W - padX - 132, y - 48, 1.05);
+
+  scRoundRect(ctx, padX, y, contentW, bookCardH, 22);
+  ctx.fillStyle = "#fffcf7";
+  ctx.fill();
+  ctx.strokeStyle = "#2b2b2b";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.save();
+  scRoundRect(ctx, padX + 2, y + 2, contentW - 4, bookCardH - 4, 20);
+  ctx.clip();
+  ctx.strokeStyle = "rgba(122, 107, 93, 0.08)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let gx = padX + 28; gx < padX + contentW; gx += 28) {
+    ctx.moveTo(gx, y); ctx.lineTo(gx, y + bookCardH);
+  }
+  for (let gy = y + 28; gy < y + bookCardH; gy += 28) {
+    ctx.moveTo(padX, gy); ctx.lineTo(padX + contentW, gy);
+  }
+  ctx.stroke();
+
+  if (activeBook) {
+    const innerPad = 36;
+    const bx = padX + innerPad;
+    const by = y + innerPad;
+    const bw = contentW - innerPad * 2;
+
+    ctx.fillStyle = activeBook.spineColor || "#bb3a30";
+    scRoundRect(ctx, bx, by, 10, 46, 5);
+    ctx.fill();
+    ctx.fillStyle = "#2b2b2b";
+    ctx.font = `800 ${isStory ? 34 : 28}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.fillText(activeBook.label, bx + 24, by + 32);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#7a6e63";
+    ctx.font = `700 ${isStory ? 24 : 20}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.fillText(`${activeBook.doneCount}/${activeBook.totalLessons} bài (${pct}%)`, bx + bw, by + 30);
+    ctx.textAlign = "left";
+
+    const barY = by + 62;
+    scRoundRect(ctx, bx, barY, bw, 12, 6);
+    ctx.fillStyle = "#f1e2d1";
+    ctx.fill();
+    if (pct > 0) {
+      scRoundRect(ctx, bx, barY, Math.max(16, (bw * pct) / 100), 12, 6);
+      ctx.fillStyle = "#bb3a30";
+      ctx.fill();
+    }
+
+    const cells = activeBook.cells || [];
+    const cols = cells.length <= 10 ? 5 : (isStory ? 4 : 5);
+    const rows = Math.ceil(cells.length / cols);
+    const gridTop = barY + (isStory ? 54 : 34);
+    const availH = y + bookCardH - innerPad - gridTop;
+    const gap = isStory ? 26 : 18;
+    const maxCellW = Math.floor((bw - gap * (cols - 1)) / cols);
+    const maxCellH = Math.floor((availH - gap * (rows - 1)) / rows);
+    const cellSize = Math.max(54, Math.min(maxCellW, maxCellH, isStory ? 172 : 112));
+    const totalGridW = cols * cellSize + (cols - 1) * gap;
+    const totalGridH = rows * cellSize + (rows - 1) * gap;
+    const startX = bx + Math.floor((bw - totalGridW) / 2);
+    const startY = gridTop + Math.max(0, Math.floor((availH - totalGridH) / 2));
+
+    const angles = [-0.09, 0.06, -0.04, 0.08, -0.07];
+    cells.forEach((cell, idx) => {
+      const c = idx % cols;
+      const r = Math.floor(idx / cols);
+      const cx = startX + c * (cellSize + gap);
+      const cy = startY + r * (cellSize + gap);
+      if (cell.done) {
+        scDrawSeal(ctx, cx + cellSize / 2, cy + cellSize / 2, cellSize, cell.zhNum, {
+          angle: angles[idx % angles.length],
+          style: "solid",
+        });
+      } else {
+        ctx.save();
+        scRoundRect(ctx, cx, cy, cellSize, cellSize, Math.round(cellSize * 0.14));
+        ctx.fillStyle = "rgba(252, 243, 234, 0.72)";
+        ctx.fill();
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = "#cbbba8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#9d8e7e";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `700 ${Math.round(cellSize * 0.28)}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+        ctx.fillText(cell.disp, cx + cellSize / 2, cy + cellSize / 2 + 1);
+        ctx.restore();
+      }
+    });
+  } else {
+    const innerPadX = 30;
+    const innerPadY = isStory ? 34 : 24;
+    const rowCount = books.length || 5;
+    const availH = bookCardH - innerPadY * 2;
+    const rowH = Math.floor(availH / rowCount);
+    const labelW = isStory ? 186 : 162;
+    const cellsAreaW = contentW - innerPadX * 2 - labelW - 14;
+    const angles = [-0.09, 0.06, -0.04, 0.08, -0.07];
+
+    books.forEach((b, bIdx) => {
+      const ry = y + innerPadY + bIdx * rowH;
+      if (bIdx > 0) {
+        ctx.strokeStyle = "rgba(227, 210, 191, 0.85)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padX + innerPadX, ry - 4);
+        ctx.lineTo(padX + contentW - innerPadX, ry - 4);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = b.spineColor || "#bb3a30";
+      scRoundRect(ctx, padX + innerPadX, ry + 10, 7, isStory ? 54 : 44, 3);
+      ctx.fill();
+
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#2b2b2b";
+      ctx.font = `800 ${isStory ? 24 : 20}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+      ctx.fillText(b.label, padX + innerPadX + 18, ry + (isStory ? 36 : 30));
+
+      ctx.fillStyle = b.doneCount >= b.totalLessons ? "#2f7d52" : "#7a6e63";
+      ctx.font = `700 ${isStory ? 19 : 16}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+      ctx.fillText(`${b.doneCount}/${b.totalLessons} bài`, padX + innerPadX + 18, ry + (isStory ? 62 : 52));
+
+      const cells = b.cells || [];
+      const maxPerRow = isStory ? 9 : 10;
+      const gap = isStory ? 10 : 7;
+      const cellSz = Math.min(
+        Math.floor((cellsAreaW - gap * (maxPerRow - 1)) / maxPerRow),
+        isStory ? 62 : 37
+      );
+      const startX = padX + innerPadX + labelW + 10;
+      const numRows = Math.ceil(cells.length / maxPerRow);
+      const blockH = numRows * cellSz + (numRows - 1) * gap;
+      const startY = ry + Math.max(6, Math.floor((rowH - 8 - blockH) / 2));
+
+      cells.forEach((cell, cIdx) => {
+        const col = cIdx % maxPerRow;
+        const row = Math.floor(cIdx / maxPerRow);
+        const cx = startX + col * (cellSz + gap);
+        const cy = startY + row * (cellSz + gap);
+        if (cell.done) {
+          ctx.save();
+          ctx.translate(cx + cellSz / 2, cy + cellSz / 2);
+          ctx.rotate(angles[cIdx % angles.length]);
+          scRoundRect(ctx, -cellSz / 2, -cellSz / 2, cellSz, cellSz, Math.round(cellSz * 0.16));
+          ctx.fillStyle = "#bb3a30";
+          ctx.fill();
+          ctx.fillStyle = "#fcf3ea";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `900 ${Math.round(cellSz * (cell.zhNum.length > 1 ? 0.42 : 0.56))}px "Noto Serif SC", "Microsoft YaHei", serif`;
+          ctx.fillText(cell.zhNum, 0, 1);
+          ctx.restore();
+        } else {
+          ctx.save();
+          scRoundRect(ctx, cx, cy, cellSz, cellSz, Math.round(cellSz * 0.16));
+          ctx.fillStyle = "rgba(252, 243, 234, 0.65)";
+          ctx.fill();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "#d2c2af";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#a39485";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `600 ${Math.round(cellSz * 0.34)}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+          ctx.fillText(cell.disp, cx + cellSz / 2, cy + cellSz / 2 + 1);
+          ctx.restore();
+        }
+      });
+    });
+  }
+  ctx.restore();
+
+  if (isStory) {
+    const qy = y + bookCardH + 28;
+    scRoundRect(ctx, padX, qy, contentW, 88, 16);
+    ctx.fillStyle = "#2b2b2b";
+    ctx.fill();
+    ctx.fillStyle = "#f0b85d";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 23px "Be Vietnam Pro", "Segoe UI", sans-serif';
+    ctx.fillText("“Học xong bài nào, đóng dấu bài đó. Đầy sổ là xong HSK 4.”", W / 2, qy + 45);
+  }
+
+  scDrawWatermarkFooter(ctx, W, H, dateStr, learner);
+}
+
+function scDrawGrammarCard(ctx, W, H, payload, opts) {
+  const isStory = H > W;
+  const padX = 72;
+  const contentW = W - padX * 2;
+  const learner = String(opts.learnerName || payload.learnerName || "").trim();
+  const dateStr = payload.dateStr || scFormatDateVi();
+
+  let y = isStory ? 118 : 92;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  const metaTag = `MẸO NGỮ PHÁP · ${String(payload.bookName || "HSK").toUpperCase()} · BÀI ${payload.lessonDisp || "01"}`;
+  ctx.fillStyle = "#bb3a30";
+  ctx.font = '800 20px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.fillText(metaTag, padX, y);
+
+  scDrawSeal(ctx, W - padX - 54, y + 32, isStory ? 104 : 92, "法", {
+    angle: -0.08,
+    style: "solid",
+    sub: payload.comic ? "TRUYỆN" : "HSK 3.0",
+  });
+
+  y += isStory ? 54 : 46;
+  ctx.fillStyle = "#2b2b2b";
+  ctx.font = `800 ${isStory ? 44 : 38}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+  const titleLines = scWrapLines(ctx, payload.title || "Điểm ngữ pháp", contentW - 126, 2);
+  titleLines.forEach((ln) => {
+    ctx.fillText(ln, padX, y);
+    y += isStory ? 54 : 46;
+  });
+
+  if (payload.formula) {
+    y += 4;
+    ctx.font = `700 ${isStory ? 24 : 21}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    const fLines = scWrapLines(ctx, payload.formula, contentW - 44, 2);
+    const fH = fLines.length * (isStory ? 32 : 28) + 24;
+    scRoundRect(ctx, padX, y, contentW, fH, 12);
+    ctx.fillStyle = "#2b2b2b";
+    ctx.fill();
+    ctx.fillStyle = "#f0b85d";
+    fLines.forEach((ln, li) => {
+      ctx.fillText(ln, padX + 22, y + 32 + li * (isStory ? 32 : 28));
+    });
+    y += fH + (isStory ? 24 : 18);
+  } else {
+    y += isStory ? 16 : 10;
+  }
+
+  const footerTop = H - 134;
+  const comic = payload.comic;
+
+  if (comic && Array.isArray(comic.panels) && comic.panels.length) {
+    const panels = comic.panels.slice(0, 4);
+    const noteText = (comic.footnotes && comic.footnotes[0] && scStripMd(comic.footnotes[0].text))
+      || scStripMd(payload.trap || payload.explanation || "");
+    const noteH = noteText ? (isStory ? 154 : 112) : 0;
+    const gridH = footerTop - y - (noteH ? noteH + 20 : 0);
+
+    const cols = isStory && panels.length <= 3 ? 1 : (panels.length === 3 && !isStory ? 3 : 2);
+    const rows = Math.ceil(panels.length / cols);
+    const gap = isStory ? 22 : 16;
+    const pw = Math.floor((contentW - gap * (cols - 1)) / cols);
+    const ph = Math.floor((gridH - gap * (rows - 1)) / rows);
+
+    panels.forEach((p, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const px = padX + col * (pw + gap);
+      const py = y + row * (ph + gap);
+
+      scRoundRect(ctx, px, py, pw, ph, 14);
+      ctx.fillStyle = "#fffcf7";
+      ctx.fill();
+      ctx.strokeStyle = "#2b2b2b";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      scRoundRect(ctx, px + 12, py + 12, 34, 34, 8);
+      ctx.fillStyle = "#2b2b2b";
+      ctx.fill();
+      ctx.fillStyle = "#fcf3ea";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = '800 18px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(String(idx + 1), px + 29, py + 30);
+
+      if (p.stamp) {
+        ctx.font = '800 16px "Be Vietnam Pro", sans-serif';
+        const stW = Math.min(pw - 76, ctx.measureText(p.stamp).width + 24);
+        scRoundRect(ctx, px + pw - stW - 12, py + 14, stW, 30, 6);
+        ctx.fillStyle = "rgba(187, 58, 48, 0.12)";
+        ctx.fill();
+        ctx.strokeStyle = "#bb3a30";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = "#bb3a30";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.stamp, px + pw - stW / 2 - 12, py + 29);
+      }
+
+      const avatarR = isStory ? 38 : (cols === 3 ? 21 : 22);
+      const castY = py + ph - avatarR - 10;
+      const chars = Array.isArray(p.chars) && p.chars.length ? p.chars : ["alex_teach"];
+      if (chars.length >= 2) {
+        scDrawMiniAvatar(ctx, px + pw * 0.27, castY, avatarR, String(chars[0]).startsWith("mao_") ? "mao" : "alex");
+        scDrawMiniAvatar(ctx, px + pw * 0.73, castY, avatarR, String(chars[1]).startsWith("mao_") ? "mao" : "alex");
+      } else {
+        scDrawMiniAvatar(ctx, px + pw * 0.5, castY, avatarR, String(chars[0]).startsWith("mao_") ? "mao" : "alex");
+      }
+
+      const bubbles = Array.isArray(p.bubbles) ? p.bubbles.slice(0, 2) : [];
+      const bubTop = py + 50;
+      const bubMaxBottom = castY - avatarR - 8;
+      const bubAvailH = Math.max(76, bubMaxBottom - bubTop);
+      const bubGap = isStory ? 16 : 6;
+      const bx = px + 14;
+      const bw = pw - 28;
+      const padB = isStory ? 18 : 11;
+      const textW = bw - padB * 2;
+      const zhSize = isStory ? 28 : (cols === 3 ? 18 : 19.5);
+      const pySize = isStory ? 19 : 13;
+      const viSize = isStory ? 21 : (cols === 3 ? 14 : 14.5);
+
+      // Đo chiều cao thực của từng bong bóng để ôm sát nội dung, không dư trắng và luôn hiện đủ Pinyin
+      const measured = bubbles.map((b) => {
+        let zLines = [];
+        let pLines = [];
+        let vLines = [];
+        if (b.zh) {
+          ctx.font = `800 ${zhSize}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+          zLines = scWrapLines(ctx, (b.wrong ? "✗ " : "") + b.zh, textW, 2);
+        }
+        if (!b.wrong && b.py) {
+          ctx.font = `700 ${pySize}px "Be Vietnam Pro", sans-serif`;
+          pLines = scWrapLines(ctx, b.py, textW, 1);
+        }
+        const viRaw = scStripMd(b.sayVi || b.vi || "");
+        if (viRaw) {
+          ctx.font = `${b.sayVi ? "700" : "600"} ${viSize}px "Be Vietnam Pro", sans-serif`;
+          vLines = scWrapLines(ctx, viRaw, textW, 2);
+        }
+        const padV = isStory ? 16 : 7;
+        const gapLine = isStory ? 4 : 3;
+        const h = padV * 2
+          + zLines.length * (zhSize + gapLine)
+          + pLines.length * (pySize + gapLine)
+          + vLines.length * (viSize + gapLine);
+        return { b, zLines, pLines, vLines, padV, gapLine, h };
+      });
+      const totalBubH = measured.reduce((s, m) => s + m.h, 0) + Math.max(0, measured.length - 1) * bubGap;
+      let curBy = bubTop + Math.max(0, Math.floor((bubAvailH - totalBubH) / 2));
+
+      measured.forEach((m) => {
+        const b = m.b;
+        const bh = Math.min(m.h, bubMaxBottom - curBy);
+        if (bh < 26) return;
+        scRoundRect(ctx, bx, curBy, bw, bh, 11);
+        ctx.fillStyle = b.wrong ? "#fff3f1" : "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = b.wrong ? "#bb3a30" : "#2b2b2b";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        let ty = curBy + m.padV + (m.zLines.length ? zhSize * 0.85 : viSize * 0.85);
+
+        if (m.zLines.length) {
+          ctx.font = `800 ${zhSize}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+          ctx.fillStyle = b.wrong ? "#bb3a30" : "#2b2b2b";
+          m.zLines.forEach((zl) => {
+            ctx.fillText(zl, bx + padB, ty);
+            if (b.wrong) {
+              const zw = ctx.measureText(zl).width;
+              ctx.strokeStyle = "#bb3a30";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(bx + padB + 22, ty - zhSize * 0.34);
+              ctx.lineTo(bx + padB + zw, ty - zhSize * 0.34);
+              ctx.stroke();
+            }
+            ty += zhSize + m.gapLine;
+          });
+        }
+        if (m.pLines.length && ty <= curBy + bh - 5) {
+          ctx.font = `700 ${pySize}px "Be Vietnam Pro", sans-serif`;
+          ctx.fillStyle = "#bb3a30";
+          m.pLines.forEach((pl) => {
+            ctx.fillText(pl, bx + padB, ty);
+            ty += pySize + m.gapLine;
+          });
+        }
+        if (m.vLines.length && ty <= curBy + bh - 4) {
+          ctx.font = `${b.sayVi ? "700" : "600"} ${viSize}px "Be Vietnam Pro", sans-serif`;
+          ctx.fillStyle = b.sayVi ? "#2b2b2b" : "#5a5047";
+          m.vLines.forEach((vl) => {
+            if (ty <= curBy + bh - 4) ctx.fillText(vl, bx + padB, ty);
+            ty += viSize + m.gapLine;
+          });
+        }
+        curBy += bh + bubGap;
+      });
+    });
+
+    if (noteText) {
+      const ny = footerTop - noteH;
+      scRoundRect(ctx, padX, ny, contentW, noteH, 14);
+      ctx.fillStyle = "#f1e2d1";
+      ctx.fill();
+      ctx.fillStyle = "#bb3a30";
+      scRoundRect(ctx, padX, ny, 8, noteH, 4);
+      ctx.fill();
+
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#bb3a30";
+      ctx.font = `800 ${isStory ? 19 : 16}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText("GHI NHỚ NHANH · THẦY ALEX & TIỂU MAO", padX + 24, ny + (isStory ? 34 : 28));
+
+      ctx.fillStyle = "#2b2b2b";
+      ctx.font = `600 ${isStory ? 22 : 18.5}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      const nLines = scWrapLines(ctx, noteText, contentW - 44, isStory ? 4 : 3);
+      nLines.forEach((ln, li) => {
+        ctx.fillText(ln, padX + 24, ny + (isStory ? 66 : 54) + li * (isStory ? 28 : 24));
+      });
+    }
+  } else {
+    const availH = footerTop - y;
+    const gap = isStory ? 26 : 18;
+    const expH = Math.round(availH * (isStory ? 0.25 : 0.27));
+    const trapH = Math.round(availH * (isStory ? 0.23 : 0.24));
+    const exH = availH - expH - trapH - gap * 2;
+
+    scRoundRect(ctx, padX, y, contentW, expH, 18);
+    ctx.fillStyle = "#fffcf7";
+    ctx.fill();
+    ctx.strokeStyle = "#e3d2bf";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#bb3a30";
+    ctx.font = `800 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText("CÁCH DÙNG", padX + 28, y + (isStory ? 40 : 32));
+
+    ctx.fillStyle = "#2b2b2b";
+    ctx.font = `600 ${isStory ? 26 : 22}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    const expLines = scWrapLines(ctx, payload.explanation || "", contentW - 56, isStory ? 6 : 4);
+    expLines.forEach((ln, li) => {
+      ctx.fillText(ln, padX + 28, y + (isStory ? 80 : 66) + li * (isStory ? 36 : 30));
+    });
+
+    const exY = y + expH + gap;
+    scRoundRect(ctx, padX, exY, contentW, exH, 18);
+    ctx.fillStyle = "#fffcf7";
+    ctx.fill();
+    ctx.strokeStyle = "#2b2b2b";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#2b2b2b";
+    ctx.font = `800 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText("VÍ DỤ CHUẨN GIÁO TRÌNH", padX + 28, exY + (isStory ? 40 : 32));
+
+    const examples = Array.isArray(payload.examples) ? payload.examples.slice(0, isStory ? 3 : 2) : [];
+    let ey = exY + (isStory ? 86 : 70);
+    const exStep = examples.length ? Math.floor((exH - (isStory ? 96 : 76)) / examples.length) : 120;
+    examples.forEach((ex, eIdx) => {
+      if (eIdx > 0) {
+        ctx.strokeStyle = "#eadccb";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padX + 28, ey - (isStory ? 34 : 26));
+        ctx.lineTo(padX + contentW - 28, ey - (isStory ? 34 : 26));
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#2b2b2b";
+      ctx.font = `800 ${isStory ? 36 : 30}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      const zhL = scWrapLines(ctx, ex.hanzi || "", contentW - 56, 1);
+      ctx.fillText(zhL[0] || "", padX + 28, ey);
+
+      ctx.fillStyle = "#bb3a30";
+      ctx.font = `700 ${isStory ? 23 : 19}px "Be Vietnam Pro", sans-serif`;
+      const pyL = scWrapLines(ctx, ex.pinyin || "", contentW - 56, 1);
+      ctx.fillText(pyL[0] || "", padX + 28, ey + (isStory ? 34 : 28));
+
+      ctx.fillStyle = "#5a5047";
+      ctx.font = `600 ${isStory ? 23 : 19}px "Be Vietnam Pro", sans-serif`;
+      const viL = scWrapLines(ctx, ex.vi || "", contentW - 56, 1);
+      ctx.fillText(viL[0] || "", padX + 28, ey + (isStory ? 66 : 54));
+
+      ey += exStep;
+    });
+
+    const trapY = exY + exH + gap;
+    scRoundRect(ctx, padX, trapY, contentW, trapH, 18);
+    ctx.fillStyle = "#fdf0eb";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(187, 58, 48, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#bb3a30";
+    scRoundRect(ctx, padX, trapY, 10, trapH, 5);
+    ctx.fill();
+
+    scDrawCatMascot(ctx, W - padX - 118, trapY - 42, 0.92);
+
+    ctx.fillStyle = "#bb3a30";
+    ctx.font = `800 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText("LƯU Ý · BẪY HAY SAI", padX + 30, trapY + (isStory ? 40 : 32));
+
+    ctx.fillStyle = "#2b2b2b";
+    ctx.font = `600 ${isStory ? 25 : 21}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    const trapLines = scWrapLines(ctx, payload.trap || "Luyện đặt thêm 2 câu ví dụ với cấu trúc này nhé!", contentW - 60, isStory ? 5 : 3);
+    trapLines.forEach((ln, li) => {
+      ctx.fillText(ln, padX + 30, trapY + (isStory ? 80 : 64) + li * (isStory ? 34 : 28));
+    });
+  }
+
+  scDrawWatermarkFooter(ctx, W, H, dateStr, learner);
+}
+
+function scDrawExamCard(ctx, W, H, payload, opts) {
+  const isStory = H > W;
+  const padX = 76;
+  const contentW = W - padX * 2;
+  const learner = String(opts.learnerName || payload.learnerName || "").trim();
+  const dateStr = scFormatDateVi(payload.attemptAt || payload.dateStr);
+  const passed = Boolean(payload.passed);
+  const totalScore = Number(payload.totalScore) || 0;
+  const maxScore = Number(payload.maxScore) || 200;
+  const passScore = Number(payload.passScore) || Math.round(maxScore * 0.6);
+  const levelLabel = String(payload.level || "HSK").toUpperCase();
+  const examTitle = String(payload.examTitle || `${levelLabel} · Đề thi mô phỏng`);
+  const sections = Array.isArray(payload.sections) ? payload.sections : [];
+
+  let y = isStory ? 132 : 98;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  ctx.fillStyle = "#bb3a30";
+  ctx.font = '800 20px "Be Vietnam Pro", sans-serif';
+  ctx.fillText("CHỨNG NHẬN LUYỆN ĐỀ HSK 3.0", padX, y);
+
+  ctx.font = '800 20px "Be Vietnam Pro", sans-serif';
+  const lvlW = ctx.measureText(levelLabel).width + 38;
+  scRoundRect(ctx, W - padX - lvlW, y - 28, lvlW, 40, 20);
+  ctx.fillStyle = "#2b2b2b";
+  ctx.fill();
+  ctx.fillStyle = "#f0b85d";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(levelLabel, W - padX - lvlW / 2, y - 7);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  y += isStory ? 58 : 48;
+  ctx.fillStyle = "#2b2b2b";
+  ctx.font = `800 ${isStory ? 44 : 36}px "Be Vietnam Pro", sans-serif`;
+  const exTitleLines = scWrapLines(ctx, examTitle, contentW, 2);
+  exTitleLines.forEach((ln) => {
+    ctx.fillText(ln, padX, y);
+    y += isStory ? 54 : 44;
+  });
+
+  if (learner) {
+    ctx.fillStyle = "#62584f";
+    ctx.font = `700 ${isStory ? 24 : 21}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText(`Thí sinh: ${learner}`, padX, y + 2);
+    y += isStory ? 34 : 26;
+  }
+
+  y += isStory ? 28 : 16;
+  const heroH = isStory ? 360 : 284;
+  scRoundRect(ctx, padX, y, contentW, heroH, 24);
+  ctx.fillStyle = "#2b2b2b";
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(240, 184, 93, 0.35)";
+  ctx.lineWidth = 2;
+  scRoundRect(ctx, padX + 12, y + 12, contentW - 24, heroH - 24, 16);
+  ctx.stroke();
+
+  const statusText = passed ? "ĐẠT CHUẨN HSK" : "CẦN LUYỆN THÊM";
+  ctx.font = `800 ${isStory ? 22 : 19}px "Be Vietnam Pro", sans-serif`;
+  const stW = ctx.measureText(statusText).width + 38;
+  scRoundRect(ctx, padX + 36, y + (isStory ? 42 : 34), stW, isStory ? 44 : 38, 999);
+  ctx.fillStyle = passed ? "#2f7d52" : "#bb3a30";
+  ctx.fill();
+  ctx.fillStyle = "#fcf3ea";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(statusText, padX + 36 + stW / 2, y + (isStory ? 64 : 53));
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  const scoreY = y + (isStory ? 210 : 172);
+  ctx.fillStyle = "#fcf3ea";
+  ctx.font = `900 ${isStory ? 132 : 108}px "Be Vietnam Pro", sans-serif`;
+  const scoreStr = String(totalScore);
+  ctx.fillText(scoreStr, padX + 36, scoreY);
+  const scoreW = ctx.measureText(scoreStr).width;
+
+  ctx.fillStyle = "#f0b85d";
+  ctx.font = `700 ${isStory ? 42 : 34}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText(`/ ${maxScore}`, padX + 48 + scoreW, scoreY - 4);
+
+  ctx.fillStyle = "#d9c8b4";
+  ctx.font = `600 ${isStory ? 21 : 19}px "Be Vietnam Pro", sans-serif`;
+  const metaBits = [
+    `Ngưỡng đạt: ${passScore}/${maxScore}`,
+    `Thời gian: ${scFormatDuration(payload.elapsedSec)}`,
+  ];
+  if (typeof payload.correctCount === "number" && typeof payload.totalQuestions === "number" && payload.totalQuestions > 0) {
+    metaBits.push(`Đúng ${payload.correctCount}/${payload.totalQuestions} câu`);
+  }
+  const sealSize = isStory ? 196 : 166;
+  ctx.fillText(metaBits.join("  ·  "), padX + 36, y + heroH - (isStory ? 38 : 32));
+
+  scDrawSeal(ctx, padX + contentW - sealSize / 2 - 34, y + heroH * 0.44, sealSize, passed ? "合格" : "加油", {
+    angle: -0.14,
+    style: "outline",
+    fillBg: "rgba(43, 43, 43, 0.9)",
+    color: passed ? "#e05044" : "#f0b85d",
+    sub: passed ? "ĐẠT CHUẨN" : "CỐ LÊN",
+  });
+
+  y += heroH + (isStory ? 46 : 30);
+  const footerTop = H - 134;
+  const quoteSpace = isStory ? 200 : 0;
+  const count = Math.max(1, sections.length);
+  const idealSecH = isStory ? (108 + count * 158) : (footerTop - y);
+  const secCardH = Math.max(180, Math.min(footerTop - y - quoteSpace, idealSecH));
+
+  scRoundRect(ctx, padX, y, contentW, secCardH, 22);
+  ctx.fillStyle = "#fffcf7";
+  ctx.fill();
+  ctx.strokeStyle = "#e3d2bf";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#2b2b2b";
+  ctx.font = `800 ${isStory ? 24 : 20}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText("CHI TIẾT ĐIỂM TỪNG KỸ NĂNG", padX + 32, y + (isStory ? 48 : 38));
+
+  const listTop = y + (isStory ? 88 : 66);
+  const listAvailH = secCardH - (isStory ? 112 : 84);
+  const rowStep = Math.floor(listAvailH / count);
+
+  sections.forEach((sec, sIdx) => {
+    const sy = listTop + sIdx * rowStep;
+    const sc = Math.max(0, Math.min(100, Number(sec.score) || 0));
+    const subInfo = sec.objTotal > 0 ? `${sec.objCorrect}/${sec.objTotal} câu đúng` : "Tự luận đối chiếu mẫu";
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#2b2b2b";
+    ctx.font = `800 ${isStory ? 28 : 23}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText(sec.title || `Phần ${sIdx + 1}`, padX + 32, sy + 24);
+
+    ctx.fillStyle = "#7a6e63";
+    ctx.font = `600 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText(subInfo, padX + 32, sy + (isStory ? 54 : 46));
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = sc >= 60 ? "#2f7d52" : "#bb3a30";
+    ctx.font = `800 ${isStory ? 34 : 28}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText(`${sc} / 100`, padX + contentW - 32, sy + 28);
+    ctx.textAlign = "left";
+
+    const barY = sy + (isStory ? 72 : 58);
+    const barW = contentW - 64;
+    const barH = isStory ? 18 : 14;
+    scRoundRect(ctx, padX + 32, barY, barW, barH, barH / 2);
+    ctx.fillStyle = "#f1e2d1";
+    ctx.fill();
+    if (sc > 0) {
+      scRoundRect(ctx, padX + 32, barY, Math.max(barH, (barW * sc) / 100), barH, barH / 2);
+      ctx.fillStyle = sc >= 80 ? "#2f7d52" : (sc >= 60 ? "#d4891e" : "#bb3a30");
+      ctx.fill();
+    }
+  });
+
+  if (isStory) {
+    const qy = y + secCardH + 54;
+    scDrawCatMascot(ctx, W - padX - 124, qy - 46, 0.98);
+    scRoundRect(ctx, padX, qy, contentW, 96, 18);
+    ctx.fillStyle = "#f1e2d1";
+    ctx.fill();
+    ctx.fillStyle = "#2b2b2b";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
+    const cheer = passed
+      ? "Chúc mừng bạn đã vượt chuẩn HSK! Tiếp tục giữ vững phong độ nhé."
+      : "Mỗi đề thi thử là một lần lên tay. Xem lại câu sai rồi thử sức tiếp nhé!";
+    const cLines = scWrapLines(ctx, cheer, contentW - 140, 2);
+    cLines.forEach((ln, li) => {
+      ctx.fillText(ln, padX + 26, qy + (cLines.length > 1 ? 34 + li * 30 : 48));
+    });
+  }
+
+  scDrawWatermarkFooter(ctx, W, H, dateStr, learner);
+}
+
+function buildStampSharePayload(scope) {
+  const completed = (state && state.completed) || {};
+  const today = getLocalDateKey();
+  const streak = Math.max(computeHistoryStreak(state.dailyXp, state.studyDays, today), Number(state.streak) || 0);
+  let totalDone = 0;
+  let totalLessons = 0;
+  const books = BOOK_ORDER.map((id) => {
+    const meta = BOOK_META[id];
+    const st = (typeof TDH_BOOK_STYLE !== "undefined" && TDH_BOOK_STYLE[id]) || {};
+    const doneCount = countCompletedForBook(id);
+    totalDone += doneCount;
+    totalLessons += meta.totalLessons;
+    const cells = Array.from({ length: meta.totalLessons }, (_, i) => {
+      const n = i + 1;
+      const disp = formatLessonDisplayNum(id, n);
+      const isDone = Boolean(completed[lessonKey(id, n)]);
+      const zhNum = typeof tdhZhNumeral === "function" ? tdhZhNumeral(parseInt(disp, 10)) : disp;
+      return { lesson: n, disp, zhNum, done: isDone };
+    });
+    return {
+      id,
+      label: st.part ? `HSK ${st.num} ${st.part}` : meta.shortName,
+      level: st.level || meta.badge || "",
+      spineColor: st.ink || "#bb3a30",
+      doneCount,
+      totalLessons: meta.totalLessons,
+      cells,
+    };
+  });
+  return {
+    kind: "stamp",
+    scope: scope && (scope === "all" || BOOK_META[scope]) ? scope : "all",
+    books,
+    totalDone,
+    totalLessons,
+    streak,
+    xp: Number(state.xp) || 0,
+    dateStr: scFormatDateVi(),
+  };
+}
+
+function buildGrammarSharePayload(grammarIdx) {
+  const meta = BOOK_META[state.bookId] || BOOK_META.hsk1;
+  const l = getCurrentLesson();
+  if (!l || !Array.isArray(l.grammarPoints)) return null;
+  const idx = Math.max(0, Math.min(l.grammarPoints.length - 1, Number(grammarIdx) || 0));
+  const g = l.grammarPoints[idx];
+  if (!g) return null;
+  const key = lessonKey(state.bookId, l.lesson);
+  const comics = window.GRAMMAR_COMICS && window.GRAMMAR_COMICS[key];
+  const comic = Array.isArray(comics) && comics[idx] ? comics[idx] : null;
+  const st = (typeof TDH_BOOK_STYLE !== "undefined" && TDH_BOOK_STYLE[state.bookId]) || {};
+  return {
+    kind: "grammar",
+    bookId: state.bookId,
+    bookName: st.part ? `HSK ${st.num} ${st.part}` : meta.shortName,
+    lessonDisp: formatLessonDisplayNum(state.bookId, l.lesson),
+    lessonTitle: l.title || "",
+    grammarIndex: idx,
+    title: g.title || "",
+    formula: (comic && comic.formula) || "",
+    explanation: g.explanation || "",
+    trap: g.trap || "",
+    examples: Array.isArray(g.examples) ? g.examples.slice(0, 3) : [],
+    comic,
+    dateStr: scFormatDateVi(),
+  };
+}
+
+function renderShareCardToCanvas(canvas, payload, opts = {}) {
+  if (!canvas || !payload) return false;
+  const fmt = SHARE_CARD_FORMATS[opts.format] || SHARE_CARD_FORMATS.square;
+  canvas.width = fmt.w;
+  canvas.height = fmt.h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return false;
+
+  scDrawPaperBg(ctx, fmt.w, fmt.h);
+  if (payload.kind === "stamp") {
+    scDrawStampCard(ctx, fmt.w, fmt.h, payload, opts);
+  } else if (payload.kind === "grammar") {
+    scDrawGrammarCard(ctx, fmt.w, fmt.h, payload, opts);
+  } else if (payload.kind === "exam") {
+    scDrawExamCard(ctx, fmt.w, fmt.h, payload, opts);
+  }
+  return true;
+}
+
+function scBuildFilename(payload, formatId) {
+  const suf = formatId === "story" ? "story-9x16" : "vuong-1x1";
+  if (!payload) return `tieng-trung-de-hieu-${suf}.png`;
+  if (payload.kind === "stamp") {
+    const sc = payload.scope && payload.scope !== "all" ? payload.scope : "tat-ca";
+    return `tieng-trung-de-hieu-so-dau-${sc}-${suf}.png`;
+  }
+  if (payload.kind === "grammar") {
+    const bk = String(payload.bookId || "hsk").replace(/[^a-z0-9]/gi, "");
+    const ls = String(payload.lessonDisp || "01").replace(/[^0-9]/g, "");
+    const gi = (Number(payload.grammarIndex) || 0) + 1;
+    return `tieng-trung-de-hieu-ngu-phap-${bk}-b${ls}-${gi}-${suf}.png`;
+  }
+  if (payload.kind === "exam") {
+    const eid = String(payload.examId || payload.level || "hsk").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    return `tieng-trung-de-hieu-chung-nhan-${eid}-${suf}.png`;
+  }
+  return `tieng-trung-de-hieu-${suf}.png`;
+}
+
+function renderShareCardModal() {
+  const host = document.getElementById("shareCardModalBody");
+  const titleEl = document.getElementById("lblShareCardTitle");
+  const payload = shareCardState.payload;
+  if (!host || !payload) return;
+
+  const titles = {
+    stamp: "Lưu ảnh Sổ dấu thành tích",
+    grammar: "Lưu ảnh Thẻ Ngữ pháp",
+    exam: "Lưu ảnh Chứng nhận Đề thi HSK",
+  };
+  if (titleEl) titleEl.textContent = titles[payload.kind] || "Lưu ảnh thành tích";
+
+  const fmt = SHARE_CARD_FORMATS[shareCardState.format] || SHARE_CARD_FORMATS.square;
+  const scopeHtml = payload.kind === "stamp"
+    ? `<div class="tdh-sc-group">
+        <span class="tdh-sc-lbl">Hiển thị Sổ dấu</span>
+        <div class="tdh-sc-pills">
+          <button type="button" class="tdh-sc-pill ${shareCardState.stampScope === "all" ? "active" : ""}" data-sc-scope="all" aria-pressed="${shareCardState.stampScope === "all"}">Tất cả 5 quyển</button>
+          ${BOOK_ORDER.map((id) => {
+            const st = (typeof TDH_BOOK_STYLE !== "undefined" && TDH_BOOK_STYLE[id]) || {};
+            const lbl = st.part ? `HSK ${st.num} ${st.part}` : BOOK_META[id].shortName;
+            const on = shareCardState.stampScope === id;
+            return `<button type="button" class="tdh-sc-pill ${on ? "active" : ""}" data-sc-scope="${id}" aria-pressed="${on}">${escapeHtml(lbl)}</button>`;
+          }).join("")}
+        </div>
+      </div>`
+    : "";
+
+  const canShareOrCopy = (typeof navigator !== "undefined" && (typeof navigator.share === "function" || (navigator.clipboard && typeof window.ClipboardItem === "function")));
+
+  host.innerHTML = `
+    <div class="tdh-sc-controls">
+      <div class="tdh-sc-group">
+        <span class="tdh-sc-lbl">Khổ ảnh PNG</span>
+        <div class="tdh-sc-pills">
+          ${Object.values(SHARE_CARD_FORMATS).map((f) => `
+            <button type="button" class="tdh-sc-pill ${shareCardState.format === f.id ? "active" : ""}" data-sc-format="${f.id}" aria-pressed="${shareCardState.format === f.id}">
+              <b>${f.label}</b><span>${f.sub}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+      ${scopeHtml}
+      <div class="tdh-sc-group">
+        <label class="tdh-sc-lbl" for="shareCardNameInput">Tên trên thẻ (tùy chọn)</label>
+        <input type="text" id="shareCardNameInput" class="text-input tdh-sc-name-input" maxlength="28" value="${escapeHtml(shareCardState.learnerName)}" placeholder="VD: Minh Anh (để trống nếu không cần)" />
+      </div>
+    </div>
+
+    <div class="tdh-sc-stage is-${fmt.id}">
+      <canvas id="shareCardCanvas" class="tdh-sc-canvas" aria-label="Xem trước ảnh thành tích ${fmt.label}"></canvas>
+    </div>
+
+    <div class="tdh-sc-actions">
+      <button type="button" class="tdh-cta" id="btnShareCardDownload" data-sc-act="download">↓ Tải ảnh PNG (${fmt.w}×${fmt.h})</button>
+      ${canShareOrCopy ? `<button type="button" class="btn-pill tdh-sc-sec-btn" id="btnShareCardCopy" data-sc-act="share">Chia sẻ / Chép ảnh</button>` : ""}
+    </div>
+    <div class="tdh-sc-foot-note">
+      <span id="shareCardStatusMsg" class="tdh-sc-status" role="status" aria-live="polite">${escapeHtml(shareCardState.statusMsg || "")}</span>
+      <span>Ảnh PNG độ nét cao, vẽ trực tiếp trên trình duyệt — dùng được cả khi mất mạng.</span>
+    </div>
+  `;
+
+  const cvs = document.getElementById("shareCardCanvas");
+  renderShareCardToCanvas(cvs, payload, {
+    format: shareCardState.format,
+    learnerName: shareCardState.learnerName,
+  });
+}
+
+function openShareCardModal(payload) {
+  if (!payload || !payload.kind) return false;
+  closeMobileDrawer();
+  const modal = document.getElementById("shareCardModal");
+  if (!modal) return false;
+  if (!shareCardState.nameTouched && !shareCardState.learnerName && typeof authSession !== "undefined" && authSession && authSession.user && typeof getAuthDisplayName === "function") {
+    shareCardState.learnerName = String(getAuthDisplayName() || "").slice(0, 28);
+  }
+  if (payload.kind === "stamp") {
+    shareCardState.stampScope = payload.scope || "all";
+  }
+  shareCardState.payload = payload;
+  shareCardState.statusMsg = "";
+  modal.classList.remove("hidden");
+  renderShareCardModal();
+  const body = document.getElementById("shareCardModalBody");
+  if (body) body.scrollTop = 0;
+  return true;
+}
+
+function closeShareCardModal() {
+  const modal = document.getElementById("shareCardModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function downloadShareCardPng() {
+  const cvs = document.getElementById("shareCardCanvas");
+  if (!cvs) return false;
+  const filename = scBuildFilename(shareCardState.payload, shareCardState.format);
+  const setStatus = (msg) => {
+    shareCardState.statusMsg = msg;
+    const el = document.getElementById("shareCardStatusMsg");
+    if (el) el.textContent = msg;
+  };
+  const triggerLink = (href, revokeAfter) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (revokeAfter) setTimeout(() => URL.revokeObjectURL(href), 2000);
+    setStatus(`✓ Đã tải ảnh ${filename}`);
+  };
+  try {
+    if (typeof cvs.toBlob === "function") {
+      cvs.toBlob((blob) => {
+        if (blob) {
+          triggerLink(URL.createObjectURL(blob), true);
+        } else {
+          triggerLink(cvs.toDataURL("image/png"), false);
+        }
+      }, "image/png");
+    } else {
+      triggerLink(cvs.toDataURL("image/png"), false);
+    }
+    return true;
+  } catch (err) {
+    setStatus("Không xuất được ảnh trên trình duyệt này. Bạn hãy thử bấm giữ ảnh để lưu.");
+    return false;
+  }
+}
+
+function copyOrShareCardPng() {
+  const cvs = document.getElementById("shareCardCanvas");
+  if (!cvs) return;
+  const filename = scBuildFilename(shareCardState.payload, shareCardState.format);
+  const setStatus = (msg) => {
+    shareCardState.statusMsg = msg;
+    const el = document.getElementById("shareCardStatusMsg");
+    if (el) el.textContent = msg;
+  };
+  if (typeof cvs.toBlob !== "function") {
+    downloadShareCardPng();
+    return;
+  }
+  cvs.toBlob(async (blob) => {
+    if (!blob) {
+      downloadShareCardPng();
+      return;
+    }
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof File === "function") {
+        const file = new File([blob], filename, { type: "image/png" });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Tiếng Trung Dễ Hiểu · Thành tích HSK 3.0",
+            files: [file],
+          });
+          setStatus("✓ Đã mở bảng chia sẻ ảnh!");
+          return;
+        }
+      }
+      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.write === "function" && typeof window.ClipboardItem === "function") {
+        await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob })]);
+        setStatus("✓ Đã sao chép ảnh PNG vào bộ nhớ tạm!");
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+    downloadShareCardPng();
+  }, "image/png");
+}
+
+// Click: nút mở thẻ chia sẻ (Sổ dấu, Ngữ pháp) và các điều khiển trong #shareCardModal.
+// Gọi từ handleProgressClick(e) (js/tools.js); trả về true khi đã xử lý xong.
+function handleShareCardClick(e) {
+  if (e.target.id === "btnCloseShareCard" || e.target.id === "shareCardModal") {
+    closeShareCardModal();
+    return true;
+  }
+  const stampShareBtn = e.target.closest("[data-share-card]");
+  if (stampShareBtn) {
+    const kind = stampShareBtn.dataset.shareCard;
+    if (kind === "stamp") {
+      const scope = stampShareBtn.dataset.shareScope || "all";
+      openShareCardModal(buildStampSharePayload(scope));
+      return true;
+    }
+  }
+  const gmShareBtn = e.target.closest("[data-share-grammar]");
+  if (gmShareBtn) {
+    const payload = buildGrammarSharePayload(Number(gmShareBtn.dataset.shareGrammar) || 0);
+    if (payload) openShareCardModal(payload);
+    return true;
+  }
+  if (!e.target.closest("#shareCardModal")) return false;
+  const fmtBtn = e.target.closest("[data-sc-format]");
+  if (fmtBtn) {
+    const f = fmtBtn.dataset.scFormat;
+    if (SHARE_CARD_FORMATS[f]) {
+      shareCardState.format = f;
+      shareCardState.statusMsg = "";
+      renderShareCardModal();
+    }
+    return true;
+  }
+  const scopeBtn = e.target.closest("[data-sc-scope]");
+  if (scopeBtn && shareCardState.payload && shareCardState.payload.kind === "stamp") {
+    const sc = scopeBtn.dataset.scScope || "all";
+    shareCardState.stampScope = sc;
+    shareCardState.payload = buildStampSharePayload(sc);
+    shareCardState.statusMsg = "";
+    renderShareCardModal();
+    return true;
+  }
+  const actBtn = e.target.closest("[data-sc-act]");
+  if (actBtn) {
+    const act = actBtn.dataset.scAct;
+    if (act === "download") downloadShareCardPng();
+    else if (act === "share") copyOrShareCardPng();
     return true;
   }
   return false;

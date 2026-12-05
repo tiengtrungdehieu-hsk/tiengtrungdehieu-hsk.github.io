@@ -294,6 +294,8 @@ function getDefaultState() {
     savedWords: [],
     customWords: [],
     masteredWords: {},
+    vocabSrs: {},
+    dailyReviewDone: {},
     xp: 0,
     streak: 1,
     longestStreak: 1,
@@ -309,6 +311,9 @@ function loadState() {
     if (!raw) return defaults;
     const merged = Object.assign(defaults, JSON.parse(raw));
     merged.view = "home";
+    // Hộp Ôn 5 phút (phiếu 014): máy dùng bản cũ chưa có 2 trường này, hoặc dữ liệu hỏng → bắt đầu bằng {}.
+    if (!merged.vocabSrs || typeof merged.vocabSrs !== "object" || Array.isArray(merged.vocabSrs)) merged.vocabSrs = {};
+    if (!merged.dailyReviewDone || typeof merged.dailyReviewDone !== "object" || Array.isArray(merged.dailyReviewDone)) merged.dailyReviewDone = {};
     merged.uiStyle = (merged.uiStyle === "sketch" || merged.uiStyle === "clean") ? "sketch" : "neo";
     return merged;
   } catch (err) {
@@ -1256,6 +1261,137 @@ function addXp(points) {
   saveState();
   updateHeaderStats();
   playSfx(points >= 20 ? "fanfare" : "ok");
+}
+
+/* Hộp Ôn 5 phút hôm nay — lặp lại ngắt quãng theo từng từ (phiếu 014).
+   - state.vocabSrs[hanzi] = { b, d, r, l, t }: b = hộp 1..5, d = ngày hẹn ôn (giờ máy, YYYY-MM-DD),
+     r = số lần nhớ đúng, l = số lần quên (cả hai chỉ tăng), t = Date.now() lần cập nhật cuối.
+     Khóa ngắn để state_json + gói keepalive nhỏ. Không ghi vào syncClock: khi gộp 2 máy, mỗi từ
+     tự so mốc t (xem mergeVocabSrs trong cloud.js).
+   - state.dailyReviewDone[YYYY-MM-DD] = { c, ok, at }: ngày đã hoàn thành hộp ôn (giữ 180 ngày gần nhất).
+   Mọi XP của hộp ôn đi qua addXp(). */
+const SRS_BOX_DAYS = [0, 1, 3, 7, 14, 30];
+const DAILY_REVIEW_KEEP_DAYS = 180;
+const SRS_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function normalizeSrsEntry(raw) {
+  const o = raw && typeof raw === "object" ? raw : {};
+  const int = (v) => Math.max(0, Math.floor(Number(v)) || 0);
+  return {
+    b: Math.min(5, int(o.b)),
+    d: SRS_DATE_RE.test(String(o.d || "")) ? String(o.d) : "",
+    r: int(o.r),
+    l: int(o.l),
+    t: int(o.t),
+  };
+}
+
+// Tính trạng thái kế tiếp (không ghi). cur = normalizeSrsEntry(...); outcome = "again" | "hard" | "good" | "easy".
+function computeSrsNext(cur, outcome, todayKey) {
+  const today = todayKey || getLocalDateKey();
+  let b = cur.b;
+  let r = cur.r;
+  let l = cur.l;
+  let days;
+  if (outcome === "again") {
+    b = 1;
+    l += 1;
+    days = 1;
+  } else if (outcome === "hard") {
+    b = Math.max(1, cur.b);
+    r += 1;
+    days = b <= 1 ? 1 : Math.max(1, Math.round(SRS_BOX_DAYS[b] * 0.6));
+  } else if (outcome === "easy") {
+    b = Math.min(5, Math.max(2, (cur.b || 0) + 2));
+    r += 1;
+    days = SRS_BOX_DAYS[b];
+  } else {
+    b = Math.min(5, (cur.b || 0) + 1);
+    r += 1;
+    days = SRS_BOX_DAYS[b];
+  }
+  return { b, d: shiftLocalDateKey(today, days), r, l, days };
+}
+
+// Ghi kết quả ôn một từ. opts.base: tính lại từ bản trước câu hỏi (nút chỉnh Hơi khó/Tốt/Quá dễ, không cộng đúp r);
+// opts.skipSave: nơi gọi tự saveState() ngay sau đó.
+function recordVocabSrs(hanzi, outcome, opts = {}) {
+  const key = String(hanzi || "").trim();
+  if (!key || !state) return null;
+  if (!state.vocabSrs || typeof state.vocabSrs !== "object" || Array.isArray(state.vocabSrs)) state.vocabSrs = {};
+  const today = getLocalDateKey();
+  const baseRaw = Object.prototype.hasOwnProperty.call(opts, "base") ? opts.base : state.vocabSrs[key];
+  const cur = normalizeSrsEntry(baseRaw);
+  const nx = computeSrsNext(cur, outcome, today);
+  // Mốc t luôn lớn hơn cả bản đang lưu (khi tính lại từ opts.base trong cùng 1 ms, bản vừa ghi phải bị thay khi gộp 2 máy).
+  const stored = state.vocabSrs[key];
+  const prevStoredT = (stored && Number(stored.t)) || 0;
+  const entry = { b: nx.b, d: nx.d, r: nx.r, l: nx.l, t: Math.max(Date.now(), cur.t + 1, prevStoredT + 1) };
+  state.vocabSrs[key] = entry;
+  if (!opts.skipSave) saveState();
+  return { prevBox: cur.b, nextBox: nx.b, due: nx.d, days: nx.days, entry: Object.assign({}, entry) };
+}
+
+// Giữ tối đa DAILY_REVIEW_KEEP_DAYS ngày mới nhất (khóa YYYY-MM-DD so theo chuỗi). Trả về object mới.
+function pruneDailyReviewDone(map) {
+  const src = map && typeof map === "object" && !Array.isArray(map) ? map : {};
+  const keys = Object.keys(src).filter((k) => SRS_DATE_RE.test(k) && src[k] && typeof src[k] === "object").sort();
+  const out = {};
+  keys.slice(-DAILY_REVIEW_KEEP_DAYS).forEach((k) => {
+    const v = src[k];
+    out[k] = { c: Math.max(0, Number(v.c) || 0), ok: Math.max(0, Number(v.ok) || 0), at: Math.max(0, Number(v.at) || 0) };
+  });
+  return out;
+}
+
+// Tập chữ Hán học viên đã gặp: từ đã có lịch ôn, từ của các bài đã đánh dấu xong (tra HANZI_FAMILY_INDEX đã nạp sẵn
+// + sách đã nạp), Sổ tay, từ tự thêm, từ đã thuộc. Không nạp thêm tệp dữ liệu nào.
+function collectSrsLearnedWords() {
+  const out = new Set();
+  if (!state) return out;
+  const add = (hz) => { const k = String(hz || "").trim(); if (k) out.add(k); };
+  Object.keys(state.vocabSrs || {}).forEach(add);
+  const completed = state.completed || {};
+  const idx = window.HANZI_FAMILY_INDEX;
+  if (idx && Array.isArray(idx.w) && Array.isArray(idx.b)) {
+    idx.w.forEach((row) => { if (completed[`${idx.b[row[3]]}-${row[4]}`]) add(row[0]); });
+  }
+  BOOK_ORDER.forEach((bookId) => {
+    const book = curriculum && curriculum[bookId];
+    if (!book || !Array.isArray(book.lessons)) return;
+    book.lessons.forEach((l) => {
+      if (completed[lessonKey(bookId, l.lesson)]) (l.vocab || []).forEach((v) => v && add(v.hanzi));
+    });
+  });
+  (Array.isArray(state.savedWords) ? state.savedWords : []).forEach((w) => w && add(w.hanzi));
+  (Array.isArray(state.customWords) ? state.customWords : []).forEach((w) => w && add(w.hanzi));
+  const mastered = state.masteredWords || {};
+  Object.keys(mastered).forEach((k) => { if (mastered[k]) add(k); });
+  return out;
+}
+
+// Tóm tắt cho thẻ Trang chủ (chỉ đọc state + dữ liệu đã nạp sẵn).
+function getDailyReviewSummary(todayKey) {
+  const today = todayKey || getLocalDateKey();
+  const tomorrow = shiftLocalDateKey(today, 1);
+  const srs = (state && state.vocabSrs) || {};
+  let due = 0, weak = 0, strong = 0, dueTomorrow = 0, tracked = 0;
+  Object.keys(srs).forEach((k) => {
+    const e = normalizeSrsEntry(srs[k]);
+    if (!e.b) return;
+    tracked += 1;
+    if (e.d && e.d <= today) due += 1;
+    if (e.l > 0 && e.b <= 2) weak += 1;
+    if (e.b >= 3) strong += 1;
+    if (e.d === tomorrow) dueTomorrow += 1;
+  });
+  const learnedCount = collectSrsLearnedWords().size;
+  const isStarter = learnedCount === 0 && !Object.keys(state.completed || {}).length;
+  const doneMap = state.dailyReviewDone || {};
+  const done = doneMap[today] && typeof doneMap[today] === "object" ? doneMap[today] : null;
+  const plan = isStarter ? { vocab: 5, listen: 2, grammar: 1 } : { vocab: 5, listen: 2, grammar: 2 };
+  plan.total = plan.vocab + plan.listen + plan.grammar;
+  return { today, due, weak, strong, dueTomorrow, tracked, learnedCount, isStarter, done, plan };
 }
 
 function pickZhVoice() {

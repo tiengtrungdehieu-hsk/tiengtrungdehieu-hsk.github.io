@@ -2,7 +2,9 @@
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: stripMatchedLatinFromPinyin, PY_SYL_RE, expandErhuaSyls, escapeHtml, state, detectToneClass … (+19)
+//   - core.js: stripMatchedLatinFromPinyin, PY_SYL_RE, expandErhuaSyls, escapeHtml, state, detectToneClass … (+21),
+//     getDailyReviewSummary (phiếu 014: thẻ Hộp Ôn 5 phút renderHomeDailyReviewCard)
+//   - lesson.js: grammarCharSrc, formatGrammarInline
 //   - ui.js: tr, applyAppearance, closeMobileDrawer
 //   - cloud.js: authSession, getAuthDisplayName
 //   - shadowing.js: getShadowingVideos, hydrateLessonShadowingRecs
@@ -17,6 +19,243 @@ const TDH_BOOK_STYLE = {
   hsk4a: { bg: "#1f56b8", ink: "#a0da4b", num: "4", part: "Thượng", level: "Trung cao" },
   hsk4b: { bg: "#263222", ink: "#2fc35f", num: "4", part: "Hạ", level: "Trung cao" },
 };
+let tdhAlexTipOffset = 0;
+
+function tdhCollectHomeAlexTips() {
+  const book = curriculum && curriculum.hsk1;
+  const comicsMap = window.GRAMMAR_COMICS;
+  if (!book || !Array.isArray(book.lessons) || !comicsMap) return [];
+  const list = [];
+  book.lessons.forEach((l) => {
+    const key = `hsk1-${l.lesson}`;
+    const comics = comicsMap[key];
+    if (!Array.isArray(comics)) return;
+    (l.grammarPoints || []).forEach((g, gIdx) => {
+      const c = comics[gIdx];
+      if (!c || !Array.isArray(c.panels) || !c.panels.length) return;
+      const trapIdx = c.panels.findIndex((p) => (p.bubbles || []).some((b) => b.wrong));
+      let mode = "trap";
+      let leftStamp = "";
+      let rightStamp = "Nói chuẩn ✓";
+      let leftChar = "mao_confused";
+      let rightChar = "alex_teach";
+      let wrongBubble = null;
+      let fixHint = "";
+      let goodBubble = null;
+
+      if (trapIdx >= 0) {
+        const tp = c.panels[trapIdx];
+        leftStamp = tp.stamp || "Hay nhầm";
+        wrongBubble = (tp.bubbles || []).find((b) => b.wrong) || null;
+        const paired = (tp.bubbles || []).find((b) => !b.wrong) || null;
+        leftChar = (tp.chars && tp.chars[0]) || "mao_confused";
+        if (paired && paired.zh && !paired.wrong && paired.py) {
+          goodBubble = paired;
+          rightChar = (tp.chars && tp.chars[1]) || "alex_teach";
+        } else {
+          if (paired && paired.sayVi) fixHint = paired.sayVi;
+          const rest = c.panels.slice(trapIdx + 1).concat(c.panels.slice(0, trapIdx));
+          const gp = rest.find((p) => (p.bubbles || []).some((b) => b.zh && !b.wrong && b.py));
+          if (gp) {
+            goodBubble = (gp.bubbles || []).find((b) => b.zh && !b.wrong && b.py) || null;
+            const gChars = gp.chars || [];
+            rightChar = gChars.find((ch) => String(ch).startsWith("alex_")) || gChars[gChars.length - 1] || "alex_teach";
+          }
+        }
+      } else {
+        mode = "pair";
+        const p0 = c.panels[0];
+        const p1 = c.panels[1] || c.panels[0];
+        leftStamp = p0.stamp || "Mẹo 1";
+        rightStamp = p1.stamp || "Mẹo 2";
+        leftChar = (p0.chars && p0.chars[0]) || "mao_confused";
+        rightChar = (p1.chars && p1.chars[0]) || "alex_glasses";
+        wrongBubble = (p0.bubbles || [])[0] || null;
+        goodBubble = (p1.bubbles || [])[0] || null;
+      }
+
+      if (!wrongBubble || !goodBubble) return;
+      const note = (c.footnotes && c.footnotes[0] && c.footnotes[0].text) || g.trap || g.explanation || "";
+      list.push({
+        lessonNum: l.lesson,
+        lessonDisp: formatLessonDisplayNum("hsk1", l.lesson),
+        gIdx,
+        title: g.title || "",
+        formula: c.formula || "",
+        mode,
+        leftStamp,
+        rightStamp,
+        leftChar,
+        rightChar,
+        wrongBubble,
+        fixHint,
+        goodBubble,
+        note,
+      });
+    });
+  });
+  return list;
+}
+
+function tdhDailyAlexTipBase(total) {
+  if (!total) return 0;
+  const key = getLocalDateKey();
+  let h = 0;
+  for (let i = 0; i < key.length; i++) {
+    h = (h * 31 + key.charCodeAt(i)) % 1000003;
+  }
+  return h % total;
+}
+
+function renderHomeAlexTip() {
+  const host = document.getElementById("tdhAlexTipHost");
+  if (!host) return;
+  const counterEl = document.getElementById("tdhAlexTipCounter");
+  const loaded = !!(window.GRAMMAR_COMICS && window.GRAMMAR_COMICS["hsk1-1"]);
+  if (!loaded) {
+    host.innerHTML = `<div class="tdh-alex-loading">Đang mở sổ tay mẹo ngữ pháp của Thầy Alex…</div>`;
+    if (typeof ensureGrammarComics === "function") {
+      ensureGrammarComics("hsk1").then((ok) => {
+        if (ok && state.view === "home") renderHomeAlexTip();
+      }).catch(() => {});
+    }
+    return;
+  }
+
+  const tips = tdhCollectHomeAlexTips();
+  if (!tips.length) return;
+  const baseIdx = tdhDailyAlexTipBase(tips.length);
+  const idx = ((baseIdx + tdhAlexTipOffset) % tips.length + tips.length) % tips.length;
+  const tip = tips[idx];
+  if (counterEl) {
+    counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${tips.length}`;
+  }
+
+  const leftIsTrap = tip.mode === "trap";
+  const leftBubbleHtml = leftIsTrap
+    ? `
+      <div class="gm-speech align-center has-tail tail-center tdh-alex-bubble-wrong">
+        <div class="gm-zh is-wrong">${escapeHtml(tip.wrongBubble.zh || "")}</div>
+        ${tip.wrongBubble.vi ? `<div class="gm-vi">${formatGrammarInline(tip.wrongBubble.vi)}</div>` : ""}
+        ${tip.fixHint ? `<div class="tdh-alex-hint-line"><span>Thầy Alex:</span> ${formatGrammarInline(tip.fixHint)}</div>` : ""}
+      </div>`
+    : `
+      <div class="gm-speech align-center has-tail tail-center">
+        <div class="gm-line-top">
+          <div class="gm-zh">${renderColoredHanzi(tip.wrongBubble.zh, tip.wrongBubble.py)}</div>
+          <button type="button" class="gm-audio-mini" data-speak="${escapeHtml(tip.wrongBubble.zh)}" title="Nghe câu mẫu" aria-label="Nghe câu mẫu">${ico("volume")}</button>
+        </div>
+        ${tip.wrongBubble.py ? `<div class="gm-py pinyin-aux">${renderColoredPinyin(tip.wrongBubble.py)}</div>` : ""}
+        ${tip.wrongBubble.vi ? `<div class="gm-vi">${formatGrammarInline(tip.wrongBubble.vi)}</div>` : ""}
+      </div>`;
+
+  const rightBubbleHtml = `
+    <div class="gm-speech align-center has-tail tail-center tdh-alex-bubble-good">
+      <div class="gm-line-top">
+        <div class="gm-zh">${renderColoredHanzi(tip.goodBubble.zh, tip.goodBubble.py)}</div>
+        <button type="button" class="gm-audio-mini" data-speak="${escapeHtml(tip.goodBubble.zh)}" title="Nghe câu mẫu chuẩn" aria-label="Nghe câu mẫu chuẩn">${ico("volume")}</button>
+      </div>
+      ${tip.goodBubble.py ? `<div class="gm-py pinyin-aux">${renderColoredPinyin(tip.goodBubble.py)}</div>` : ""}
+      ${tip.goodBubble.vi ? `<div class="gm-vi">${formatGrammarInline(tip.goodBubble.vi)}</div>` : ""}
+    </div>`;
+
+  const leftAlt = String(tip.leftChar).startsWith("mao_") ? "Tiểu Mao" : "Thầy Alex";
+  const rightAlt = String(tip.rightChar).startsWith("mao_") ? "Tiểu Mao" : "Thầy Alex";
+  const leftCls = String(tip.leftChar).startsWith("mao_") ? "is-mao" : "is-alex";
+  const rightCls = String(tip.rightChar).startsWith("mao_") ? "is-mao" : "is-alex";
+  const arrow = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+
+  host.innerHTML = `
+    <div class="tdh-alex-card-top">
+      <div class="tdh-alex-meta">
+        <span class="tdh-alex-badge">HSK 1 · Bài ${escapeHtml(tip.lessonDisp)}</span>
+        <h3 class="tdh-alex-title">${escapeHtml(tip.title)}</h3>
+      </div>
+      ${tip.formula ? `<div class="tdh-alex-formula">${escapeHtml(tip.formula)}</div>` : ""}
+    </div>
+
+    <div class="tdh-alex-strip">
+      <div class="gm-panel tdh-alex-panel${leftIsTrap ? " is-trap" : ""}">
+        <span class="gm-koma-num">${leftIsTrap ? "✗" : "1"}</span>
+        <span class="gm-stamp">${escapeHtml(tip.leftStamp)}</span>
+        <div class="gm-bubbles has-stamp">${leftBubbleHtml}</div>
+        <div class="gm-cast"><img class="${leftCls}" src="${grammarCharSrc(tip.leftChar)}" alt="${leftAlt}" loading="lazy"></div>
+      </div>
+
+      <div class="gm-panel tdh-alex-panel is-good">
+        <span class="gm-koma-num is-good">${leftIsTrap ? "✓" : "2"}</span>
+        <span class="gm-stamp is-good">${escapeHtml(tip.rightStamp)}</span>
+        <div class="gm-bubbles has-stamp">${rightBubbleHtml}</div>
+        <div class="gm-cast"><img class="${rightCls}" src="${grammarCharSrc(tip.rightChar)}" alt="${rightAlt}" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="tdh-alex-foot">
+      <p class="tdh-alex-note"><span class="gm-fn-mark">*Mẹo</span>${formatGrammarInline(tip.note)}</p>
+      <button type="button" class="tdh-alex-open-btn" data-alex-tip-open="${tip.lessonNum}">
+        <span>Xem trọn truyện Bài ${escapeHtml(tip.lessonDisp)}</span>${arrow}
+      </button>
+    </div>
+  `;
+}
+
+// Thẻ "Hộp Ôn 5 phút hôm nay" (phiếu 014). Chỉ đọc state + dữ liệu đã nạp sẵn (getDailyReviewSummary trong core.js).
+// Nút mở dùng .tdh-srs-open-btn (không dùng .tdh-cta: Trang chủ chỉ có 1 nút chính là thẻ Học tiếp).
+function renderHomeDailyReviewCard() {
+  const host = document.getElementById("tdhDailyReviewHost");
+  if (!host) return;
+  const sum = getDailyReviewSummary();
+  const arrow = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  const head = (title, pillCls, pillText) => `
+          <div class="tdh-srs-card-head">
+            <div class="tdh-srs-card-title-row"><span class="tdh-seal sm">温</span><h3>${title}</h3></div>
+            <span class="tdh-srs-due-pill ${pillCls}">${pillText}</span>
+          </div>`;
+  const p = sum.plan;
+  if (sum.done) {
+    const d = sum.done;
+    host.innerHTML = `
+        <div class="tdh-srs-card is-done" data-dr-card="done">
+          ${head("Hộp Ôn 5 phút hôm nay", "is-done", "✓ Đã đóng dấu")}
+          <p class="tdh-srs-card-sub">Hôm nay bạn đã ôn xong ${d.ok}/${d.c} câu và giữ chuỗi ngày học. ${sum.dueTomorrow ? `Mai có ${sum.dueTomorrow} từ đến hạn, hộp ôn sẽ bốc sẵn cho bạn.` : "Mai hộp ôn sẽ tự lên lịch tiếp."}</p>
+          <div class="tdh-srs-mix-pills"><span><b>${sum.strong}</b> từ nhớ vững</span><span><b>${sum.dueTomorrow}</b> từ hẹn mai</span></div>
+          <div class="tdh-srs-card-foot">
+            <span class="tdh-srs-card-meta">Đã nhận +20 XP giữ chuỗi hôm nay</span>
+            <button type="button" class="tdh-srs-open-btn is-quiet" data-open-modal="daily-review">Ôn thêm 1 lượt</button>
+          </div>
+        </div>`;
+    return;
+  }
+  if (sum.isStarter) {
+    host.innerHTML = `
+        <div class="tdh-srs-card is-starter" data-dr-card="starter">
+          ${head("Khởi động 5 phút", "is-starter", "HSK 1 · Bài 01")}
+          <p class="tdh-srs-card-sub">Làm thử ${p.total} câu chào hỏi cơ bản để mở chuỗi ngày đầu tiên. Học thêm bài nào, từ sẽ tự vào hộp ôn.</p>
+          <div class="tdh-srs-mix-pills"><span><b>${p.vocab}</b> từ cơ bản</span><span><b>${p.listen}</b> nghe ngắn</span><span><b>${p.grammar}</b> bẫy chào hỏi</span></div>
+          <div class="tdh-srs-card-foot">
+            <span class="tdh-srs-card-meta">${p.total} câu · ~3 phút · +20 XP</span>
+            <button type="button" class="tdh-srs-open-btn" data-open-modal="daily-review">Thử ngay ${arrow}</button>
+          </div>
+        </div>`;
+    return;
+  }
+  const pill = sum.due ? `${sum.due} từ đến hạn` : sum.weak ? `${sum.weak} từ hay quên` : "Ôn giữ chuỗi";
+  const sub = sum.weak
+    ? `Ưu tiên ${sum.weak} từ bạn hay sai gần đây, thêm nghe ngắn &amp; bẫy ngữ pháp. Hoàn thành để giữ chuỗi ngày hôm nay.`
+    : sum.due
+      ? "Bốc gọn các từ đến hạn ôn + nghe ngắn &amp; bẫy ngữ pháp. Xong là đóng dấu giữ chuỗi hôm nay."
+      : "Chưa có từ đến hạn: ôn nhanh các từ vừa học để nhớ lâu hơn. Xong là đóng dấu giữ chuỗi hôm nay.";
+  host.innerHTML = `
+        <div class="tdh-srs-card" data-dr-card="due">
+          ${head("Hộp Ôn 5 phút hôm nay", "is-due", pill)}
+          <p class="tdh-srs-card-sub">${sub}</p>
+          <div class="tdh-srs-mix-pills"><span><b>${p.vocab}</b> từ SRS</span><span><b>${p.listen}</b> nghe ngắn</span><span><b>${p.grammar}</b> bẫy ngữ pháp</span></div>
+          <div class="tdh-srs-card-foot">
+            <span class="tdh-srs-card-meta">${p.total} câu · ~5 phút · +20 XP</span>
+            <button type="button" class="tdh-srs-open-btn" data-open-modal="daily-review">Mở hộp ôn ${arrow}</button>
+          </div>
+        </div>`;
+}
 
 function tdhZhNumeral(n) {
   const d = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
@@ -115,6 +354,7 @@ function renderHomeView() {
               <div style="font-size:16px;line-height:1.55;margin-top:-6px;color:#e6d5c2;">Bài 01 của HSK 1 bắt đầu từ câu chào này. Chưa biết pinyin cũng không sao, bài sẽ dẫn bạn đi từ đầu.</div>
               <button type="button" class="tdh-cta on-dark" data-tdh-book="hsk1" data-tdh-lesson="1">Học bài đầu tiên ${arrow}</button>
               <button type="button" class="tdh-link-quiet" data-open-modal="roadmap">Đã học rồi? Xem lộ trình để chọn bài</button>
+              <button type="button" class="tdh-link-quiet" data-open-modal="placement">Chưa biết học từ đâu? Test trình độ 3 phút</button>
             `;
     } else {
       const bookData = curriculum[tgt.bookId];
@@ -151,6 +391,12 @@ function renderHomeView() {
       }
     }
   }
+
+  // Hộp Ôn 5 phút hôm nay (phiếu 014), ngay dưới thẻ Học tiếp
+  renderHomeDailyReviewCard();
+
+  // Mẹo 15 giây hôm nay của Thầy Alex (phiếu 013)
+  renderHomeAlexTip();
 
   // Chuỗi ngày học (tuần này)
   const streakHost = document.getElementById("tdhStreakHost");
@@ -200,7 +446,14 @@ function renderHomeView() {
       }).join("");
       const label = st.part ? `HSK ${st.num} ${st.part}` : meta.shortName;
       return `<div class="tdh-stamp-row"><div class="tdh-stamp-label"><b>${escapeHtml(label)}</b><span>${doneCount}/${meta.totalLessons} bài</span></div><div class="tdh-stamp-cells">${cells}</div></div>`;
-    }).join("") + (anyDone ? "" : `<p class="tdh-note">Các quyển sau sẽ hiện ra khi bạn có con dấu đầu tiên.</p>`);
+    }).join("") + (anyDone ? "" : `<p class="tdh-note">Các quyển sau sẽ hiện ra khi bạn có con dấu đầu tiên.</p>`) + (() => {
+      const doneBookId = BOOK_ORDER.find((id) => BOOK_META[id] && countCompletedForBook(id) >= BOOK_META[id].totalLessons);
+      const defaultScope = doneBookId || (anyDone ? "all" : "hsk1");
+      const shareHint = doneBookId
+        ? `Chúc mừng bạn đã đóng đầy sổ ${BOOK_META[doneBookId].shortName}! Lưu ảnh khoe ngay.`
+        : "Xuất ảnh PNG đóng dấu đỏ (1:1 & Story 9:16) để lưu tiến độ.";
+      return `<div class="tdh-stamp-share-bar"><span class="tdh-stamp-share-hint">${escapeHtml(shareHint)}</span><button type="button" class="tdh-share-btn" id="btnShareStampCard" data-share-card="stamp" data-share-scope="${defaultScope}"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Lưu ảnh Sổ dấu</span></button></div>`;
+    })();
   }
 
   // Thẻ quyển
@@ -395,6 +648,22 @@ function isWordSaved(hanzi) {
 // Click: điều hướng Trang chủ/Kệ sách/danh sách bài (thẻ Học tiếp, bài trước/sau, Pinyin toàn cục, ngăn kéo, chọn sách/bài/tab).
 // Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
 function handleHomeNavClick(e) {
+  const alexNavBtn = e.target.closest("[data-alex-tip-nav]");
+  if (alexNavBtn) {
+    tdhAlexTipOffset += alexNavBtn.dataset.alexTipNav === "prev" ? -1 : 1;
+    renderHomeAlexTip();
+    return true;
+  }
+
+  const alexOpenBtn = e.target.closest("[data-alex-tip-open]");
+  if (alexOpenBtn) {
+    const lNum = Number(alexOpenBtn.dataset.alexTipOpen) || 1;
+    grammarTabState.mode = "comic";
+    state.activeTab = "grammar";
+    selectBook("hsk1", lNum, "lesson");
+    return true;
+  }
+
   const tdhOpenBtn = e.target.closest("[data-tdh-book]");
   if (tdhOpenBtn) {
     selectBook(tdhOpenBtn.dataset.tdhBook, Number(tdhOpenBtn.dataset.tdhLesson) || 1, "lesson");

@@ -4,6 +4,7 @@
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - core.js: normalizeZh, state, pickZhVoice, renderAll, ensureExamsManifest, ensureExamLevelData … (+4)
 //   - ui.js: updateHeaderStats
+//   - tools.js: openShareCardModal
 "use strict";
 
 /* ===== HSK 3.0 Mock Exam Center ("Luyện đề") ===== */
@@ -1195,7 +1196,10 @@ function renderExamStudioHtml() {
                   <div class="ex-result-score">${res.totalScore} / ${res.maxScore} điểm</div>
                   ${hasSelfSec ? `<div style="font-size:12.5px;color:var(--ink-700);margin-top:4px;">Lưu ý: Câu đặt câu/viết đoạn văn được ước lượng theo từ khóa &amp; độ dài; hãy đối chiếu bài mẫu và bấm tự chấm ngay dưới từng câu.</div>` : ""}
                 </div>
-                <button type="button" class="ex-btn-primary" data-ex-action="retry">↺ Làm lại đề này</button>
+                <div class="ex-result-actions">
+                  <button type="button" id="btnExamShareCert" class="ex-btn-secondary tdh-ex-share-btn" data-ex-action="share-cert">Lưu ảnh chứng nhận</button>
+                  <button type="button" class="ex-btn-primary" data-ex-action="retry">↺ Làm lại đề này</button>
+                </div>
               </div>
               <div class="ex-result-breakdown">
                 ${res.sectionList.map((st) => `
@@ -1738,6 +1742,40 @@ function handleExamsClick(e) {
       if (meta) startExamSession(meta, examState.mode);
     } else if (act === "audio-play-section") {
       startExamSectionAudio();
+    } else if (act === "share-cert") {
+      const meta = getExamMetaById(examState.activeExamId);
+      const examData = getActiveExamData();
+      if (meta && examData && examState.submitted && typeof openShareCardModal === "function") {
+        const res = examState.result || computeExamResult(meta, examData);
+        const entries = flattenExamQuestions(examData);
+        const resMap = res.perItem || {};
+        const correctCount = entries.filter((itemE) => Boolean(resMap[itemE.qNum] && resMap[itemE.qNum].ok)).length;
+        const prog = (state.examProgress && state.examProgress[meta.id]) || null;
+        const history = prog && Array.isArray(prog.history) ? prog.history : [];
+        const curAtt = history.find((h) => h && h.id === examState.reviewingHistoryId) || history[0] || null;
+        openShareCardModal({
+          kind: "exam",
+          examId: meta.id,
+          level: meta.level,
+          levelNum: meta.levelNum,
+          examTitle: meta.title,
+          totalScore: res.totalScore,
+          maxScore: res.maxScore,
+          passScore: res.passScore,
+          passed: Boolean(res.passed),
+          elapsedSec: examState.elapsedSec,
+          attemptAt: curAtt ? curAtt.at : new Date().toISOString(),
+          correctCount,
+          totalQuestions: entries.length,
+          sections: (res.sectionList || []).map((s) => ({
+            id: s.id,
+            title: s.title,
+            score: s.score,
+            objCorrect: s.objCorrect,
+            objTotal: s.objTotal,
+          })),
+        });
+      }
     }
     return true;
   }

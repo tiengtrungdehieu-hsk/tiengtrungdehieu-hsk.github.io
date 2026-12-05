@@ -8,7 +8,8 @@
 //   - lesson.js: handleStudyAudioClick, handleStudyControlsClick, handleLessonFooterClick, handleRoleplayClick, handleStudyTextClick, handleFloatingPlayerClick … (+1)
 //   - vocab.js: handleVocabLabClick, handleWriteRecallClick, handleMixedReviewClick, renderMixedReviewModal
 //   - workbook.js: handleWorkbookClick, handleHardWorkbookClick
-//   - tools.js: handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick … (+17)
+//   - tools.js: handlePlacementClick, handlePlacementKeydown, openPlacementModal, closePlacementModal (phiếu 011),
+//     openDailyReviewModal, closeDailyReviewModal, handleDailyReviewClick, handleDailyReviewKeydown, resetDailyReviewSession (phiếu 014), handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick … (+17)
 //   - cloud.js: handleFeedbackClick, handleAuthClick, feedbackUiState, submitUserFeedback, authUiState, renderAuthModalBody … (+6),
 //     handleCloudOnline, handleCloudOffline, handleCloudVisibility, flushCloudSyncOnUnload (phiếu 005)
 //   - shadowing.js: handleShadowingClick, shadowingState, shSeekTo, shFinishOrNextDictation, shCheckDictation, shJumpToLine … (+7)
@@ -33,6 +34,14 @@ function handleQuickModalClick(e) {
   const quickModalBtn = e.target.closest("[data-open-modal]");
   if (quickModalBtn) {
     const targetMap = { roadmap: "btnOpenRoadmap", tools: "btnOpenTools", search: "btnOpenSearch", feedback: "btnOpenFeedback", mixed: "btnOpenMixedReview", notebook: "btnOpenNotebook", settings: "btnOpenSettings", progress: "btnOpenProgressRail", more: "btnMobileNav" };
+    if (quickModalBtn.dataset.openModal === "placement") {
+      openPlacementModal();
+      return true;
+    }
+    if (quickModalBtn.dataset.openModal === "daily-review") {
+      openDailyReviewModal();
+      return true;
+    }
     const targetEl = document.getElementById(targetMap[quickModalBtn.dataset.openModal]);
     if (targetEl) targetEl.click();
     return true;
@@ -70,6 +79,8 @@ function initMain() {
     if (handleFloatingPlayerClick(e)) return;
     if (handleProgressClick(e)) return;
     if (handleRoadmapClick(e)) return;
+    if (handlePlacementClick(e)) return;
+    if (handleDailyReviewClick(e)) return;
     if (handleRefToolsClick(e)) return;
     if (handleSearchClick(e)) return;
     if (handleMixedReviewClick(e)) return;
@@ -258,6 +269,7 @@ function initMain() {
           if (!incoming || typeof incoming !== "object" || (!incoming.dailyXp && !incoming.completed && typeof incoming.xp !== "number")) {
             throw new Error("Tệp sao lưu không hợp lệ.");
           }
+          resetDailyReviewSession();
           mergeProgressState(state, incoming);
           saveState();
           renderAll();
@@ -285,6 +297,8 @@ function initMain() {
     renderNotebook();
   });
   document.addEventListener("keydown", (e) => {
+    if (handlePlacementKeydown(e)) return;
+    if (handleDailyReviewKeydown(e)) return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -302,6 +316,8 @@ function initMain() {
     } else if (e.key === "Escape") {
       stopStrokeAnim();
       closeWordPeekPopover();
+      closePlacementModal();
+      closeDailyReviewModal();
       document.getElementById("searchModal").classList.add("hidden");
       document.getElementById("notebookModal").classList.add("hidden");
       document.getElementById("toolsModal").classList.add("hidden");

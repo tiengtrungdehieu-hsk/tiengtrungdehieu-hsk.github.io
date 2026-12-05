@@ -2,7 +2,8 @@
 // Script cổ điển (không defer/async), nạp theo thứ tự core → ui → home → lesson → vocab → workbook → tools → cloud → shadowing → exams → main.
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ lesson.js, phiếu tasks/008, 2026-12-04; lesson.js tách từ app.js cũ, phiếu tasks/001).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
-//   - core.js: getCurrentBook, state, saveState, vocabLabState, mixedReviewState, formatLessonDisplayNum … (+30)
+//   - core.js: getCurrentBook, state, saveState, vocabLabState, mixedReviewState, formatLessonDisplayNum … (+30),
+//     recordVocabSrs (phiếu 014: Thẻ nhớ / Trắc nghiệm / Gõ Pinyin / Điền từ ghi lịch ôn vào state.vocabSrs)
 //   - ui.js: tr, closeMobileDrawer
 //   - home.js: isWordSaved, renderRubyHanzi
 //   - lesson.js: shuffleArr, renderFeedbackHtml
@@ -1037,6 +1038,8 @@ function handleVocabLabClick(e) {
     if (cards.length) {
       const curWord = cards[vocabLabState.fcIndex % cards.length];
       const rating = fcRateBtn.dataset.fcRate;
+      // Hộp Ôn 5 phút (phiếu 014): ghi lịch ôn của từ; saveState() ở dưới lưu luôn.
+      recordVocabSrs(curWord.hanzi, rating === "hard" ? "again" : rating === "mid" ? "hard" : "easy", { skipSave: true });
       if (rating === "hard") {
         delete state.masteredWords[curWord.hanzi];
         touchStudyDay();
@@ -1077,8 +1080,10 @@ function handleVocabLabClick(e) {
     if (ok) {
       vocabLabState.quizScore += 1;
       vocabLabState.quizCombo += 1;
+      if (!qItem.isRetry) recordVocabSrs(qItem.target.hanzi, "good", { skipSave: true }); // addXp() lưu ngay sau
       addXp(8);
     } else {
+      if (!qItem.isRetry) recordVocabSrs(qItem.target.hanzi, "again");
       vocabLabState.quizCombo = 0;
       vocabLabState.quizMistakeWords[qItem.target.hanzi] = true;
       const retryItem = buildQuizQuestionForTarget(qItem.target, src.distractorPool);
@@ -1155,9 +1160,11 @@ function handleVocabLabClick(e) {
     if (ok) {
       vocabLabState.typingScore += 1;
       state.masteredWords[w.hanzi] = true;
+      if (!tItem.isRetry) recordVocabSrs(w.hanzi, "good", { skipSave: true });
       saveState();
       addXp(10);
     } else {
+      if (!tItem.isRetry) recordVocabSrs(w.hanzi, "again");
       vocabLabState.typingMistakeWords[w.hanzi] = true;
       const insertAt = Math.min(vocabLabState.typingList.length, vocabLabState.typingIdx + 3);
       vocabLabState.typingList.splice(insertAt, 0, { word: w, isRetry: true });
@@ -1338,10 +1345,15 @@ function handleWriteRecallClick(e) {
     } else {
       ok = normalizeZh(vocabLabState.recallInput) === normalizeZh(w.hanzi);
     }
+    // Hộp Ôn 5 phút (phiếu 014): chỉ ghi lịch ôn ở lần kiểm tra đầu của câu này.
+    const firstCheck = !vocabLabState.recallFeedback;
     if (ok) {
       state.masteredWords[w.hanzi] = true;
+      if (firstCheck) recordVocabSrs(w.hanzi, "good", { skipSave: true });
       saveState();
       addXp(10);
+    } else if (firstCheck) {
+      recordVocabSrs(w.hanzi, "again");
     }
     speak(w.example || w.hanzi);
     vocabLabState.recallFeedback = {

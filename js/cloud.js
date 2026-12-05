@@ -4,7 +4,7 @@
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - core.js: escapeHtml, state, ico, touchStudyDay, saveState, renderAll, getDefaultState, ensureSyncLedger,
 //     sumSyncLedger, recordSyncChanges, refreshSyncShadow, SYNC_CLOCK_SETS … (+4)
-//   - tools.js: renderNotebook (vẽ lại Sổ tay nếu đang mở sau khi gộp)
+//   - tools.js: renderNotebook (vẽ lại Sổ tay nếu đang mở sau khi gộp), resetDailyReviewSession (bỏ phiên Hộp Ôn dở khi đổi tài khoản)
 //   - ui.js: I18N, closeMobileDrawer
 //   - shadowing.js: getActiveShadowingVideo, shadowingState
 //   - exams.js: MAX_EXAM_HISTORY_PER_EXAM
@@ -164,7 +164,7 @@ const ACCOUNT_STASH_PREFIX = "hoangu_hsk30_v1_acct_";
 const PROGRESS_FIELDS = [
   "completed", "lessonModesDone", "masteredWords", "studyDays", "onboardingChecks", "customWordImages",
   "dailyXp", "savedWords", "customWords", "shadowingProgress", "examProgress", "xp", "streak",
-  "longestStreak", "lastStudyDay", "syncLedger", "syncClock", "posAt",
+  "longestStreak", "lastStudyDay", "syncLedger", "syncClock", "posAt", "vocabSrs", "dailyReviewDone",
 ];
 let _cloudSyncRun = null;       // Promise của lượt đồng bộ đang chạy (mỗi lúc chỉ 1 lượt)
 let _cloudSyncAgain = false;    // có thay đổi mới trong lúc đang đồng bộ → chạy thêm 1 vòng
@@ -314,6 +314,52 @@ function mergeSyncLedger(localSt, cloudSt) {
   localSt.dailyXp = total.daily;
 }
 
+// Hộp Ôn 5 phút (phiếu 014): gộp lịch ôn từng từ. Bên có mốc t mới hơn thắng {b, d, t}
+// (bằng nhau: bên ôn nhiều lần hơn, rồi bên hẹn sớm hơn); r/l chỉ tăng nên lấy max. Không bao giờ xoá từ.
+function mergeVocabSrs(localMap, cloudMap) {
+  const asMap = (m) => (m && typeof m === "object" && !Array.isArray(m) ? m : {});
+  const L = asMap(localMap);
+  const C = asMap(cloudMap);
+  const out = {};
+  const keys = Object.keys(L).concat(Object.keys(C).filter((k) => !Object.prototype.hasOwnProperty.call(L, k)));
+  keys.forEach((k) => {
+    const hasL = !!(L[k] && typeof L[k] === "object");
+    const hasC = !!(C[k] && typeof C[k] === "object");
+    const l = hasL ? normalizeSrsEntry(L[k]) : null;
+    const c = hasC ? normalizeSrsEntry(C[k]) : null;
+    let win;
+    if (!c || !c.b) win = l;
+    else if (!l || !l.b) win = c;
+    else if (l.t !== c.t) win = l.t > c.t ? l : c;
+    else if (l.r + l.l !== c.r + c.l) win = l.r + l.l > c.r + c.l ? l : c;
+    else win = c.d && (!l.d || c.d < l.d) ? c : l;
+    if (!win || !win.b) return;
+    out[k] = {
+      b: win.b,
+      d: win.d,
+      r: Math.max(l ? l.r : 0, c ? c.r : 0),
+      l: Math.max(l ? l.l : 0, c ? c.l : 0),
+      t: win.t,
+    };
+  });
+  return out;
+}
+
+// Gộp các ngày đã đóng dấu hộp ôn: hợp mọi ngày; ngày có ở cả 2 máy lấy bản mới hơn nhưng c/ok lấy max,
+// nên dấu của máy A không bao giờ mất trên máy B. Giữ 180 ngày gần nhất.
+function mergeDailyReviewDone(localMap, cloudMap) {
+  const L = pruneDailyReviewDone(localMap);
+  const C = pruneDailyReviewDone(cloudMap);
+  const out = Object.assign({}, L);
+  Object.keys(C).forEach((k) => {
+    const a = out[k];
+    const b = C[k];
+    if (!a) { out[k] = b; return; }
+    out[k] = { c: Math.max(a.c, b.c), ok: Math.max(a.ok, b.ok), at: Math.max(a.at, b.at) };
+  });
+  return pruneDailyReviewDone(out);
+}
+
 // Gộp tiến độ cloudSt (bản trên cloud, bản cất của tài khoản, hoặc tệp sao lưu) vào localSt.
 // opts.adoptPosition: có được chuyển sang bài đang học dở của bản kia không (mặc định: chỉ khi đang ở Trang chủ).
 // Trả về true nếu tiến độ trên máy này thay đổi.
@@ -383,6 +429,9 @@ function mergeProgressState(localSt, cloudSt, opts = {}) {
     });
   });
   localSt.examProgress = mergedEx;
+  // Bản cloud do web cũ ghi (chưa có 2 trường này) → giữ nguyên bản cục bộ.
+  localSt.vocabSrs = mergeVocabSrs(localSt.vocabSrs, cloudSt.vocabSrs);
+  localSt.dailyReviewDone = mergeDailyReviewDone(localSt.dailyReviewDone, cloudSt.dailyReviewDone);
   localSt.longestStreak = Math.max(Number(localSt.longestStreak) || 1, Number(cloudSt.longestStreak) || 1);
   localSt.streak = Math.max(Number(localSt.streak) || 1, Number(cloudSt.streak) || 1);
 
@@ -417,6 +466,8 @@ function switchProgressOwner(uid) {
     return false;
   }
   recordSyncChanges();
+  // Phiên Hộp Ôn 5 phút đang dở trên RAM là của tài khoản cũ: bỏ trước khi thay tiến độ (phiếu 014).
+  resetDailyReviewSession();
   const stashOut = {};
   PROGRESS_FIELDS.concat(["bookId", "lessonNum"]).forEach((k) => { stashOut[k] = state[k]; });
   try { localStorage.setItem(ACCOUNT_STASH_PREFIX + owner, JSON.stringify(stashOut)); } catch (e) {}

@@ -394,6 +394,8 @@ function renderHomeView() {
 
   // Hộp Ôn 5 phút hôm nay (phiếu 014), ngay dưới thẻ Học tiếp
   renderHomeDailyReviewCard();
+  // Sổ lỗi sai (phiếu 016, js/mistakes.js): chỉ hiện khi sổ có câu
+  renderHomeMistakeCard();
 
   // Mẹo 15 giây hôm nay của Thầy Alex (phiếu 013)
   renderHomeAlexTip();

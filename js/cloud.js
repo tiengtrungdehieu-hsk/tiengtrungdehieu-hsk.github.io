@@ -166,7 +166,7 @@ const ACCOUNT_STASH_PREFIX = "hoangu_hsk30_v1_acct_";
 const PROGRESS_FIELDS = [
   "completed", "lessonModesDone", "masteredWords", "studyDays", "onboardingChecks", "customWordImages",
   "dailyXp", "savedWords", "customWords", "shadowingProgress", "examProgress", "xp", "streak",
-  "longestStreak", "lastStudyDay", "syncLedger", "syncClock", "posAt", "vocabSrs", "dailyReviewDone",
+  "longestStreak", "lastStudyDay", "syncLedger", "syncClock", "posAt", "vocabSrs", "dailyReviewDone", "mistakes",
 ];
 let _cloudSyncRun = null;       // Promise của lượt đồng bộ đang chạy (mỗi lúc chỉ 1 lượt)
 let _cloudSyncAgain = false;    // có thay đổi mới trong lúc đang đồng bộ → chạy thêm 1 vòng
@@ -434,6 +434,8 @@ function mergeProgressState(localSt, cloudSt, opts = {}) {
   // Bản cloud do web cũ ghi (chưa có 2 trường này) → giữ nguyên bản cục bộ.
   localSt.vocabSrs = mergeVocabSrs(localSt.vocabSrs, cloudSt.vocabSrs);
   localSt.dailyReviewDone = mergeDailyReviewDone(localSt.dailyReviewDone, cloudSt.dailyReviewDone);
+  // Sổ lỗi sai (phiếu 016): cùng khuôn với vocabSrs (mỗi câu tự so mốc t), khóa là "<examId>#<số câu>".
+  localSt.mistakes = mergeVocabSrs(localSt.mistakes, cloudSt.mistakes);
   localSt.longestStreak = Math.max(Number(localSt.longestStreak) || 1, Number(cloudSt.longestStreak) || 1);
   localSt.streak = Math.max(Number(localSt.streak) || 1, Number(cloudSt.streak) || 1);
 
@@ -470,6 +472,7 @@ function switchProgressOwner(uid) {
   recordSyncChanges();
   // Phiên Hộp Ôn 5 phút đang dở trên RAM là của tài khoản cũ: bỏ trước khi thay tiến độ (phiếu 014).
   resetDailyReviewSession();
+  resetMistakeSession(); // phiên Sổ lỗi sai đang dở cũng là của tài khoản cũ (phiếu 016)
   const stashOut = {};
   PROGRESS_FIELDS.concat(["bookId", "lessonNum"]).forEach((k) => { stashOut[k] = state[k]; });
   try { localStorage.setItem(ACCOUNT_STASH_PREFIX + owner, JSON.stringify(stashOut)); } catch (e) {}

@@ -12,6 +12,7 @@
 //     openDailyReviewModal, closeDailyReviewModal, handleDailyReviewClick, handleDailyReviewKeydown, resetDailyReviewSession (phiếu 014), handleWordPeekClick, handleSaveWordClick, handleMemoClick, handleCharModalClick, handlePrintStudioClick, handleSettingsClick … (+17)
 //   - cloud.js: handleFeedbackClick, handleAuthClick, feedbackUiState, submitUserFeedback, authUiState, renderAuthModalBody … (+6),
 //     handleCloudOnline, handleCloudOffline, handleCloudVisibility, flushCloudSyncOnUnload (phiếu 005)
+//   - mistakes.js: handleMistakeClick, handleMistakeKeydown, closeMistakeModal, resetMistakeSession (phiếu 016)
 //   - ai.js: initAiTutor, handleAiTutorClick, handleAiTutorKeydown, closeAiTutorPanel, syncAiNetworkStatus (phiếu 015)
 //   - shadowing.js: handleShadowingClick, shadowingState, shSeekTo, shFinishOrNextDictation, shCheckDictation, shJumpToLine … (+7)
 //   - exams.js: handleExamsClick, examState, getActiveExamData, flattenExamQuestions, countHanziChars, isExAnswered … (+3)
@@ -83,6 +84,7 @@ function initMain() {
     if (handleRoadmapClick(e)) return;
     if (handlePlacementClick(e)) return;
     if (handleDailyReviewClick(e)) return;
+    if (handleMistakeClick(e)) return;
     if (handleRefToolsClick(e)) return;
     if (handleSearchClick(e)) return;
     if (handleMixedReviewClick(e)) return;
@@ -278,6 +280,7 @@ function initMain() {
             throw new Error("Tệp sao lưu không hợp lệ.");
           }
           resetDailyReviewSession();
+          resetMistakeSession();
           mergeProgressState(state, incoming);
           saveState();
           renderAll();
@@ -307,6 +310,7 @@ function initMain() {
   document.addEventListener("keydown", (e) => {
     if (handlePlacementKeydown(e)) return;
     if (handleDailyReviewKeydown(e)) return;
+    if (handleMistakeKeydown(e)) return;
     if (handleAiTutorKeydown(e)) return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -327,6 +331,7 @@ function initMain() {
       closeWordPeekPopover();
       closePlacementModal();
       closeDailyReviewModal();
+      closeMistakeModal();
       closeAiTutorPanel();
       document.getElementById("searchModal").classList.add("hidden");
       document.getElementById("notebookModal").classList.add("hidden");

@@ -296,6 +296,7 @@ function getDefaultState() {
     masteredWords: {},
     vocabSrs: {},
     dailyReviewDone: {},
+    mistakes: {},
     xp: 0,
     streak: 1,
     longestStreak: 1,
@@ -314,6 +315,8 @@ function loadState() {
     // Hộp Ôn 5 phút (phiếu 014): máy dùng bản cũ chưa có 2 trường này, hoặc dữ liệu hỏng → bắt đầu bằng {}.
     if (!merged.vocabSrs || typeof merged.vocabSrs !== "object" || Array.isArray(merged.vocabSrs)) merged.vocabSrs = {};
     if (!merged.dailyReviewDone || typeof merged.dailyReviewDone !== "object" || Array.isArray(merged.dailyReviewDone)) merged.dailyReviewDone = {};
+    // Sổ lỗi sai (phiếu 016): máy dùng bản cũ chưa có trường này, hoặc dữ liệu hỏng → bắt đầu bằng {}.
+    if (!merged.mistakes || typeof merged.mistakes !== "object" || Array.isArray(merged.mistakes)) merged.mistakes = {};
     merged.uiStyle = (merged.uiStyle === "sketch" || merged.uiStyle === "clean") ? "sketch" : "neo";
     return merged;
   } catch (err) {

@@ -5,6 +5,7 @@
 //   - core.js: hardDrillCache, normalizeZh, escapeHtml, getCurrentBook, lessonKey, clozeUserAnswers … (+19)
 //   - ui.js: tr
 //   - lesson.js: shuffleArr, renderFeedbackHtml
+//   - mistakes.js: recordWorkbookCheck (phiếu 018: câu chấm sai vào Sổ lỗi sai, gọi lúc bấm Kiểm tra)
 "use strict";
 
 function buildHardWorkbookData(l, prefix) {
@@ -482,6 +483,7 @@ function handleWorkbookClick(e) {
     const userArr = clozeUserAnswers[idKey] || [];
     const ok = item.answers.every((ans, i) => (userArr[i] || "").trim() === ans);
     if (ok) addXp(10);
+    if (item.answers.every((ans, i) => (userArr[i] || "").trim())) recordWorkbookCheck("cloze", idx, ok); // phiếu 018: chỉ khi đã điền đủ
     drillFeedback[idKey] = {
       status: ok ? "ok" : "bad",
       html: `${ok ? "" : `Đáp án chuẩn: <strong class="zh">${escapeHtml(item.answers.join(" / "))}</strong>. `}${escapeHtml(item.pinyin ? item.pinyin + " — " : "")}${escapeHtml(item.explanation)}`
@@ -524,6 +526,7 @@ function handleWorkbookClick(e) {
     const built = (scrambleUserTiles[idKey] || []).map((ti) => item.parts[ti]).join("");
     const ok = normalizeZh(built) === normalizeZh(item.answer);
     if (ok) { addXp(10); speak(item.answer); }
+    if ((scrambleUserTiles[idKey] || []).length >= item.parts.length) recordWorkbookCheck("scr", idx, ok); // phiếu 018: chỉ khi đã xếp hết mảnh
     drillFeedback[idKey] = {
       status: ok ? "ok" : "bad",
       html: `<strong class="zh">${escapeHtml(item.answer)}</strong> (${escapeHtml(item.pinyin)}) — <em>${escapeHtml(item.vi)}</em>. ${escapeHtml(item.explanation)}`
@@ -549,6 +552,7 @@ function handleWorkbookClick(e) {
     const variants = item.right.split("/").map((v) => normalizeZh(v));
     const ok = variants.includes(normalizeZh(userVal));
     if (ok) addXp(10);
+    if (normalizeZh(userVal)) recordWorkbookCheck("corr", idx, ok); // phiếu 018
     drillFeedback[idKey] = {
       status: ok ? "ok" : "bad",
       html: `Câu đúng: <strong class="zh">${escapeHtml(item.right)}</strong> (${escapeHtml(item.pinyin)}). Giải thích: ${escapeHtml(item.explanation)}`
@@ -568,6 +572,7 @@ function handleWorkbookClick(e) {
     const item = getCurrentLesson().exercises.true_false[idx];
     const ok = choice === item.isTrue;
     if (ok) addXp(8);
+    recordWorkbookCheck("tf", idx, ok); // phiếu 018
     drillFeedback[idKey] = {
       status: ok ? "ok" : "bad",
       html: escapeHtml(item.explanation)
@@ -595,6 +600,7 @@ function handleWorkbookClick(e) {
       ? Boolean(normalizePinyinCompare(userVal)) && normalizePinyinCompare(userVal) === normalizePinyinCompare(item.pinyin)
       : normalizeZh(userVal) === normalizeZh(item.hanzi);
     if (ok) addXp(15);
+    if (String(userVal).trim()) recordWorkbookCheck("dict", idx, ok); // phiếu 018
     const diffHtml = state.dictationIme
       ? `<span style="font-weight:700;">Bạn gõ: ${escapeHtml(userVal || "(trống)")}</span>`
       : `Đối chiếu từng chữ: <span class="zh" style="font-size:18px;">${computeCharDiffHtml(userVal, item.hanzi)}</span>`;
@@ -695,6 +701,7 @@ function handleHardWorkbookClick(e) {
     hardNoHintInputs[idKey] = userVal;
     const ok = normalizeZh(userVal) === normalizeZh(item.answer);
     if (ok) { addXp(hardNoHintUsed[idKey] ? 8 : 15); speak(item.fullExample); } else playSfx("bad");
+    if (normalizeZh(userVal)) recordWorkbookCheck("nohint", idx, ok); // phiếu 018
     drillFeedback[idKey] = {
       status: ok ? "ok" : "bad",
       html: `Đáp án đúng: <strong class="zh">${escapeHtml(item.answer)}</strong> (${escapeHtml(item.pinyin)}) — <em>${escapeHtml(item.vi)}</em>.`
@@ -736,6 +743,7 @@ function handleHardWorkbookClick(e) {
     const built = (hardScrambleTiles[idKey] || []).map((ti) => item.tiles[ti]).join("");
     const ok = normalizeZh(built) === item.answer;
     if (ok) { addXp(18); speak(item.fullDisplay); } else playSfx("bad");
+    if ((hardScrambleTiles[idKey] || []).length >= Array.from(item.answer).length) recordWorkbookCheck("hscr", idx, ok); // phiếu 018
     drillFeedback[idKey] = {
       status: ok ? "ok" : "bad",
       html: `<strong class="zh">${escapeHtml(item.fullDisplay)}</strong> (${escapeHtml(item.pinyin)}) — <em>${escapeHtml(item.vi)}</em>`
@@ -753,6 +761,7 @@ function handleHardWorkbookClick(e) {
     hardMcqChosen[idKey] = oi;
     const ok = Boolean(item.options[oi] && item.options[oi].isFaulty);
     if (ok) addXp(15); else playSfx("bad");
+    recordWorkbookCheck("hmcq", idx, ok); // phiếu 018
     drillFeedback[idKey] = {
       status: ok ? "ok" : "bad",
       html: `Câu sai là: <strong class="zh">${escapeHtml(item.wrong)}</strong> ➔ Sửa đúng: <strong class="zh">${escapeHtml(item.right)}</strong> (${escapeHtml(item.pinyin)}). ${escapeHtml(item.explanation)}`

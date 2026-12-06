@@ -749,6 +749,7 @@ function submitExamAttempt(isAutoTimeout = false) {
     lastAt: nowIso,
     history: nextHistory,
   };
+  recordExamAttemptMistakes(meta, examData, res); // Sổ lỗi sai (phiếu 016, js/mistakes.js); lưu bằng saveState() bên dưới
   addXp(res.passed ? 50 : 25);
   touchStudyDay();
   saveState();
@@ -901,6 +902,7 @@ function renderExamsLibraryHtml() {
             <div class="tdh-filter" role="tablist" aria-label="Lọc đề theo cấp">
               ${filterBtnsShort.map((fb) => `<button type="button" class="${flt === fb.id ? "active" : ""}" data-ex-filter="${fb.id}" aria-pressed="${flt === fb.id}">${escapeHtml(fb.label)}</button>`).join("")}
             </div>
+            ${renderExamsMistakeStrip()}
             <div class="ex-library-grid">${cardsHtml || '<div class="ex-card">Đang tải danh sách đề...</div>'}</div>
           </div>
         `;
@@ -1198,6 +1200,7 @@ function renderExamStudioHtml() {
                 </div>
                 <div class="ex-result-actions">
                   <button type="button" id="btnExamShareCert" class="ex-btn-secondary tdh-ex-share-btn" data-ex-action="share-cert">Lưu ảnh chứng nhận</button>
+                  ${renderExamMistakeButton(meta.id)}
                   <button type="button" class="ex-btn-primary" data-ex-action="retry">↺ Làm lại đề này</button>
                 </div>
               </div>

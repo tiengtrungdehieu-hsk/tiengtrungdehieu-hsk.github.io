@@ -10,6 +10,8 @@
 //   - vocab.js: writeDrawing, writeKey, writeStore, canvasPoint, redrawWritePad
 //   - shadowing.js: getActiveShadowingVideo, renderShadowingVocabStripHtml
 //   - ai.js: getAiFabMode, setAiFabMode, openAiTutorPanel (phiếu 015, hàng Trợ lý AI trong Cài đặt)
+//   - mistakes.js: mkPickDailyMistakes, mkDataReady, mkEnsureData, mkResolveItem, mkQuestionParts, mkIsCorrect, mkIsTyping,
+//     mkSpeakItem, recordMistakeSrs (phiếu 018: Hộp Ôn trộn tối đa 2 câu lỗi sai đến hạn)
 "use strict";
 
 /* Study Memo Overlay Drawing */
@@ -2068,6 +2070,148 @@ function renderRoadmapModal() {
         `;
 }
 
+// Phiếu 019: ba khối biểu đồ trong cửa sổ Tiến độ. Chỉ ĐỌC state, không ghi.
+function progLongestStreak(dailyXp, studyDays) {
+  const act = {};
+  Object.keys(dailyXp || {}).forEach((k) => { if (dailyXp[k] > 0 && SRS_DATE_RE.test(k)) act[k] = true; });
+  Object.keys(studyDays || {}).forEach((k) => { if (studyDays[k] && SRS_DATE_RE.test(k)) act[k] = true; });
+  const keys = Object.keys(act).sort();
+  let best = 0, run = 0, prev = "";
+  keys.forEach((k) => {
+    run = prev && diffLocalDays(prev, k) === 1 ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = k;
+  });
+  return best;
+}
+
+function progIsEmptyState() {
+  const d = state.dailyXp || {};
+  const vs = state.vocabSrs && typeof state.vocabSrs === "object" && !Array.isArray(state.vocabSrs) ? state.vocabSrs : {};
+  const hasSrs = Object.keys(vs).some((k) => normalizeSrsEntry(vs[k]).b > 0);
+  const ms = state.mistakes && typeof state.mistakes === "object" && !Array.isArray(state.mistakes) ? state.mistakes : {};
+  const hasMk = Object.keys(ms).some((k) => (typeof mkParseKey !== "function" || mkParseKey(k)) && normalizeSrsEntry(ms[k]).b > 0);
+  // touchStudyDay(true) luôn đánh dấu hôm nay, nên "chưa học gì" = không có XP, chưa xong bài, chưa có thẻ ôn/lỗi sai và tối đa 1 ngày truy cập.
+  return !Object.keys(d).some((k) => d[k] > 0) && !Object.keys(state.completed || {}).length && Object.keys(state.studyDays || {}).length <= 1 && !hasSrs && !hasMk;
+}
+
+function progXpChartHtml(todayKey) {
+  const daily = state.dailyXp || {};
+  const goal = Number(state.dailyGoalXp) || 30;
+  const days = [];
+  let max = goal;
+  for (let off = 29; off >= 0; off--) {
+    const k = shiftLocalDateKey(todayKey, -off);
+    const v = Math.max(0, Number(daily[k]) || 0);
+    if (v > max) max = v;
+    days.push({ k, v, off });
+  }
+  const W = 600, H = 150, padT = 8, padB = 18, bw = W / 30;
+  const plotH = H - padT - padB;
+  const total = days.reduce((s, d) => s + d.v, 0);
+  const activeN = days.filter((d) => d.v > 0).length;
+  const goalY = padT + plotH - (goal / max) * plotH;
+  const bars = days.map((d, i) => {
+    const h = d.v > 0 ? Math.max(2, (d.v / max) * plotH) : 0;
+    const x = i * bw + 2;
+    const cls = d.off === 0 ? "tdh-prog-bar is-today" : "tdh-prog-bar";
+    const hit = `<rect class="tdh-prog-bar-hit" x="${(i * bw).toFixed(1)}" y="${padT}" width="${bw.toFixed(1)}" height="${plotH}" fill="transparent"><title>${d.k}: ${d.v} XP</title></rect>`;
+    return `<g>${h ? `<rect class="${cls}" x="${x.toFixed(1)}" y="${(padT + plotH - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${d.k}: ${d.v} XP</title></rect>` : `<rect class="tdh-prog-bar is-zero" x="${x.toFixed(1)}" y="${padT + plotH - 1}" width="${(bw - 4).toFixed(1)}" height="1"><title>${d.k}: 0 XP</title></rect>`}${hit}</g>`;
+  }).join("");
+  const startKey = shiftLocalDateKey(todayKey, -29);
+  const sp = startKey.split("-");
+  const startLbl = sp.length === 3 ? `${sp[2]}/${sp[1]}` : startKey.slice(5);
+  const label = `Cột XP 30 ngày gần nhất: tổng ${total} XP, học ${activeN}/30 ngày, mục tiêu ${goal} XP mỗi ngày`;
+  return `
+    <div class="tdh-prog-block">
+      <strong class="tdh-prog-title">XP 30 ngày gần nhất</strong>
+      <svg class="tdh-prog-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}" preserveAspectRatio="none">
+        ${bars}
+        <line class="tdh-prog-goal" x1="0" x2="${W}" y1="${goalY.toFixed(1)}" y2="${goalY.toFixed(1)}"></line>
+      </svg>
+      <div class="tdh-prog-axis"><span>${startLbl}</span><span>Hôm nay</span></div>
+      <div class="tdh-prog-note">Tổng <strong>${total} XP</strong> · học <strong>${activeN}/30</strong> ngày · đường nét đứt là mục tiêu ${goal} XP/ngày</div>
+    </div>`;
+}
+
+function progHeatmapHtml(todayKey) {
+  const daily = state.dailyXp || {};
+  const studyDays = state.studyDays || {};
+  const tp = todayKey.split("-").map(Number);
+  const dow = (new Date(tp[0], tp[1] - 1, tp[2]).getDay() + 6) % 7; // 0 = Thứ Hai
+  const start = shiftLocalDateKey(todayKey, -(dow + 77));
+  const cells = [];
+  for (let i = 0; i < 84; i++) {
+    const k = shiftLocalDateKey(start, i);
+    if (diffLocalDays(todayKey, k) > 0) { cells.push(`<i class="tdh-prog-cell is-future" aria-hidden="true"></i>`); continue; }
+    const v = Math.max(0, Number(daily[k]) || 0);
+    const studied = !!studyDays[k];
+    const lvl = v >= 40 ? 4 : v >= 15 ? 3 : v > 0 ? 2 : studied ? 1 : 0;
+    cells.push(`<i class="tdh-prog-cell l${lvl}${k === todayKey ? " is-today" : ""}" title="${k}: ${v} XP${studied && !v ? " (có học)" : ""}"></i>`);
+  }
+  const longest = progLongestStreak(daily, studyDays);
+  return `
+    <div class="tdh-prog-block">
+      <strong class="tdh-prog-title">Lịch học 12 tuần</strong>
+      <div class="tdh-prog-scroll"><div class="tdh-prog-heat" role="img" aria-label="Lịch học 12 tuần gần nhất, chuỗi dài nhất ${longest} ngày">${cells.join("")}</div></div>
+      <div class="tdh-prog-note">Chuỗi dài nhất: <strong>${longest} ngày</strong> · ô đậm hơn là nhiều XP hơn</div>
+    </div>`;
+}
+
+function progSrsHtml(todayKey) {
+  const boxes = [0, 0, 0, 0, 0, 0];
+  const mBoxes = [0, 0, 0, 0, 0, 0];
+  const due = [0, 0, 0, 0, 0, 0, 0];
+  const add = (e, arr) => {
+    if (!e.b) return;
+    arr[e.b] += 1;
+    if (e.d) {
+      const off = Math.max(0, diffLocalDays(todayKey, e.d));
+      if (off <= 6) due[off] += 1;
+    }
+  };
+  const vs = state.vocabSrs && typeof state.vocabSrs === "object" ? state.vocabSrs : {};
+  Object.keys(vs).forEach((k) => add(normalizeSrsEntry(vs[k]), boxes));
+  const ms = state.mistakes && typeof state.mistakes === "object" && !Array.isArray(state.mistakes) ? state.mistakes : {};
+  Object.keys(ms).forEach((k) => { if (typeof mkParseKey === "function" && !mkParseKey(k)) return; add(normalizeSrsEntry(ms[k]), mBoxes); });
+  const vTotal = boxes.reduce((a, b) => a + b, 0);
+  const mTotal = mBoxes.reduce((a, b) => a + b, 0);
+  const row = (arr) => {
+    const maxN = Math.max(1, arr[1], arr[2], arr[3], arr[4], arr[5]);
+    return [1, 2, 3, 4, 5].map((b) => {
+      const pct = arr[b] > 0 ? Math.max(6, Math.round((arr[b] / maxN) * 100)) : 0;
+      return `<div class="tdh-prog-box" title="Hộp ${b}: ${arr[b]}"><span class="tdh-prog-box-n">${arr[b]}</span><span class="tdh-prog-box-bar"><i style="height:${pct}%"></i></span><span class="tdh-prog-box-l">Hộp ${b}</span></div>`;
+    }).join("");
+  };
+  const dueMax = Math.max(1, ...due);
+  const vi = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const dueCols = due.map((n, i) => {
+    const k = shiftLocalDateKey(todayKey, i);
+    const p = k.split("-").map(Number);
+    const lbl = i === 0 ? "Nay" : vi[new Date(p[0], p[1] - 1, p[2]).getDay()];
+    const pct = n > 0 ? Math.max(6, Math.round((n / dueMax) * 100)) : 0;
+    return `<div class="tdh-prog-due${i === 0 ? " is-today" : ""}" title="${k}: ${n} mục đến hạn${i === 0 ? " (gồm quá hạn)" : ""}"><span class="tdh-prog-due-n">${n}</span><span class="tdh-prog-due-bar"><i style="height:${pct}%"></i></span><span class="tdh-prog-box-l">${lbl}</span></div>`;
+  }).join("");
+  const dueTotal = due.reduce((a, b) => a + b, 0);
+  return `
+    <div class="tdh-prog-block">
+      <strong class="tdh-prog-title">Lịch ôn</strong>
+      <div class="tdh-prog-srs">
+        <div><div class="tdh-prog-sub">Từ vựng theo hộp (<span id="progVocabTotal">${vTotal}</span>)</div><div class="tdh-prog-boxes" id="progVocabBoxes">${row(boxes)}</div></div>
+        <div><div class="tdh-prog-sub">Câu sai theo hộp (<span id="progMistakeTotal">${mTotal}</span>)</div><div class="tdh-prog-boxes" id="progMistakeBoxes">${row(mBoxes)}</div></div>
+      </div>
+      <div class="tdh-prog-sub" style="margin-top:12px">Đến hạn 7 ngày tới (<span id="progDueTotal">${dueTotal}</span>, quá hạn gộp vào hôm nay)</div>
+      <div class="tdh-prog-dues" id="progDueCols">${dueCols}</div>
+    </div>`;
+}
+
+function progChartsHtml(todayKey) {
+  if (progIsEmptyState()) {
+    return `<div class="tdh-prog-block tdh-prog-empty" id="progEmpty">Học bài đầu tiên để thấy biểu đồ.</div>`;
+  }
+  return progXpChartHtml(todayKey) + progHeatmapHtml(todayKey) + progSrsHtml(todayKey);
+}
+
 function renderProgressModal() {
   const host = document.getElementById("progressModalBody");
   if (!host) return;
@@ -2138,17 +2282,6 @@ function renderProgressModal() {
           `);
   }
 
-  // Build 16-week (112-day) local calendar heatmap ending today — aligned cleanly without overflow
-  const cellsHtml = [];
-  for (let offset = 111; offset >= 0; offset--) {
-    const iso = shiftLocalDateKey(todayKey, -offset);
-    const pts = daily[iso] || 0;
-    const studied = !!studyDays[iso];
-    const lvl = pts >= 40 ? "hm-l3" : pts >= 15 ? "hm-l2" : (pts > 0 || studied) ? "hm-l1" : "";
-    const todayCls = offset === 0 ? "is-today" : "";
-    cellsHtml.push(`<div class="hm-cell ${lvl} ${todayCls}" title="${iso}: ${pts} XP${studied && !pts ? " (đã truy cập)" : ""}"></div>`);
-  }
-
   host.innerHTML = `
           <div class="rank-banner">
             <div style="flex:1;min-width:220px;">
@@ -2181,21 +2314,7 @@ function renderProgressModal() {
           <strong style="display:block;font-size:13.5px;margin-bottom:8px;">Lộ trình ${BOOK_ORDER.length} tập HSK 3.0</strong>
           <div class="roadmap-grid">${bookCardsHtml}</div>
 
-          <strong style="display:block;font-size:13.5px;margin-bottom:8px;">Nhật ký học tập 16 tuần gần nhất</strong>
-          <div class="heatmap-wrap">
-            <div class="heatmap-grid">${cellsHtml.join("")}</div>
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11.5px;color:var(--text-muted);margin-top:8px;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span>Ít</span>
-                <span class="hm-cell"></span>
-                <span class="hm-cell hm-l1"></span>
-                <span class="hm-cell hm-l2"></span>
-                <span class="hm-cell hm-l3"></span>
-                <span>Nhiều XP</span>
-              </div>
-              <span>Ô viền cam là hôm nay (${todayKey})</span>
-            </div>
-          </div>
+          ${progChartsHtml(todayKey)}
         `;
 }
 
@@ -3156,6 +3275,9 @@ let dailyReviewState = {
   owner: "", // state.ownerUserId lúc tạo phiên: phiên dở chỉ được làm tiếp bởi đúng tài khoản đó
 };
 let _drIndexLookup = null;
+// Phiếu 018: câu lỗi sai trộn vào Hộp Ôn vẽ bằng mkQuestionParts (js/mistakes.js) với tên nút/ô gõ riêng của cửa sổ này.
+const DR_MK_CFG = { opt: "data-dr-mkopt", act: "data-dr-mkact", inputId: "drMkFillInput" };
+const DR_MISTAKE_MAX = 2;
 
 function isDailyReviewOpen() {
   const modal = document.getElementById("dailyReviewModal");
@@ -3331,7 +3453,8 @@ function buildDailyReviewGrammarItem(tip) {
 }
 
 // Bốc 8–10 câu: 5 từ vựng SRS + 2 nghe ngắn + 2 bẫy ngữ pháp (người mới tinh: 1 bẫy, tổng 8).
-function buildDailyReviewQueue() {
+// mkPicks (phiếu 018): tối đa 2 câu lỗi sai đến hạn (mkPickDailyMistakes) đã nạp dữ liệu; mỗi câu dựng được thay 1 câu từ vựng.
+function buildDailyReviewQueue(mkPicks) {
   const today = getLocalDateKey();
   const lookup = getDailyReviewLookup();
   const pool = Array.from(getDailyReviewIndexLookup().values()).filter((w) => !w.combo);
@@ -3416,7 +3539,9 @@ function buildDailyReviewQueue() {
     options: buildDailyReviewOptions(c.info, pool),
   });
   const mkListen = (c) => ({ kind: "listen", word: c.info, reason: c.reason, options: buildDailyReviewOptions(c.info, pool) });
-  const V = vocabPicks.map(mkVocab);
+  const M = (Array.isArray(mkPicks) && typeof mkResolveItem === "function" ? mkPicks.map(mkResolveItem).filter(Boolean) : [])
+    .slice(0, DR_MISTAKE_MAX).map((mk) => ({ kind: "mistake", mk }));
+  const V = vocabPicks.map(mkVocab).slice(0, Math.max(3, vocabPicks.length - M.length));
   const L = listenPicks.map(mkListen);
   const G = tips.map(buildDailyReviewGrammarItem);
   // Thứ tự: V V V L V V L (V bù…) G G — câu dễ vào nhịp trước, bẫy ngữ pháp chốt cuối.
@@ -3426,6 +3551,7 @@ function buildDailyReviewQueue() {
   V.slice(3, 5).forEach((x) => items.push(x));
   if (L[1]) items.push(L[1]);
   V.slice(5).forEach((x) => items.push(x));
+  M.forEach((x) => items.push(x));
   G.forEach((x) => items.push(x));
   return { items, mode: starter ? "starter" : "normal" };
 }
@@ -3462,23 +3588,31 @@ function startDailyReviewSession() {
   ds.runId += 1;
   ds.sessionNo += 1;
   const runId = ds.runId;
-  if (window.GRAMMAR_COMICS && window.GRAMMAR_COMICS["hsk1-1"]) {
-    beginDailyReviewQueue();
+  // Phiếu 018: câu lỗi sai đến hạn (đề thi trước) cần dữ liệu đề / sách: nạp lười cùng lúc với truyện tranh.
+  // Bốc dư 2 câu dự phòng: câu nào không dựng được (đề/sách không còn, nạp lỗi) thì câu sau thế chỗ.
+  const mkPicks = typeof mkPickDailyMistakes === "function" ? mkPickDailyMistakes(DR_MISTAKE_MAX + 2) : [];
+  const needComics = !(window.GRAMMAR_COMICS && window.GRAMMAR_COMICS["hsk1-1"]);
+  const needMk = mkPicks.length > 0 && !mkDataReady(mkPicks);
+  if (!needComics && !needMk) {
+    beginDailyReviewQueue(mkPicks);
     return;
   }
   ds.status = "loading";
   renderDailyReviewModal();
-  // Mất mạng / tải lỗi: sau tối đa 5 giây vẫn mở phiên, bù câu từ vựng thay bẫy ngữ pháp.
+  // Mất mạng / tải lỗi: sau tối đa 5 giây vẫn mở phiên, bù câu từ vựng thay bẫy ngữ pháp / câu lỗi chưa nạp được.
   const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 5000));
-  Promise.race([ensureGrammarComics("hsk1").catch(() => false), timeout]).then(() => {
+  const jobs = [];
+  if (needComics) jobs.push(ensureGrammarComics("hsk1").catch(() => false));
+  if (needMk) jobs.push(mkEnsureData(mkPicks).catch(() => false));
+  Promise.race([Promise.all(jobs), timeout]).then(() => {
     if (runId !== ds.runId) return;
-    beginDailyReviewQueue();
+    beginDailyReviewQueue(mkPicks);
   });
 }
 
-function beginDailyReviewQueue() {
+function beginDailyReviewQueue(mkPicks) {
   const ds = dailyReviewState;
-  const built = buildDailyReviewQueue();
+  const built = buildDailyReviewQueue(mkPicks);
   ds.status = "question";
   ds.mode = built.mode;
   ds.day = getLocalDateKey();
@@ -3547,6 +3681,28 @@ function submitDailyReviewAnswer(choiceIdx, skipped) {
   playSfx(correct ? "ok" : "bad");
   renderDailyReviewModal();
   speakDailyReviewText(key, 1.0);
+}
+
+// Phiếu 018: trả lời câu lỗi sai trong Hộp Ôn. value: id phương án hoặc chữ đã gõ. Ghi vào state.mistakes
+// (recordMistakeSrs), KHÔNG ghi vocabSrs, không cộng XP riêng (XP Hộp Ôn vẫn chỉ ở finishDailyReviewSession).
+function submitDailyReviewMistake(value, skipped) {
+  const ds = dailyReviewState;
+  if (ds.status !== "question" || ds.answered) return;
+  const item = ds.queue[ds.idx];
+  if (!item || item.kind !== "mistake") return;
+  const correct = !skipped && mkIsCorrect(item.mk, value);
+  let srs = null;
+  if (!item.isRetry) {
+    if (correct) ds.firstTryOk += 1;
+    srs = recordMistakeSrs(item.mk.key, correct ? "good" : "again");
+    if (!correct) {
+      // Đẩy lại 1 lần cuối phiên (không ghi lịch ôn lần 2).
+      ds.queue.push(Object.assign({}, item, { isRetry: true, mk: Object.assign({}, item.mk, { isRetry: true }) }));
+    }
+  }
+  ds.answered = { choice: -1, value: skipped ? "" : String(value == null ? "" : value), correct, skipped: !!skipped, srs };
+  playSfx(correct ? "ok" : "bad");
+  renderDailyReviewModal();
 }
 
 // Nút chỉnh nhịp sau câu đúng: tính lại từ bản trước câu hỏi nên r không bị cộng đúp.
@@ -3722,7 +3878,7 @@ function renderDailyReviewModal() {
   const n = ds.idx + 1;
   const total = ds.queue.length;
   const pct = Math.round(((ds.idx + (a ? 1 : 0)) / Math.max(1, total)) * 100);
-  const kind = item.kind === "grammar" ? ["法", "Bẫy ngữ pháp"] : item.kind === "listen" ? ["听", "Nghe ngắn"] : ["词", "Từ vựng SRS"];
+  const kind = item.kind === "mistake" ? ["错", "Câu từng sai"] : item.kind === "grammar" ? ["法", "Bẫy ngữ pháp"] : item.kind === "listen" ? ["听", "Nghe ngắn"] : ["词", "Từ vựng SRS"];
   const top = `
             <div class="tdh-srs-top">
               <div class="tdh-srs-top-row">
@@ -3745,7 +3901,14 @@ function renderDailyReviewModal() {
   let stem = "";
   let opts = "";
   let fb = "";
-  if (item.kind === "grammar") {
+  let mkTyping = false;
+  if (item.kind === "mistake") {
+    const q = mkQuestionParts(item.mk, a ? { value: a.value, correct: a.correct, skipped: a.skipped, srs: a.srs } : null, ds.showHint, DR_MK_CFG);
+    stem = q.stem;
+    opts = q.opts;
+    fb = q.fb;
+    mkTyping = q.typing;
+  } else if (item.kind === "grammar") {
     const t = item.tip;
     stem = `
             <div class="tdh-srs-stem">
@@ -3857,11 +4020,15 @@ function renderDailyReviewModal() {
               <button type="button" class="tdh-cta" data-dr-act="next">${isLast ? "Xem kết quả &amp; Đóng dấu" : "Câu tiếp theo"} ${arrow}</button>
             </div>`
     : `<div class="tdh-srs-foot">
-              <button type="button" class="tdh-srs-skip-btn" data-dr-act="skip">${item.kind === "grammar" ? "Mình chưa chắc câu này" : "Mình quên từ này"}</button>
-              <button type="button" class="tdh-cta" disabled>Chọn đáp án để tiếp</button>
+              <button type="button" class="tdh-srs-skip-btn" data-dr-act="skip">${item.kind === "grammar" ? "Mình chưa chắc câu này" : item.kind === "mistake" ? "Mình quên câu này" : "Mình quên từ này"}</button>
+              ${mkTyping ? `<span class="tdh-srs-card-meta">Gõ xong bấm Enter hoặc Kiểm tra</span>` : `<button type="button" class="tdh-cta" disabled>Chọn đáp án để tiếp</button>`}
             </div>`;
 
   host.innerHTML = `${top}${stem}<div class="tdh-srs-opts">${opts}</div>${fb}${foot}`;
+  if (!a && mkTyping) {
+    const inp = document.getElementById(DR_MK_CFG.inputId);
+    if (inp) inp.focus();
+  }
 }
 
 // Phím tắt trong Hộp Ôn: 1–4 chọn phương án, Enter sang câu kế. Trả về true khi đã xử lý.
@@ -3869,9 +4036,32 @@ function handleDailyReviewKeydown(e) {
   if (!isDailyReviewOpen() || dailyReviewState.status !== "question") return false;
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
   const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
-  if (tag === "input" || tag === "textarea") return false;
+  if (tag === "input" || tag === "textarea") {
+    // Phiếu 018: Enter trong ô gõ của câu lỗi sai = Kiểm tra (bỏ qua khi bộ gõ đang soạn chữ).
+    if (e.target.id === DR_MK_CFG.inputId && e.key === "Enter" && !dailyReviewState.answered && !e.isComposing) {
+      e.preventDefault();
+      if (String(e.target.value).trim()) submitDailyReviewMistake(e.target.value, false);
+      return true;
+    }
+    return false;
+  }
   const item = dailyReviewState.queue[dailyReviewState.idx];
   if (!item) return false;
+  if (item.kind === "mistake") {
+    if (!dailyReviewState.answered && !mkIsTyping(item.mk) && e.key >= "1" && e.key <= "4") {
+      const c = item.mk.choices[Number(e.key) - 1];
+      if (c) {
+        e.preventDefault();
+        submitDailyReviewMistake(c.id, false);
+        return true;
+      }
+    } else if (dailyReviewState.answered && e.key === "Enter") {
+      e.preventDefault();
+      advanceDailyReview();
+      return true;
+    }
+    return false;
+  }
   if (!dailyReviewState.answered && e.key >= "1" && e.key <= "4") {
     const i = Number(e.key) - 1;
     if (i < item.options.length) {
@@ -3895,6 +4085,28 @@ function handleDailyReviewClick(e) {
     return true;
   }
   if (!e.target.closest("#dailyReviewModal")) return false;
+  // Phiếu 018: nút của câu lỗi sai trộn trong Hộp Ôn.
+  const mkOptBtn = e.target.closest("[data-dr-mkopt]");
+  if (mkOptBtn) {
+    if (!mkOptBtn.disabled) submitDailyReviewMistake(mkOptBtn.dataset.drMkopt, false);
+    return true;
+  }
+  const mkActBtn = e.target.closest("[data-dr-mkact]");
+  if (mkActBtn) {
+    const ds = dailyReviewState;
+    const item = ds.queue[ds.idx];
+    const act = mkActBtn.dataset.drMkact;
+    if (act === "speak") {
+      if (item && item.mk) mkSpeakItem(item.mk, Number(mkActBtn.dataset.mkSpeed) || 0.95);
+    } else if (act === "show-text") {
+      ds.showHint = true;
+      renderDailyReviewModal();
+    } else if (act === "fill-check") {
+      const inp = document.getElementById(DR_MK_CFG.inputId);
+      if (inp && String(inp.value).trim()) submitDailyReviewMistake(inp.value, false);
+    }
+    return true;
+  }
   const optBtn = e.target.closest("[data-dr-opt]");
   if (optBtn) {
     if (!optBtn.disabled) submitDailyReviewAnswer(Number(optBtn.dataset.drOpt), false);
@@ -3913,7 +4125,8 @@ function handleDailyReviewClick(e) {
     if (act === "next") {
       advanceDailyReview();
     } else if (act === "skip") {
-      submitDailyReviewAnswer(-1, true);
+      if (item && item.kind === "mistake") submitDailyReviewMistake("", true);
+      else submitDailyReviewAnswer(-1, true);
     } else if (act === "speak") {
       if (item && item.word) speakDailyReviewText(item.word.hanzi, Number(actBtn.dataset.drSpeed) || 1.0);
     } else if (act === "speak-good") {

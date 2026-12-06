@@ -199,6 +199,45 @@ function renderHomeAlexTip() {
   `;
 }
 
+// Chữ dòng đếm ngược ngày thi (phiếu 022). Dùng chung Trang chủ + Cài đặt. Luôn trả chuỗi đã escape/an toàn.
+function goalPaceText(pace) {
+  const hskTxt = pace.hsk ? `HSK ${pace.hsk}` : "";
+  if (pace.status === "none") return "Chưa chọn HSK mục tiêu.";
+  if (pace.status === "done") return `Bạn đã học xong toàn bộ bài của ${hskTxt}. Ôn lại và luyện đề nhé.`;
+  if (pace.status === "nodate") return `Mục tiêu ${hskTxt}: còn ${pace.remaining} bài. Đặt ngày thi để biết nên học mấy bài mỗi ngày.`;
+  if (pace.status === "past") return `Ngày thi đã qua. Còn ${pace.remaining} bài của ${hskTxt}. Bạn có thể đặt ngày thi mới.`;
+  if (pace.status === "today") return `Hôm nay là ngày thi ${hskTxt}. Chúc bạn làm bài tốt!`;
+  return `Còn <b>${pace.daysLeft} ngày</b> đến kỳ thi ${hskTxt}, cần khoảng <b>${pace.perDay} bài/ngày</b> (còn ${pace.remaining} bài).`;
+}
+
+// Thẻ "Mục tiêu hôm nay" (phiếu 022): vòng XP hôm nay / mục tiêu + dòng đếm ngược. Chỉ đọc state.
+function renderHomeGoalCard() {
+  const host = document.getElementById("tdhGoalHost");
+  if (!host) return;
+  const goalXp = getDailyGoalXp();
+  const todayXp = Math.max(0, Number((state.dailyXp || {})[getLocalDateKey()]) || 0);
+  const pct = Math.min(100, Math.round((todayXp / goalXp) * 100));
+  const pace = getGoalPace();
+  const C = 2 * Math.PI * 26;
+  const off = (C * (1 - pct / 100)).toFixed(1);
+  const g = normalizeGoal(state.goal);
+  const line = pace.status === "none"
+    ? `Đặt HSK mục tiêu và ngày thi để biết mỗi ngày nên học bao nhiêu.`
+    : goalPaceText(pace);
+  host.innerHTML = `
+          <div class="tdh-goal-card">
+            <div class="tdh-goal-ring" role="img" aria-label="Mục tiêu hôm nay: ${todayXp} trên ${goalXp} XP">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tdh-goal-ring-bg" cx="32" cy="32" r="26"/><circle class="tdh-goal-ring-fg" cx="32" cy="32" r="26" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/></svg>
+              <span class="tdh-goal-ring-n">${pct}%</span>
+            </div>
+            <div class="tdh-goal-body">
+              <div class="tdh-goal-title">Mục tiêu hôm nay: <b>${todayXp}/${goalXp} XP</b>${g.t > 0 ? ` <small>(~${g.minutes} phút/ngày)</small>` : ""}</div>
+              <div class="tdh-goal-line">${line}</div>
+            </div>
+            <button type="button" class="tdh-goal-edit" data-goal-edit>${pace.status === "none" ? "Đặt mục tiêu" : "Sửa"}</button>
+          </div>`;
+}
+
 // Thẻ "Hộp Ôn 5 phút hôm nay" (phiếu 014). Chỉ đọc state + dữ liệu đã nạp sẵn (getDailyReviewSummary trong core.js).
 // Nút mở dùng .tdh-srs-open-btn (không dùng .tdh-cta: Trang chủ chỉ có 1 nút chính là thẻ Học tiếp).
 function renderHomeDailyReviewCard() {
@@ -396,6 +435,12 @@ function renderHomeView() {
   renderHomeDailyReviewCard();
   // Sổ lỗi sai (phiếu 016, js/mistakes.js): chỉ hiện khi sổ có câu
   renderHomeMistakeCard();
+  // Mục tiêu hôm nay + đếm ngược ngày thi (phiếu 022)
+  renderHomeGoalCard();
+  // Khung V3 (js/nudge.js, js/weekly.js): dải nhắc giữ chuỗi + thẻ tuần
+  if (typeof renderHomeNudgeStrip === "function") renderHomeNudgeStrip();
+  if (typeof renderHomeWeeklyCard === "function") renderHomeWeeklyCard();
+  if (typeof renderHomeTourBanner === "function") renderHomeTourBanner();
 
   // Mẹo 15 giây hôm nay của Thầy Alex (phiếu 013)
   renderHomeAlexTip();

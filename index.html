@@ -175,6 +175,9 @@
           <div class="tdh-continue" id="resumeBannerHost"></div>
           <div class="tdh-srs-home-host" id="tdhDailyReviewHost"></div>
           <div class="tdh-srs-home-host" id="tdhMistakeHost"></div>
+          <div class="tdh-srs-home-host" id="tdhGoalHost"></div>
+          <div class="tdh-srs-home-host" id="tdhNudgeHost"></div>
+          <div class="tdh-srs-home-host" id="tdhWeeklyHost"></div>
         </div>
       </section>
 
@@ -349,6 +352,10 @@
         <button class="btn-pill" id="btnCloseTools">✕ Đóng</button>
       </div>
       <div class="modal-body">
+        <div class="tdh-tools-launch" id="toolsLaunchRow">
+          <button type="button" class="btn-pill" data-open-tonelab>🎵 Luyện thanh điệu</button>
+          <button type="button" class="btn-pill" data-open-reader>📖 Đọc bất kỳ</button>
+        </div>
         <div class="tools-tabs" id="toolsTabBar">
           <button class="tools-tab active" data-tools-tab="pinyin">Bảng Pinyin (410 âm)</button>
           <button class="tools-tab" data-tools-tab="radicals">214 Bộ thủ Kangxi</button>
@@ -356,6 +363,39 @@
         </div>
         <div id="toolsModalBody"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Phòng luyện thanh điệu (phiếu 024; khung nối dây ngày cuối, ruột trong js/tones.js) -->
+  <div class="modal-backdrop hidden" id="toneLabModal" role="dialog" aria-modal="true" aria-labelledby="lblToneLabTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <strong id="lblToneLabTitle">Luyện thanh điệu</strong>
+        <button type="button" class="btn-pill" id="btnCloseToneLab">✕ Đóng</button>
+      </div>
+      <div class="modal-body" id="toneLabModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Bảng phím tắt (phiếu 028, js/shortcuts.js) -->
+  <div class="modal-backdrop hidden" id="shortcutModal" role="dialog" aria-modal="true" aria-labelledby="lblShortcutTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="lblShortcutTitle">Phím tắt</strong>
+        <button type="button" class="btn-pill" id="btnCloseShortcuts">✕ Đóng</button>
+      </div>
+      <div class="modal-body" id="shortcutModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Hộp Đọc bất kỳ (phiếu 026; khung nối dây ngày cuối, ruột trong js/reader.js) -->
+  <div class="modal-backdrop hidden" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="lblReaderTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <strong id="lblReaderTitle">Đọc bất kỳ</strong>
+        <button type="button" class="btn-pill" id="btnCloseReader">✕ Đóng</button>
+      </div>
+      <div class="modal-body" id="readerModalBody"></div>
     </div>
   </div>
 
@@ -562,6 +602,11 @@
   <script src="js/shadowing.js"></script>
   <script src="js/exams.js"></script>
   <script src="js/mistakes.js"></script>
+  <script src="js/tones.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/weekly.js"></script>
+  <script src="js/nudge.js"></script>
+  <script src="js/shortcuts.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

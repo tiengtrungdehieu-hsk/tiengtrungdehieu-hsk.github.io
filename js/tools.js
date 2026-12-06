@@ -3,7 +3,7 @@
 // Mọi tệp dùng chung phạm vi toàn cục (tách từ hàm initHoanguApp của app.js cũ, phiếu tasks/001, 2026-11-30).
 // Dùng tên khai báo ở tệp khác (gọi lúc chạy, sau khi mọi tệp đã nạp):
 //   - core.js: lessonKey, state, studyTextState, memoStore, memoState, ico … (+30),
-//     recordVocabSrs, computeSrsNext, normalizeSrsEntry, pruneDailyReviewDone, collectSrsLearnedWords (phiếu 014)
+//     loadDataScriptOnce, recordVocabSrs, computeSrsNext, normalizeSrsEntry, pruneDailyReviewDone, collectSrsLearnedWords (phiếu 014)
 //   - ui.js: UI_LANG_OPTIONS, FONT_VI_OPTIONS, FONT_ZH_OPTIONS, updateHeaderStats, closeMobileDrawer, applyAppearance … (+1)
 //   - home.js: isWordSaved, renderHomeView, tdhCollectHomeAlexTips, tdhDailyAlexTipBase (phiếu 014)
 //   - lesson.js: shuffleArr, formatGrammarInline (phiếu 014)
@@ -442,7 +442,12 @@ function renderNotebook() {
   const words = getAllNotebookWords();
   const box = document.getElementById("notebookList");
   if (!words.length) {
-    box.innerHTML = '<p style="color:var(--text-muted);text-align:center;">Chưa có từ nào. Bấm ☆ trên thẻ từ để lưu vào đây.</p>';
+    box.innerHTML = `
+      <div class="tdh-empty">
+        <span class="tdh-seal sm">词</span>
+        <p class="tdh-empty-msg">Sổ tay chưa có từ nào. Bấm ☆ trên thẻ từ khi học bài hoặc nhập từ mới ở khung phía trên để tự ôn lại.</p>
+        <button type="button" class="btn-pill primary" data-nb-empty-go="1">Mở bài học để lưu từ →</button>
+      </div>`;
     return;
   }
   box.innerHTML = `<div class="vocab-grid">` + words.map((w) => `
@@ -454,6 +459,7 @@ function renderNotebook() {
               </div>
               <div class="toolbar-row">
                 <button class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe phát âm ${escapeHtml(w.hanzi)}">🔊</button>
+                <button class="btn-pill${isUserSrsEnrolled(w.hanzi) ? " is-on" : ""}" data-srs-user="${escapeHtml(w.hanzi)}" style="padding:3px 8px;" aria-pressed="${isUserSrsEnrolled(w.hanzi) ? "true" : "false"}" title="${isUserSrsEnrolled(w.hanzi) ? "Bấm để bỏ khỏi lịch ôn" : "Thêm vào Hộp Ôn 5 phút"}">${isUserSrsEnrolled(w.hanzi) ? "✓ Đang ôn" : "＋ Lịch ôn"}</button>
                 <button class="btn-pill" data-del-notebook="${w.custom ? "custom" : "saved"}" data-idx="${w.idx}" style="padding:3px 8px;" aria-label="Xóa từ ${escapeHtml(w.hanzi)} khỏi sổ tay">✕</button>
               </div>
             </div>
@@ -1796,6 +1802,34 @@ function printNotebookA4() {
 }
 
 /* Settings Modal Renderer */
+// Thẻ "Mục tiêu của tôi" trong Cài đặt (phiếu 022): HSK mục tiêu, ngày thi (có thể bỏ trống), phút mỗi ngày.
+function renderSettingsGoalCard() {
+  const g = normalizeGoal(state.goal);
+  const pace = getGoalPace();
+  const hskBtns = [1, 2, 3, 4].map((n) => `<button type="button" class="tdh-set-seg-btn ${g.hsk === n ? "is-active" : ""}" data-goal-hsk="${n}" aria-pressed="${g.hsk === n ? "true" : "false"}">HSK ${n}</button>`).join("")
+    + `<button type="button" class="tdh-set-seg-btn ${!g.hsk ? "is-active" : ""}" data-goal-hsk="0" aria-pressed="${!g.hsk ? "true" : "false"}">Chưa chọn</button>`;
+  const minBtns = GOAL_MINUTE_OPTIONS.map((m) => `<button type="button" class="tdh-set-seg-btn ${g.minutes === m ? "is-active" : ""}" data-goal-min="${m}" aria-pressed="${g.minutes === m ? "true" : "false"}">${m} phút</button>`).join("");
+  return `
+          <div class="tdh-set-card tdh-goal-set" id="tdhGoalSettings">
+            <div class="tdh-set-col">
+              <span class="tdh-set-k">Mục tiêu của tôi</span>
+              <div class="tdh-set-seg" role="group" aria-label="HSK mục tiêu">${hskBtns}</div>
+            </div>
+            <div class="tdh-set-col">
+              <span class="tdh-set-k">Ngày thi (bỏ trống nếu chưa có)</span>
+              <div class="tdh-goal-date-row">
+                <input type="date" id="goalExamDate" class="tdh-goal-date" value="${escapeHtml(g.examDate)}" aria-label="Ngày thi HSK">
+                ${g.examDate ? `<button type="button" class="btn-pill" data-goal-clear-date>Xóa ngày</button>` : ""}
+              </div>
+            </div>
+            <div class="tdh-set-col">
+              <span class="tdh-set-k">Học mỗi ngày (mục tiêu ~${GOAL_MINUTES_TO_XP[g.minutes]} XP)</span>
+              <div class="tdh-set-seg" role="group" aria-label="Số phút học mỗi ngày">${minBtns}</div>
+            </div>
+            <p class="tdh-goal-set-note">${pace.status === "none" ? "Chọn HSK mục tiêu để xem cần học bao nhiêu bài mỗi ngày." : goalPaceText(pace)}</p>
+          </div>`;
+}
+
 function renderSettingsModal() {
   const host = document.getElementById("settingsModalBody");
   if (!host) return;
@@ -1832,6 +1866,9 @@ function renderSettingsModal() {
               </div>
             </div>
           </div>
+
+          ${renderSettingsGoalCard()}
+          ${typeof renderNudgeSettingsCard === "function" ? renderNudgeSettingsCard() : ""}
 
           <div class="tdh-set-card tdh-set-fonts">
             <div>
@@ -2097,7 +2134,7 @@ function progIsEmptyState() {
 
 function progXpChartHtml(todayKey) {
   const daily = state.dailyXp || {};
-  const goal = Number(state.dailyGoalXp) || 30;
+  const goal = getDailyGoalXp();
   const days = [];
   let max = goal;
   for (let off = 29; off >= 0; off--) {
@@ -2207,7 +2244,12 @@ function progSrsHtml(todayKey) {
 
 function progChartsHtml(todayKey) {
   if (progIsEmptyState()) {
-    return `<div class="tdh-prog-block tdh-prog-empty" id="progEmpty">Học bài đầu tiên để thấy biểu đồ.</div>`;
+    return `
+      <div class="tdh-prog-block tdh-prog-empty tdh-empty" id="progEmpty">
+        <span class="tdh-seal sm">学</span>
+        <p class="tdh-empty-msg">Học bài đầu tiên để thấy biểu đồ.</p>
+        <button type="button" class="btn-pill primary" data-prog-empty-go="1">Học bài đầu tiên →</button>
+      </div>`;
   }
   return progXpChartHtml(todayKey) + progHeatmapHtml(todayKey) + progSrsHtml(todayKey);
 }
@@ -2224,7 +2266,7 @@ function renderProgressModal() {
   const studyDays = state.studyDays || {};
   const todayKey = getLocalDateKey();
   const todayXp = daily[todayKey] || 0;
-  const dailyGoal = Number(state.dailyGoalXp) || 30;
+  const dailyGoal = getDailyGoalXp();
   const goalPct = Math.min(100, Math.round((todayXp / dailyGoal) * 100));
   const rankSpan = rank.nextXp ? (rank.nextXp - rank.minXp) : 1;
   const rankPct = rank.nextXp ? Math.min(100, Math.max(4, Math.round(((xp - rank.minXp) / rankSpan) * 100))) : 100;
@@ -2315,6 +2357,7 @@ function renderProgressModal() {
           <div class="roadmap-grid">${bookCardsHtml}</div>
 
           ${progChartsHtml(todayKey)}
+          ${typeof weeklyProgressHtml === "function" ? weeklyProgressHtml() : ""}
         `;
 }
 
@@ -2691,6 +2734,34 @@ function handleSettingsClick(e) {
     document.getElementById("settingsModal").classList.add("hidden");
     return true;
   }
+  const goalHskBtn = e.target.closest("[data-goal-hsk]");
+  if (goalHskBtn) {
+    const n = Number(goalHskBtn.dataset.goalHsk);
+    setGoal({ hsk: n >= 1 && n <= 4 ? n : null });
+    renderSettingsModal();
+    if (state.view === "home") renderHomeView();
+    return true;
+  }
+  const goalMinBtn = e.target.closest("[data-goal-min]");
+  if (goalMinBtn) {
+    setGoal({ minutes: Number(goalMinBtn.dataset.goalMin) });
+    renderSettingsModal();
+    if (state.view === "home") renderHomeView();
+    return true;
+  }
+  if (e.target.closest("[data-goal-clear-date]")) {
+    setGoal({ examDate: "" });
+    renderSettingsModal();
+    if (state.view === "home") renderHomeView();
+    return true;
+  }
+  if (e.target.closest("[data-goal-edit]")) {
+    renderSettingsModal();
+    document.getElementById("settingsModal").classList.remove("hidden");
+    const card = document.getElementById("tdhGoalSettings");
+    if (card && card.scrollIntoView) card.scrollIntoView({ block: "center" });
+    return true;
+  }
   const setFontViBtn = e.target.closest("[data-set-fontvi]");
   if (setFontViBtn) {
     state.fontVi = setFontViBtn.dataset.setFontvi;
@@ -2765,6 +2836,11 @@ function handleProgressClick(e) {
   }
   if (e.target.id === "btnCloseProgress" || e.target.id === "progressModal") {
     document.getElementById("progressModal").classList.add("hidden");
+    return true;
+  }
+  if (e.target.closest("[data-prog-empty-go]")) {
+    document.getElementById("progressModal").classList.add("hidden");
+    selectBook(state.bookId || "hsk1", state.lessonNum || 1, "lesson");
     return true;
   }
   const progJumpBtn = e.target.closest("[data-prog-jump]");
@@ -3161,6 +3237,7 @@ function renderPlacementModal() {
             <div class="tdh-pl-res-actions">
               <button type="button" class="tdh-cta" data-pl-act="go">Vào đúng lộ trình: ${escapeHtml(b.label)} ${arrow}</button>
               <div class="tdh-pl-res-sub-acts">
+                ${renderPlacementGoalButton(b)}
                 <button type="button" class="btn-pill" data-pl-act="restart">↺ Làm lại bài test</button>
                 <span style="font-size:12px;color:var(--ink-500-aa);">${r.correct}/${r.total} câu đúng · ${formatPlacementClock(ps.elapsedSec)}</span>
               </div>
@@ -3170,6 +3247,20 @@ function renderPlacementModal() {
               ${renderPlacementReview()}
             </details>`;
   }
+}
+
+// Gợi ý HSK mục tiêu từ kết quả Test trình độ (phiếu 022): trình độ hiện tại + 1, tối đa HSK 4.
+function placementSuggestedGoalHsk(bookId) {
+  const m = /^hsk(\d)/.exec(String(bookId || ""));
+  const level = m ? Number(m[1]) : 1;
+  return Math.min(4, level + 1);
+}
+
+function renderPlacementGoalButton(band) {
+  const hsk = placementSuggestedGoalHsk(band && band.bookId);
+  const cur = normalizeGoal(state.goal);
+  if (cur.t > 0 && cur.hsk === hsk) return `<span style="font-size:12px;color:var(--ink-500-aa);">Mục tiêu hiện tại: HSK ${hsk}</span>`;
+  return `<button type="button" class="btn-pill" data-pl-act="set-goal" data-pl-goal-hsk="${hsk}">🎯 Đặt HSK ${hsk} làm mục tiêu</button>`;
 }
 
 function goToPlacementLesson(bookId, lessonNum) {
@@ -3235,6 +3326,13 @@ function handlePlacementClick(e) {
     } else if (act === "transcript") {
       placementState.showTranscript = true;
       renderPlacementModal();
+    } else if (act === "set-goal") {
+      const n = Number(actBtn.dataset.plGoalHsk);
+      if (n >= 1 && n <= 4) {
+        setGoal({ hsk: n });
+        renderPlacementModal();
+        if (state.view === "home") renderHomeView();
+      }
     } else if (act === "go" && placementState.result) {
       goToPlacementLesson(placementState.result.band.bookId, placementState.result.band.lessonNum);
     } else if (act === "go-last") {
@@ -3278,6 +3376,7 @@ let _drIndexLookup = null;
 // Phiếu 018: câu lỗi sai trộn vào Hộp Ôn vẽ bằng mkQuestionParts (js/mistakes.js) với tên nút/ô gõ riêng của cửa sổ này.
 const DR_MK_CFG = { opt: "data-dr-mkopt", act: "data-dr-mkact", inputId: "drMkFillInput" };
 const DR_MISTAKE_MAX = 2;
+const DR_USER_MAX = 3; // phiếu 027: tối đa 3 từ tự thêm (khóa "u:") đến hạn trong mỗi phiên
 
 function isDailyReviewOpen() {
   const modal = document.getElementById("dailyReviewModal");
@@ -3467,6 +3566,7 @@ function buildDailyReviewQueue(mkPicks) {
   learned.forEach((hz) => {
     const info = lookup.get(hz);
     if (!info || !info.vi || !drCjkCount(info.hanzi)) return;
+    if (isUserSrsEnrolled(hz)) return; // đã vào lịch ôn riêng ("u:"), chọn ở userPicks bên dưới
     const e = srs[hz] ? normalizeSrsEntry(srs[hz]) : null;
     let score;
     let reason;
@@ -3489,6 +3589,20 @@ function buildDailyReviewQueue(mkPicks) {
     cands.push({ info, score: score + Math.random() * 0.5, reason });
   });
   cands.sort((a, b) => b.score - a.score);
+
+  // Từ tự tạo đến hạn (phiếu 027): tối đa DR_USER_MAX từ, từ quá hạn/hay quên lên trước.
+  const userPicks = [];
+  Object.keys(srs).forEach((k) => {
+    if (!k.startsWith(SRS_USER_PREFIX)) return;
+    const hz = k.slice(SRS_USER_PREFIX.length);
+    const e = normalizeSrsEntry(srs[k]);
+    const info = lookup.get(hz);
+    if (!e.b || !e.d || e.d > today || !info || !info.vi || !drCjkCount(info.hanzi)) return;
+    const overdue = Math.max(0, diffLocalDays(e.d, today));
+    userPicks.push({ info: Object.assign({}, info, { srsKey: k }), score: overdue * 20 + e.l * 35 + (6 - e.b) * 15 + Math.random() * 0.5, reason: "user" });
+  });
+  userPicks.sort((a, b) => b.score - a.score);
+  userPicks.length = Math.min(userPicks.length, DR_USER_MAX);
 
   const grammarWant = starter ? 1 : 2;
   const tips = pickDailyReviewGrammarTips(grammarWant, starter);
@@ -3516,7 +3630,8 @@ function buildDailyReviewQueue(mkPicks) {
   };
   const fillList = fillOrdered.map((info) => ({ info, reason: starter ? "starter" : "fill" }));
   const vocabPicks = [];
-  for (let i = 0; i < vocabN; i++) {
+  userPicks.forEach((c) => { used.add(c.info.hanzi); vocabPicks.push(c); });
+  for (let i = vocabPicks.length; i < vocabN; i++) {
     const c = take(cands) || take(fillList);
     if (c) vocabPicks.push(c);
   }
@@ -3661,14 +3776,15 @@ function submitDailyReviewAnswer(choiceIdx, skipped) {
     return;
   }
   const key = item.word.hanzi;
-  const raw = state.vocabSrs && state.vocabSrs[key];
+  const srsKey = item.word.srsKey || key; // từ tự tạo ("u:...") có lịch riêng (phiếu 027)
+  const raw = state.vocabSrs && state.vocabSrs[srsKey];
   const prevEntry = raw && typeof raw === "object" ? Object.assign({}, raw) : null;
   const correct = !skipped && !!(item.options[choiceIdx] && item.options[choiceIdx].isTarget);
   let srs = null;
   let canRate = false;
   if (!item.isRetry) {
     if (correct) ds.firstTryOk += 1;
-    srs = recordVocabSrs(key, correct ? "good" : "again");
+    srs = recordVocabSrs(srsKey, correct ? "good" : "again");
     if (srs) drTouchWord(item.word, srs, !correct);
     canRate = correct && !!srs;
     if (!correct) {
@@ -3712,7 +3828,7 @@ function adjustDailyReviewSrs(rating) {
   const item = ds.queue[ds.idx];
   if (!a || !a.canRate || !item || !item.word || !["hard", "good", "easy"].includes(rating)) return;
   if (a.rating === rating) return;
-  const res = recordVocabSrs(item.word.hanzi, rating, { base: a.prevEntry });
+  const res = recordVocabSrs(item.word.srsKey || item.word.hanzi, rating, { base: a.prevEntry });
   if (!res) return;
   a.srs = res;
   a.rating = rating;
@@ -3788,7 +3904,7 @@ function drSourceLabel(item) {
   const w = item.word;
   const meta = w.bookId && BOOK_META[w.bookId];
   const where = meta ? `${meta.shortName} · Bài ${formatLessonDisplayNum(w.bookId, w.lessonNum)}` : "Sổ tay";
-  const raw = state.vocabSrs && state.vocabSrs[w.hanzi];
+  const raw = state.vocabSrs && state.vocabSrs[w.srsKey || w.hanzi];
   const e = raw ? normalizeSrsEntry(raw) : null;
   const today = dailyReviewState.day || getLocalDateKey();
   let why = "";
@@ -3798,6 +3914,7 @@ function drSourceLabel(item) {
   else if (item.reason === "overdue") { why = `Quá hạn ${Math.max(1, diffLocalDays(e && e.d ? e.d : today, today))} ngày`; warn = true; }
   else if (item.reason === "due") why = "Đến hạn hôm nay";
   else if (item.reason === "fresh") why = "Mới vào hộp ôn";
+  else if (item.reason === "user") why = e && e.l > 0 ? `Từ của bạn · hay quên (${e.l} lần)` : "Từ của bạn (Sổ tay)";
   else if (item.reason === "saved") why = "Từ trong Sổ tay";
   else if (item.reason === "new") why = "Từ đã học";
   else if (item.reason === "ahead") why = "Ôn trước hạn";
@@ -3934,7 +4051,7 @@ function renderDailyReviewModal() {
   } else {
     const w = item.word;
     const src = drSourceLabel(item);
-    const stemTop = `<div class="tdh-srs-stem-top"><span class="tdh-srs-source${src.warn ? " is-warn" : ""}">${escapeHtml(src.text)}</span>${drBoxDotsHtml(w.hanzi)}</div>`;
+    const stemTop = `<div class="tdh-srs-stem-top"><span class="tdh-srs-source${src.warn ? " is-warn" : ""}">${escapeHtml(src.text)}</span>${drBoxDotsHtml(w.srsKey || w.hanzi)}</div>`;
     if (item.kind === "listen") {
       stem = `
             <div class="tdh-srs-stem">
@@ -4158,6 +4275,15 @@ function handleDailyReviewClick(e) {
      "exam" (Chứng nhận Đề thi HSK 3.0 — Claude nối nút từ js/exams.js).
    - KHÔNG chạm state / STORE_KEY / addXp / saveState / cloud.
    ======================================================================== */
+const SC_FONT_VI = '"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif';
+const SC_FONT_ZH = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", "Heiti SC", sans-serif';
+const SC_FONT_SEAL = '"KaiTi", "STKaiti", "Kaiti SC", "DFKai-SB", "Noto Serif SC", "Microsoft YaHei", serif';
+const SC_LEVEL_ACCENTS = {
+  1: { badgeBg: "#cb3a3a", badgeFg: "#fffaf4", ring: "#e06b5c", tag: "HSK 1" },
+  2: { badgeBg: "#b97714", badgeFg: "#fffaf4", ring: "#f0b85d", tag: "HSK 2" },
+  3: { badgeBg: "#b84326", badgeFg: "#fffaf4", ring: "#db8a6a", tag: "HSK 3" },
+  4: { badgeBg: "#2554a6", badgeFg: "#fffaf4", ring: "#61a4d3", tag: "HSK 4" },
+};
 const SHARE_CARD_FORMATS = {
   square: { id: "square", label: "Vuông 1:1", sub: "Facebook / Zalo", w: 1080, h: 1080 },
   story: { id: "story", label: "Story 9:16", sub: "Story / Reels", w: 1080, h: 1920 },
@@ -4170,6 +4296,106 @@ let shareCardState = {
   nameTouched: false,
   statusMsg: "",
 };
+let _scBrandLogoImg = null;
+let _scBrandLogoPromise = null;
+let _scFontsPromise = null;
+
+function scRedrawOpenModal() {
+  const modal = document.getElementById("shareCardModal");
+  const cvs = document.getElementById("shareCardCanvas");
+  if (!modal || modal.classList.contains("hidden") || !cvs || !shareCardState.payload) return;
+  renderShareCardToCanvas(cvs, shareCardState.payload, {
+    format: shareCardState.format,
+    learnerName: shareCardState.learnerName,
+  });
+}
+
+function scEnsureFonts() {
+  if (typeof document === "undefined" || !document.fonts || typeof document.fonts.load !== "function") {
+    return Promise.resolve(false);
+  }
+  if (_scFontsPromise) return _scFontsPromise;
+  const sample = "Tiếng Trung Dễ Hiểu CẦN LUYỆN THÊM ĐẠT CHUẨN HSK Đề mô phỏng số 1";
+  const jobs = [500, 600, 700, 800].map((w) =>
+    document.fonts.load(`${w} 24px "Inter"`, sample).catch(() => [])
+  );
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 1400));
+  _scFontsPromise = Promise.race([Promise.all(jobs).then(() => true), timeout]).catch(() => false);
+  return _scFontsPromise;
+}
+
+function scLoadImageSrc(src) {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function scEnsureBrandLogo() {
+  if (_scBrandLogoImg) return Promise.resolve(_scBrandLogoImg);
+  if (_scBrandLogoPromise) return _scBrandLogoPromise;
+  const loadData = window.TDH_BRAND_LOGO_DATA
+    ? Promise.resolve(true)
+    : (typeof loadDataScriptOnce === "function"
+        ? loadDataScriptOnce("data/brand_logo_data.js")
+        : Promise.resolve(false));
+  _scBrandLogoPromise = loadData.then(async () => {
+    if (window.TDH_BRAND_LOGO_DATA) {
+      const img = await scLoadImageSrc(window.TDH_BRAND_LOGO_DATA);
+      if (img) {
+        _scBrandLogoImg = img;
+        return img;
+      }
+    }
+    if (typeof location !== "undefined" && /^https?:$/i.test(location.protocol || "")) {
+      const fallbackImg = await scLoadImageSrc("assets/logo_avatar.jpg");
+      if (fallbackImg) {
+        _scBrandLogoImg = fallbackImg;
+        return fallbackImg;
+      }
+    }
+    _scBrandLogoPromise = null;
+    return null;
+  }).catch(() => {
+    _scBrandLogoPromise = null;
+    return null;
+  });
+  return _scBrandLogoPromise;
+}
+
+function scDrawBrandLogo(ctx, cx, cy, diameter, opts = {}) {
+  const r = diameter / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+  ctx.fillStyle = opts.ringBg || "#fcf3ea";
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  if (_scBrandLogoImg && _scBrandLogoImg.naturalWidth > 0) {
+    ctx.drawImage(_scBrandLogoImg, cx - r, cy - r, diameter, diameter);
+  } else {
+    ctx.fillStyle = "#f1e2d1";
+    ctx.fillRect(cx - r, cy - r, diameter, diameter);
+  }
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = opts.borderColor || "#2b2b2b";
+  ctx.lineWidth = opts.borderWidth || Math.max(2, diameter * 0.045);
+  ctx.stroke();
+  ctx.restore();
+}
 
 function scRoundRect(ctx, x, y, w, h, r) {
   const rad = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -4329,7 +4555,7 @@ function scDrawSeal(ctx, cx, cy, size, text, opts = {}) {
   const chars = Array.from(String(text || "印"));
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const zhFont = '"Noto Serif SC", "Kaiti SC", "KaiTi", "Microsoft YaHei", serif';
+  const zhFont = SC_FONT_SEAL;
   if (chars.length === 1) {
     ctx.font = `900 ${Math.round(size * 0.56)}px ${zhFont}`;
     ctx.fillText(chars[0], 0, sub ? -size * 0.08 : size * 0.03);
@@ -4343,7 +4569,7 @@ function scDrawSeal(ctx, cx, cy, size, text, opts = {}) {
   }
 
   if (sub) {
-    ctx.font = `800 ${Math.round(size * 0.125)}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.font = `800 ${Math.round(size * 0.125)}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText(sub, 0, size * 0.27);
   }
 
@@ -4437,37 +4663,45 @@ function scDrawMiniAvatar(ctx, cx, cy, r, role) {
   ctx.restore();
 }
 
-function scDrawWatermarkFooter(ctx, W, H, dateStr, learnerName) {
-  const fy = H - 96;
+function scDrawWatermarkFooter(ctx, W, H, dateStr, learnerName, opts = {}) {
+  const fy = H - 94;
   ctx.save();
   ctx.strokeStyle = "#e3d2bf";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(74, fy - 20);
-  ctx.lineTo(W - 74, fy - 20);
+  ctx.moveTo(72, fy - 20);
+  ctx.lineTo(W - 72, fy - 20);
   ctx.stroke();
 
-  scDrawSeal(ctx, 98, fy + 16, 44, "懂", { angle: -0.07, style: "solid" });
+  const hideLogo = Boolean(opts && opts.hideLogo);
+  const leftX = hideLogo ? 72 : 140;
+  if (!hideLogo) {
+    scDrawBrandLogo(ctx, 100, fy + 16, 52, { borderWidth: 2 });
+  }
 
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#2b2b2b";
-  ctx.font = '800 24px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText("Tiếng Trung Dễ Hiểu", 134, fy + 13);
+  ctx.font = `800 ${hideLogo ? 21 : 23}px ${SC_FONT_VI}`;
+  ctx.fillText(
+    hideLogo ? "Tiếng Trung Dễ Hiểu · tiengtrungdehieu-hsk.github.io" : "Tiếng Trung Dễ Hiểu",
+    leftX,
+    fy + 13
+  );
 
   ctx.fillStyle = "#7a6e63";
-  ctx.font = '600 17px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText("Lộ trình HSK 3.0 chuẩn giáo trình · Tự học 100% miễn phí", 134, fy + 38);
+  ctx.font = `600 16px ${SC_FONT_VI}`;
+  ctx.fillText("Lộ trình HSK 3.0 chuẩn giáo trình · Tự học 100% miễn phí", leftX, fy + 38);
 
   ctx.textAlign = "right";
   const rightTop = learnerName ? learnerName : "HSK 3.0 · 新HSK教程";
   ctx.fillStyle = "#524a42";
-  ctx.font = '700 18px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText(rightTop, W - 74, fy + 13);
+  ctx.font = `700 17px ${SC_FONT_VI}`;
+  ctx.fillText(rightTop, W - 72, fy + 13);
 
   ctx.fillStyle = "#8c7f73";
-  ctx.font = '600 16px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText(dateStr || scFormatDateVi(), W - 74, fy + 38);
+  ctx.font = `600 15.5px ${SC_FONT_VI}`;
+  ctx.fillText(dateStr || scFormatDateVi(), W - 72, fy + 38);
   ctx.restore();
 }
 
@@ -4494,7 +4728,7 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
     ? `SỔ DẤU HSK 3.0 · ${activeBook.label.toUpperCase()}`
     : "SỔ DẤU HÀNH TRÌNH HSK 3.0";
   ctx.fillStyle = "#bb3a30";
-  ctx.font = '800 20px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.font = '800 20px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif';
   ctx.fillText(eyebrowTxt, padX, y);
 
   const sealChar = isComplete ? "满印" : "印";
@@ -4507,7 +4741,7 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
 
   y += isStory ? 62 : 52;
   ctx.fillStyle = "#2b2b2b";
-  ctx.font = `800 ${isStory ? 54 : 46}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+  ctx.font = `800 ${isStory ? 54 : 46}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
   const titleText = activeBook
     ? (isComplete ? `Hoàn thành ${activeBook.label}!` : `Sổ dấu ${activeBook.label}`)
     : (isComplete ? "Đầy sổ HSK 1 → 4!" : "Từng con dấu, từng bước tiến");
@@ -4518,7 +4752,7 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
   });
 
   ctx.fillStyle = "#62584f";
-  ctx.font = `600 ${isStory ? 24 : 21}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+  ctx.font = `600 ${isStory ? 24 : 21}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
   const subTxt = learner
     ? `${learner} · Đã đóng ${shownDone}/${shownTotal} con dấu bài học`
     : (activeBook
@@ -4545,11 +4779,11 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
     ctx.stroke();
 
     ctx.fillStyle = k.accent;
-    ctx.font = `800 ${isStory ? 38 : 33}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.font = `800 ${isStory ? 38 : 33}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText(k.val, kx + 22, y + (isStory ? 58 : 48));
 
     ctx.fillStyle = "#7a6e63";
-    ctx.font = `600 ${isStory ? 19 : 17}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.font = `600 ${isStory ? 19 : 17}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText(k.lbl, kx + 22, y + (isStory ? 92 : 76));
   });
 
@@ -4591,12 +4825,12 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
     scRoundRect(ctx, bx, by, 10, 46, 5);
     ctx.fill();
     ctx.fillStyle = "#2b2b2b";
-    ctx.font = `800 ${isStory ? 34 : 28}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.font = `800 ${isStory ? 34 : 28}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText(activeBook.label, bx + 24, by + 32);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#7a6e63";
-    ctx.font = `700 ${isStory ? 24 : 20}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.font = `700 ${isStory ? 24 : 20}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText(`${activeBook.doneCount}/${activeBook.totalLessons} bài (${pct}%)`, bx + bw, by + 30);
     ctx.textAlign = "left";
 
@@ -4648,7 +4882,7 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
         ctx.fillStyle = "#9d8e7e";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.font = `700 ${Math.round(cellSize * 0.28)}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+        ctx.font = `700 ${Math.round(cellSize * 0.28)}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
         ctx.fillText(cell.disp, cx + cellSize / 2, cy + cellSize / 2 + 1);
         ctx.restore();
       }
@@ -4681,11 +4915,11 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = "#2b2b2b";
-      ctx.font = `800 ${isStory ? 24 : 20}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+      ctx.font = `800 ${isStory ? 24 : 20}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
       ctx.fillText(b.label, padX + innerPadX + 18, ry + (isStory ? 36 : 30));
 
       ctx.fillStyle = b.doneCount >= b.totalLessons ? "#2f7d52" : "#7a6e63";
-      ctx.font = `700 ${isStory ? 19 : 16}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+      ctx.font = `700 ${isStory ? 19 : 16}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
       ctx.fillText(`${b.doneCount}/${b.totalLessons} bài`, padX + innerPadX + 18, ry + (isStory ? 62 : 52));
 
       const cells = b.cells || [];
@@ -4731,7 +4965,7 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
           ctx.fillStyle = "#a39485";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.font = `600 ${Math.round(cellSz * 0.34)}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+          ctx.font = `600 ${Math.round(cellSz * 0.34)}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
           ctx.fillText(cell.disp, cx + cellSz / 2, cy + cellSz / 2 + 1);
           ctx.restore();
         }
@@ -4748,7 +4982,7 @@ function scDrawStampCard(ctx, W, H, payload, opts) {
     ctx.fillStyle = "#f0b85d";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '700 23px "Be Vietnam Pro", "Segoe UI", sans-serif';
+    ctx.font = '700 23px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif';
     ctx.fillText("“Học xong bài nào, đóng dấu bài đó. Đầy sổ là xong HSK 4.”", W / 2, qy + 45);
   }
 
@@ -4768,7 +5002,7 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
 
   const metaTag = `MẸO NGỮ PHÁP · ${String(payload.bookName || "HSK").toUpperCase()} · BÀI ${payload.lessonDisp || "01"}`;
   ctx.fillStyle = "#bb3a30";
-  ctx.font = '800 20px "Be Vietnam Pro", "Segoe UI", sans-serif';
+  ctx.font = '800 20px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif';
   ctx.fillText(metaTag, padX, y);
 
   scDrawSeal(ctx, W - padX - 54, y + 32, isStory ? 104 : 92, "法", {
@@ -4779,7 +5013,7 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
 
   y += isStory ? 54 : 46;
   ctx.fillStyle = "#2b2b2b";
-  ctx.font = `800 ${isStory ? 44 : 38}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+  ctx.font = `800 ${isStory ? 44 : 38}px "Inter", "Segoe UI", -apple-system, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif`;
   const titleLines = scWrapLines(ctx, payload.title || "Điểm ngữ pháp", contentW - 126, 2);
   titleLines.forEach((ln) => {
     ctx.fillText(ln, padX, y);
@@ -4788,7 +5022,7 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
 
   if (payload.formula) {
     y += 4;
-    ctx.font = `700 ${isStory ? 24 : 21}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    ctx.font = `700 ${isStory ? 24 : 21}px "Inter", "Segoe UI", -apple-system, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif`;
     const fLines = scWrapLines(ctx, payload.formula, contentW - 44, 2);
     const fH = fLines.length * (isStory ? 32 : 28) + 24;
     scRoundRect(ctx, padX, y, contentW, fH, 12);
@@ -4838,11 +5072,11 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
       ctx.fillStyle = "#fcf3ea";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = '800 18px "Be Vietnam Pro", sans-serif';
+      ctx.font = '800 18px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif';
       ctx.fillText(String(idx + 1), px + 29, py + 30);
 
       if (p.stamp) {
-        ctx.font = '800 16px "Be Vietnam Pro", sans-serif';
+        ctx.font = '800 16px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif';
         const stW = Math.min(pw - 76, ctx.measureText(p.stamp).width + 24);
         scRoundRect(ctx, px + pw - stW - 12, py + 14, stW, 30, 6);
         ctx.fillStyle = "rgba(187, 58, 48, 0.12)";
@@ -4885,16 +5119,16 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
         let pLines = [];
         let vLines = [];
         if (b.zh) {
-          ctx.font = `800 ${zhSize}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+          ctx.font = `800 ${zhSize}px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif`;
           zLines = scWrapLines(ctx, (b.wrong ? "✗ " : "") + b.zh, textW, 2);
         }
         if (!b.wrong && b.py) {
-          ctx.font = `700 ${pySize}px "Be Vietnam Pro", sans-serif`;
+          ctx.font = `700 ${pySize}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
           pLines = scWrapLines(ctx, b.py, textW, 1);
         }
         const viRaw = scStripMd(b.sayVi || b.vi || "");
         if (viRaw) {
-          ctx.font = `${b.sayVi ? "700" : "600"} ${viSize}px "Be Vietnam Pro", sans-serif`;
+          ctx.font = `${b.sayVi ? "700" : "600"} ${viSize}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
           vLines = scWrapLines(ctx, viRaw, textW, 2);
         }
         const padV = isStory ? 16 : 7;
@@ -4924,7 +5158,7 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
         let ty = curBy + m.padV + (m.zLines.length ? zhSize * 0.85 : viSize * 0.85);
 
         if (m.zLines.length) {
-          ctx.font = `800 ${zhSize}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+          ctx.font = `800 ${zhSize}px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif`;
           ctx.fillStyle = b.wrong ? "#bb3a30" : "#2b2b2b";
           m.zLines.forEach((zl) => {
             ctx.fillText(zl, bx + padB, ty);
@@ -4941,7 +5175,7 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
           });
         }
         if (m.pLines.length && ty <= curBy + bh - 5) {
-          ctx.font = `700 ${pySize}px "Be Vietnam Pro", sans-serif`;
+          ctx.font = `700 ${pySize}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
           ctx.fillStyle = "#bb3a30";
           m.pLines.forEach((pl) => {
             ctx.fillText(pl, bx + padB, ty);
@@ -4949,7 +5183,7 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
           });
         }
         if (m.vLines.length && ty <= curBy + bh - 4) {
-          ctx.font = `${b.sayVi ? "700" : "600"} ${viSize}px "Be Vietnam Pro", sans-serif`;
+          ctx.font = `${b.sayVi ? "700" : "600"} ${viSize}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
           ctx.fillStyle = b.sayVi ? "#2b2b2b" : "#5a5047";
           m.vLines.forEach((vl) => {
             if (ty <= curBy + bh - 4) ctx.fillText(vl, bx + padB, ty);
@@ -4972,11 +5206,11 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = "#bb3a30";
-      ctx.font = `800 ${isStory ? 19 : 16}px "Be Vietnam Pro", sans-serif`;
+      ctx.font = `800 ${isStory ? 19 : 16}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
       ctx.fillText("GHI NHỚ NHANH · THẦY ALEX & TIỂU MAO", padX + 24, ny + (isStory ? 34 : 28));
 
       ctx.fillStyle = "#2b2b2b";
-      ctx.font = `600 ${isStory ? 22 : 18.5}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      ctx.font = `600 ${isStory ? 22 : 18.5}px "Inter", "Segoe UI", -apple-system, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif`;
       const nLines = scWrapLines(ctx, noteText, contentW - 44, isStory ? 4 : 3);
       nLines.forEach((ln, li) => {
         ctx.fillText(ln, padX + 24, ny + (isStory ? 66 : 54) + li * (isStory ? 28 : 24));
@@ -4997,11 +5231,11 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
     ctx.stroke();
 
     ctx.fillStyle = "#bb3a30";
-    ctx.font = `800 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.font = `800 ${isStory ? 20 : 17}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText("CÁCH DÙNG", padX + 28, y + (isStory ? 40 : 32));
 
     ctx.fillStyle = "#2b2b2b";
-    ctx.font = `600 ${isStory ? 26 : 22}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    ctx.font = `600 ${isStory ? 26 : 22}px "Inter", "Segoe UI", -apple-system, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif`;
     const expLines = scWrapLines(ctx, payload.explanation || "", contentW - 56, isStory ? 6 : 4);
     expLines.forEach((ln, li) => {
       ctx.fillText(ln, padX + 28, y + (isStory ? 80 : 66) + li * (isStory ? 36 : 30));
@@ -5016,7 +5250,7 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
     ctx.stroke();
 
     ctx.fillStyle = "#2b2b2b";
-    ctx.font = `800 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.font = `800 ${isStory ? 20 : 17}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText("VÍ DỤ CHUẨN GIÁO TRÌNH", padX + 28, exY + (isStory ? 40 : 32));
 
     const examples = Array.isArray(payload.examples) ? payload.examples.slice(0, isStory ? 3 : 2) : [];
@@ -5032,17 +5266,17 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
         ctx.stroke();
       }
       ctx.fillStyle = "#2b2b2b";
-      ctx.font = `800 ${isStory ? 36 : 30}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      ctx.font = `800 ${isStory ? 36 : 30}px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif`;
       const zhL = scWrapLines(ctx, ex.hanzi || "", contentW - 56, 1);
       ctx.fillText(zhL[0] || "", padX + 28, ey);
 
       ctx.fillStyle = "#bb3a30";
-      ctx.font = `700 ${isStory ? 23 : 19}px "Be Vietnam Pro", sans-serif`;
+      ctx.font = `700 ${isStory ? 23 : 19}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
       const pyL = scWrapLines(ctx, ex.pinyin || "", contentW - 56, 1);
       ctx.fillText(pyL[0] || "", padX + 28, ey + (isStory ? 34 : 28));
 
       ctx.fillStyle = "#5a5047";
-      ctx.font = `600 ${isStory ? 23 : 19}px "Be Vietnam Pro", sans-serif`;
+      ctx.font = `600 ${isStory ? 23 : 19}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
       const viL = scWrapLines(ctx, ex.vi || "", contentW - 56, 1);
       ctx.fillText(viL[0] || "", padX + 28, ey + (isStory ? 66 : 54));
 
@@ -5063,11 +5297,11 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
     scDrawCatMascot(ctx, W - padX - 118, trapY - 42, 0.92);
 
     ctx.fillStyle = "#bb3a30";
-    ctx.font = `800 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.font = `800 ${isStory ? 20 : 17}px "Inter", "Segoe UI", -apple-system, Roboto, sans-serif`;
     ctx.fillText("LƯU Ý · BẪY HAY SAI", padX + 30, trapY + (isStory ? 40 : 32));
 
     ctx.fillStyle = "#2b2b2b";
-    ctx.font = `600 ${isStory ? 25 : 21}px "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    ctx.font = `600 ${isStory ? 25 : 21}px "Inter", "Segoe UI", -apple-system, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif`;
     const trapLines = scWrapLines(ctx, payload.trap || "Luyện đặt thêm 2 câu ví dụ với cấu trúc này nhé!", contentW - 60, isStory ? 5 : 3);
     trapLines.forEach((ln, li) => {
       ctx.fillText(ln, padX + 30, trapY + (isStory ? 80 : 64) + li * (isStory ? 34 : 28));
@@ -5077,117 +5311,403 @@ function scDrawGrammarCard(ctx, W, H, payload, opts) {
   scDrawWatermarkFooter(ctx, W, H, dateStr, learner);
 }
 
+function scDrawCertificateFrame(ctx, W, H, accent) {
+  ctx.fillStyle = "#fcf3ea";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  const gGlow = ctx.createRadialGradient(W * 0.84, H * 0.14, 30, W * 0.84, H * 0.14, W * 0.65);
+  gGlow.addColorStop(0, "rgba(240, 184, 93, 0.16)");
+  gGlow.addColorStop(1, "rgba(252, 243, 234, 0)");
+  ctx.fillStyle = gGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  const step = 32;
+  ctx.strokeStyle = "rgba(122, 107, 93, 0.065)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = step; x < W; x += step) {
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, H);
+  }
+  for (let y = step; y < H; y += step) {
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(W, y + 0.5);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = "#bb3a30";
+  ctx.fillRect(0, 0, W, 10);
+  ctx.fillStyle = "#f0b85d";
+  ctx.fillRect(0, 10, W, 3);
+
+  const m = 30;
+  ctx.strokeStyle = "rgba(187, 58, 48, 0.25)";
+  ctx.lineWidth = 2;
+  scRoundRect(ctx, m, m + 8, W - m * 2, H - m * 2 - 8, 22);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(43, 43, 43, 0.12)";
+  ctx.lineWidth = 1;
+  scRoundRect(ctx, m + 10, m + 18, W - (m + 10) * 2, H - (m + 10) * 2 - 8, 15);
+  ctx.stroke();
+
+  const cPad = m + 14;
+  const cLen = 18;
+  ctx.strokeStyle = (accent && accent.badgeBg) || "#bb3a30";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cPad, cPad + 8 + cLen); ctx.lineTo(cPad, cPad + 8); ctx.lineTo(cPad + cLen, cPad + 8);
+  ctx.moveTo(W - cPad - cLen, cPad + 8); ctx.lineTo(W - cPad, cPad + 8); ctx.lineTo(W - cPad, cPad + 8 + cLen);
+  ctx.moveTo(cPad, H - cPad - cLen); ctx.lineTo(cPad, H - cPad); ctx.lineTo(cPad + cLen, H - cPad);
+  ctx.moveTo(W - cPad - cLen, H - cPad); ctx.lineTo(W - cPad, H - cPad); ctx.lineTo(W - cPad, H - cPad - cLen);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(187, 58, 48, 0.032)";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `900 ${H > W ? 300 : 250}px ${SC_FONT_SEAL}`;
+  ctx.fillText("考", W * 0.82, H * 0.78);
+  ctx.restore();
+}
+
+function scFormatSectionLabel(rawTitle, secId) {
+  const t = String(rawTitle || "").trim();
+  const id = String(secId || "").toLowerCase();
+  let mark = "题";
+  let zh = "";
+  let vi = t;
+  if (id === "listening" || /nghe|听力/i.test(t)) {
+    mark = "听";
+    zh = "听力";
+  } else if (id === "reading" || /đọc|阅读/i.test(t)) {
+    mark = "读";
+    zh = "阅读";
+  } else if (id === "writing" || /viết|书写/i.test(t)) {
+    mark = "写";
+    zh = "书写";
+  }
+  if (t.includes("·")) {
+    vi = t.split("·").pop().trim();
+  } else {
+    vi = t.replace(/\([^)]*[\u4e00-\u9fff][^)]*\)/g, "").trim();
+  }
+  if (!vi) vi = t;
+  return { mark, vi, zh };
+}
+
+function scBuildExamInsight(payload, sections, passed) {
+  const totalScore = Number(payload.totalScore) || 0;
+  const maxScore = Number(payload.maxScore) || 200;
+  const passScore = Number(payload.passScore) || Math.round(maxScore * 0.6);
+  const sorted = (sections || []).slice().sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+  const best = sorted[0];
+  const weak = sorted[sorted.length - 1];
+  const bestLbl = best ? scFormatSectionLabel(best.title, best.id).vi : "";
+  const weakLbl = weak ? scFormatSectionLabel(weak.title, weak.id).vi : "";
+  if (passed) {
+    const head = best
+      ? `Vượt chuẩn ${totalScore - passScore} điểm · Điểm mạnh: ${bestLbl} (${Number(best.score) || 0}/100)`
+      : `Chúc mừng bạn đã vượt ngưỡng chuẩn ${passScore}/${maxScore} điểm!`;
+    const body = weak && (Number(weak.score) || 0) < 75
+      ? `Có thể ôn thêm câu sai ở phần ${weakLbl} trước khi lên đề tiếp theo.`
+      : "Phong độ rất ổn định — sẵn sàng chinh phục đề kế tiếp trong kho đề!";
+    return { head, body };
+  }
+  const need = Math.max(1, passScore - totalScore);
+  if (best && (Number(best.score) || 0) >= 60 && weak && best !== weak) {
+    return {
+      head: `Đã giữ vững ${bestLbl} (${Number(best.score) || 0}/100) · Cần thêm ${need} điểm nữa`,
+      body: `Mở Sổ lỗi sai để ôn lại phần ${weakLbl} — làm lại đề sẽ bật điểm rất nhanh!`,
+    };
+  }
+  return {
+    head: `Bước khởi động tốt · Mục tiêu kế tiếp: đạt ${passScore}/${maxScore} điểm`,
+    body: "Đọc kỹ giải thích từng câu và ôn lại trong Sổ lỗi sai rồi thi lại để tăng tốc nhé!",
+  };
+}
+
 function scDrawExamCard(ctx, W, H, payload, opts) {
   const isStory = H > W;
-  const padX = 76;
+  const padX = 72;
   const contentW = W - padX * 2;
   const learner = String(opts.learnerName || payload.learnerName || "").trim();
   const dateStr = scFormatDateVi(payload.attemptAt || payload.dateStr);
   const passed = Boolean(payload.passed);
   const totalScore = Number(payload.totalScore) || 0;
-  const maxScore = Number(payload.maxScore) || 200;
+  const maxScore = Math.max(1, Number(payload.maxScore) || 200);
   const passScore = Number(payload.passScore) || Math.round(maxScore * 0.6);
-  const levelLabel = String(payload.level || "HSK").toUpperCase();
+  const levelNum = Math.min(4, Math.max(1, Number(payload.levelNum) || 1));
+  const accent = SC_LEVEL_ACCENTS[levelNum] || SC_LEVEL_ACCENTS[1];
+  const levelLabel = String(payload.level || accent.tag).toUpperCase();
   const examTitle = String(payload.examTitle || `${levelLabel} · Đề thi mô phỏng`);
   const sections = Array.isArray(payload.sections) ? payload.sections : [];
+  const scorePct = Math.round((totalScore / maxScore) * 100);
+  const passRatio = Math.min(1, Math.max(0, passScore / maxScore));
+  const scoreRatio = Math.min(1, Math.max(0, totalScore / maxScore));
 
-  let y = isStory ? 132 : 98;
+  // 1. Đầu Chứng nhận: 1 Logo tròn đồng nhất + Tên web + Badge cấp độ
+  let y = isStory ? 84 : 62;
+  const logoDia = isStory ? 76 : 64;
+  const logoCx = padX + logoDia / 2;
+  const logoCy = y + logoDia / 2;
+  scDrawBrandLogo(ctx, logoCx, logoCy, logoDia, { borderColor: "#2b2b2b", borderWidth: 2.5 });
+
+  const brandTextX = padX + logoDia + 18;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#2b2b2b";
+  ctx.font = `800 ${isStory ? 26 : 22}px ${SC_FONT_VI}`;
+  ctx.fillText("TIẾNG TRUNG DỄ HIỂU", brandTextX, y + (isStory ? 31 : 26));
 
   ctx.fillStyle = "#bb3a30";
-  ctx.font = '800 20px "Be Vietnam Pro", sans-serif';
-  ctx.fillText("CHỨNG NHẬN LUYỆN ĐỀ HSK 3.0", padX, y);
+  ctx.font = `800 ${isStory ? 16 : 14}px ${SC_FONT_VI}`;
+  ctx.fillText("CHỨNG NHẬN LUYỆN ĐỀ HSK 3.0", brandTextX, y + (isStory ? 57 : 49));
 
-  ctx.font = '800 20px "Be Vietnam Pro", sans-serif';
+  ctx.font = `800 ${isStory ? 20 : 18}px ${SC_FONT_VI}`;
   const lvlW = ctx.measureText(levelLabel).width + 38;
-  scRoundRect(ctx, W - padX - lvlW, y - 28, lvlW, 40, 20);
-  ctx.fillStyle = "#2b2b2b";
+  const lvlH = isStory ? 44 : 38;
+  const lvlY = logoCy - lvlH / 2;
+  scRoundRect(ctx, W - padX - lvlW, lvlY, lvlW, lvlH, 12);
+  ctx.fillStyle = accent.badgeBg;
   ctx.fill();
-  ctx.fillStyle = "#f0b85d";
+  ctx.fillStyle = accent.badgeFg;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(levelLabel, W - padX - lvlW / 2, y - 7);
+  ctx.fillText(levelLabel, W - padX - lvlW / 2, lvlY + lvlH / 2 + 1);
+
+  const sepY = y + logoDia + (isStory ? 22 : 16);
+  ctx.strokeStyle = "#e3d2bf";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padX, sepY);
+  ctx.lineTo(W - padX, sepY);
+  ctx.stroke();
+
+  // 2. Tên đề & Thông tin thí sinh (có khoảng thở rõ với hộp điểm)
+  y = sepY + (isStory ? 52 : 42);
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-
-  y += isStory ? 58 : 48;
   ctx.fillStyle = "#2b2b2b";
-  ctx.font = `800 ${isStory ? 44 : 36}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `800 ${isStory ? 42 : 34}px ${SC_FONT_VI}`;
   const exTitleLines = scWrapLines(ctx, examTitle, contentW, 2);
   exTitleLines.forEach((ln) => {
     ctx.fillText(ln, padX, y);
-    y += isStory ? 54 : 44;
+    y += isStory ? 50 : 41;
   });
 
+  const pillY = y - (isStory ? 14 : 12);
+  const pillH = isStory ? 38 : 34;
+  let metaCursorX = padX;
   if (learner) {
-    ctx.fillStyle = "#62584f";
-    ctx.font = `700 ${isStory ? 24 : 21}px "Be Vietnam Pro", sans-serif`;
-    ctx.fillText(`Thí sinh: ${learner}`, padX, y + 2);
-    y += isStory ? 34 : 26;
+    const lTxt = `Thí sinh: ${learner}`;
+    ctx.font = `700 ${isStory ? 20 : 17.5}px ${SC_FONT_VI}`;
+    const lW = Math.min(contentW - 220, ctx.measureText(lTxt).width + 28);
+    scRoundRect(ctx, metaCursorX, pillY, lW, pillH, 999);
+    ctx.fillStyle = "#f1e2d1";
+    ctx.fill();
+    ctx.strokeStyle = "#dcc7af";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#2b2b2b";
+    ctx.textBaseline = "middle";
+    const fitLearner = scWrapLines(ctx, lTxt, lW - 24, 1)[0] || lTxt;
+    ctx.fillText(fitLearner, metaCursorX + 14, pillY + pillH / 2 + 1);
+    metaCursorX += lW + 12;
   }
+  ctx.font = `600 ${isStory ? 19 : 17}px ${SC_FONT_VI}`;
+  ctx.fillStyle = "#625549";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`Ngày làm bài: ${dateStr}`, metaCursorX + (learner ? 2 : 0), pillY + pillH / 2 + 1);
 
-  y += isStory ? 28 : 16;
-  const heroH = isStory ? 360 : 284;
+  // 3. Khối Điểm chính (Dark Sumi Ink Plaque)
+  y = pillY + pillH + (isStory ? 26 : 18);
+  const heroH = isStory ? 336 : 264;
   scRoundRect(ctx, padX, y, contentW, heroH, 24);
-  ctx.fillStyle = "#2b2b2b";
+  const inkGrad = ctx.createLinearGradient(padX, y, padX + contentW, y + heroH);
+  inkGrad.addColorStop(0, "#2c2824");
+  inkGrad.addColorStop(1, "#1c1916");
+  ctx.fillStyle = inkGrad;
   ctx.fill();
 
-  ctx.strokeStyle = "rgba(240, 184, 93, 0.35)";
-  ctx.lineWidth = 2;
-  scRoundRect(ctx, padX + 12, y + 12, contentW - 24, heroH - 24, 16);
+  ctx.save();
+  scRoundRect(ctx, padX, y, contentW, heroH, 24);
+  ctx.clip();
+  const sealGlow = ctx.createRadialGradient(padX + contentW - 140, y + heroH * 0.42, 16, padX + contentW - 140, y + heroH * 0.42, 230);
+  sealGlow.addColorStop(0, passed ? "rgba(224, 80, 68, 0.18)" : "rgba(240, 184, 93, 0.18)");
+  sealGlow.addColorStop(1, "rgba(28, 25, 22, 0)");
+  ctx.fillStyle = sealGlow;
+  ctx.fillRect(padX, y, contentW, heroH);
+  ctx.restore();
+
+  ctx.strokeStyle = "rgba(240, 184, 93, 0.36)";
+  ctx.lineWidth = 1.8;
+  scRoundRect(ctx, padX + 11, y + 11, contentW - 22, heroH - 22, 17);
   ctx.stroke();
 
   const statusText = passed ? "ĐẠT CHUẨN HSK" : "CẦN LUYỆN THÊM";
-  ctx.font = `800 ${isStory ? 22 : 19}px "Be Vietnam Pro", sans-serif`;
-  const stW = ctx.measureText(statusText).width + 38;
-  scRoundRect(ctx, padX + 36, y + (isStory ? 42 : 34), stW, isStory ? 44 : 38, 999);
-  ctx.fillStyle = passed ? "#2f7d52" : "#bb3a30";
+  ctx.font = `800 ${isStory ? 20 : 17.5}px ${SC_FONT_VI}`;
+  const stW = ctx.measureText(statusText).width + 34;
+  const stH = isStory ? 40 : 35;
+  const stX = padX + 34;
+  const stY = y + (isStory ? 34 : 26);
+  scRoundRect(ctx, stX, stY, stW, stH, 999);
+  ctx.fillStyle = passed ? "#248554" : "#c43f34";
   ctx.fill();
-  ctx.fillStyle = "#fcf3ea";
+  ctx.fillStyle = "#fffaf4";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(statusText, padX + 36 + stW / 2, y + (isStory ? 64 : 53));
+  ctx.fillText(statusText, stX + stW / 2, stY + stH / 2 + 1);
+
+  const tierTxt = passed
+    ? (scorePct >= 90 ? `${scorePct}% · Xuất sắc` : `${scorePct}% · Đạt chuẩn`)
+    : (scorePct >= 45 ? `${scorePct}% · Sắp đạt chuẩn` : `${scorePct}% · Đang khởi động`);
+  ctx.font = `700 ${isStory ? 18 : 16}px ${SC_FONT_VI}`;
+  const trW = ctx.measureText(tierTxt).width + 26;
+  const trX = stX + stW + 12;
+  scRoundRect(ctx, trX, stY, trW, stH, 999);
+  ctx.fillStyle = "rgba(252, 243, 234, 0.1)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(240, 184, 93, 0.32)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = "#f0b85d";
+  ctx.fillText(tierTxt, trX + trW / 2, stY + stH / 2 + 1);
 
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  const scoreY = y + (isStory ? 210 : 172);
+  const scoreY = y + (isStory ? 188 : 150);
   ctx.fillStyle = "#fcf3ea";
-  ctx.font = `900 ${isStory ? 132 : 108}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `800 ${isStory ? 124 : 98}px ${SC_FONT_VI}`;
   const scoreStr = String(totalScore);
-  ctx.fillText(scoreStr, padX + 36, scoreY);
+  ctx.fillText(scoreStr, stX, scoreY);
   const scoreW = ctx.measureText(scoreStr).width;
 
   ctx.fillStyle = "#f0b85d";
-  ctx.font = `700 ${isStory ? 42 : 34}px "Be Vietnam Pro", sans-serif`;
-  ctx.fillText(`/ ${maxScore}`, padX + 48 + scoreW, scoreY - 4);
+  ctx.font = `700 ${isStory ? 40 : 32}px ${SC_FONT_VI}`;
+  ctx.fillText(`/ ${maxScore}`, stX + scoreW + 12, scoreY - 4);
 
-  ctx.fillStyle = "#d9c8b4";
-  ctx.font = `600 ${isStory ? 21 : 19}px "Be Vietnam Pro", sans-serif`;
-  const metaBits = [
-    `Ngưỡng đạt: ${passScore}/${maxScore}`,
-    `Thời gian: ${scFormatDuration(payload.elapsedSec)}`,
-  ];
-  if (typeof payload.correctCount === "number" && typeof payload.totalQuestions === "number" && payload.totalQuestions > 0) {
-    metaBits.push(`Đúng ${payload.correctCount}/${payload.totalQuestions} câu`);
+  // Thanh tiến độ tổng điểm kèm mốc chuẩn
+  const meterY = scoreY + (isStory ? 24 : 18);
+  const sealSize = isStory ? 184 : 152;
+  const meterW = Math.min(480, contentW - sealSize - 110);
+  const meterH = isStory ? 11 : 9;
+  scRoundRect(ctx, stX, meterY, meterW, meterH, meterH / 2);
+  ctx.fillStyle = "rgba(252, 243, 234, 0.14)";
+  ctx.fill();
+  if (scoreRatio > 0) {
+    scRoundRect(ctx, stX, meterY, Math.max(meterH, meterW * scoreRatio), meterH, meterH / 2);
+    ctx.fillStyle = passed ? "#48b878" : "#f0b85d";
+    ctx.fill();
   }
-  const sealSize = isStory ? 196 : 166;
-  ctx.fillText(metaBits.join("  ·  "), padX + 36, y + heroH - (isStory ? 38 : 32));
+  const markX = stX + meterW * passRatio;
+  ctx.fillStyle = "#fcf3ea";
+  scRoundRect(ctx, markX - 1.5, meterY - 3, 3, meterH + 6, 1.5);
+  ctx.fill();
 
-  scDrawSeal(ctx, padX + contentW - sealSize / 2 - 34, y + heroH * 0.44, sealSize, passed ? "合格" : "加油", {
-    angle: -0.14,
+  scDrawSeal(ctx, padX + contentW - sealSize / 2 - 34, y + (heroH - 52) * 0.5, sealSize, passed ? "合格" : "加油", {
+    angle: -0.13,
     style: "outline",
-    fillBg: "rgba(43, 43, 43, 0.9)",
-    color: passed ? "#e05044" : "#f0b85d",
+    fillBg: "rgba(32, 29, 26, 0.92)",
+    color: passed ? "#e85d4f" : "#f0b85d",
     sub: passed ? "ĐẠT CHUẨN" : "CỐ LÊN",
   });
 
-  y += heroH + (isStory ? 46 : 30);
-  const footerTop = H - 134;
-  const quoteSpace = isStory ? 200 : 0;
+  // Dải 3 chỉ số ở đáy Plaque
+  const stripH = isStory ? 60 : 52;
+  const stripY = y + heroH - stripH;
+  ctx.save();
+  scRoundRect(ctx, padX, y, contentW, heroH, 24);
+  ctx.clip();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+  ctx.fillRect(padX, stripY, contentW, stripH);
+  ctx.strokeStyle = "rgba(240, 184, 93, 0.22)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padX, stripY);
+  ctx.lineTo(padX + contentW, stripY);
+  ctx.stroke();
+
+  const qCorrect = typeof payload.correctCount === "number" ? payload.correctCount : 0;
+  const qTotal = typeof payload.totalQuestions === "number" ? payload.totalQuestions : 0;
+  const plaqueStats = [
+    { lbl: "Ngưỡng đạt", val: `${passScore}/${maxScore}` },
+    { lbl: "Thời gian", val: scFormatDuration(payload.elapsedSec) },
+    { lbl: "Câu đúng", val: qTotal > 0 ? `${qCorrect}/${qTotal} câu` : "Hoàn thành" },
+  ];
+  const colW = contentW / plaqueStats.length;
+  plaqueStats.forEach((st, idx) => {
+    const cx = padX + colW * idx + colW / 2;
+    if (idx > 0) {
+      ctx.strokeStyle = "rgba(252, 243, 234, 0.14)";
+      ctx.beginPath();
+      ctx.moveTo(padX + colW * idx, stripY + 12);
+      ctx.lineTo(padX + colW * idx, stripY + stripH - 12);
+      ctx.stroke();
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#d9c8b4";
+    ctx.font = `600 ${isStory ? 18 : 15.5}px ${SC_FONT_VI}`;
+    const lblText = `${st.lbl}: `;
+    ctx.font = `800 ${isStory ? 19 : 16.5}px ${SC_FONT_VI}`;
+    const valW = ctx.measureText(st.val).width;
+    ctx.font = `600 ${isStory ? 18 : 15.5}px ${SC_FONT_VI}`;
+    const lblW = ctx.measureText(lblText).width;
+    const totalW = lblW + valW;
+    const sx = cx - totalW / 2;
+    ctx.textAlign = "left";
+    ctx.fillText(lblText, sx, stripY + stripH / 2 + 1);
+    ctx.fillStyle = "#fcf3ea";
+    ctx.font = `800 ${isStory ? 19 : 16.5}px ${SC_FONT_VI}`;
+    ctx.fillText(st.val, sx + lblW, stripY + stripH / 2 + 1);
+  });
+  ctx.restore();
+
+  y += heroH + (isStory ? 28 : 22);
+
+  // 4. Story 9:16: Dải 3 thẻ KPI phụ
+  if (isStory) {
+    const accPct = qTotal > 0 ? Math.round((qCorrect / qTotal) * 100) : scorePct;
+    const gapVal = passed ? `+${totalScore - passScore} điểm` : `Thiếu ${passScore - totalScore} điểm`;
+    const secPerQ = qTotal > 0 && Number(payload.elapsedSec) > 0 ? `${Math.max(1, Math.round(Number(payload.elapsedSec) / qTotal))} giây/câu` : "—";
+    const kpiItems = [
+      { k: "ĐỘ CHÍNH XÁC", v: `${accPct}%`, c: passed ? "#1f7a4c" : "#bb3a30" },
+      { k: passed ? "VƯỢT NGƯỠNG" : "MỤC TIÊU ĐẠT", v: gapVal, c: passed ? "#1f7a4c" : "#b97714" },
+      { k: "NHỊP LÀM BÀI", v: secPerQ, c: "#2b2b2b" },
+    ];
+    const kGap = 16;
+    const kW = (contentW - kGap * 2) / 3;
+    const kH = 104;
+    kpiItems.forEach((kp, ki) => {
+      const kx = padX + ki * (kW + kGap);
+      scRoundRect(ctx, kx, y, kW, kH, 16);
+      ctx.fillStyle = "#fffcf7";
+      ctx.fill();
+      ctx.strokeStyle = "#e3d2bf";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#7a6e63";
+      ctx.font = `800 14px ${SC_FONT_VI}`;
+      ctx.fillText(kp.k, kx + 20, y + 34);
+
+      ctx.fillStyle = kp.c;
+      ctx.font = `800 26px ${SC_FONT_VI}`;
+      ctx.fillText(kp.v, kx + 20, y + 76);
+    });
+    y += kH + 26;
+  }
+
+  // 5. Khối Chi tiết điểm từng kỹ năng + Hộp nhận xét thông minh (không để trống đáy)
+  const footerTop = H - 122;
   const count = Math.max(1, sections.length);
-  const idealSecH = isStory ? (108 + count * 158) : (footerTop - y);
-  const secCardH = Math.max(180, Math.min(footerTop - y - quoteSpace, idealSecH));
+  const idealStorySecH = 102 + count * 130;
+  const secCardH = isStory
+    ? Math.min(footerTop - y - 200, Math.max(250, idealStorySecH))
+    : Math.max(200, footerTop - y);
 
   scRoundRect(ctx, padX, y, contentW, secCardH, 22);
   ctx.fillStyle = "#fffcf7";
@@ -5196,67 +5716,194 @@ function scDrawExamCard(ctx, W, H, payload, opts) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#2b2b2b";
-  ctx.font = `800 ${isStory ? 24 : 20}px "Be Vietnam Pro", sans-serif`;
-  ctx.fillText("CHI TIẾT ĐIỂM TỪNG KỸ NĂNG", padX + 32, y + (isStory ? 48 : 38));
+  ctx.font = `800 ${isStory ? 22 : 18.5}px ${SC_FONT_VI}`;
+  ctx.fillText("CHI TIẾT ĐIỂM TỪNG KỸ NĂNG", padX + 30, y + (isStory ? 46 : 38));
 
-  const listTop = y + (isStory ? 88 : 66);
-  const listAvailH = secCardH - (isStory ? 112 : 84);
-  const rowStep = Math.floor(listAvailH / count);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#7a6e63";
+  ctx.font = `600 ${isStory ? 17 : 15}px ${SC_FONT_VI}`;
+  ctx.fillText("Mốc đạt tham khảo: 60 / 100", padX + contentW - 30, y + (isStory ? 46 : 38));
+  ctx.textAlign = "left";
+
+  const insight = scBuildExamInsight(payload, sections, passed);
+  const inlineInsightH = isStory ? 0 : (count <= 2 ? 78 : 66);
+  const listTop = y + (isStory ? 76 : 62);
+  const listBottom = y + secCardH - (isStory ? 16 : (inlineInsightH + 24));
+  const rowStep = Math.floor((listBottom - listTop) / count);
 
   sections.forEach((sec, sIdx) => {
     const sy = listTop + sIdx * rowStep;
     const sc = Math.max(0, Math.min(100, Number(sec.score) || 0));
     const subInfo = sec.objTotal > 0 ? `${sec.objCorrect}/${sec.objTotal} câu đúng` : "Tự luận đối chiếu mẫu";
+    const lbl = scFormatSectionLabel(sec.title, sec.id);
+    const scColor = sc >= 80 ? "#1f7a4c" : (sc >= 60 ? "#c47d17" : "#bb3a30");
 
+    const iconSz = isStory ? 48 : 40;
+    const ix = padX + 30;
+    const iy = sy + 2;
+    scRoundRect(ctx, ix, iy, iconSz, iconSz, 11);
+    ctx.fillStyle = sc >= 60 ? "#e8f5ee" : "#fdf0ed";
+    ctx.fill();
+    ctx.strokeStyle = sc >= 60 ? "#9ed3b6" : "#ecc1ba";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = scColor;
+    ctx.font = `800 ${isStory ? 24 : 20}px ${SC_FONT_ZH}`;
+    ctx.fillText(lbl.mark, ix + iconSz / 2, iy + iconSz / 2 + 1);
+
+    const tx = ix + iconSz + 14;
     ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#2b2b2b";
-    ctx.font = `800 ${isStory ? 28 : 23}px "Be Vietnam Pro", sans-serif`;
-    ctx.fillText(sec.title || `Phần ${sIdx + 1}`, padX + 32, sy + 24);
+    ctx.font = `800 ${isStory ? 26 : 21.5}px ${SC_FONT_VI}`;
+    ctx.fillText(lbl.vi, tx, iy + (isStory ? 22 : 18));
+    const viW = ctx.measureText(lbl.vi).width;
+    if (lbl.zh) {
+      ctx.fillStyle = "#8c7f73";
+      ctx.font = `600 ${isStory ? 20 : 17}px ${SC_FONT_ZH}`;
+      ctx.fillText(`· ${lbl.zh}`, tx + viW + 8, iy + (isStory ? 22 : 18));
+    }
 
-    ctx.fillStyle = "#7a6e63";
-    ctx.font = `600 ${isStory ? 20 : 17}px "Be Vietnam Pro", sans-serif`;
-    ctx.fillText(subInfo, padX + 32, sy + (isStory ? 54 : 46));
+    ctx.fillStyle = "#625549";
+    ctx.font = `600 ${isStory ? 18 : 15.5}px ${SC_FONT_VI}`;
+    ctx.fillText(subInfo, tx, iy + (isStory ? 48 : 40));
 
     ctx.textAlign = "right";
-    ctx.fillStyle = sc >= 60 ? "#2f7d52" : "#bb3a30";
-    ctx.font = `800 ${isStory ? 34 : 28}px "Be Vietnam Pro", sans-serif`;
-    ctx.fillText(`${sc} / 100`, padX + contentW - 32, sy + 28);
+    ctx.fillStyle = scColor;
+    ctx.font = `800 ${isStory ? 32 : 26}px ${SC_FONT_VI}`;
+    ctx.fillText(`${sc} / 100`, padX + contentW - 30, iy + (isStory ? 30 : 25));
     ctx.textAlign = "left";
 
-    const barY = sy + (isStory ? 72 : 58);
-    const barW = contentW - 64;
-    const barH = isStory ? 18 : 14;
-    scRoundRect(ctx, padX + 32, barY, barW, barH, barH / 2);
+    const barY = iy + (isStory ? 66 : 52);
+    const barW = contentW - 60;
+    const barH = isStory ? 16 : 12;
+    scRoundRect(ctx, ix, barY, barW, barH, barH / 2);
     ctx.fillStyle = "#f1e2d1";
     ctx.fill();
     if (sc > 0) {
-      scRoundRect(ctx, padX + 32, barY, Math.max(barH, (barW * sc) / 100), barH, barH / 2);
-      ctx.fillStyle = sc >= 80 ? "#2f7d52" : (sc >= 60 ? "#d4891e" : "#bb3a30");
+      scRoundRect(ctx, ix, barY, Math.max(barH, (barW * sc) / 100), barH, barH / 2);
+      ctx.fillStyle = scColor;
       ctx.fill();
     }
+    const p60X = ix + barW * 0.6;
+    ctx.fillStyle = "rgba(43, 43, 43, 0.28)";
+    ctx.fillRect(p60X - 1, barY - 2, 2, barH + 4);
   });
 
-  if (isStory) {
-    const qy = y + secCardH + 54;
-    scDrawCatMascot(ctx, W - padX - 124, qy - 46, 0.98);
-    scRoundRect(ctx, padX, qy, contentW, 96, 18);
-    ctx.fillStyle = "#f1e2d1";
+  if (!isStory && inlineInsightH > 0) {
+    const boxY = y + secCardH - inlineInsightH - 16;
+    const boxX = padX + 26;
+    const boxW = contentW - 52;
+    scRoundRect(ctx, boxX, boxY, boxW, inlineInsightH, 14);
+    ctx.fillStyle = passed ? "#eef7f1" : "#f7ebe0";
     ctx.fill();
-    ctx.fillStyle = "#2b2b2b";
+    ctx.fillStyle = passed ? "#1f7a4c" : "#bb3a30";
+    scRoundRect(ctx, boxX, boxY, 7, inlineInsightH, 4);
+    ctx.fill();
+
     ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
-    const cheer = passed
-      ? "Chúc mừng bạn đã vượt chuẩn HSK! Tiếp tục giữ vững phong độ nhé."
-      : "Mỗi đề thi thử là một lần lên tay. Xem lại câu sai rồi thử sức tiếp nhé!";
-    const cLines = scWrapLines(ctx, cheer, contentW - 140, 2);
-    cLines.forEach((ln, li) => {
-      ctx.fillText(ln, padX + 26, qy + (cLines.length > 1 ? 34 + li * 30 : 48));
-    });
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#2b2b2b";
+    ctx.font = `800 17px ${SC_FONT_VI}`;
+    ctx.fillText(insight.head, boxX + 20, boxY + (inlineInsightH >= 74 ? 30 : 26));
+
+    ctx.fillStyle = "#524a42";
+    ctx.font = `600 15.5px ${SC_FONT_VI}`;
+    const inLine = scWrapLines(ctx, insight.body, boxW - 36, 1)[0] || insight.body;
+    ctx.fillText(inLine, boxX + 20, boxY + (inlineInsightH >= 74 ? 56 : 50));
   }
 
-  scDrawWatermarkFooter(ctx, W, H, dateStr, learner);
+  if (isStory) {
+    const qy = y + secCardH + 38;
+    const availStoryBot = footerTop - qy - 16;
+    const showQuoteBar = availStoryBot >= 380;
+    const quoteBarH = showQuoteBar ? 82 : 0;
+    const qh = Math.min(showQuoteBar ? 316 : availStoryBot, availStoryBot - quoteBarH - (showQuoteBar ? 24 : 0));
+    scDrawCatMascot(ctx, W - padX - 122, qy - 44, 0.96);
+    scRoundRect(ctx, padX, qy, contentW, qh, 20);
+    ctx.fillStyle = "#f4e6d7";
+    ctx.fill();
+    ctx.strokeStyle = "#e3d2bf";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = passed ? "#1f7a4c" : "#bb3a30";
+    scRoundRect(ctx, padX, qy, 9, qh, 4);
+    ctx.fill();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = passed ? "#1f7a4c" : "#bb3a30";
+    ctx.font = `800 18px ${SC_FONT_VI}`;
+    ctx.fillText("GỢI Ý ÔN TẬP TỪ TIỂU MAO & THẦY ALEX", padX + 28, qy + 38);
+
+    ctx.fillStyle = "#2b2b2b";
+    ctx.font = `800 24px ${SC_FONT_VI}`;
+    const headLines = scWrapLines(ctx, insight.head, contentW - 156, 2);
+    let ty = qy + 76;
+    headLines.forEach((ln) => {
+      ctx.fillText(ln, padX + 28, ty);
+      ty += 32;
+    });
+
+    ctx.fillStyle = "#524a42";
+    ctx.font = `600 20px ${SC_FONT_VI}`;
+    const cLines = scWrapLines(ctx, insight.body, contentW - 60, 2);
+    cLines.forEach((ln) => {
+      ctx.fillText(ln, padX + 28, ty + 6);
+      ty += 28;
+    });
+
+    if (qh >= 230) {
+      const tips = passed
+        ? [
+            "1. Lưu giữ chứng nhận này hoặc thử đề tiếp theo để nâng điểm tối đa.",
+            "2. Ôn lại các câu đánh dấu cờ và xem giải thích chi tiết trong đề.",
+            "3. Kết hợp luyện Shadowing mỗi ngày để giữ phản xạ Nghe tự nhiên.",
+          ]
+        : [
+            "1. Mở Sổ lỗi sai trên Trang chủ để ôn lại đúng các câu vừa sai.",
+            "2. Đọc kỹ Lời thoại Nghe và Giải thích chi tiết ngay dưới từng câu.",
+            "3. Làm lại đề ở chế độ Luyện tập để kiểm tra đáp án tức thì từng câu.",
+          ];
+      const sepTipY = ty + 20;
+      ctx.strokeStyle = "rgba(122, 107, 93, 0.22)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padX + 28, sepTipY);
+      ctx.lineTo(padX + contentW - 28, sepTipY);
+      ctx.stroke();
+
+      let tipY = sepTipY + 34;
+      ctx.font = `600 18.5px ${SC_FONT_VI}`;
+      ctx.fillStyle = "#4a453f";
+      tips.forEach((tp) => {
+        if (tipY <= qy + qh - 20) {
+          ctx.fillText(tp, padX + 28, tipY);
+          tipY += 36;
+        }
+      });
+    }
+
+    if (showQuoteBar) {
+      const barY = footerTop - quoteBarH - 18;
+      scRoundRect(ctx, padX, barY, contentW, quoteBarH, 16);
+      ctx.fillStyle = "#2b2b2b";
+      ctx.fill();
+      ctx.fillStyle = "#f0b85d";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `700 22px ${SC_FONT_VI}`;
+      ctx.fillText("“Từng đề thi thử · Từng bước vững vàng chinh phục HSK 3.0”", W / 2, barY + quoteBarH / 2 + 1);
+    }
+  }
+
+  scDrawWatermarkFooter(ctx, W, H, dateStr, learner, { hideLogo: true });
 }
 
 function buildStampSharePayload(scope) {
@@ -5328,6 +5975,207 @@ function buildGrammarSharePayload(grammarIdx) {
   };
 }
 
+function scDrawWeeklyCard(ctx, W, H, payload, opts) {
+  const isStory = H > W;
+  const padX = 76;
+  const contentW = W - padX * 2;
+  const learner = String((opts && opts.learnerName) || "").trim();
+  const days = Array.isArray(payload.days) ? payload.days : [];
+  const dayNames = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+  const xp = Number(payload.xp) || 0;
+  const activeDays = Number(payload.activeDays) || 0;
+  const wordsReviewed = Number(payload.wordsReviewed) || 0;
+  const mistakesFixed = Number(payload.mistakesFixed) || 0;
+  const deltaXp = Number(payload.deltaXp) || 0;
+  const isFirst = Boolean(payload.isFirstWeek);
+
+  // 1. Đầu thẻ: 1 Logo tròn đồng nhất + Tên web + Nhãn tuần
+  let y = isStory ? 96 : 64;
+  const logoDia = isStory ? 78 : 66;
+  const logoCx = padX + logoDia / 2;
+  const logoCy = y + logoDia / 2;
+  scDrawBrandLogo(ctx, logoCx, logoCy, logoDia, { borderColor: "#2b2b2b", borderWidth: 2.5 });
+
+  const brandX = padX + logoDia + 18;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#2b2b2b";
+  ctx.font = `800 ${isStory ? 26 : 22}px ${SC_FONT_VI}`;
+  ctx.fillText("TIẾNG TRUNG DỄ HIỂU", brandX, y + (isStory ? 31 : 26));
+
+  ctx.fillStyle = "#bb3a30";
+  ctx.font = `800 ${isStory ? 17 : 14.5}px ${SC_FONT_VI}`;
+  ctx.fillText("BÁO CÁO TUẦN · LỘ TRÌNH HSK 3.0", brandX, y + (isStory ? 59 : 50));
+
+  const rangeStr = String(payload.rangeLabel || `${payload.weekStart || ""} – ${payload.weekEnd || ""}`);
+  ctx.font = `800 ${isStory ? 20 : 17}px ${SC_FONT_VI}`;
+  const pillW = Math.min(280, ctx.measureText(rangeStr).width + 36);
+  const pillH = isStory ? 44 : 38;
+  const pillX = W - padX - pillW;
+  const pillY = logoCy - pillH / 2;
+  scRoundRect(ctx, pillX, pillY, pillW, pillH, 12);
+  ctx.fillStyle = "#f9ece7";
+  ctx.fill();
+  ctx.strokeStyle = "#bb3a30";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.fillStyle = "#bb3a30";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(rangeStr, pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+  y += logoDia + (isStory ? 42 : 28);
+
+  if (learner) {
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#5a5047";
+    ctx.font = `700 ${isStory ? 26 : 21}px ${SC_FONT_VI}`;
+    const hello = scWrapLines(ctx, `Tổng kết tuần của ${learner}`, contentW, 1)[0] || "";
+    ctx.fillText(hello, padX, y + (isStory ? 18 : 14));
+    y += isStory ? 48 : 34;
+  }
+
+  // 2. Thẻ Hero XP + So sánh tuần trước
+  const heroH = isStory ? 250 : 200;
+  scRoundRect(ctx, padX + 5, y + 6, contentW, heroH, 22);
+  ctx.fillStyle = "#2b2b2b";
+  ctx.fill();
+  scRoundRect(ctx, padX, y, contentW, heroH, 22);
+  ctx.fillStyle = "#fffcf7";
+  ctx.fill();
+  ctx.strokeStyle = "#2b2b2b";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#5a5047";
+  ctx.font = `700 ${isStory ? 22 : 18}px ${SC_FONT_VI}`;
+  ctx.fillText("TỔNG XP TUẦN NÀY", padX + 34, y + (isStory ? 54 : 44));
+
+  ctx.fillStyle = "#bb3a30";
+  ctx.font = `800 ${isStory ? 90 : 74}px ${SC_FONT_VI}`;
+  ctx.fillText(`+${xp.toLocaleString("vi-VN")} XP`, padX + 34, y + (isStory ? 148 : 122));
+
+  const deltaTxt = isFirst
+    ? "Tuần khởi đầu"
+    : (deltaXp > 0
+      ? `▲ +${deltaXp.toLocaleString("vi-VN")} XP so tuần trước`
+      : (deltaXp < 0 ? `▼ ${deltaXp.toLocaleString("vi-VN")} XP so tuần trước` : "= Bằng tuần trước"));
+  const deltaBg = isFirst ? "#efe5d8" : (deltaXp >= 0 ? "#dcfce7" : "#fef3c7");
+  const deltaFg = isFirst ? "#5a5047" : (deltaXp >= 0 ? "#166534" : "#92400e");
+  ctx.font = `700 ${isStory ? 22 : 18}px ${SC_FONT_VI}`;
+  const dW = Math.min(contentW - 68, ctx.measureText(deltaTxt).width + 32);
+  const dH = isStory ? 44 : 36;
+  const dY = y + heroH - (isStory ? 66 : 54);
+  scRoundRect(ctx, padX + 34, dY, dW, dH, 999);
+  ctx.fillStyle = deltaBg;
+  ctx.fill();
+  ctx.fillStyle = deltaFg;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(deltaTxt, padX + 34 + dW / 2, dY + dH / 2 + 1);
+
+  y += heroH + (isStory ? 34 : 24);
+
+  // 3. 3 ô chỉ số học tập
+  const statGap = 18;
+  const statW = (contentW - statGap * 2) / 3;
+  const statH = isStory ? 176 : 142;
+  const stats = [
+    { val: `${activeDays}/7`, lbl: "Ngày có học", accent: "#2b2b2b" },
+    { val: wordsReviewed.toLocaleString("vi-VN"), lbl: "Từ đã ôn SRS", accent: "#1d4ed8" },
+    { val: mistakesFixed.toLocaleString("vi-VN"), lbl: "Câu lỗi đã sửa", accent: "#15803d" },
+  ];
+  stats.forEach((st, idx) => {
+    const sx = padX + idx * (statW + statGap);
+    scRoundRect(ctx, sx, y, statW, statH, 18);
+    ctx.fillStyle = "#fffcf7";
+    ctx.fill();
+    ctx.strokeStyle = "#d9c6b0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = st.accent;
+    ctx.font = `800 ${isStory ? 50 : 42}px ${SC_FONT_VI}`;
+    ctx.fillText(st.val, sx + statW / 2, y + (isStory ? 92 : 76));
+
+    ctx.fillStyle = "#5a5047";
+    ctx.font = `700 ${isStory ? 21 : 17}px ${SC_FONT_VI}`;
+    ctx.fillText(st.lbl, sx + statW / 2, y + (isStory ? 140 : 114));
+  });
+
+  y += statH + (isStory ? 36 : 24);
+
+  // 4. Biểu đồ cột 7 ngày T2 -> CN
+  const footerTop = H - (isStory ? 190 : 128);
+  const chartH = isStory ? Math.min(480, footerTop - y - 165) : Math.max(240, footerTop - y - 22);
+  scRoundRect(ctx, padX, y, contentW, chartH, 20);
+  ctx.fillStyle = "#fffcf7";
+  ctx.fill();
+  ctx.strokeStyle = "#d9c6b0";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#bb3a30";
+  ctx.font = `800 ${isStory ? 21 : 17}px ${SC_FONT_VI}`;
+  ctx.fillText("NHỊP HỌC 7 NGÀY (THỨ HAI → CHỦ NHẬT)", padX + 30, y + (isStory ? 44 : 36));
+
+  const maxDayXp = Math.max(30, ...days.map((d) => Number(d.xp) || 0));
+  const innerX = padX + 36;
+  const innerW = contentW - 72;
+  const colW = innerW / 7;
+  const barMaxH = chartH - (isStory ? 140 : 116);
+  const barBottom = y + chartH - (isStory ? 54 : 44);
+
+  for (let i = 0; i < 7; i++) {
+    const d = days[i] || { xp: 0, studied: false };
+    const cx = innerX + colW * i + colW / 2;
+    const bw = Math.min(58, colW * 0.52);
+    const dx = Number(d.xp) || 0;
+    const bh = dx > 0 ? Math.max(20, Math.round((dx / maxDayXp) * barMaxH)) : (d.studied ? 14 : 6);
+    const by = barBottom - bh;
+
+    scRoundRect(ctx, cx - bw / 2, by, bw, bh, 10);
+    ctx.fillStyle = dx > 0 ? "#bb3a30" : (d.studied ? "#d97706" : "#eadbc9");
+    ctx.fill();
+
+    if (dx > 0) {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#2b2b2b";
+      ctx.font = `700 ${isStory ? 20 : 16}px ${SC_FONT_VI}`;
+      ctx.fillText(String(dx), cx, by - 10);
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#5a5047";
+    ctx.font = `800 ${isStory ? 22 : 18}px ${SC_FONT_VI}`;
+    ctx.fillText(dayNames[i], cx, barBottom + (isStory ? 34 : 28));
+  }
+
+  if (isStory) {
+    const stripY = y + chartH + 34;
+    const stripH = Math.min(110, footerTop - stripY - 22);
+    if (stripH >= 70) {
+      scRoundRect(ctx, padX, stripY, contentW, stripH, 16);
+      ctx.fillStyle = "#f1e2d1";
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#2b2b2b";
+      ctx.font = `700 25px ${SC_FONT_VI}, ${SC_FONT_ZH}`;
+      ctx.fillText("Tích tiểu thành đại · 坚持就是胜利", W / 2, stripY + stripH / 2);
+    }
+  }
+
+  scDrawWatermarkFooter(ctx, W, H, payload.dateStr || scFormatDateVi(), learner, { hideLogo: true });
+}
+
 function renderShareCardToCanvas(canvas, payload, opts = {}) {
   if (!canvas || !payload) return false;
   const fmt = SHARE_CARD_FORMATS[opts.format] || SHARE_CARD_FORMATS.square;
@@ -5336,13 +6184,19 @@ function renderShareCardToCanvas(canvas, payload, opts = {}) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return false;
 
-  scDrawPaperBg(ctx, fmt.w, fmt.h);
-  if (payload.kind === "stamp") {
-    scDrawStampCard(ctx, fmt.w, fmt.h, payload, opts);
-  } else if (payload.kind === "grammar") {
-    scDrawGrammarCard(ctx, fmt.w, fmt.h, payload, opts);
-  } else if (payload.kind === "exam") {
+  if (payload.kind === "exam") {
+    const lv = Math.min(4, Math.max(1, Number(payload.levelNum) || 1));
+    scDrawCertificateFrame(ctx, fmt.w, fmt.h, SC_LEVEL_ACCENTS[lv]);
     scDrawExamCard(ctx, fmt.w, fmt.h, payload, opts);
+  } else {
+    scDrawPaperBg(ctx, fmt.w, fmt.h);
+    if (payload.kind === "stamp") {
+      scDrawStampCard(ctx, fmt.w, fmt.h, payload, opts);
+    } else if (payload.kind === "grammar") {
+      scDrawGrammarCard(ctx, fmt.w, fmt.h, payload, opts);
+    } else if (payload.kind === "weekly") {
+      scDrawWeeklyCard(ctx, fmt.w, fmt.h, payload, opts);
+    }
   }
   return true;
 }
@@ -5364,6 +6218,10 @@ function scBuildFilename(payload, formatId) {
     const eid = String(payload.examId || payload.level || "hsk").toLowerCase().replace(/[^a-z0-9]+/g, "-");
     return `tieng-trung-de-hieu-chung-nhan-${eid}-${suf}.png`;
   }
+  if (payload.kind === "weekly") {
+    const wk = String(payload.weekStart || "tuan").replace(/[^0-9-]+/g, "");
+    return `tieng-trung-de-hieu-bao-cao-tuan-${wk}-${suf}.png`;
+  }
   return `tieng-trung-de-hieu-${suf}.png`;
 }
 
@@ -5377,6 +6235,7 @@ function renderShareCardModal() {
     stamp: "Lưu ảnh Sổ dấu thành tích",
     grammar: "Lưu ảnh Thẻ Ngữ pháp",
     exam: "Lưu ảnh Chứng nhận Đề thi HSK",
+    weekly: "Lưu ảnh Báo cáo tuần",
   };
   if (titleEl) titleEl.textContent = titles[payload.kind] || "Lưu ảnh thành tích";
 
@@ -5436,6 +6295,10 @@ function renderShareCardModal() {
     format: shareCardState.format,
     learnerName: shareCardState.learnerName,
   });
+  if (!_scBrandLogoImg) {
+    scEnsureBrandLogo().then(() => scRedrawOpenModal());
+  }
+  scEnsureFonts().then(() => scRedrawOpenModal());
 }
 
 function openShareCardModal(payload) {
@@ -5463,9 +6326,20 @@ function closeShareCardModal() {
   if (modal) modal.classList.add("hidden");
 }
 
-function downloadShareCardPng() {
+async function scPrepareCanvasAssets() {
+  if (!_scBrandLogoImg) {
+    await Promise.race([
+      Promise.all([scEnsureBrandLogo(), scEnsureFonts()]),
+      new Promise((resolve) => setTimeout(resolve, 400)),
+    ]);
+    scRedrawOpenModal();
+  }
+}
+
+async function downloadShareCardPng() {
   const cvs = document.getElementById("shareCardCanvas");
   if (!cvs) return false;
+  await scPrepareCanvasAssets();
   const filename = scBuildFilename(shareCardState.payload, shareCardState.format);
   const setStatus = (msg) => {
     shareCardState.statusMsg = msg;
@@ -5501,9 +6375,10 @@ function downloadShareCardPng() {
   }
 }
 
-function copyOrShareCardPng() {
+async function copyOrShareCardPng() {
   const cvs = document.getElementById("shareCardCanvas");
   if (!cvs) return;
+  await scPrepareCanvasAssets();
   const filename = scBuildFilename(shareCardState.payload, shareCardState.format);
   const setStatus = (msg) => {
     shareCardState.statusMsg = msg;
@@ -5743,16 +6618,34 @@ function handleNotebookClick(e) {
     document.getElementById("notebookModal").classList.add("hidden");
     return true;
   }
+  if (e.target.closest("[data-nb-empty-go]")) {
+    document.getElementById("notebookModal").classList.add("hidden");
+    state.activeTab = "vocab";
+    selectBook(state.bookId || "hsk1", state.lessonNum || 1, "lesson");
+    return true;
+  }
   if (e.target.id === "btnPrintNotebook") {
     printNotebookA4();
+    return true;
+  }
+  const srsUserBtn = e.target.closest("[data-srs-user]");
+  if (srsUserBtn) {
+    const hz = srsUserBtn.dataset.srsUser;
+    setUserSrsEnrolled(hz, !isUserSrsEnrolled(hz));
+    renderNotebook();
+    if (state.view === "home") renderHomeView();
     return true;
   }
   const delNb = e.target.closest("[data-del-notebook]");
   if (delNb) {
     const kind = delNb.dataset.delNotebook;
     const idx = Number(delNb.dataset.idx);
+    const delList = kind === "custom" ? state.customWords : state.savedWords;
+    const delHz = delList[idx] && delList[idx].hanzi;
     if (kind === "custom") state.customWords.splice(idx, 1);
     else state.savedWords.splice(idx, 1);
+    // Từ bị xóa khỏi Sổ tay (cả 2 danh sách) thì cũng bỏ khỏi lịch ôn tự tạo (phiếu 027).
+    if (delHz && !state.customWords.some((w) => w && w.hanzi === delHz) && !state.savedWords.some((w) => w && w.hanzi === delHz)) setUserSrsEnrolled(delHz, false);
     saveState();
     updateHeaderStats();
     renderNotebook();

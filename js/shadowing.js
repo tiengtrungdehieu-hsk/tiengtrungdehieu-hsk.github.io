@@ -902,11 +902,10 @@ function playShadowingCompare() {
 }
 
 function runShadowingSpeechCheck() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const video = getActiveShadowingVideo();
   const curLine = video && video.lines[shadowingState.activeIdx];
   if (!curLine) return;
-  if (!SR) {
+  if (!isSpeechRecognitionSupported()) {
     shadowingState.speechFeedback = "Trình duyệt này chưa hỗ trợ nhận diện giọng nói (dùng Chrome/Edge trực tuyến để chấm phát âm tự động).";
     syncShadowingControlsUi();
     return;
@@ -915,44 +914,33 @@ function runShadowingSpeechCheck() {
   shadowingState.speechChecking = true;
   shadowingState.speechFeedback = "Đang nghe giọng đọc tiếng Trung của bạn...";
   syncShadowingControlsUi();
-  try {
-    const recog = new SR();
-    recog.lang = "zh-CN";
-    recog.interimResults = false;
-    recog.maxAlternatives = 1;
-    recog.onresult = (ev) => {
-      const heard = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
-      const targetNorm = normalizeZh(curLine.hanzi);
-      const heardNorm = normalizeZh(heard);
-      let hits = 0;
-      Array.from(targetNorm).forEach((ch) => {
-        if (heardNorm.includes(ch)) hits += 1;
-      });
-      const pct = targetNorm.length ? Math.round((hits / targetNorm.length) * 100) : 0;
+  // Nhận giọng + chấm dùng chung với Đóng vai và "Nói thử": runSpeechCheck (js/core.js).
+  runSpeechCheck(curLine.hanzi, {
+    onResult: (heard, pct) => {
       shadowingState.speechChecking = false;
       shadowingState.speechTranscript = heard;
       shadowingState.speechScore = pct;
       shadowingState.speechFeedback = `Nghe được: “${heard}” · Độ khớp: ${pct}%`;
       if (pct >= 75) addXp(10);
       syncShadowingControlsUi();
-    };
-    recog.onerror = () => {
+    },
+    onError: () => {
       shadowingState.speechChecking = false;
       shadowingState.speechFeedback = "Không thu được giọng nói rõ ràng, hãy thử nói lại sát micro hơn.";
       syncShadowingControlsUi();
-    };
-    recog.onend = () => {
+    },
+    onEnd: () => {
       if (shadowingState.speechChecking) {
         shadowingState.speechChecking = false;
         syncShadowingControlsUi();
       }
-    };
-    recog.start();
-  } catch (err) {
-    shadowingState.speechChecking = false;
-    shadowingState.speechFeedback = "Không thể khởi động nhận diện giọng nói.";
-    syncShadowingControlsUi();
-  }
+    },
+    onFail: () => {
+      shadowingState.speechChecking = false;
+      shadowingState.speechFeedback = "Không thể khởi động nhận diện giọng nói.";
+      syncShadowingControlsUi();
+    },
+  });
 }
 
 function renderShadowingHeaderHtml(video) {

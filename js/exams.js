@@ -1062,61 +1062,71 @@ function renderExamQuestionCardHtml(entry, secId, resMap, isPractice, showGroupP
 
   let revealHtml = "";
   if (isRevealed) {
+    const hasHanzi = (s) => /[\u4e00-\u9fff]/.test(String(s || ""));
     const linesHtml = (Array.isArray(item.audioLines) && item.audioLines.length)
-      ? `<div style="display:flex;flex-direction:column;gap:4px;margin-top:2px;"><strong>Lời thoại Nghe:</strong>${item.audioLines.map((al) => `<div class="ex-script-line zh">${al.speaker ? `<strong>${escapeHtml(al.speaker)}:</strong> ` : ""}${escapeHtml(al.text || "")}</div>`).join("")}</div>`
+      ? `<div class="tdh-ex-script-sec"><div class="tdh-ex-sec-kicker">Lời thoại Nghe</div><div class="tdh-ex-script-list">${item.audioLines.map((al) => `<div class="tdh-ex-script-row">${al.speaker ? `<span class="tdh-ex-spk-tag">${escapeHtml(al.speaker)}</span>` : ""}<span class="zh">${escapeHtml(al.text || "")}</span></div>`).join("")}</div></div>`
       : "";
-    let userAnsLine = "";
+    let userAnsTile = "";
     if (examState.submitted && (qType === "mcq" || qType === "match" || qType === "fill_char")) {
       const rawTrim = String(userAns || "").trim();
       const label = qType === "fill_char" ? "Bạn đã điền" : "Bạn chọn";
-      let userDisplay = "";
+      const uCls = !rawTrim ? "is-blank" : (gRes && gRes.ok ? "is-ok" : "is-bad");
+      let userValHtml = "";
       if (!rawTrim) {
-        userDisplay = `<span style="color:var(--danger);font-weight:700;">(Bỏ trống)</span>`;
+        userValHtml = `<span class="tdh-ex-blank-tag">Chưa trả lời (Bỏ trống)</span>`;
       } else if (qType === "mcq") {
         const uOpt = (item.options || []).find((o) => String(o.id).toUpperCase() === rawTrim.toUpperCase());
-        const uTxt = uOpt && uOpt.text ? ` — <span class="zh">${escapeHtml(uOpt.text)}</span>` : "";
-        const uColor = gRes && gRes.ok ? "var(--success)" : "var(--danger)";
-        userDisplay = `<span style="color:${uColor};font-weight:800;">${escapeHtml(rawTrim)}${uTxt}</span>`;
+        const uTxt = uOpt && uOpt.text ? `<span class="tdh-ex-ans-text ${hasHanzi(uOpt.text) ? "zh" : ""}">${escapeHtml(uOpt.text)}</span>` : "";
+        userValHtml = `<span class="tdh-ex-key-badge">${escapeHtml(rawTrim)}</span>${uTxt}`;
+      } else if (qType === "match") {
+        userValHtml = `<span class="tdh-ex-key-badge">${escapeHtml(rawTrim)}</span>`;
       } else {
-        const uColor = gRes && gRes.ok ? "var(--success)" : "var(--danger)";
-        userDisplay = `<span class="${qType === "fill_char" ? "zh" : ""}" style="color:${uColor};font-weight:800;">${escapeHtml(rawTrim)}</span>`;
+        userValHtml = `<span class="tdh-ex-ans-text zh">${escapeHtml(rawTrim)}</span>`;
       }
-      userAnsLine = `<div class="ex-user-ans-line"><span><strong>${label}:</strong> ${userDisplay}</span></div>`;
+      userAnsTile = `<div class="tdh-ex-ans-tile is-user ${uCls}"><span class="tdh-ex-kicker">${label}</span><div class="tdh-ex-ans-val">${userValHtml}</div></div>`;
     }
-    let ansLine = "";
+    let ansTile = "";
     if (qType === "make_sentence") {
-      ansLine = `<div><strong>Câu mẫu tham khảo:</strong> <span class="zh" style="font-weight:700;color:var(--ink-900);">${escapeHtml(item.sampleAnswer || "")}</span></div>`;
+      ansTile = `<div class="tdh-ex-ans-tile is-sample"><span class="tdh-ex-kicker">Câu mẫu tham khảo</span><div class="tdh-ex-ans-val"><span class="tdh-ex-ans-text zh">${escapeHtml(item.sampleAnswer || "")}</span></div></div>`;
     } else if (qType === "essay") {
-      ansLine = `<div><strong>Bài văn mẫu tham khảo${item.sampleTitle ? ` (${escapeHtml(item.sampleTitle)})` : ""}:</strong><div class="ex-script-line zh" style="margin-top:4px;line-height:1.65;">${escapeHtml(item.sampleAnswer || "")}</div></div>`;
+      const sTitle = item.sampleTitle ? ` (${escapeHtml(item.sampleTitle)})` : "";
+      ansTile = `<div class="tdh-ex-ans-tile is-sample"><span class="tdh-ex-kicker">Bài văn mẫu tham khảo${sTitle}</span><div class="tdh-ex-sample-body zh">${escapeHtml(item.sampleAnswer || "")}</div></div>`;
     } else if (qType === "mcq") {
       const ansCode = String(item.answer || "").trim();
       const aOpt = (item.options || []).find((o) => String(o.id).toUpperCase() === ansCode.toUpperCase());
-      const aTxt = aOpt && aOpt.text ? ` — <span class="zh">${escapeHtml(aOpt.text)}</span>` : "";
-      ansLine = `<div><strong>Đáp án chuẩn:</strong> <span style="font-weight:800;color:var(--success);">${escapeHtml(ansCode)}${aTxt}</span></div>`;
+      const aTxt = aOpt && aOpt.text ? `<span class="tdh-ex-ans-text ${hasHanzi(aOpt.text) ? "zh" : ""}">${escapeHtml(aOpt.text)}</span>` : "";
+      const aPy = aOpt && aOpt.pinyin ? `<span class="tdh-ex-ans-py">${escapeHtml(aOpt.pinyin)}</span>` : "";
+      ansTile = `<div class="tdh-ex-ans-tile is-correct"><span class="tdh-ex-kicker">✓ Đáp án chuẩn</span><div class="tdh-ex-ans-val"><span class="tdh-ex-key-badge">${escapeHtml(ansCode)}</span>${aTxt}${aPy}</div></div>`;
+    } else if (qType === "match") {
+      const ansCode = String(item.answer || "").trim();
+      ansTile = `<div class="tdh-ex-ans-tile is-correct"><span class="tdh-ex-kicker">✓ Đáp án chuẩn</span><div class="tdh-ex-ans-val"><span class="tdh-ex-key-badge">${escapeHtml(ansCode)}</span></div></div>`;
     } else {
-      ansLine = `<div><strong>Đáp án chuẩn:</strong> <span class="zh" style="font-weight:800;color:var(--success);">${escapeHtml(item.answer || "")}</span></div>`;
+      ansTile = `<div class="tdh-ex-ans-tile is-correct"><span class="tdh-ex-kicker">✓ Đáp án chuẩn</span><div class="tdh-ex-ans-val"><span class="tdh-ex-ans-text zh">${escapeHtml(item.answer || "")}</span></div></div>`;
     }
     const selfRateHtml = (examState.submitted && (qType === "make_sentence" || qType === "essay"))
-      ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
-                <span style="font-size:12.5px;font-weight:700;">Tự chấm sau khi đối chiếu mẫu:</span>
+      ? `<div class="tdh-ex-self-sec">
+                <span class="tdh-ex-self-lbl">Tự chấm sau khi đối chiếu mẫu:</span>
                 <button type="button" class="ex-mini-btn ${examState.selfChecks[qNum] === "pass" ? "active" : ""}" data-ex-self-q="${qNum}" data-ex-self-val="pass">✓ Đạt yêu cầu</button>
                 <button type="button" class="ex-mini-btn ${examState.selfChecks[qNum] === "review" ? "active" : ""}" data-ex-self-q="${qNum}" data-ex-self-val="review">↺ Cần luyện thêm</button>
               </div>`
       : "";
     const expTxt = getExExplain(item);
+    const verdictGridCls = userAnsTile ? "tdh-ex-verdict-grid" : "tdh-ex-verdict-grid is-single";
     revealHtml = `
             <div class="ex-explain-box">
-              ${userAnsLine}
-              ${ansLine}
+              <div class="${verdictGridCls}">
+                ${userAnsTile}
+                ${ansTile}
+              </div>
               ${linesHtml}
-              ${expTxt ? `<div><strong>Giải thích:</strong> ${escapeHtml(expTxt)}</div>` : ""}
+              ${expTxt ? `<div class="tdh-ex-exp-sec"><span class="tdh-ex-exp-kicker">Giải thích</span><div class="tdh-ex-exp-body">${escapeHtml(expTxt)}</div></div>` : ""}
               ${selfRateHtml}
             </div>
           `;
   }
 
   return `
-          <article class="ex-q-card ${cardStateCls} ${examState.speakingQNum === qNum ? "speaking" : ""}" id="ex-q-${qNum}">
+          <article class="ex-q-card ${cardStateCls} ${isFlagged ? "is-flagged" : ""} ${examState.speakingQNum === qNum ? "speaking" : ""}" id="ex-q-${qNum}">
             <div class="ex-q-head">
               <div class="ex-q-head-left">
                 <span class="ex-q-num">Câu ${qNum}</span>
@@ -1125,7 +1135,7 @@ function renderExamQuestionCardHtml(entry, secId, resMap, isPractice, showGroupP
               </div>
               <div class="ex-q-head-right">
                 ${practiceHintBtn}
-                <button type="button" class="ex-mini-btn ${isFlagged ? "active" : ""}" data-ex-flag="${qNum}" aria-pressed="${isFlagged}">${isFlagged ? "Đã đánh dấu" : "Đánh dấu"}</button>
+                <button type="button" class="ex-mini-btn tdh-ex-flag-btn ${isFlagged ? "active" : ""}" data-ex-flag="${qNum}" aria-pressed="${isFlagged}">${isFlagged ? "Đã đánh dấu" : "Đánh dấu"}</button>
               </div>
             </div>
             ${mediaHtml}
@@ -1250,7 +1260,7 @@ function renderExamStudioHtml() {
                 </div>
               </div>
               <div class="ex-audio-row">
-                <span id="exAudioStatus" style="font-size:13px;font-weight:700;color:var(--ink-700);">${examState.audioPlaying && examState.speakingQNum ? `Đang đọc câu ${examState.speakingQNum}, ${examState.speakingRepLabel}` : "Bấm nghe để đọc lần lượt từng câuật"}</span>
+                <span id="exAudioStatus" style="font-size:13px;font-weight:700;color:var(--ink-700);">${examState.audioPlaying && examState.speakingQNum ? `Đang đọc câu ${examState.speakingQNum}, ${examState.speakingRepLabel}` : "Bấm nghe để đọc lần lượt từng câu"}</span>
                 ${meta.audioDriveUrl ? `<a class="sh-text-link" href="${escapeHtml(meta.audioDriveUrl)}" target="_blank" rel="noopener noreferrer">File MP3 gốc ↗</a>` : ""}
               </div>
             </div>
@@ -1477,9 +1487,9 @@ function renderExamStudioHtml() {
                     <span id="exSheetCounter" class="ex-meta-pill">${totalAnswered}/${allEntries.length}</span>
                   </div>
                   <div class="ex-sheet-grid">${sheetHtml}</div>
-                  <div style="font-size:12.5px;color:var(--ink-700);display:flex;justify-content:space-between;">
+                  <div class="tdh-ex-sheet-meta">
                     <span id="exSheetFilledText">Đã điền: ${totalAnswered}/${allEntries.length}</span>
-                    <span>Đánh dấu: ${flaggedCount}</span>
+                    <span class="tdh-ex-sheet-flag ${flaggedCount > 0 ? "has-flags" : ""}">Đánh dấu: ${flaggedCount}</span>
                   </div>
                   ${draftStatusHtml}
                   ${examState.submitted ? `<button type="button" class="ex-btn-primary" data-ex-action="retry">↺ Làm lại đề này</button>` : `${confirmBoxHtml}${resetBoxHtml}`}

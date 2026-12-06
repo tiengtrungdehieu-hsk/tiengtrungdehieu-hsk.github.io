@@ -75,7 +75,7 @@ function ensureAllBooksLoaded() {
 function ensureVocabImages() {
   return window.VOCAB_IMAGE_MAP ? Promise.resolve(true) : loadDataScriptOnce("data/vocab_images.js");
 }
-const GRAMMAR_COMIC_BOOKS = { hsk1: "data/grammar_comics_hsk1.js" };
+const GRAMMAR_COMIC_BOOKS = { hsk1: "data/grammar_comics_hsk1.js", hsk2: "data/grammar_comics_hsk2.js" };
 const grammarTabState = { mode: "comic" };
 function ensureGrammarComics(bookId) {
   const src = GRAMMAR_COMIC_BOOKS[bookId];
@@ -301,8 +301,114 @@ function getDefaultState() {
     streak: 1,
     longestStreak: 1,
     dailyGoalXp: 30,
+    goal: getDefaultGoal(),
     lastStudyDay: getLocalDateKey(),
   };
+}
+
+/* ===== Mục tiêu cá nhân (phiếu 022) =====
+   state.goal = { hsk: null|1..4, examDate: ""|"YYYY-MM-DD", minutes: 10|20|30|45, t: mốc ms lần sửa cuối }.
+   t = 0 nghĩa là chưa từng đặt (dùng dailyGoalXp cũ). Gộp giữa 2 máy: bản có t lớn hơn thắng (mergeGoal, js/cloud.js).
+   Mục tiêu là của từng tài khoản (nằm trong PROGRESS_FIELDS, js/cloud.js). Không đụng XP/streak. */
+const GOAL_MINUTE_OPTIONS = [10, 20, 30, 45];
+const GOAL_MINUTES_TO_XP = { 10: 15, 20: 30, 30: 45, 45: 70 };
+const GOAL_HSK_BOOKS = { 1: ["hsk1"], 2: ["hsk1", "hsk2"], 3: ["hsk1", "hsk2", "hsk3"], 4: ["hsk1", "hsk2", "hsk3", "hsk4a", "hsk4b"] };
+
+function getDefaultGoal() {
+  return { hsk: null, examDate: "", minutes: 20, t: 0 };
+}
+
+function parseGoalDateKey(key) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ""));
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+
+// Trả về mục tiêu hợp lệ từ bất kỳ giá trị nào (null, chuỗi, mảng, trường sai kiểu...). Không bao giờ ném lỗi.
+function normalizeGoal(g) {
+  const out = getDefaultGoal();
+  if (!g || typeof g !== "object" || Array.isArray(g)) return out;
+  const hsk = Number(g.hsk);
+  if (Number.isInteger(hsk) && hsk >= 1 && hsk <= 4) out.hsk = hsk;
+  if (parseGoalDateKey(g.examDate)) out.examDate = String(g.examDate);
+  const minutes = Number(g.minutes);
+  if (GOAL_MINUTE_OPTIONS.includes(minutes)) out.minutes = minutes;
+  const t = Number(g.t);
+  if (Number.isFinite(t) && t > 0) out.t = Math.floor(t);
+  return out;
+}
+
+// Mục tiêu XP mỗi ngày: suy ra từ số phút đã chọn; chưa đặt mục tiêu thì dùng dailyGoalXp cũ (mặc định 30).
+function getDailyGoalXp() {
+  const g = normalizeGoal(state && state.goal);
+  if (g.t > 0) return GOAL_MINUTES_TO_XP[g.minutes] || 30;
+  return Number(state && state.dailyGoalXp) || 30;
+}
+
+// Đổi một phần mục tiêu (patch: {hsk, examDate, minutes}); ghi mốc t mới để gộp đồng bộ thắng đúng bản.
+function setGoal(patch) {
+  const cur = normalizeGoal(state.goal);
+  const next = normalizeGoal(Object.assign({}, cur, patch || {}, { t: Math.max(Date.now(), cur.t + 1) }));
+  state.goal = next;
+  state.dailyGoalXp = GOAL_MINUTES_TO_XP[next.minutes] || 30;
+  saveState();
+  return next;
+}
+
+// Nhịp học cần có để kịp ngày thi. status: none (chưa chọn HSK) | done (xong hết các quyển mục tiêu) | nodate | today | past | ok
+function getGoalPace() {
+  const g = normalizeGoal(state && state.goal);
+  const res = { status: "none", hsk: g.hsk, examDate: g.examDate, remaining: 0, daysLeft: null, perDay: 0, minutes: g.minutes };
+  if (!g.hsk) return res;
+  const books = GOAL_HSK_BOOKS[g.hsk] || [];
+  const completed = (state && state.completed) || {};
+  let remaining = 0;
+  books.forEach((id) => {
+    const meta = BOOK_META[id];
+    if (!meta) return;
+    for (let n = 1; n <= meta.totalLessons; n++) {
+      if (!completed[lessonKey(id, n)]) remaining += 1;
+    }
+  });
+  res.remaining = remaining;
+  if (remaining === 0) { res.status = "done"; return res; }
+  const exam = parseGoalDateKey(g.examDate);
+  if (!exam) { res.status = "nodate"; return res; }
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((exam.getTime() - today.getTime()) / 86400000);
+  res.daysLeft = days;
+  if (days < 0) { res.status = "past"; return res; }
+  if (days === 0) { res.status = "today"; res.perDay = remaining; return res; }
+  res.status = "ok";
+  res.perDay = Math.max(1, Math.ceil(remaining / days));
+  return res;
+}
+
+// Phiếu 020: dữ liệu localStorage hỏng/sai kiểu (null, chuỗi, mảng thay vì đối tượng...) không được làm sập web.
+// Với mỗi khóa có trong getDefaultState(): sai kiểu thì dùng lại giá trị mặc định; số dạng chuỗi ("120") đổi sang số.
+// Khóa không có trong mặc định (ownerUserId, syncLedger, syncClock, posAt...) giữ nguyên, không đụng.
+function normalizeLoadedState(merged, defaults) {
+  Object.keys(defaults).forEach((key) => {
+    const def = defaults[key];
+    const val = merged[key];
+    if (Array.isArray(def)) {
+      if (!Array.isArray(val)) merged[key] = def;
+    } else if (def && typeof def === "object") {
+      if (!val || typeof val !== "object" || Array.isArray(val)) merged[key] = def;
+    } else if (typeof def === "number") {
+      if (typeof val === "string" && val.trim() !== "" && Number.isFinite(Number(val))) merged[key] = Number(val);
+      else if (typeof val !== "number" || !Number.isFinite(val)) merged[key] = def;
+    } else if (typeof def === "string") {
+      if (typeof val !== "string") merged[key] = def;
+    } else if (typeof def === "boolean") {
+      if (typeof val !== "boolean") merged[key] = def;
+    }
+  });
+  return merged;
 }
 
 function loadState() {
@@ -310,13 +416,17 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return defaults;
-    const merged = Object.assign(defaults, JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return defaults;
+    const merged = normalizeLoadedState(Object.assign(getDefaultState(), parsed), defaults);
     merged.view = "home";
     // Hộp Ôn 5 phút (phiếu 014): máy dùng bản cũ chưa có 2 trường này, hoặc dữ liệu hỏng → bắt đầu bằng {}.
     if (!merged.vocabSrs || typeof merged.vocabSrs !== "object" || Array.isArray(merged.vocabSrs)) merged.vocabSrs = {};
     if (!merged.dailyReviewDone || typeof merged.dailyReviewDone !== "object" || Array.isArray(merged.dailyReviewDone)) merged.dailyReviewDone = {};
     // Sổ lỗi sai (phiếu 016): máy dùng bản cũ chưa có trường này, hoặc dữ liệu hỏng → bắt đầu bằng {}.
     if (!merged.mistakes || typeof merged.mistakes !== "object" || Array.isArray(merged.mistakes)) merged.mistakes = {};
+    // Mục tiêu cá nhân (phiếu 022): máy dùng bản cũ chưa có trường này, hoặc dữ liệu hỏng → mặc định.
+    merged.goal = normalizeGoal(merged.goal);
     merged.uiStyle = (merged.uiStyle === "sketch" || merged.uiStyle === "clean") ? "sketch" : "neo";
     return merged;
   } catch (err) {
@@ -1347,13 +1457,40 @@ function pruneDailyReviewDone(map) {
   return out;
 }
 
+/* Từ tự tạo vào Hộp Ôn (phiếu 027): từ trong Sổ tay bấm "Thêm vào lịch ôn" có lịch riêng ở state.vocabSrs["u:<chữ Hán>"]
+   (cùng khuôn {b,d,r,l,t}). Bỏ khỏi lịch ôn = ghi lại {b:0,...,t mới} (mốc xóa; mergeVocabSrs giữ mốc này cho khóa "u:").
+   Mỗi phiên Hộp Ôn trộn tối đa DR_USER_MAX từ "u:" đến hạn (js/tools.js). Không cộng XP riêng. */
+const SRS_USER_PREFIX = "u:";
+function srsUserKey(hanzi) {
+  return SRS_USER_PREFIX + String(hanzi || "").trim();
+}
+function isUserSrsEnrolled(hanzi) {
+  const raw = state && state.vocabSrs && state.vocabSrs[srsUserKey(hanzi)];
+  return !!(raw && normalizeSrsEntry(raw).b > 0);
+}
+// on = true: vào lịch ôn (đến hạn ngay hôm nay, hộp 1); on = false: bỏ khỏi lịch ôn. Trả về true nếu có đổi.
+function setUserSrsEnrolled(hanzi, on) {
+  const hz = String(hanzi || "").trim();
+  if (!hz || !state) return false;
+  if (!state.vocabSrs || typeof state.vocabSrs !== "object" || Array.isArray(state.vocabSrs)) state.vocabSrs = {};
+  const key = srsUserKey(hz);
+  const prev = normalizeSrsEntry(state.vocabSrs[key]);
+  if (on === (prev.b > 0)) return false;
+  const t = Math.max(Date.now(), prev.t + 1);
+  state.vocabSrs[key] = on
+    ? { b: 1, d: getLocalDateKey(), r: prev.r, l: prev.l, t }
+    : { b: 0, d: "", r: prev.r, l: prev.l, t };
+  saveState();
+  return true;
+}
+
 // Tập chữ Hán học viên đã gặp: từ đã có lịch ôn, từ của các bài đã đánh dấu xong (tra HANZI_FAMILY_INDEX đã nạp sẵn
 // + sách đã nạp), Sổ tay, từ tự thêm, từ đã thuộc. Không nạp thêm tệp dữ liệu nào.
 function collectSrsLearnedWords() {
   const out = new Set();
   if (!state) return out;
   const add = (hz) => { const k = String(hz || "").trim(); if (k) out.add(k); };
-  Object.keys(state.vocabSrs || {}).forEach(add);
+  Object.keys(state.vocabSrs || {}).forEach((k) => { if (!k.startsWith(SRS_USER_PREFIX)) add(k); });
   const completed = state.completed || {};
   const idx = window.HANZI_FAMILY_INDEX;
   if (idx && Array.isArray(idx.w) && Array.isArray(idx.b)) {
@@ -1674,34 +1811,64 @@ function stepRoleplay() {
   }
 }
 
+/* Nhận giọng nói tiếng Trung (zh-CN) một lần và chấm theo câu đúng — dùng chung cho Đóng vai (runRoleplayMic),
+   Shadowing (runShadowingSpeechCheck js/shadowing.js) và nút "Nói thử" (runSayTry). Phiếu 025.
+   Điểm = phần trăm chữ của câu đúng xuất hiện trong lời nhận được (cách chấm cũ, giữ nguyên).
+   cb: { onUnsupported(), onStart(), onResult(spoken, pct), onError(), onEnd(), onFail() } — hàm nào không cần thì bỏ. */
+function isSpeechRecognitionSupported() {
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+function scoreSpokenChars(spoken, target) {
+  const ref = Array.from(normalizeZh(target));
+  const got = normalizeZh(spoken);
+  let hits = 0;
+  ref.forEach((ch) => { if (got.includes(ch)) hits += 1; });
+  return ref.length ? Math.round((hits / ref.length) * 100) : 0;
+}
+
+function runSpeechCheck(target, cb) {
+  const handlers = cb || {};
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    if (handlers.onUnsupported) handlers.onUnsupported();
+    return;
+  }
+  if (handlers.onStart) handlers.onStart();
+  try {
+    const rec = new SR();
+    rec.lang = "zh-CN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (ev) => {
+      const spoken = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : "";
+      if (handlers.onResult) handlers.onResult(spoken, scoreSpokenChars(spoken, target));
+    };
+    rec.onerror = () => { if (handlers.onError) handlers.onError(); };
+    rec.onend = () => { if (handlers.onEnd) handlers.onEnd(); };
+    rec.start();
+  } catch (err) {
+    if (handlers.onFail) handlers.onFail();
+  }
+}
+
 function runRoleplayMic() {
   const l = getCurrentLesson();
   const activeLines = getActiveDialogueLines(l);
   if (!l) return;
   const line = activeLines[roleplayState.turnIdx];
   if (!line) return;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    roleplayState.micResult = "Trình duyệt không hỗ trợ Mic — hãy đọc to rồi bấm '✓ Đã đọc'!";
-    renderTabContent();
-    return;
-  }
-  try {
-    const rec = new SR();
-    rec.lang = "zh-CN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    roleplayState.micListening = true;
-    roleplayState.micResult = "Đang nghe tiếng Trung...";
-    renderTabContent();
-    rec.onresult = (ev) => {
-      const spoken = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : "";
-      const ref = normalizeZh(line.hanzi);
-      const got = normalizeZh(spoken);
-      let match = 0;
-      const refArr = Array.from(ref);
-      refArr.forEach((ch) => { if (got.includes(ch)) match++; });
-      const pct = refArr.length ? Math.round((match / refArr.length) * 100) : 0;
+  runSpeechCheck(line.hanzi, {
+    onUnsupported: () => {
+      roleplayState.micResult = "Trình duyệt không hỗ trợ Mic — hãy đọc to rồi bấm '✓ Đã đọc'!";
+      renderTabContent();
+    },
+    onStart: () => {
+      roleplayState.micListening = true;
+      roleplayState.micResult = "Đang nghe tiếng Trung...";
+      renderTabContent();
+    },
+    onResult: (spoken, pct) => {
       roleplayState.micListening = false;
       roleplayState.micResult = `Nghe được: “${spoken}” · Khớp ${pct}%`;
       if (pct >= 60) {
@@ -1710,24 +1877,52 @@ function runRoleplayMic() {
         playSfx("bad");
       }
       renderTabContent();
-    };
-    rec.onerror = () => {
+    },
+    onError: () => {
       roleplayState.micListening = false;
       roleplayState.micResult = "Không nhận được giọng nói — kiểm tra Micro hoặc bấm '✓ Đã đọc'.";
       renderTabContent();
-    };
-    rec.onend = () => {
+    },
+    onEnd: () => {
       if (roleplayState.micListening) {
         roleplayState.micListening = false;
         renderTabContent();
       }
-    };
-    rec.start();
-  } catch (err) {
-    roleplayState.micListening = false;
-    roleplayState.micResult = "Không thể mở Micro trên tab này.";
-    renderTabContent();
-  }
+    },
+    onFail: () => {
+      roleplayState.micListening = false;
+      roleplayState.micResult = "Không thể mở Micro trên tab này.";
+      renderTabContent();
+    },
+  });
+}
+
+/* "Nói thử" (phiếu 025): nút 🎤 ở mặt sau Thẻ nhớ và cạnh mỗi câu bài khóa. Nhận giọng zh-CN, tô TỪNG CHỮ của câu đúng
+   xanh/đỏ (computeCharDiffHtml) + điểm 0–100. Không cộng XP, không ghi state (tránh bấm lấy điểm). Kết quả chỉ nằm trong
+   phần tử .tdh-say-res ngay cạnh nút (vẽ lại tab thì mất, không sao). Trình duyệt không hỗ trợ: hướng dẫn "đọc to rồi tự chấm". */
+let sayTryBusy = false;
+function runSayTry(btn) {
+  const target = btn && btn.dataset ? btn.dataset.sayTry : "";
+  const row = btn && btn.closest ? btn.closest(".tdh-say-row") : null;
+  const out = row ? row.querySelector("[data-say-res]") : null;
+  if (!target || !out || sayTryBusy) return;
+  const show = (html) => { out.innerHTML = html; };
+  runSpeechCheck(target, {
+    onUnsupported: () => show(`<span class="tdh-say-msg">Trình duyệt này chưa nhận được giọng nói. Hãy bấm 🔊 nghe mẫu, đọc to theo rồi tự so với chữ nhé (Chrome/Edge hỗ trợ tốt nhất).</span>`),
+    onStart: () => {
+      sayTryBusy = true;
+      btn.disabled = true;
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      show(`<span class="tdh-say-msg">Đang nghe, bạn đọc câu này nhé...</span>`);
+    },
+    onResult: (spoken, pct) => {
+      const cls = pct >= 80 ? "ok" : pct >= 50 ? "mid" : "low";
+      show(`<span class="tdh-say-score ${cls}">${pct}</span><span class="tdh-say-diff zh">${computeCharDiffHtml(spoken, target)}</span><span class="tdh-say-heard">Nghe được: “${escapeHtml(spoken)}”</span>`);
+    },
+    onError: () => show(`<span class="tdh-say-msg">Không thu được giọng rõ ràng. Kiểm tra Micro rồi thử lại, hoặc đọc to rồi tự chấm.</span>`),
+    onEnd: () => { sayTryBusy = false; btn.disabled = false; },
+    onFail: () => { sayTryBusy = false; btn.disabled = false; show(`<span class="tdh-say-msg">Không thể mở Micro trên tab này.</span>`); },
+  });
 }
 
 function speak(text, customRate) {

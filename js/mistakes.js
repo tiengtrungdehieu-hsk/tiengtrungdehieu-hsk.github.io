@@ -843,8 +843,11 @@ function renderMistakeModal() {
   }
   if (ms.status === "empty") {
     host.innerHTML = `
-            <p class="tdh-srs-card-sub">${ms.examId ? "Đề này chưa có câu sai nào trong sổ." : "Sổ lỗi sai đang trống. Làm một đề thi hoặc bài tập, câu nào sai sẽ tự vào đây để bạn ôn lại."}</p>
-            <div class="tdh-srs-done-acts"><button type="button" class="tdh-cta" data-mk-act="exams">Mở Luyện đề ${arrow}</button></div>`;
+            <div class="tdh-empty">
+              <span class="tdh-seal sm">错</span>
+              <p class="tdh-empty-msg">${ms.examId ? "Đề này chưa có câu sai nào trong sổ." : "Sổ lỗi sai đang trống. Làm một đề thi hoặc bài tập, câu nào sai sẽ tự vào đây để bạn ôn lại."}</p>
+              <button type="button" class="tdh-cta" data-mk-act="exams">Mở Luyện đề ${arrow}</button>
+            </div>`;
     return;
   }
   if (ms.status === "error") {

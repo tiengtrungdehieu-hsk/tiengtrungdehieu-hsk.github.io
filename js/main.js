@@ -89,6 +89,11 @@ function initMain() {
     if (handleSearchClick(e)) return;
     if (handleMixedReviewClick(e)) return;
     if (handleNotebookClick(e)) return;
+    if (handleToneLabClick(e)) return;
+    if (handleReaderClick(e)) return;
+    if (handleWeeklyClick(e)) return;
+    if (handleNudgeClick(e)) return;
+    if (handleShortcutClick(e)) return;
   });
   document.addEventListener("input", (e) => {
     if (!e.target) return;
@@ -268,6 +273,12 @@ function initMain() {
     }
   });
   document.addEventListener("change", (e) => {
+    if (e.target && e.target.id === "goalExamDate") {
+      setGoal({ examDate: e.target.value });
+      renderSettingsModal();
+      if (state.view === "home") renderHomeView();
+      return;
+    }
     if (e.target && e.target.id === "importBackupInput") {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -312,6 +323,7 @@ function initMain() {
     if (handleDailyReviewKeydown(e)) return;
     if (handleMistakeKeydown(e)) return;
     if (handleAiTutorKeydown(e)) return;
+    if (handleShortcutKeydown(e)) return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -332,6 +344,9 @@ function initMain() {
       closePlacementModal();
       closeDailyReviewModal();
       closeMistakeModal();
+      closeToneLabModal();
+      closeReaderModal();
+      closeShortcutHelp();
       closeAiTutorPanel();
       document.getElementById("searchModal").classList.add("hidden");
       document.getElementById("notebookModal").classList.add("hidden");
@@ -451,6 +466,10 @@ function initHoanguApp() {
   initCloud();
   initAiTutor();
   initShadowing();
+  initTones();
+  initReader();
+  initWeekly();
+  initNudge();
   initMain();
 }
 if (document.readyState === "loading") {

@@ -38,6 +38,7 @@ function renderStudyTab(l) {
                 <div class="dialogue-py ${state.showPinyin ? "" : "hidden"} ${shouldMask ? "masked-role-text" : ""}">${renderColoredPinyin(d.pinyin)}</div>`;
           })()}
                 <div class="dialogue-vi reading-inline-vi ${state.showVi ? "" : "hidden"}">${escapeHtml(d.vi)}</div>
+                ${roleplayState.active ? "" : `<div class="tdh-say-row"><button type="button" class="audio-btn tdh-say-btn" data-say-try="${escapeHtml(d.hanzi)}" title="Đọc to câu này, web sẽ chấm từng chữ" aria-label="Nói thử câu này">🎤 Nói thử</button><span class="tdh-say-res" data-say-res aria-live="polite"></span></div>`}
                 ${isRpUserTurn ? `
                   <div class="roleplay-turn-box">
                     <span style="font-size:12.5px;font-weight:800;color:var(--accent);">Đến lượt bạn nói!</span>
@@ -429,6 +430,11 @@ function initLesson() {
 // Click: nút đọc [data-speak], đọc tiêu đề, phát/dừng toàn bộ hội thoại.
 // Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
 function handleStudyAudioClick(e) {
+  const sayBtn = e.target.closest("[data-say-try]");
+  if (sayBtn) {
+    runSayTry(sayBtn);
+    return true;
+  }
   const speakBtn = e.target.closest("[data-speak]");
   if (speakBtn) {
     const r = speakBtn.dataset.speakRate ? Number(speakBtn.dataset.speakRate) : undefined;

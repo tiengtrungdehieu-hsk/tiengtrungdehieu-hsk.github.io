@@ -297,6 +297,7 @@ function renderVocabLabTab(l) {
                           <span><strong>Ví dụ:</strong> <span class="zh">${escapeHtml(v.example)}</span></span>
                           <button class="audio-btn" data-speak="${escapeHtml(v.example)}" title="Nghe ví dụ" aria-label="Nghe câu ví dụ">${ico("volume")}</button>
                         </div>
+                        <div class="tdh-say-row" data-no-flip="1"><button type="button" class="audio-btn tdh-say-btn" data-no-flip="1" data-say-try="${escapeHtml(v.hanzi)}" title="Đọc to từ này, web sẽ chấm từng chữ">🎤 Nói thử</button><span class="tdh-say-res" data-say-res aria-live="polite"></span></div>
                       </div>
                       ${renderVocabVisualHtml(v, false)}
                     </div>

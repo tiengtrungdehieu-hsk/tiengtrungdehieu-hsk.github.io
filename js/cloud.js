@@ -166,7 +166,7 @@ const ACCOUNT_STASH_PREFIX = "hoangu_hsk30_v1_acct_";
 const PROGRESS_FIELDS = [
   "completed", "lessonModesDone", "masteredWords", "studyDays", "onboardingChecks", "customWordImages",
   "dailyXp", "savedWords", "customWords", "shadowingProgress", "examProgress", "xp", "streak",
-  "longestStreak", "lastStudyDay", "syncLedger", "syncClock", "posAt", "vocabSrs", "dailyReviewDone", "mistakes",
+  "longestStreak", "lastStudyDay", "syncLedger", "syncClock", "posAt", "vocabSrs", "dailyReviewDone", "mistakes", "goal",
 ];
 let _cloudSyncRun = null;       // Promise của lượt đồng bộ đang chạy (mỗi lúc chỉ 1 lượt)
 let _cloudSyncAgain = false;    // có thay đổi mới trong lúc đang đồng bộ → chạy thêm 1 vòng
@@ -330,6 +330,14 @@ function mergeVocabSrs(localMap, cloudMap) {
     const l = hasL ? normalizeSrsEntry(L[k]) : null;
     const c = hasC ? normalizeSrsEntry(C[k]) : null;
     let win;
+    if (k.startsWith(SRS_USER_PREFIX)) {
+      // Từ tự tạo (phiếu 027): mốc t mới hơn thắng kể cả khi b = 0 (bỏ khỏi lịch ôn), để lệnh bỏ không bị máy kia "sống lại".
+      if (l && c) win = l.t !== c.t ? (l.t > c.t ? l : c) : (l.b <= c.b ? l : c);
+      else win = l || c;
+      if (!win) return;
+      out[k] = { b: win.b, d: win.d, r: Math.max(l ? l.r : 0, c ? c.r : 0), l: Math.max(l ? l.l : 0, c ? c.l : 0), t: win.t };
+      return;
+    }
     if (!c || !c.b) win = l;
     else if (!l || !l.b) win = c;
     else if (l.t !== c.t) win = l.t > c.t ? l : c;
@@ -360,6 +368,14 @@ function mergeDailyReviewDone(localMap, cloudMap) {
     out[k] = { c: Math.max(a.c, b.c), ok: Math.max(a.ok, b.ok), at: Math.max(a.at, b.at) };
   });
   return pruneDailyReviewDone(out);
+}
+
+// Mục tiêu cá nhân (phiếu 022): bản có mốc t lớn hơn thắng (hòa thì giữ bản máy này). Bản cloud cũ chưa có goal → giữ cục bộ.
+function mergeGoal(localGoal, cloudGoal) {
+  const a = normalizeGoal(localGoal);
+  if (!cloudGoal || typeof cloudGoal !== "object") return a;
+  const b = normalizeGoal(cloudGoal);
+  return b.t > a.t ? b : a;
 }
 
 // Gộp tiến độ cloudSt (bản trên cloud, bản cất của tài khoản, hoặc tệp sao lưu) vào localSt.
@@ -436,6 +452,8 @@ function mergeProgressState(localSt, cloudSt, opts = {}) {
   localSt.dailyReviewDone = mergeDailyReviewDone(localSt.dailyReviewDone, cloudSt.dailyReviewDone);
   // Sổ lỗi sai (phiếu 016): cùng khuôn với vocabSrs (mỗi câu tự so mốc t), khóa là "<examId>#<số câu>".
   localSt.mistakes = mergeVocabSrs(localSt.mistakes, cloudSt.mistakes);
+  localSt.goal = mergeGoal(localSt.goal, cloudSt.goal);
+  if (localSt.goal.t > 0) localSt.dailyGoalXp = GOAL_MINUTES_TO_XP[localSt.goal.minutes] || 30;
   localSt.longestStreak = Math.max(Number(localSt.longestStreak) || 1, Number(cloudSt.longestStreak) || 1);
   localSt.streak = Math.max(Number(localSt.streak) || 1, Number(cloudSt.streak) || 1);
 

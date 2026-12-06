@@ -7,7 +7,7 @@
 //   - Chỉ APP_SHELL được tải sẵn; bài, đề, nét viết, ảnh khác vào cache khi học viên mở tới.
 //
 // Xuất bản nội dung mới KHÔNG cần sửa tệp này. Chỉ tăng CACHE_VERSION khi đổi sw.js hoặc APP_SHELL.
-const CACHE_VERSION = "20261206-6";
+const CACHE_VERSION = "20261206-7";
 const CACHE_PREFIX = "tdh-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const NETWORK_TIMEOUT_MS = 4000;
@@ -22,6 +22,7 @@ const APP_SHELL = [
   "css/05-shadowing.css",
   "css/06-exams.css",
   "css/07-redesign.css",
+  "css/08-duavit.css",
   "js/boot.js",
   "js/core.js",
   "js/ui.js",
@@ -43,6 +44,7 @@ const APP_SHELL = [
   "js/games.js",
   "js/wordbank.js",
   "js/lessonquiz.js",
+  "js/duavit.js",
   "js/main.js",
   "data/hsk1_data.js",
   "data/textbook_texts_hsk1.js",

@@ -6,6 +6,8 @@
      KHÔNG thêm trường mới vào state. Nút "+ Lịch ôn" dùng setUserSrsEnrolled.
    - "Ôn từ đến hạn": mọi khóa "u:" đến hạn (cả từ Sổ tay), không giới hạn 3 từ như Hộp Ôn 5 phút.
    - XP chỉ qua addXp(): +5 mỗi phiên chấm ≥ 10 thẻ, tối đa 4 phiên có XP mỗi ngày (đếm ở localStorage["tdh_wordbank_v1"]).
+   - Học thẻ: chạm thẻ để lật/úp; xem lại được thẻ trước (‹ / phím ←, không chấm lại); 3 mini-game Đoán nhanh / Ghép cặp / Điền vào câu
+     (wbkStartGame) chơi trên từ của gói, phiên vừa học hoặc chủ đề.
    Móc: renderHomeWordBankCard() (js/home.js, vào #tdhWordBankHost), handleWordBankClick(e) (listener click js/main.js),
    initWordBank() (initHoanguApp), closeWordBankModal() (Esc trong js/main.js). Nút mở: [data-open-wordbank].
    Dùng: escapeHtml, speak, addXp, saveState, state, normalizeSrsEntry, recordVocabSrs, setUserSrsEnrolled, isUserSrsEnrolled,
@@ -35,6 +37,17 @@ const WBK_TOPICS = [
 ];
 const WBK_TOPIC_STUDY = 20;
 
+// Mini-game "vừa chơi vừa học" (06/12): dùng từ của gói / phiên / chủ đề đang mở. Từ trả lời sai → recordVocabSrs("again") 1 lần mỗi ván.
+// XP dùng chung hạn mức với học thẻ (wbkGrantXp). Kỷ lục điểm ở localStorage["tdh_wordbank_v1"].best.
+const WBK_GAMES = {
+  quiz: { ico: "⚡", name: "Đoán nhanh", desc: "Nhìn chữ, đọc nghĩa hoặc nghe âm — chọn đáp án đúng, giữ chuỗi combo" },
+  match: { ico: "🧩", name: "Ghép cặp", desc: "Nối chữ Hán với nghĩa, càng nhanh càng nhiều điểm" },
+  cloze: { ico: "✍️", name: "Điền vào câu", desc: "Chọn từ còn thiếu trong câu ví dụ" },
+};
+const WBK_GAME_MIN = 4;
+const WBK_GAME_MAX = 20;
+const WBK_MATCH_ROUND = 5;
+
 let wbk = null; // gán trong initWordBank()
 
 function wbkLoadPrefs() {
@@ -45,9 +58,11 @@ function wbkLoadPrefs() {
       level: WBK_LEVELS.includes(Number(p.level)) ? Number(p.level) : 1,
       xpDay: typeof p.xpDay === "string" ? p.xpDay : "",
       xpCount: Math.max(0, Number(p.xpCount) || 0),
+      clozePy: p.clozePy !== false,
+      best: p.best && typeof p.best === "object" && !Array.isArray(p.best) ? p.best : {},
     };
   } catch (e) {
-    return { level: 1, xpDay: "", xpCount: 0 };
+    return { level: 1, xpDay: "", xpCount: 0, clozePy: true, best: {} };
   }
 }
 function wbkSavePrefs(p) {
@@ -204,7 +219,7 @@ function wbkHomeHtml() {
     const toStudy = wbk.topic ? wbkTopicStudyRows(list).length : 0;
     const studyBtn = toStudy ? ` <button type="button" class="btn-pill primary tdh-wbk-mini" data-wbk-topic-study>▶ Học ${toStudy} từ chủ đề này</button>` : "";
     bodyHtml = list.length
-      ? `<p class="tdh-wbk-count">${list.length} từ${list.length > WBK_LIST_MAX ? ` · hiện ${WBK_LIST_MAX} từ đầu` : ""}${studyBtn}</p><ul class="tdh-wbk-list">${list.slice(0, WBK_LIST_MAX).map(wbkRowHtml).join("")}</ul>`
+      ? `<p class="tdh-wbk-count">${list.length} từ${list.length > WBK_LIST_MAX ? ` · hiện ${WBK_LIST_MAX} từ đầu` : ""}${studyBtn}</p>${wbk.topic ? wbkGamesHtml("topic", list.map(wbkWord)) : ""}<ul class="tdh-wbk-list">${list.slice(0, WBK_LIST_MAX).map(wbkRowHtml).join("")}</ul>`
       : `<p class="tdh-wbk-empty">Không có từ nào khớp. Thử gõ chữ Hán, pinyin không dấu (vd: <code>xuexi</code>) hoặc nghĩa tiếng Việt.</p>`;
   } else {
     const decks = Math.ceil(rows.length / WBK_DECK_SIZE);
@@ -285,6 +300,7 @@ function wbkDeckHtml() {
       <button type="button" class="btn-pill tdh-cta" data-wbk-study>🃏 Học thẻ ${rows.length} từ</button>
       <button type="button" class="btn-pill" data-wbk-enroll-all ${allOn ? "disabled" : ""}>${allOn ? "✓ Cả gói đang trong lịch ôn" : "＋ Thêm cả gói vào lịch ôn"}</button>
     </div>
+    ${wbkGamesHtml("deck", rows.map(wbkWord))}
     <ul class="tdh-wbk-list">${rows.map(wbkRowHtml).join("")}</ul>`;
 }
 
@@ -298,9 +314,10 @@ function wbkStudyHtml() {
     <div class="tdh-wbk-studyhead">
       <button type="button" class="btn-pill" data-wbk-quit>← Dừng</button>
       <span>${escapeHtml(s.title)} · ${s.idx + 1}/${s.cards.length}</span>
+      <button type="button" class="btn-pill tdh-wbk-mini tdh-wbk-prev" data-wbk-prev ${s.idx > 0 ? "" : "disabled"} title="Xem lại thẻ trước (phím ←)">‹ Thẻ trước</button>
     </div>
     <div class="tdh-wbk-bar"><i style="width:${pct}%"></i></div>
-    <div class="tdh-wbk-card${s.flipped ? " is-flipped" : ""}">
+    <div class="tdh-wbk-card${s.flipped ? " is-flipped" : ""}" title="Chạm để lật thẻ">
       <div class="tdh-wbk-card-hz zh">${escapeHtml(w.hz)}</div>
       ${s.flipped ? `
         <div class="tdh-wbk-card-py">${escapeHtml(w.py)}</div>
@@ -308,10 +325,14 @@ function wbkStudyHtml() {
         <div class="tdh-wbk-card-vi">${escapeHtml(w.vi)}</div>
         ${wbkExampleHtml(w)}
         <button type="button" class="btn-pill tdh-wbk-mini" data-wbk-say="${escapeHtml(w.hz)}">🔊 Nghe từ</button>
-      ` : `<p class="tdh-wbk-card-hint">Nhớ nghĩa và cách đọc chưa? Bấm lật thẻ (phím Cách) để kiểm tra.</p>`}
+        <p class="tdh-wbk-card-hint tdh-wbk-card-hint-back">Chạm vào thẻ để úp lại</p>
+      ` : `<p class="tdh-wbk-card-hint">Nhớ nghĩa và cách đọc chưa? Chạm vào thẻ (hoặc phím Cách) để lật.</p>`}
     </div>
     <div class="tdh-wbk-rate">
-      ${s.flipped ? `
+      ${s.flipped && card.outcome ? `
+        <span class="tdh-wbk-rated">Bạn đã chấm: <b>${card.outcome === "again" ? "Chưa nhớ" : card.outcome === "easy" ? "Quá dễ" : "Nhớ"}</b></span>
+        <button type="button" class="btn-pill tdh-cta" data-wbk-fwd>Thẻ tiếp ›</button>
+      ` : s.flipped ? `
         <button type="button" class="btn-pill tdh-wbk-again" data-wbk-rate="again"><kbd>1</kbd> Chưa nhớ</button>
         <button type="button" class="btn-pill tdh-wbk-good" data-wbk-rate="good"><kbd>2</kbd> Nhớ</button>
         <button type="button" class="btn-pill tdh-wbk-easy" data-wbk-rate="easy"><kbd>3</kbd> Quá dễ</button>
@@ -333,6 +354,7 @@ function wbkDoneHtml() {
         ${hasNext ? `<button type="button" class="btn-pill tdh-cta" data-wbk-next-deck>Gói ${wbk.deckIdx + 2} →</button>` : ""}
         <button type="button" class="btn-pill" data-wbk-back>Về kho từ</button>
       </div>
+      ${wbkGamesHtml("session", s.cards.map((c) => c.w), "🎮 Chơi một ván với các từ vừa học để nhớ lâu hơn")}
     </div>`;
 }
 
@@ -342,6 +364,8 @@ function wbkRender() {
   let html;
   if (wbk.screen === "study" && wbk.session && wbk.session.cards.length) html = wbkStudyHtml();
   else if (wbk.screen === "done" && wbk.session) html = wbkDoneHtml();
+  else if (wbk.screen === "game" && wbk.game) html = wbkGameHtml();
+  else if (wbk.screen === "gameover" && wbk.game) html = wbkGameOverHtml();
   else if (wbk.screen === "deck" && wbkData(wbk.level)) html = wbkDeckHtml();
   else html = wbkHomeHtml();
   body.innerHTML = html;
@@ -372,6 +396,7 @@ function openWordBankModal(opts = {}) {
   if (typeof closeMobileDrawer === "function") closeMobileDrawer();
   if (WBK_LEVELS.includes(Number(opts.level))) wbk.level = Number(opts.level);
   if (wbk.screen === "study" || wbk.screen === "done") wbk.screen = "home";
+  if (wbk.screen === "game" || wbk.screen === "gameover") wbkLeaveGame(true);
   m.classList.remove("hidden");
   wbkRender();
   const runId = ++wbk.runId;
@@ -394,6 +419,7 @@ function closeWordBankModal() {
   if (wbk) {
     wbk.runId += 1;
     if (wbk.screen === "study") wbk.screen = wbk.session && wbk.session.kind === "deck" ? "deck" : "home";
+    if (wbk.screen === "game" || wbk.screen === "gameover") wbkLeaveGame(true);
   }
   if (typeof renderHomeWordBankCard === "function") renderHomeWordBankCard();
 }
@@ -447,6 +473,8 @@ function wbkRate(outcome) {
   const s = wbk.session;
   if (!s || !s.flipped) return;
   const card = s.cards[s.idx];
+  if (card.outcome) return wbkStudyStep(1);
+  card.outcome = outcome;
   if (!card.recorded) {
     card.recorded = true;
     recordVocabSrs(SRS_USER_PREFIX + card.w.hz, outcome);
@@ -464,21 +492,431 @@ function wbkRate(outcome) {
   else wbkRender();
 }
 
+// Xem lại thẻ trước / đi tiếp tới thẻ đã chấm (không chấm lại lần hai).
+function wbkStudyStep(dir) {
+  const s = wbk.session;
+  if (!s) return;
+  const to = s.idx + dir;
+  if (to < 0) return;
+  if (dir > 0 && !s.cards[s.idx].outcome) return;
+  if (to >= s.cards.length) return wbkFinish();
+  s.idx = to;
+  s.flipped = dir < 0 || !!s.cards[to].outcome;
+  wbkRender();
+}
+
+// +XP chung cho học thẻ và mini-game: phiên ≥ WBK_MIN_CARDS_FOR_XP câu/thẻ, tối đa WBK_DAILY_XP_SESSIONS lần mỗi ngày.
+function wbkGrantXp(count, prefs) {
+  const today = getLocalDateKey();
+  if (prefs.xpDay !== today) { prefs.xpDay = today; prefs.xpCount = 0; }
+  if (count < WBK_MIN_CARDS_FOR_XP || prefs.xpCount >= WBK_DAILY_XP_SESSIONS) return 0;
+  prefs.xpCount += 1;
+  addXp(WBK_SESSION_XP);
+  return WBK_SESSION_XP;
+}
+
 function wbkFinish() {
   const s = wbk.session;
   const prefs = wbkLoadPrefs();
-  const today = getLocalDateKey();
-  if (prefs.xpDay !== today) { prefs.xpDay = today; prefs.xpCount = 0; }
-  if (s.rated >= WBK_MIN_CARDS_FOR_XP && prefs.xpCount < WBK_DAILY_XP_SESSIONS) {
-    prefs.xpCount += 1;
-    s.xpGain = WBK_SESSION_XP;
-    addXp(WBK_SESSION_XP);
-  }
+  s.xpGain = wbkGrantXp(s.rated, prefs);
   prefs.level = wbk.level;
   wbkSavePrefs(prefs);
   wbk.screen = "done";
   wbkRender();
   if (typeof renderHomeWordBankCard === "function") renderHomeWordBankCard();
+}
+
+// ===== Mini-game "Vừa chơi vừa học" =====
+function wbkShortVi(vi) {
+  return String(vi || "").split(/[;；]/)[0].trim();
+}
+function wbkUniqueWords(words) {
+  const seen = new Set();
+  return (words || []).filter((w) => w && w.hz && w.vi && !seen.has(w.hz) && seen.add(w.hz));
+}
+function wbkClozeOk(w) {
+  return !!(w.exZh && w.exZh.indexOf(w.hz) >= 0);
+}
+function wbkFmtTime(ms) {
+  const sec = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+function wbkGamesHtml(src, words, title) {
+  const list = wbkUniqueWords(words);
+  const clozeN = list.filter(wbkClozeOk).length;
+  const btns = Object.keys(WBK_GAMES).map((k) => {
+    const m = WBK_GAMES[k];
+    const ok = (k === "cloze" ? clozeN : list.length) >= WBK_GAME_MIN;
+    return `<button type="button" class="tdh-wbk-gamebtn" data-wbk-game="${k}" data-wbk-game-src="${src}" ${ok ? "" : `disabled title="Cần ít nhất ${WBK_GAME_MIN} từ"`}>
+        <span class="tdh-wbk-gamebtn-ico" aria-hidden="true">${m.ico}</span><b>${m.name}</b><small>${m.desc}</small></button>`;
+  }).join("");
+  return `<div class="tdh-wbk-games"><p class="tdh-wbk-games-title">${title || "🎮 Vừa chơi vừa học với các từ này"}</p><div class="tdh-wbk-games-grid">${btns}</div></div>`;
+}
+
+function wbkGameSource(src) {
+  if (src === "again" && wbk.gameSrc) return wbk.gameSrc;
+  if (src === "deck") return { back: "deck", title: `HSK ${wbk.level} · Gói ${wbk.deckIdx + 1}`, words: wbkDeckRows().map(wbkWord) };
+  if (src === "session" && wbk.session) return { back: "done", title: wbk.session.title, words: wbk.session.cards.map((c) => c.w) };
+  if (src === "topic") return { back: "home", title: `HSK ${wbk.level} · ${wbkTopicLabel(wbk.topic)}`, words: wbkFilteredRows(wbk.level).map(wbkWord) };
+  return null;
+}
+
+// 3 đáp án nhiễu: ưu tiên từ cùng gói, rồi từ cùng cấp. field "vi" so theo nghĩa ngắn, "hz" theo chữ.
+function wbkDistractors(w, field, g) {
+  const keyOf = (x) => (field === "vi" ? wbkShortVi(x.vi) : x.hz);
+  const seen = new Set([keyOf(w)]);
+  const levelWords = shuffleArr(wbkData(wbk.level) || []).slice(0, 80).map(wbkWord);
+  const out = [];
+  for (const x of shuffleArr(g.pool).concat(levelWords)) {
+    const k = keyOf(x);
+    if (!k || seen.has(k) || x.hz === w.hz) continue;
+    if (field === "vi" && wbkShortVi(x.vi) === wbkShortVi(w.vi)) continue;
+    if (g.kind === "cloze" && w.exZh.indexOf(x.hz) >= 0) continue;
+    seen.add(k);
+    out.push(x);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+function wbkMakeQ(w, kind, g, retry) {
+  const field = kind === "hz2vi" ? "vi" : "hz";
+  const opts = shuffleArr([w].concat(wbkDistractors(w, field, g)));
+  return { w, kind, field, opts, answer: opts.indexOf(w), picked: -1, retry: !!retry, pts: 0 };
+}
+
+function wbkQuizKinds() {
+  const kinds = ["hz2vi", "vi2hz"];
+  if ("speechSynthesis" in window) kinds.push("audio");
+  return kinds;
+}
+
+function wbkStartGame(kind, src) {
+  if (!WBK_GAMES[kind] || !src) return;
+  let words = wbkUniqueWords(src.words);
+  if (kind === "cloze") words = words.filter(wbkClozeOk);
+  if (words.length < WBK_GAME_MIN) return;
+  words = shuffleArr(words).slice(0, WBK_GAME_MAX);
+  wbkStopTimer();
+  const g = {
+    kind, words, pool: wbkUniqueWords(src.words), qs: [], idx: 0, score: 0, combo: 0, best: 0, right: 0, wrong: 0,
+    answered: 0, missed: {}, t0: Date.now(), t1: 0, bonus: 0, xpGain: 0, isRecord: false, tick: 0,
+    rounds: [], round: 0, left: [], right_: [], mL: new Set(), mR: new Set(), sel: null, bad: null, lock: false,
+  };
+  if (kind === "match") {
+    for (let i = 0; i < words.length; i += WBK_MATCH_ROUND) g.rounds.push(words.slice(i, i + WBK_MATCH_ROUND));
+    const last = g.rounds[g.rounds.length - 1];
+    if (g.rounds.length > 1 && last.length < 3) g.rounds[g.rounds.length - 2] = g.rounds[g.rounds.length - 2].concat(g.rounds.pop());
+    wbkMatchRound(g, 0);
+  } else {
+    const kinds = shuffleArr(wbkQuizKinds());
+    g.qs = words.map((w, i) => wbkMakeQ(w, kind === "cloze" ? "cloze" : kinds[i % kinds.length], g, false));
+  }
+  wbk.gameSrc = src;
+  wbk.game = g;
+  wbk.screen = "game";
+  wbkRender();
+  const body = document.getElementById("wordBankBody");
+  if (body) body.scrollTop = 0;
+  if (kind === "match") wbkStartTimer();
+  else wbkAutoSpeakQ();
+}
+
+function wbkAutoSpeakQ() {
+  const g = wbk.game;
+  const q = g && g.qs[g.idx];
+  if (q && q.kind === "audio") speak(q.w.hz);
+}
+
+function wbkMatchRound(g, r) {
+  g.round = r;
+  const ws = g.rounds[r];
+  g.left = shuffleArr(ws);
+  g.right_ = shuffleArr(ws);
+  g.mL = new Set();
+  g.mR = new Set();
+  g.sel = null;
+  g.bad = null;
+  g.lock = false;
+}
+
+function wbkStartTimer() {
+  wbkStopTimer();
+  wbk.timer = setInterval(() => {
+    const el = document.getElementById("wbkGameTime");
+    if (!el || !wbk.game || wbk.screen !== "game") return wbkStopTimer();
+    el.textContent = wbkFmtTime(Date.now() - wbk.game.t0);
+  }, 1000);
+}
+function wbkStopTimer() {
+  if (wbk && wbk.timer) { clearInterval(wbk.timer); wbk.timer = null; }
+}
+
+function wbkGameMiss(w) {
+  const g = wbk.game;
+  if (!w || g.missed[w.hz]) return;
+  g.missed[w.hz] = w;
+  recordVocabSrs(SRS_USER_PREFIX + w.hz, "again");
+}
+
+function wbkGameHit() {
+  const g = wbk.game;
+  g.combo += 1;
+  g.best = Math.max(g.best, g.combo);
+  g.right += 1;
+  const pts = 10 * Math.min(g.combo, 5);
+  g.score += pts;
+  return pts;
+}
+
+function wbkGamePick(i) {
+  const g = wbk.game;
+  const q = g && g.qs[g.idx];
+  if (!q || q.picked >= 0 || !q.opts[i]) return;
+  q.picked = i;
+  const ok = i === q.answer;
+  if (!q.retry) g.answered += 1;
+  if (ok) q.pts = wbkGameHit();
+  else {
+    g.combo = 0;
+    g.wrong += 1;
+    wbkGameMiss(q.w);
+    // Câu sai quay lại cuối ván một lần, đổi dạng câu hỏi để nhớ từ nhiều phía.
+    if (!q.retry) {
+      const kinds = wbkQuizKinds().filter((k) => k !== q.kind);
+      g.qs.push(wbkMakeQ(q.w, q.kind === "cloze" ? "cloze" : kinds[Math.floor(Math.random() * kinds.length)], g, true));
+    }
+  }
+  speak(q.kind === "cloze" ? q.w.exZh : q.w.hz);
+  // Không tự chuyển câu: người học đọc xong đáp án + giải thích rồi bấm "Câu tiếp" (Enter).
+  wbkRender();
+  wbkScrollGameTop();
+}
+
+function wbkScrollGameTop() {
+  const card = document.querySelector("#wordBankBody .tdh-wbk-gcard");
+  if (card && card.scrollIntoView) card.scrollIntoView({ block: "nearest" });
+}
+
+// Câu ví dụ có pinyin từng chữ; trước khi trả lời thì chữ của từ cần điền (cả pinyin) thay bằng ô trống.
+function wbkClozeSentHtml(w, done) {
+  const at = w.exZh.indexOf(w.hz);
+  const len = Array.from(w.hz).length;
+  const from = Array.from(w.exZh.slice(0, at)).length;
+  const ruby = typeof renderRubyHanzi === "function" ? renderRubyHanzi(w.exZh, w.exPy, { clickable: false }) : "";
+  if (!ruby) {
+    return done ? escapeHtml(w.exZh)
+      : `${escapeHtml(w.exZh.slice(0, at))}<span class="tdh-wbk-gblank">？</span>${escapeHtml(w.exZh.slice(at + w.hz.length))}`;
+  }
+  const box = document.createElement("div");
+  box.innerHTML = ruby;
+  const parts = Array.from(box.children);
+  if (done) {
+    parts.slice(from, from + len).forEach((el) => el.classList.add("is-target"));
+    return box.innerHTML;
+  }
+  const blank = document.createElement("span");
+  blank.className = "tdh-rb tdh-wbk-gblank-rb";
+  blank.innerHTML = `<span class="tdh-py" aria-hidden="true">&nbsp;</span><span class="tdh-wbk-gblank">？</span>`;
+  if (parts[from]) box.insertBefore(blank, parts[from]);
+  parts.slice(from, from + len).forEach((el) => el.remove());
+  return box.innerHTML;
+}
+
+function wbkGameNext() {
+  const g = wbk.game;
+  const q = g && g.qs[g.idx];
+  if (!q || q.picked < 0) return;
+  g.tick += 1;
+  g.idx += 1;
+  if (g.idx >= g.qs.length) return wbkGameOver();
+  wbkRender();
+  wbkAutoSpeakQ();
+}
+
+function wbkMatchTap(side, hz) {
+  const g = wbk.game;
+  if (!g || g.kind !== "match" || g.lock) return;
+  const set = side === "L" ? g.mL : g.mR;
+  if (set.has(hz)) return;
+  if (!g.sel || g.sel.side === side) {
+    g.sel = { side, hz };
+    if (side === "L") speak(hz);
+    return wbkRender();
+  }
+  const lHz = side === "L" ? hz : g.sel.hz;
+  const rHz = side === "R" ? hz : g.sel.hz;
+  const ws = g.rounds[g.round];
+  const lw = ws.find((w) => w.hz === lHz);
+  const rw = ws.find((w) => w.hz === rHz);
+  // Hai từ cùng nghĩa ngắn thì ghép chéo vẫn tính đúng.
+  if (lw && rw && (lHz === rHz || wbkShortVi(lw.vi) === wbkShortVi(rw.vi))) {
+    g.mL.add(lHz);
+    g.mR.add(rHz);
+    g.answered += 1;
+    wbkGameHit();
+    g.sel = null;
+    speak(lHz);
+    if (g.mL.size >= ws.length) {
+      g.lock = true;
+      wbkRender();
+      setTimeout(() => {
+        if (wbk.game !== g || wbk.screen !== "game") return;
+        if (g.round + 1 < g.rounds.length) { wbkMatchRound(g, g.round + 1); wbkRender(); }
+        else wbkGameOver();
+      }, 650);
+      return;
+    }
+    return wbkRender();
+  }
+  g.combo = 0;
+  g.wrong += 1;
+  wbkGameMiss(ws.find((w) => w.hz === g.sel.hz));
+  g.bad = [`L:${lHz}`, `R:${rHz}`];
+  g.sel = null;
+  g.lock = true;
+  wbkRender();
+  setTimeout(() => {
+    if (wbk.game !== g || wbk.screen !== "game") return;
+    g.bad = null;
+    g.lock = false;
+    wbkRender();
+  }, 600);
+}
+
+function wbkGameOver() {
+  const g = wbk.game;
+  wbkStopTimer();
+  g.t1 = Date.now();
+  if (g.kind === "match") {
+    const sec = Math.round((g.t1 - g.t0) / 1000);
+    g.bonus = Math.max(0, g.words.length * 5 - sec);
+    g.score += g.bonus;
+  }
+  const prefs = wbkLoadPrefs();
+  g.xpGain = wbkGrantXp(g.answered, prefs);
+  const prev = Number(prefs.best[g.kind]) || 0;
+  if (g.score > prev) { prefs.best[g.kind] = g.score; g.isRecord = prev > 0; }
+  g.prevBest = prev;
+  wbkSavePrefs(prefs);
+  wbk.screen = "gameover";
+  wbkRender();
+  if (typeof renderHomeWordBankCard === "function") renderHomeWordBankCard();
+}
+
+function wbkLeaveGame(silent) {
+  wbkStopTimer();
+  const back = wbk.gameSrc ? wbk.gameSrc.back : "home";
+  wbk.screen = back === "deck" && wbkData(wbk.level) ? "deck" : back === "done" && wbk.session ? "done" : "home";
+  if (wbk.game) wbk.game.tick += 1;
+  if (!silent) wbkRender();
+}
+
+function wbkGameHeadHtml(g) {
+  const m = WBK_GAMES[g.kind];
+  const isMatch = g.kind === "match";
+  const pos = isMatch ? `Vòng ${g.round + 1}/${g.rounds.length}` : `Câu ${Math.min(g.idx + 1, g.qs.length)}/${g.qs.length}`;
+  const pct = isMatch ? Math.round(((g.round + g.mL.size / g.rounds[g.round].length) / g.rounds.length) * 100) : Math.round((g.idx / g.qs.length) * 100);
+  return `
+    <div class="tdh-wbk-studyhead">
+      <button type="button" class="btn-pill" data-wbk-game-quit>← Dừng</button>
+      <span>${m.ico} ${m.name} · ${pos}</span>
+      <span class="tdh-wbk-gscore"><b>${g.score}</b> điểm${g.combo >= 2 ? ` <em class="tdh-wbk-combo">🔥 x${Math.min(g.combo, 5)}</em>` : ""}${isMatch ? ` · ⏱ <span id="wbkGameTime">${wbkFmtTime(Date.now() - g.t0)}</span>` : ""}</span>
+    </div>
+    <div class="tdh-wbk-bar"><i style="width:${pct}%"></i></div>`;
+}
+
+function wbkWordInfoHtml(w) {
+  const hv = wbkHvLabel(w.hz);
+  return `<div class="tdh-wbk-ginfo"><b class="zh">${escapeHtml(w.hz)}</b> <span>${escapeHtml(w.py)}</span>${hv ? ` <span class="tdh-wbk-card-hv">${escapeHtml(hv)}</span>` : ""} <span>— ${escapeHtml(w.vi)}</span></div>`;
+}
+
+function wbkQuizHtml(g) {
+  const q = g.qs[g.idx];
+  const w = q.w;
+  const done = q.picked >= 0;
+  const ok = done && q.picked === q.answer;
+  let prompt;
+  if (q.kind === "hz2vi") prompt = `<div class="tdh-wbk-card-hz zh">${escapeHtml(w.hz)}</div>${done ? "" : `<p class="tdh-wbk-gask">Từ này nghĩa là gì?</p>`}`;
+  else if (q.kind === "vi2hz") prompt = `<div class="tdh-wbk-gvi">${escapeHtml(wbkShortVi(w.vi))}</div>${done ? "" : `<p class="tdh-wbk-gask">Chọn chữ Hán đúng</p>`}`;
+  else if (q.kind === "audio") prompt = `<button type="button" class="tdh-wbk-gaudio" data-wbk-say="${escapeHtml(w.hz)}" aria-label="Nghe lại">🔊</button>${done ? "" : `<p class="tdh-wbk-gask">Nghe và chọn từ đúng (bấm loa để nghe lại)</p>`}`;
+  else {
+    const pyOn = wbk.clozePy !== false;
+    prompt = `
+      <button type="button" class="btn-pill tdh-wbk-mini tdh-wbk-pytoggle${pyOn ? " is-on" : ""}" data-wbk-cloze-py aria-pressed="${pyOn}">拼 Pinyin: ${pyOn ? "Bật" : "Tắt"}</button>
+      <div class="tdh-wbk-gsent zh${pyOn ? "" : " no-py"}">${wbkClozeSentHtml(w, done)}</div>
+      <p class="tdh-wbk-gask">${escapeHtml(w.exVi)}</p>
+      ${done ? `<button type="button" class="btn-pill tdh-wbk-mini" data-wbk-say="${escapeHtml(w.exZh)}">🔊 Nghe câu</button>` : ""}`;
+  }
+  const opts = q.opts.map((o, i) => {
+    let cls = "";
+    if (done && i === q.answer) cls = " is-right";
+    else if (done && i === q.picked) cls = " is-wrong";
+    const label = q.field === "vi" ? escapeHtml(wbkShortVi(o.vi)) : `<span class="zh">${escapeHtml(o.hz)}</span>`;
+    return `<button type="button" class="tdh-wbk-opt${q.field === "hz" ? " is-zh" : ""}${cls}" data-wbk-pick="${i}" ${done ? "disabled" : ""}><kbd>${i + 1}</kbd>${label}</button>`;
+  }).join("");
+  // Đáp án + giải thích nằm ngay trong khung câu hỏi (luôn ở đầu màn), không bị khuất dưới các nút đáp án.
+  const fb = done ? `
+    <div class="tdh-wbk-gfb ${ok ? "is-ok" : "is-bad"}" role="status">
+      <strong>${ok ? `✓ Chính xác! +${q.pts}` : "✗ Chưa đúng — nhớ từ này nhé:"}</strong>
+      ${wbkWordInfoHtml(w)}
+      <button type="button" class="btn-pill tdh-cta" data-wbk-gnext>${g.idx + 1 < g.qs.length ? "Câu tiếp ›" : "Xem kết quả ›"} <kbd>Enter</kbd></button>
+    </div>` : "";
+  return `
+    ${wbkGameHeadHtml(g)}
+    <div class="tdh-wbk-gcard${done ? " is-answered" : ""}">${prompt}${fb}</div>
+    <div class="tdh-wbk-opts">${opts}</div>`;
+}
+
+function wbkMatchHtml(g) {
+  const tile = (side, w) => {
+    const key = `${side}:${w.hz}`;
+    const done = (side === "L" ? g.mL : g.mR).has(w.hz);
+    const sel = g.sel && g.sel.side === side && g.sel.hz === w.hz;
+    const bad = g.bad && g.bad.includes(key);
+    const cls = done ? " is-done" : bad ? " is-bad" : sel ? " is-sel" : "";
+    const label = side === "L" ? `<span class="zh">${escapeHtml(w.hz)}</span>` : escapeHtml(wbkShortVi(w.vi));
+    return `<button type="button" class="tdh-wbk-tile${side === "L" ? " is-zh" : ""}${cls}" data-wbk-tile="${side}" data-wbk-tile-hz="${escapeHtml(w.hz)}" ${done ? "disabled" : ""}>${label}</button>`;
+  };
+  return `
+    ${wbkGameHeadHtml(g)}
+    <p class="tdh-wbk-gask">Bấm một chữ Hán rồi bấm nghĩa của nó (hoặc ngược lại).</p>
+    <div class="tdh-wbk-match">
+      <div class="tdh-wbk-match-col">${g.left.map((w) => tile("L", w)).join("")}</div>
+      <div class="tdh-wbk-match-col">${g.right_.map((w) => tile("R", w)).join("")}</div>
+    </div>`;
+}
+
+function wbkGameHtml() {
+  const g = wbk.game;
+  return g.kind === "match" ? wbkMatchHtml(g) : wbkQuizHtml(g);
+}
+
+function wbkGameOverHtml() {
+  const g = wbk.game;
+  const m = WBK_GAMES[g.kind];
+  const missed = Object.values(g.missed);
+  const back = wbk.gameSrc && wbk.gameSrc.back;
+  const backLabel = back === "deck" ? "← Về gói từ" : back === "done" && wbk.session ? "← Về kết quả học thẻ" : "← Về kho từ";
+  const others = Object.keys(WBK_GAMES).filter((k) => k !== g.kind).map((k) =>
+    `<button type="button" class="btn-pill" data-wbk-game="${k}" data-wbk-game-src="again">${WBK_GAMES[k].ico} ${WBK_GAMES[k].name}</button>`).join("");
+  return `
+    <div class="tdh-wbk-done">
+      <div class="tdh-wbk-done-seal zh" aria-hidden="true">${missed.length ? "练" : "赢"}</div>
+      <h3>${m.ico} ${m.name}: ${g.score} điểm${g.isRecord ? " · 🏆 Kỷ lục mới!" : g.prevBest ? ` <small class="tdh-wbk-gbest">(kỷ lục ${Math.max(g.prevBest, g.score)})</small>` : ""}</h3>
+      <p>Đúng <b>${g.right}</b> · Sai <b>${g.wrong}</b> · Combo dài nhất <b>${g.best}</b> · ⏱ ${wbkFmtTime(g.t1 - g.t0)}${g.bonus ? ` · thưởng tốc độ <b>+${g.bonus}</b>` : ""}${g.xpGain ? ` · <b>+${g.xpGain} XP</b>` : ""}</p>
+      ${missed.length ? `
+        <div class="tdh-wbk-missed">
+          <p>Từ bạn còn nhầm — đã đưa vào lịch ôn ngày mai:</p>
+          <ul>${missed.map((w) => `<li><button type="button" class="tdh-wbk-hz zh" data-wbk-say="${escapeHtml(w.hz)}" title="Nghe đọc">${escapeHtml(w.hz)}</button><span>${escapeHtml(w.py)}</span><span>${escapeHtml(w.vi)}</span></li>`).join("")}</ul>
+        </div>` : `<p class="tdh-wbk-done-sub">Không nhầm từ nào. Tuyệt vời! 🎉</p>`}
+      <div class="tdh-wbk-deckacts">
+        <button type="button" class="btn-pill tdh-cta" data-wbk-game="${g.kind}" data-wbk-game-src="again">🔁 Chơi lại</button>
+        ${others}
+        <button type="button" class="btn-pill" data-wbk-game-back>${backLabel}</button>
+      </div>
+    </div>`;
 }
 
 // Thẻ nhỏ ở Trang chủ (#tdhWordBankHost). Không dùng .tdh-cta (Trang chủ chỉ có 1 nút chính). Chỉ đọc state.
@@ -513,6 +951,42 @@ function handleWordBankClick(e) {
   const say = e.target.closest("[data-wbk-say]");
   if (say) {
     speak(say.dataset.wbkSay);
+    return true;
+  }
+  const gameBtn = e.target.closest("[data-wbk-game]");
+  if (gameBtn) {
+    if (!gameBtn.disabled) wbkStartGame(gameBtn.dataset.wbkGame, wbkGameSource(gameBtn.dataset.wbkGameSrc));
+    return true;
+  }
+  const pick = e.target.closest("[data-wbk-pick]");
+  if (pick) {
+    wbkGamePick(Number(pick.dataset.wbkPick));
+    return true;
+  }
+  if (e.target.closest("[data-wbk-gnext]")) {
+    wbkGameNext();
+    return true;
+  }
+  const tile = e.target.closest("[data-wbk-tile]");
+  if (tile) {
+    if (!tile.disabled) wbkMatchTap(tile.dataset.wbkTile, tile.dataset.wbkTileHz);
+    return true;
+  }
+  if (e.target.closest("[data-wbk-game-quit]")) {
+    if (wbk.game && wbk.game.answered >= WBK_GAME_MIN) wbkGameOver();
+    else wbkLeaveGame();
+    return true;
+  }
+  if (e.target.closest("[data-wbk-game-back]")) {
+    wbkLeaveGame();
+    return true;
+  }
+  if (e.target.closest("[data-wbk-prev]")) {
+    wbkStudyStep(-1);
+    return true;
+  }
+  if (e.target.closest("[data-wbk-fwd]")) {
+    wbkStudyStep(1);
     return true;
   }
   const lv = e.target.closest("[data-wbk-level]");
@@ -584,6 +1058,20 @@ function handleWordBankClick(e) {
     wbkFlip();
     return true;
   }
+  // Chạm mặt sau thẻ (không trúng nút) là úp lại.
+  if (wbk.screen === "study" && wbk.session && wbk.session.flipped && e.target.closest(".tdh-wbk-card") && !e.target.closest("button, a")) {
+    wbk.session.flipped = false;
+    wbkRender();
+    return true;
+  }
+  if (e.target.closest("[data-wbk-cloze-py]")) {
+    wbk.clozePy = wbk.clozePy === false;
+    const prefs = wbkLoadPrefs();
+    prefs.clozePy = wbk.clozePy;
+    wbkSavePrefs(prefs);
+    wbkRender();
+    return true;
+  }
   const rate = e.target.closest("[data-wbk-rate]");
   if (rate) {
     wbkRate(rate.dataset.wbkRate);
@@ -611,7 +1099,8 @@ function handleWordBankClick(e) {
 }
 
 function initWordBank() {
-  wbk = { level: wbkLoadPrefs().level, screen: "home", deckIdx: 0, filter: "all", topic: "", query: "", session: null, runId: 0 };
+  wbk = { level: wbkLoadPrefs().level, screen: "home", deckIdx: 0, filter: "all", topic: "", query: "", session: null, runId: 0, game: null, gameSrc: null, timer: null };
+  wbk.clozePy = wbkLoadPrefs().clozePy;
   // Phím trong phiên học thẻ: Cách/Enter lật, 1–3 chấm. Bắt ở pha capture để phím cũ của thẻ nhớ không chạy.
   document.addEventListener("keydown", (ev) => {
     if (!wbkIsOpen()) return;
@@ -620,8 +1109,31 @@ function initWordBank() {
       return;
     }
     if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    if (wbk.screen === "game" && wbk.game) {
+      const q = wbk.game.kind !== "match" ? wbk.game.qs[wbk.game.idx] : null;
+      if (!q) return;
+      if (/^[1-4]$/.test(ev.key) && q.picked < 0) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        wbkGamePick(Number(ev.key) - 1);
+      } else if ((ev.key === "Enter" || ev.key === " " || ev.key === "ArrowRight") && q.picked >= 0) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        wbkGameNext();
+      }
+      return;
+    }
     if (wbk.screen !== "study" || !wbk.session) return;
-    if ((ev.key === " " || ev.key === "Enter") && !wbk.session.flipped) {
+    const cur = wbk.session.cards[wbk.session.idx];
+    if (ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      wbkStudyStep(-1);
+    } else if ((ev.key === "ArrowRight" || ev.key === "Enter") && cur && cur.outcome) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      wbkStudyStep(1);
+    } else if ((ev.key === " " || ev.key === "Enter") && !wbk.session.flipped) {
       ev.preventDefault();
       ev.stopPropagation();
       wbkFlip();

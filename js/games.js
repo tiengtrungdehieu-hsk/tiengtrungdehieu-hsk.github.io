@@ -276,6 +276,7 @@ function openHvGameModal() {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
+  if (typeof closeDuaVitModal === "function") closeDuaVitModal();
   hvgStopTimer();
   hvg.screen = hvg.pending ? "intro" : "menu";
   m.classList.remove("hidden");
@@ -320,7 +321,12 @@ function hvgMenuHtml() {
     <div class="tdh-hvg-row">
       <button type="button" class="btn-pill primary tdh-hvg-big" data-hvg-start>⚡ Bắt đầu</button>
     </div>
-    <p class="tdh-hvg-foot">Chơi xong sẽ có link <b>thách đấu</b>: bạn bè mở link làm đúng 10 câu đó và so điểm với bạn.</p>`;
+    <p class="tdh-hvg-foot">Chơi xong sẽ có link <b>thách đấu</b>: bạn bè mở link làm đúng 10 câu đó và so điểm với bạn.</p>
+    <button type="button" class="tdh-hvg-online" data-open-duavit>
+      <span class="tdh-hvg-online-ico" aria-hidden="true">🦆</span>
+      <span><strong>Đua vịt online — chơi cùng lúc với nhiều người</strong><small>Phòng chung theo cấp hoặc tạo phòng riêng mời bạn bè, cả lớp. 6 dạng câu hỏi.</small></span>
+      <b aria-hidden="true">→</b>
+    </button>`;
 }
 
 function hvgIntroHtml() {
@@ -465,10 +471,13 @@ function renderHomeGameCard() {
     <div class="tdh-hvg-home">
       <span class="tdh-hvg-home-ico zh" aria-hidden="true">汉越</span>
       <div class="tdh-hvg-home-txt">
-        <strong>Thử thách Hán-Việt 100 giây</strong>
+        <strong>Thử thách Hán-Việt · Đua vịt online</strong>
         <span>${best ? "Kỷ lục của bạn: " + best + " điểm · thách bạn bè vượt qua!" : "Nhìn âm Hán-Việt, đoán nghĩa từ. Chơi xong gửi link thách bạn bè."}</span>
       </div>
-      <button type="button" class="btn-pill" data-open-hvgame>⚡ Chơi</button>
+      <div class="tdh-hvg-home-btns">
+        <button type="button" class="btn-pill" data-open-duavit>🦆 Đua online</button>
+        <button type="button" class="btn-pill" data-open-hvgame>⚡ Chơi</button>
+      </div>
     </div>`;
 }
 

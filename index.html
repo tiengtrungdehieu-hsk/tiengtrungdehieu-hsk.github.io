@@ -371,6 +371,7 @@
           <button type="button" class="btn-pill" data-open-hvgame>⚡ Thử thách Hán-Việt</button>
           <button type="button" class="btn-pill" data-open-duavit>🦆 Đua vịt online</button>
           <button type="button" class="btn-pill" data-open-teamgame>🏆 Đấu đội</button>
+          <button type="button" class="btn-pill" data-open-loidai>⚔️ Lôi đài online</button>
           <button type="button" class="btn-pill" data-open-wordbank>📚 Kho từ HSK 3.0</button>
         </div>
         <div class="tools-tabs" id="toolsTabBar">
@@ -413,6 +414,17 @@
         <button type="button" class="btn-pill" id="btnCloseTeamGame">✕ Đóng</button>
       </div>
       <div class="modal-body" id="teamGameBody"></div>
+    </div>
+  </div>
+
+  <!-- Lôi đài Sinh tồn: đấu loại trực tiếp online, mỗi người 1 máy (Claude 07/12, phiếu 041, js/loidai.js) -->
+  <div class="modal-backdrop hidden" id="loiDaiModal" role="dialog" aria-modal="true" aria-labelledby="lblLoiDaiTitle">
+    <div class="modal-card wide tdh-ld-modal">
+      <div class="modal-head">
+        <strong id="lblLoiDaiTitle">⚔️ Lôi đài Sinh tồn <span class="zh">擂台</span></strong>
+        <button type="button" class="btn-pill" id="btnCloseLoiDai">✕ Đóng</button>
+      </div>
+      <div class="modal-body" id="loiDaiBody"></div>
     </div>
   </div>
 
@@ -673,6 +685,7 @@
   <script src="js/lessonquiz.js"></script>
   <script src="js/duavit.js"></script>
   <script src="js/teamgame.js"></script>
+  <script src="js/loidai.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

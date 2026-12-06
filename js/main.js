@@ -99,6 +99,7 @@ function initMain() {
     if (handleLessonQuizClick(e)) return;
     if (handleDuaVitClick(e)) return;
     if (handleTeamGameClick(e)) return;
+    if (handleLoiDaiClick(e)) return;
   });
   document.addEventListener("input", (e) => {
     if (!e.target) return;
@@ -356,6 +357,7 @@ function initMain() {
       closeWordBankModal();
       closeDuaVitModal();
       closeTeamGameModal();
+      closeLoiDaiModal();
       closeAiTutorPanel();
       document.getElementById("searchModal").classList.add("hidden");
       document.getElementById("notebookModal").classList.add("hidden");
@@ -484,6 +486,7 @@ function initHoanguApp() {
   initLessonQuiz();
   initDuaVit();
   initTeamGame();
+  initLoiDai();
   initMain();
 }
 if (document.readyState === "loading") {

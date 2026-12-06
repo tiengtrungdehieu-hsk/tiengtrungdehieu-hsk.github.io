@@ -476,6 +476,7 @@ function renderHomeGameCard() {
       </div>
       <div class="tdh-hvg-home-btns">
         <button type="button" class="btn-pill" data-open-duavit>🦆 Đua online</button>
+        <button type="button" class="btn-pill" data-open-loidai>⚔️ Lôi đài</button>
         <button type="button" class="btn-pill" data-open-hvgame>⚡ Chơi</button>
       </div>
     </div>`;

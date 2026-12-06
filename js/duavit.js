@@ -903,6 +903,7 @@ function openDuaVitModal(opts) {
     if (el) el.classList.add("hidden");
   });
   if (typeof closeHvGameModal === "function") closeHvGameModal();
+  if (typeof closeLoiDaiModal === "function") closeLoiDaiModal();
   m.classList.remove("hidden");
   if (!dv.want[dvHallTopic()]) dvWant(dvHallTopic(), dvHallMeta());
   if (opts && opts.code) {
@@ -966,7 +967,7 @@ function dvMenuHtml() {
       </div>
       <p class="tdh-dv-err" id="dvMenuErr" aria-live="polite"></p>
     </section>
-    <p class="tdh-dv-foot">${prefs.races ? `Bạn đã đua ${prefs.races} ván, thắng ${prefs.wins}. ` : ""}Muốn luyện một mình? <button type="button" class="tdh-dv-link" data-open-hvgame>Thử thách Hán-Việt 10 câu</button></p>
+    <p class="tdh-dv-foot">${prefs.races ? `Bạn đã đua ${prefs.races} ván, thắng ${prefs.wins}. ` : ""}Muốn luyện một mình? <button type="button" class="tdh-dv-link" data-open-hvgame>Thử thách Hán-Việt 10 câu</button> · Thích đấu loại kịch tính? <button type="button" class="tdh-dv-link" data-open-loidai>⚔️ Lôi đài Sinh tồn</button></p>
     <p class="tdh-dv-net is-${dv.net}" id="dvNet"></p>`;
 }
 function dvSettingsHtml(room, canEdit) {

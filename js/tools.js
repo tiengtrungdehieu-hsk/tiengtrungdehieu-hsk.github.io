@@ -123,7 +123,9 @@ function redrawCharMiniPad() {
 
 // ↳ (đoạn lệnh chạy ngay ở đây được dời vào initTools())
 const endWriteStroke = () => {
+  const endedWriteKey = writeDrawing;
   writeDrawing = null;
+  if (endedWriteKey) onWriteStrokeEnd(endedWriteKey); // chấm nét viết tay (js/vocab.js)
   if (memoDrawingActive) {
     memoDrawingActive = false;
     saveMemoStore();

@@ -440,6 +440,7 @@ function renderHomeView() {
   // Khung V3 (js/nudge.js, js/weekly.js): dải nhắc giữ chuỗi + thẻ tuần
   if (typeof renderHomeNudgeStrip === "function") renderHomeNudgeStrip();
   if (typeof renderHomeWeeklyCard === "function") renderHomeWeeklyCard();
+  if (typeof renderHomeGameCard === "function") renderHomeGameCard();
   if (typeof renderHomeTourBanner === "function") renderHomeTourBanner();
 
   // Mẹo 15 giây hôm nay của Thầy Alex (phiếu 013)

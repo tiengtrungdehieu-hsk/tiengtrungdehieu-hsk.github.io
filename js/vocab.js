@@ -543,6 +543,8 @@ function renderVocabLabTab(l) {
       if (vocabLabState.writeCharIdx >= wchars.length) vocabLabState.writeCharIdx = 0;
       const curCh = wchars[vocabLabState.writeCharIdx];
       const hv = getHanVietLabel(wv.hanzi);
+      const wgOn = wgActiveFor(curCh);
+      const wgState = wgOn ? wgGetState(writeKey()) : null;
       stageHtml = `
               <div class="toolbar-row" style="justify-content:space-between;margin-bottom:8px;">
                 <span class="drill-idx">Từ ${(vocabLabState.writeIdx % vocab.length) + 1} / ${vocab.length}</span>
@@ -565,18 +567,22 @@ function renderVocabLabTab(l) {
                   ${wchars.map((ch, i) => `<button class="btn-pill ${i === vocabLabState.writeCharIdx ? "primary" : ""}" data-write-char="${i}" style="font-family:var(--font-zh);font-size:18px;">${escapeHtml(ch)}</button>`).join("")}
                   <button class="audio-btn" data-speak="${escapeHtml(wv.hanzi)}">Nghe</button>
                 </div>
-                <div class="write-stage sketch-keep" id="writeStage">
-                  ${vocabLabState.writeGhost ? `<div class="write-ghost">${escapeHtml(curCh)}</div>` : ""}
+                <div class="write-stage sketch-keep${wgOn ? " tdh-wg-stage" : ""}" id="writeStage">
+                  ${wgOn ? `<svg id="writeGradeLayer" class="tdh-wg-layer" viewBox="0 0 1024 1024" aria-hidden="true">${wgLayerInner(curCh, wgState)}</svg>` : (vocabLabState.writeGhost ? `<div class="write-ghost">${escapeHtml(curCh)}</div>` : "")}
                   <div id="writeStrokeOverlay" class="hidden" style="position:absolute;inset:0;pointer-events:none;z-index:3;background:var(--bg-surface);"></div>
                   <canvas id="writePad" width="680" height="680"></canvas>
                 </div>
-                <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">Số nét đã vẽ: <strong id="writeStrokeCount">0</strong> · Tô theo chữ mờ, vẽ bằng chuột hoặc ngón tay</div>
+                ${wgOn
+                  ? `<div class="tdh-wg-msg" id="writeGradeMsg" aria-live="polite">${wgMsgHtml(curCh, wgState)}</div>`
+                  : `<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">Số nét đã vẽ: <strong id="writeStrokeCount">0</strong> · Tô theo chữ mờ, vẽ bằng chuột hoặc ngón tay</div>`}
                 <div class="toolbar-row" style="justify-content:center;margin-bottom:10px;">
+                  ${getCharStrokeData(curCh) ? `<button type="button" class="btn-pill ${wgOn ? "" : "primary"}" id="btnWgToggle" title="Máy chấm từng nét: đúng thứ tự, đúng hướng">${wgOn ? "✍️ Viết tự do" : "🎯 Bật chấm nét"}</button>` : ""}
                   ${getCharStrokeData(curCh) ? `<button type="button" class="btn-pill" id="btnWriteAnimate">▶ Xem cách viết “${escapeHtml(curCh)}”</button>` : ""}
+                  ${wgOn ? `<button type="button" class="btn-pill" id="btnWgHint">💡 Gợi ý nét</button>` : ""}
                   <button class="btn-pill" id="btnWriteUndo">↶ Xóa nét cuối</button>
-                  <button class="btn-pill" id="btnWriteClear">Xóa hết</button>
+                  <button class="btn-pill" id="btnWriteClear">${wgOn ? "↻ Viết lại" : "Xóa hết"}</button>
                   <button class="btn-pill" id="btnWriteGhost">${vocabLabState.writeGhost ? "Ẩn chữ mờ (tự viết)" : "Hiện chữ mờ"}</button>
-                  <button class="btn-pill primary" id="btnWriteDone">✓ Đã viết xong (+3 XP)</button>
+                  ${wgOn ? "" : `<button class="btn-pill primary" id="btnWriteDone">✓ Đã viết xong (+3 XP)</button>`}
                 </div>
                 ${getCharStrokeData(curCh) ? `<div style="text-align:left;">${buildStrokeStepStripHtml(curCh, -1, "data-write-step")}</div>` : ""}
               </div>`;
@@ -848,6 +854,245 @@ function redrawWritePad() {
 function canvasPoint(cv, ev) {
   const r = cv.getBoundingClientRect();
   return { x: ((ev.clientX - r.left) * cv.width) / r.width, y: ((ev.clientY - r.top) * cv.height) / r.height };
+}
+
+/* ===== Chấm nét viết tay (Claude, 06/12) =====
+   Mỗi nét người học vẽ được so với đường trung tâm `m` của nét kế tiếp trong HANZI_STROKE_DATA
+   (toạ độ 1024, trục y lật: y_data = 900 - y). Đúng: tô nét chuẩn vào lớp SVG; sai: báo lý do
+   (lệch chỗ, ngược chiều, sai thứ tự), sai 3 lần liền thì hiện gợi ý. Hết chữ: chấm A/B/C, +3 XP qua addXp()
+   một lần cho mỗi chữ trong phiên. Kỷ lục từng chữ lưu riêng localStorage["tdh_write_v1"], không đụng state. */
+let writeGradeOn = true;
+const writeGradeStore = {};
+const WG_STORE_KEY = "tdh_write_v1";
+const WG_SAMPLES = 24;
+
+function wgGetState(k) {
+  if (!writeGradeStore[k]) writeGradeStore[k] = { done: 0, misses: 0, cur: 0, hint: false, finished: false, xp: false, grade: "", msg: "", tone: "", bad: "" };
+  return writeGradeStore[k];
+}
+
+function wgCurrentChar() {
+  const l = getCurrentLesson();
+  if (!l) return "";
+  const vocab = getActiveVocabSource(l).vocab || [];
+  if (!vocab.length) return "";
+  const wv = vocab[vocabLabState.writeIdx % vocab.length];
+  const chars = Array.from(wv.hanzi).filter((ch) => /[一-鿿]/.test(ch));
+  return chars[vocabLabState.writeCharIdx] || chars[0] || "";
+}
+
+function wgActiveFor(ch) {
+  return !!(writeGradeOn && ch && getCharStrokeData(ch));
+}
+
+function wgPolyLen(pts) {
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  return len;
+}
+
+function wgResample(pts, n) {
+  if (!pts.length) return [];
+  const total = wgPolyLen(pts);
+  if (pts.length < 2 || total === 0) return Array.from({ length: n }, () => pts[0].slice());
+  const step = total / (n - 1);
+  const out = [pts[0].slice()];
+  let acc = 0;
+  let i = 1;
+  let prev = pts[0];
+  while (out.length < n - 1 && i < pts.length) {
+    const cur = pts[i];
+    const seg = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+    if (acc + seg >= step && seg > 0) {
+      const t = (step - acc) / seg;
+      const np = [prev[0] + (cur[0] - prev[0]) * t, prev[1] + (cur[1] - prev[1]) * t];
+      out.push(np);
+      prev = np;
+      acc = 0;
+    } else {
+      acc += seg;
+      prev = cur;
+      i++;
+    }
+  }
+  while (out.length < n) out.push(pts[pts.length - 1].slice());
+  return out;
+}
+
+// So một nét vẽ (toạ độ dữ liệu) với một đường trung tâm. Trả về {ok, avg, reason}.
+function wgMatchStroke(user, median) {
+  const medLen = Math.max(40, wgPolyLen(median));
+  const userLen = wgPolyLen(user);
+  const short = medLen < 160;
+  const a = wgResample(user, WG_SAMPLES);
+  const b = wgResample(median, WG_SAMPLES);
+  let sum = 0;
+  for (let i = 0; i < WG_SAMPLES; i++) sum += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]);
+  const avg = sum / WG_SAMPLES;
+  const startD = Math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]);
+  const endD = Math.hypot(a[WG_SAMPLES - 1][0] - b[WG_SAMPLES - 1][0], a[WG_SAMPLES - 1][1] - b[WG_SAMPLES - 1][1]);
+  const ratio = userLen / medLen;
+  const vu = [a[WG_SAMPLES - 1][0] - a[0][0], a[WG_SAMPLES - 1][1] - a[0][1]];
+  const vm = [b[WG_SAMPLES - 1][0] - b[0][0], b[WG_SAMPLES - 1][1] - b[0][1]];
+  const nu = Math.hypot(vu[0], vu[1]);
+  const nm = Math.hypot(vm[0], vm[1]);
+  const cos = nu > 0 && nm > 0 ? (vu[0] * vm[0] + vu[1] * vm[1]) / (nu * nm) : 1;
+  const avgMax = short ? 150 : 135;
+  const endMax = short ? 230 : 210;
+  let ok = avg <= avgMax && startD <= endMax && endD <= endMax;
+  if (ok && !short && (ratio < 0.3 || ratio > 2.8)) ok = false;
+  if (ok && !short && nm > 120 && cos < 0.25) ok = false;
+  return { ok, avg, ratio, cos };
+}
+
+function wgToDataPts(stroke, cv) {
+  const w = (cv && cv.width) || 680;
+  const h = (cv && cv.height) || 680;
+  return stroke.map((p) => [(p.x * 1024) / w, 900 - (p.y * 1024) / h]);
+}
+
+function wgGradeOf(misses) {
+  if (misses === 0) return { g: "A", label: "Hoàn hảo! Đúng hết thứ tự và hướng nét" };
+  if (misses <= 2) return { g: "B", label: "Tốt lắm! Chỉ lệch " + misses + " lần" };
+  return { g: "C", label: "Viết được rồi, sai " + misses + " lần · thử lại cho nhuần tay nhé" };
+}
+
+function wgReadBest() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WG_STORE_KEY) || "{}");
+    return raw && typeof raw === "object" && raw.best && typeof raw.best === "object" ? raw : { best: {} };
+  } catch (e) {
+    return { best: {} };
+  }
+}
+
+function wgSaveBest(ch, g) {
+  const data = wgReadBest();
+  const old = data.best[ch];
+  if (!old || g < old) data.best[ch] = g; // "A" < "B" < "C"
+  try { localStorage.setItem(WG_STORE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function wgLayerInner(ch, gs) {
+  const d = getCharStrokeData(ch);
+  if (!d) return "";
+  const parts = [];
+  if (vocabLabState.writeGhost) {
+    d.s.forEach((p, i) => { if (i >= gs.done) parts.push(`<path class="tdh-wg-ghost" d="${p}"/>`); });
+  }
+  d.s.slice(0, gs.done).forEach((p, i) => parts.push(`<path class="tdh-wg-done${i === gs.done - 1 && gs.tone === "ok" && !gs.msgShown ? " tdh-wg-new" : ""}" d="${p}"/>`));
+  gs.msgShown = true;
+  if (!gs.finished && (gs.hint || gs.cur >= 3) && d.s[gs.done]) {
+    parts.push(`<path class="tdh-wg-hint" d="${d.s[gs.done]}"/>`);
+    const m = d.m[gs.done] || [];
+    if (m.length > 1) {
+      parts.push(`<path class="tdh-wg-hint-line" d="${medianPathD(m)}"/>`);
+      parts.push(`<circle class="tdh-wg-hint-dot" cx="${m[0][0]}" cy="${m[0][1]}" r="30"/>`);
+    }
+  }
+  if (gs.bad) parts.push(`<path class="tdh-wg-bad" d="${gs.bad}"/>`);
+  return `<g transform="scale(1, -1) translate(0, -900)">${parts.join("")}</g>`;
+}
+
+function wgMsgHtml(ch, gs) {
+  const d = getCharStrokeData(ch);
+  const total = d ? d.s.length : 0;
+  if (gs.finished) {
+    const best = wgReadBest().best[ch];
+    return `<div class="tdh-wg-result tdh-wg-g${gs.grade}">
+        <span class="tdh-wg-badge">${gs.grade}</span>
+        <div><strong>${escapeHtml(wgGradeOf(gs.misses).label)}</strong>
+          <div class="tdh-wg-sub">${total} nét · ${gs.xp ? "+3 XP" : ""}${best ? ` · Kỷ lục chữ “${escapeHtml(ch)}”: ${best}` : ""}</div></div>
+        <div class="tdh-wg-actions">
+          <button type="button" class="btn-pill" id="btnWgRetry">↻ Viết lại</button>
+          <button type="button" class="btn-pill primary" id="btnWgNext">Chữ tiếp →</button>
+        </div>
+      </div>`;
+  }
+  const base = `<span class="tdh-wg-count">Nét <strong>${Math.min(gs.done + 1, total)}</strong> / ${total}</span>`;
+  const msg = gs.msg ? `<span class="tdh-wg-note tdh-wg-t-${gs.tone || "info"}">${escapeHtml(gs.msg)}</span>` : `<span class="tdh-wg-note tdh-wg-t-info">Viết nét số ${gs.done + 1} · máy chấm ngay khi bạn nhấc bút</span>`;
+  return base + msg;
+}
+
+function wgRefreshUi() {
+  const ch = wgCurrentChar();
+  if (!wgActiveFor(ch)) return;
+  const gs = wgGetState(writeKey());
+  const layer = document.getElementById("writeGradeLayer");
+  if (layer) layer.innerHTML = wgLayerInner(ch, gs);
+  const msg = document.getElementById("writeGradeMsg");
+  if (msg) msg.innerHTML = wgMsgHtml(ch, gs);
+}
+
+// Gọi từ endWriteStroke (js/tools.js) khi người học nhấc bút khỏi #writePad.
+function onWriteStrokeEnd(key) {
+  if (state.activeTab !== "vocab" || vocabLabState.subMode !== "write") return;
+  if (key !== writeKey()) return;
+  const ch = wgCurrentChar();
+  if (!wgActiveFor(ch)) return;
+  const d = getCharStrokeData(ch);
+  const gs = wgGetState(key);
+  const arr = writeStore[key] || [];
+  const raw = arr.pop(); // ở chế độ chấm, nét thô không giữ trên canvas: nét đúng được tô lại bằng nét chuẩn
+  redrawWritePad();
+  if (!raw) return;
+  const cv = document.getElementById("writePad");
+  const user = wgToDataPts(raw, cv);
+  gs.bad = "";
+  if (gs.finished) {
+    gs.msg = "Chữ này đã xong. Bấm “Viết lại” hoặc “Chữ tiếp”.";
+    gs.tone = "info";
+    wgRefreshUi();
+    return;
+  }
+  if (user.length < 2 || wgPolyLen(user) < 22) {
+    wgRefreshUi(); // chạm nhẹ: bỏ qua, không tính lỗi
+    return;
+  }
+  const total = d.s.length;
+  const target = d.m[gs.done] || [];
+  const res = wgMatchStroke(user, target);
+  if (res.ok) {
+    gs.done += 1;
+    gs.cur = 0;
+    gs.hint = false;
+    gs.msgShown = false;
+    if (gs.done >= total) {
+      gs.finished = true;
+      gs.grade = wgGradeOf(gs.misses).g;
+      if (!gs.xp) {
+        gs.xp = true;
+        addXp(3);
+      }
+      wgSaveBest(ch, gs.grade);
+      gs.msg = "";
+      gs.tone = "ok";
+    } else {
+      gs.msg = "✓ Đúng nét " + gs.done + ". Tiếp: nét " + (gs.done + 1);
+      gs.tone = "ok";
+    }
+    wgRefreshUi();
+    return;
+  }
+  // Sai: tìm lý do để giải thích cho người học
+  let reason = "Nét lệch chỗ hoặc lệch hình. Nhìn chữ mờ và viết lại nét " + (gs.done + 1) + ".";
+  if (wgMatchStroke(user, target.slice().reverse()).ok) {
+    reason = "Ngược chiều! Nét " + (gs.done + 1) + " viết từ đầu kia lại (trên → dưới, trái → phải).";
+  } else {
+    for (let j = gs.done + 1; j < total; j++) {
+      if (wgMatchStroke(user, d.m[j] || []).ok) {
+        reason = "Sai thứ tự: đó là nét số " + (j + 1) + ". Cần viết nét số " + (gs.done + 1) + " trước.";
+        break;
+      }
+    }
+  }
+  gs.misses += 1;
+  gs.cur += 1;
+  if (gs.cur >= 3) reason += " Đã hiện gợi ý màu cam.";
+  gs.msg = reason;
+  gs.tone = "bad";
+  gs.bad = medianPathD(user.map((p) => [Math.round(p[0]), Math.round(p[1])]));
+  wgRefreshUi();
 }
 
 // Click: tab Từ vựng: ảnh từ vựng, chọn chế độ, Thẻ từ, Trắc nghiệm, Gõ pinyin, Ghép cặp.
@@ -1272,6 +1517,64 @@ function handleWriteRecallClick(e) {
     vocabLabState.writeIdx = (vocabLabState.writeIdx + (e.target.id === "btnWriteNext" ? 1 : n - 1)) % n;
     vocabLabState.writeCharIdx = 0;
     renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnWgToggle") {
+    writeGradeOn = !writeGradeOn;
+    delete writeStore[writeKey()];
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnWgHint") {
+    const gs = wgGetState(writeKey());
+    if (!gs.finished) {
+      gs.hint = true;
+      gs.msg = "Nét " + (gs.done + 1) + " tô màu cam, chấm tròn là điểm đặt bút.";
+      gs.tone = "info";
+    }
+    wgRefreshUi();
+    return true;
+  }
+  if (e.target.id === "btnWgRetry") {
+    const keepXp = wgGetState(writeKey()).xp; // viết lại không cộng XP lần nữa trong phiên
+    delete writeGradeStore[writeKey()];
+    wgGetState(writeKey()).xp = keepXp;
+    delete writeStore[writeKey()];
+    renderTabContent();
+    return true;
+  }
+  if (e.target.id === "btnWgNext") {
+    const src = getActiveVocabSource(getCurrentLesson());
+    const n = Math.max(1, src.vocab.length);
+    const wv = src.vocab[vocabLabState.writeIdx % n];
+    const cnt = wv ? Array.from(wv.hanzi).filter((ch) => /[一-鿿]/.test(ch)).length : 0;
+    if (vocabLabState.writeCharIdx + 1 < cnt) {
+      vocabLabState.writeCharIdx += 1;
+    } else {
+      vocabLabState.writeIdx = (vocabLabState.writeIdx + 1) % n;
+      vocabLabState.writeCharIdx = 0;
+    }
+    renderTabContent();
+    return true;
+  }
+  if (wgActiveFor(wgCurrentChar()) && (e.target.id === "btnWriteUndo" || e.target.id === "btnWriteClear")) {
+    const gs = wgGetState(writeKey());
+    if (e.target.id === "btnWriteClear") {
+      const keepXp = gs.xp;
+      delete writeGradeStore[writeKey()];
+      wgGetState(writeKey()).xp = keepXp;
+    } else if (gs.done > 0) {
+      gs.done -= 1;
+      gs.finished = false;
+      gs.cur = 0;
+      gs.bad = "";
+      gs.msg = "Đã xoá nét " + (gs.done + 1) + ". Viết lại nét đó.";
+      gs.tone = "info";
+    }
+    delete writeStore[writeKey()];
+    redrawWritePad();
+    if (e.target.id === "btnWriteClear") renderTabContent();
+    else wgRefreshUi();
     return true;
   }
   if (e.target.id === "btnWriteUndo") {

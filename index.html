@@ -143,43 +143,54 @@
   <main class="app-main" id="appMain">
     <!-- Tier 1: Bookshelf Home -->
     <section id="viewHome" class="view-home tdh-home">
-      <section class="tdh-hero">
-        <div class="tdh-hero-copy">
-          <div class="tdh-eyebrow" id="tdhEyebrow"><span class="tdh-seal sm">懂</span><span>Theo lộ trình HSK 3.0, từ HSK 1 đến HSK 4</span></div>
-          <h1 class="home-heading tdh-h1">Học tiếng Trung theo đúng giáo trình, từng bài một.</h1>
-          <p class="tdh-lead">Bài khóa có đọc mẫu, từ mới, ngữ pháp và bài tập, theo đúng thứ tự trong sách.</p>
-          <div class="tdh-stats" id="tdhStats">
-            <div><b>68</b><span>bài học</span></div>
-            <div><b>15</b><span>đề thi thử</span></div>
-            <div><b>56</b><span>video shadowing</span></div>
+      <div class="tdh-home-top">
+        <section class="tdh-hero">
+          <div class="tdh-hero-copy">
+            <div class="tdh-eyebrow" id="tdhEyebrow"><span class="tdh-seal sm">懂</span><span>Theo lộ trình HSK 3.0, từ HSK 1 đến HSK 4</span></div>
+            <h1 class="home-heading tdh-h1">Học tiếng Trung theo đúng giáo trình, từng bài một.</h1>
+            <p class="tdh-lead">Bài khóa có đọc mẫu, từ mới, ngữ pháp và bài tập, theo đúng thứ tự trong sách.</p>
+            <div class="tdh-stats" id="tdhStats">
+              <div><b>68</b><span>bài học</span></div>
+              <div><b>15</b><span>đề thi thử</span></div>
+              <div><b>56</b><span>video shadowing</span></div>
+            </div>
+            <div class="tdh-quick">
+              <span>Hay dùng:</span>
+              <button type="button" class="tdh-chip" data-open-modal="tools"><span class="zh">拼</span>Bảng Pinyin</button>
+              <button type="button" class="tdh-chip" data-open-modal="tools"><span class="zh">部</span>214 bộ thủ</button>
+              <button type="button" class="tdh-chip" data-open-modal="search"><span class="zh">词</span>Tra từ</button>
+              <button type="button" class="tdh-chip" data-open-modal="roadmap"><span class="zh">路</span>Lộ trình</button>
+              <button type="button" class="tdh-chip tdh-chip-test" id="btnOpenPlacement" data-open-modal="placement"><span class="zh">测</span>Test trình độ 3 phút</button>
+            </div>
           </div>
-          <div class="tdh-quick">
-            <span>Hay dùng:</span>
-            <button type="button" class="tdh-chip" data-open-modal="tools"><span class="zh">拼</span>Bảng Pinyin</button>
-            <button type="button" class="tdh-chip" data-open-modal="tools"><span class="zh">部</span>214 bộ thủ</button>
-            <button type="button" class="tdh-chip" data-open-modal="search"><span class="zh">词</span>Tra từ</button>
-            <button type="button" class="tdh-chip" data-open-modal="roadmap"><span class="zh">路</span>Lộ trình</button>
-            <button type="button" class="tdh-chip tdh-chip-test" id="btnOpenPlacement" data-open-modal="placement"><span class="zh">测</span>Test trình độ 3 phút</button>
+          <div class="tdh-continue-wrap">
+            <svg class="tdh-cat" viewBox="0 0 92 62" aria-hidden="true">
+              <path d="M16 34 L22 4 L40 22 Z" fill="#1c1a18"/><path d="M76 34 L70 4 L52 22 Z" fill="#1c1a18"/>
+              <path d="M21 14 L24 6 L31 16 Z" fill="#db8a6a"/><path d="M71 14 L68 6 L61 16 Z" fill="#db8a6a"/>
+              <ellipse cx="46" cy="40" rx="32" ry="24" fill="#1c1a18"/>
+              <ellipse cx="34" cy="36" rx="5.5" ry="6.5" fill="#f0b85d"/><ellipse cx="58" cy="36" rx="5.5" ry="6.5" fill="#f0b85d"/>
+              <rect x="33" y="31" width="2.2" height="10" rx="1.1" fill="#1c1a18"/><rect x="57" y="31" width="2.2" height="10" rx="1.1" fill="#1c1a18"/>
+              <path d="M43 46 L49 46 L46 49 Z" fill="#db8a6a"/>
+              <ellipse cx="26" cy="58" rx="10" ry="6" fill="#1c1a18" stroke="#4a453f" stroke-width="1.5"/><ellipse cx="66" cy="58" rx="10" ry="6" fill="#1c1a18" stroke="#4a453f" stroke-width="1.5"/>
+            </svg>
+            <div class="tdh-continue" id="resumeBannerHost"></div>
+          </div>
+        </section>
+
+        <div class="tdh-home-deck" id="tdhHomeDeck">
+          <div class="tdh-srs-home-host tdh-deck-full" id="tdhNudgeHost"></div>
+          <div class="tdh-deck-main" id="tdhDeckMain">
+            <div class="tdh-srs-home-host" id="tdhDailyReviewHost"></div>
+            <div class="tdh-srs-home-host" id="tdhMistakeHost"></div>
+            <div class="tdh-srs-home-host" id="tdhWeeklyHost"></div>
+            <div class="tdh-srs-home-host" id="tdhTourHost"></div>
+          </div>
+          <div class="tdh-deck-sub" id="tdhDeckSub">
+            <div class="tdh-srs-home-host" id="tdhGoalHost"></div>
+            <div class="tdh-srs-home-host" id="tdhGameHost"></div>
           </div>
         </div>
-        <div class="tdh-continue-wrap">
-          <svg class="tdh-cat" viewBox="0 0 92 62" aria-hidden="true">
-            <path d="M16 34 L22 4 L40 22 Z" fill="#1c1a18"/><path d="M76 34 L70 4 L52 22 Z" fill="#1c1a18"/>
-            <path d="M21 14 L24 6 L31 16 Z" fill="#db8a6a"/><path d="M71 14 L68 6 L61 16 Z" fill="#db8a6a"/>
-            <ellipse cx="46" cy="40" rx="32" ry="24" fill="#1c1a18"/>
-            <ellipse cx="34" cy="36" rx="5.5" ry="6.5" fill="#f0b85d"/><ellipse cx="58" cy="36" rx="5.5" ry="6.5" fill="#f0b85d"/>
-            <rect x="33" y="31" width="2.2" height="10" rx="1.1" fill="#1c1a18"/><rect x="57" y="31" width="2.2" height="10" rx="1.1" fill="#1c1a18"/>
-            <path d="M43 46 L49 46 L46 49 Z" fill="#db8a6a"/>
-            <ellipse cx="26" cy="58" rx="10" ry="6" fill="#1c1a18" stroke="#4a453f" stroke-width="1.5"/><ellipse cx="66" cy="58" rx="10" ry="6" fill="#1c1a18" stroke="#4a453f" stroke-width="1.5"/>
-          </svg>
-          <div class="tdh-continue" id="resumeBannerHost"></div>
-          <div class="tdh-srs-home-host" id="tdhDailyReviewHost"></div>
-          <div class="tdh-srs-home-host" id="tdhMistakeHost"></div>
-          <div class="tdh-srs-home-host" id="tdhGoalHost"></div>
-          <div class="tdh-srs-home-host" id="tdhNudgeHost"></div>
-          <div class="tdh-srs-home-host" id="tdhWeeklyHost"></div>
-        </div>
-      </section>
+      </div>
 
       <section class="tdh-alex-tip-sec" id="tdhAlexTipSec" aria-labelledby="tdhAlexTipTitle">
         <div class="tdh-h2row tdh-alex-tip-head">
@@ -355,6 +366,7 @@
         <div class="tdh-tools-launch" id="toolsLaunchRow">
           <button type="button" class="btn-pill" data-open-tonelab>🎵 Luyện thanh điệu</button>
           <button type="button" class="btn-pill" data-open-reader>📖 Đọc bất kỳ</button>
+          <button type="button" class="btn-pill" data-open-hvgame>⚡ Thử thách Hán-Việt</button>
         </div>
         <div class="tools-tabs" id="toolsTabBar">
           <button class="tools-tab active" data-tools-tab="pinyin">Bảng Pinyin (410 âm)</button>
@@ -374,6 +386,17 @@
         <button type="button" class="btn-pill" id="btnCloseToneLab">✕ Đóng</button>
       </div>
       <div class="modal-body" id="toneLabModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Thử thách Hán-Việt + thách đấu qua link (Claude 06/12, js/games.js) -->
+  <div class="modal-backdrop hidden" id="hvGameModal" role="dialog" aria-modal="true" aria-labelledby="lblHvGameTitle">
+    <div class="modal-card wide tdh-hvg-modal">
+      <div class="modal-head">
+        <strong id="lblHvGameTitle">⚡ Thử thách Hán-Việt</strong>
+        <button type="button" class="btn-pill" id="btnCloseHvGame">✕ Đóng</button>
+      </div>
+      <div class="modal-body" id="hvGameBody"></div>
     </div>
   </div>
 
@@ -607,6 +630,7 @@
   <script src="js/weekly.js"></script>
   <script src="js/nudge.js"></script>
   <script src="js/shortcuts.js"></script>
+  <script src="js/games.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

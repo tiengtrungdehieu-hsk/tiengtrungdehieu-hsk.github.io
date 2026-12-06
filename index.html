@@ -370,6 +370,7 @@
           <button type="button" class="btn-pill" data-open-reader>📖 Đọc bất kỳ</button>
           <button type="button" class="btn-pill" data-open-hvgame>⚡ Thử thách Hán-Việt</button>
           <button type="button" class="btn-pill" data-open-duavit>🦆 Đua vịt online</button>
+          <button type="button" class="btn-pill" data-open-teamgame>🏆 Đấu đội</button>
           <button type="button" class="btn-pill" data-open-wordbank>📚 Kho từ HSK 3.0</button>
         </div>
         <div class="tools-tabs" id="toolsTabBar">
@@ -401,6 +402,17 @@
         <button type="button" class="btn-pill" id="btnCloseHvGame">✕ Đóng</button>
       </div>
       <div class="modal-body" id="hvGameBody"></div>
+    </div>
+  </div>
+
+  <!-- Đấu đội: gameshow chơi theo đội chung 1 màn hình (Claude 07/12, phiếu 040, js/teamgame.js) -->
+  <div class="modal-backdrop hidden" id="teamGameModal" role="dialog" aria-modal="true" aria-labelledby="lblTeamGameTitle">
+    <div class="modal-card wide tdh-tg-modal">
+      <div class="modal-head">
+        <strong id="lblTeamGameTitle">🏆 Đấu đội tiếng Trung</strong>
+        <button type="button" class="btn-pill" id="btnCloseTeamGame">✕ Đóng</button>
+      </div>
+      <div class="modal-body" id="teamGameBody"></div>
     </div>
   </div>
 
@@ -660,6 +672,7 @@
   <script src="js/wordbank.js"></script>
   <script src="js/lessonquiz.js"></script>
   <script src="js/duavit.js"></script>
+  <script src="js/teamgame.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

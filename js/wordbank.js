@@ -27,6 +27,14 @@ const WBK_FILTERS = [
   ["outside", "Ngoài giáo trình"],
 ];
 
+// Chủ đề (phiếu 037): mã ở cột 8 của mỗi từ (scripts/wordbank_src/topics.txt). Đồng bộ với TOPIC_CODES trong scripts/build_wordbank.mjs.
+const WBK_TOPICS = [
+  ["nguoi", "👪 Gia đình & con người"], ["an", "🍜 Ăn uống"], ["mua", "🛒 Mua sắm & tiền"], ["di", "🚌 Đi lại & nơi chốn"],
+  ["hoc", "📚 Trường học & ngôn ngữ"], ["viec", "💼 Công việc"], ["khoe", "🩺 Sức khỏe & cơ thể"], ["tg", "⏰ Thời gian, thời tiết & số"],
+  ["nha", "🏠 Nhà cửa & đồ dùng"], ["choi", "⚽ Giải trí & thể thao"], ["tam", "💗 Cảm xúc & tính cách"], ["xh", "🧩 Xã hội & khác"],
+];
+const WBK_TOPIC_STUDY = 20;
+
 let wbk = null; // gán trong initWordBank()
 
 function wbkLoadPrefs() {
@@ -71,7 +79,7 @@ function wbkLookupRow(hz) {
 }
 
 function wbkWord(row) {
-  return { hz: row[0], py: row[1], vi: row[2], ref: row[3], exZh: row[4], exPy: row[5], exVi: row[6] };
+  return { hz: row[0], py: row[1], vi: row[2], ref: row[3], exZh: row[4], exPy: row[5], exVi: row[6], topic: row[7] || "" };
 }
 
 // "new" | "learning" | "known"
@@ -119,6 +127,7 @@ function wbkFilteredRows(level) {
   const qf = wbkFold(q);
   const qv = q.toLowerCase();
   return rows.filter((r) => {
+    if (wbk.topic && r[7] !== wbk.topic) return false;
     if (wbk.filter === "outside" && r[3]) return false;
     if (wbk.filter !== "all" && wbk.filter !== "outside" && wbkStatus(r[0]) !== wbk.filter) return false;
     if (!q) return true;
@@ -188,12 +197,14 @@ function wbkHomeHtml() {
   const st = wbkLevelStats(wbk.level);
   const due = wbkDueKeys().length;
   const outside = rows.filter((r) => !r[3]).length;
-  const filtering = !!String(wbk.query || "").trim() || wbk.filter !== "all";
+  const filtering = !!String(wbk.query || "").trim() || wbk.filter !== "all" || !!wbk.topic;
   let bodyHtml;
   if (filtering) {
     const list = wbkFilteredRows(wbk.level);
+    const toStudy = wbk.topic ? wbkTopicStudyRows(list).length : 0;
+    const studyBtn = toStudy ? ` <button type="button" class="btn-pill primary tdh-wbk-mini" data-wbk-topic-study>▶ Học ${toStudy} từ chủ đề này</button>` : "";
     bodyHtml = list.length
-      ? `<p class="tdh-wbk-count">${list.length} từ${list.length > WBK_LIST_MAX ? ` · hiện ${WBK_LIST_MAX} từ đầu` : ""}</p><ul class="tdh-wbk-list">${list.slice(0, WBK_LIST_MAX).map(wbkRowHtml).join("")}</ul>`
+      ? `<p class="tdh-wbk-count">${list.length} từ${list.length > WBK_LIST_MAX ? ` · hiện ${WBK_LIST_MAX} từ đầu` : ""}${studyBtn}</p><ul class="tdh-wbk-list">${list.slice(0, WBK_LIST_MAX).map(wbkRowHtml).join("")}</ul>`
       : `<p class="tdh-wbk-empty">Không có từ nào khớp. Thử gõ chữ Hán, pinyin không dấu (vd: <code>xuexi</code>) hoặc nghĩa tiếng Việt.</p>`;
   } else {
     const decks = Math.ceil(rows.length / WBK_DECK_SIZE);
@@ -224,8 +235,32 @@ function wbkHomeHtml() {
     <div class="tdh-wbk-tools">
       <input type="search" id="wbkSearch" class="tdh-wbk-search" placeholder="Tìm: chữ Hán, pinyin (xuexi) hoặc nghĩa…" value="${escapeHtml(wbk.query || "")}" autocomplete="off" aria-label="Tìm trong kho từ" />
       <div class="tdh-wbk-filters">${WBK_FILTERS.map(([k, label]) => `<button type="button" class="tdh-wbk-chip${wbk.filter === k ? " is-active" : ""}" data-wbk-filter="${k}">${label}</button>`).join("")}</div>
+      ${wbkTopicChipsHtml(rows)}
     </div>
     <div id="wbkResults">${bodyHtml}</div>`;
+}
+
+// Hàng chip chủ đề: chỉ hiện chủ đề đang có từ ở cấp này (cấp chưa gắn chủ đề thì ẩn cả hàng).
+function wbkTopicChipsHtml(rows) {
+  const counts = {};
+  (rows || []).forEach((r) => { if (r[7]) counts[r[7]] = (counts[r[7]] || 0) + 1; });
+  const present = WBK_TOPICS.filter(([k]) => counts[k]);
+  if (!present.length) return "";
+  const chips = [`<button type="button" class="tdh-wbk-chip${!wbk.topic ? " is-active" : ""}" data-wbk-topic="">Mọi chủ đề</button>`]
+    .concat(present.map(([k, label]) => `<button type="button" class="tdh-wbk-chip${wbk.topic === k ? " is-active" : ""}" data-wbk-topic="${k}">${label} <small>${counts[k]}</small></button>`));
+  return `<div class="tdh-wbk-topics" aria-label="Lọc theo chủ đề">${chips.join("")}</div>`;
+}
+
+// Từ để học thẻ theo chủ đề: ưu tiên từ chưa học, rồi từ đang ôn; bỏ từ đã thuộc.
+function wbkTopicStudyRows(list) {
+  const fresh = list.filter((r) => wbkStatus(r[0]) === "new");
+  const learning = list.filter((r) => wbkStatus(r[0]) === "learning");
+  return fresh.concat(learning).slice(0, WBK_TOPIC_STUDY);
+}
+
+function wbkTopicLabel(code) {
+  const t = WBK_TOPICS.find(([k]) => k === code);
+  return t ? t[1].replace(/^\S+\s/, "") : "";
 }
 
 function wbkDeckRows() {
@@ -483,6 +518,7 @@ function handleWordBankClick(e) {
   const lv = e.target.closest("[data-wbk-level]");
   if (lv) {
     wbk.level = Number(lv.dataset.wbkLevel);
+    wbk.topic = "";
     wbk.screen = "home";
     const prefs = wbkLoadPrefs();
     prefs.level = wbk.level;
@@ -490,6 +526,20 @@ function handleWordBankClick(e) {
     wbkRender();
     const runId = ++wbk.runId;
     wbkEnsureLevel(wbk.level).then(() => { if (runId === wbk.runId && wbkIsOpen()) wbkRender(); });
+    return true;
+  }
+  const tp = e.target.closest("[data-wbk-topic]");
+  if (tp) {
+    const code = tp.dataset.wbkTopic || "";
+    wbk.topic = WBK_TOPICS.some(([k]) => k === code) ? code : "";
+    wbkRender();
+    return true;
+  }
+  if (e.target.closest("[data-wbk-topic-study]")) {
+    const rows = wbkTopicStudyRows(wbkFilteredRows(wbk.level));
+    wbkStartSession("topic", rows.map(wbkWord), `HSK ${wbk.level} · ${wbkTopicLabel(wbk.topic)}`);
+    const body = document.getElementById("wordBankBody");
+    if (body) body.scrollTop = 0;
     return true;
   }
   const flt = e.target.closest("[data-wbk-filter]");
@@ -561,7 +611,7 @@ function handleWordBankClick(e) {
 }
 
 function initWordBank() {
-  wbk = { level: wbkLoadPrefs().level, screen: "home", deckIdx: 0, filter: "all", query: "", session: null, runId: 0 };
+  wbk = { level: wbkLoadPrefs().level, screen: "home", deckIdx: 0, filter: "all", topic: "", query: "", session: null, runId: 0 };
   // Phím trong phiên học thẻ: Cách/Enter lật, 1–3 chấm. Bắt ở pha capture để phím cũ của thẻ nhớ không chạy.
   document.addEventListener("keydown", (ev) => {
     if (!wbkIsOpen()) return;

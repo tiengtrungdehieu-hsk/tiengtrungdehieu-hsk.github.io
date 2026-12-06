@@ -6,11 +6,14 @@
    renderRubyHanzi (js/home.js), getLearnerKnownVocab (js/shadowing.js), HANVIET_CHAR_MAP (data/hanviet_data.js), speak (js/core.js).
    Nối dây ĐÃ XONG, KHÔNG cần sửa: index.html (modal #readerModal, nút [data-open-reader] trong #toolsModal, thẻ <script>),
    js/main.js (handleReaderClick, initReader, phím Escape), sw.js (APP_SHELL).
-   Đoạn gần nhất lưu ở localStorage["tdh_reader_v1"] (khóa riêng, KHÔNG vào state). Mọi chuỗi người dùng nhập phải qua escapeHtml. */
+   Đoạn gần nhất lưu ở localStorage["tdh_reader_v1"] (khóa riêng, KHÔNG vào state). Mọi chuỗi người dùng nhập phải qua escapeHtml.
+   Thư viện truyện theo cấp (Claude 06/12, phiếu 036): nút "📚 Thư viện truyện" nạp lười data/graded_stories.js (window.TDH_STORIES),
+   lọc theo HSK, bấm truyện là đưa zh vào ô đọc (dùng lại toàn bộ Pinyin/Hán-Việt/% từ đã biết/đọc to) + thẻ tên truyện có bản dịch. */
 const READER_STORE_KEY = "tdh_reader_v1";
 const READER_MAX_CHARS = 2000;
 const READER_SAMPLE_TEXT = "今天早上天气很暖和，我和同学一起去学校图书馆学习汉语。我们用HSK词典查了几个新词：比如“图书馆”和“练习”。每天坚持读十五分钟，阅读能力一定会提高很多！";
 // Tập chữ Phồn thể phổ biến không trùng Giản thể để nhắc nhẹ khi người dùng dán đoạn Phồn thể.
+const READER_STORIES_SRC = "data/graded_stories.js";
 const READER_TRAD_RE = /[臺灣學習這為說時會國來對過們個開關點問書寫聽讀見覺認話語請謝買賣錢車東門馬鳥魚龍風雲電飛機體醫藥廣萬與無發後裡麵隻麼愛實當產長見觀]/;
 
 let readerState = null; // gán trong initReader()
@@ -27,10 +30,11 @@ function readerLoadPrefs() {
         showHanViet: Boolean(raw.showHanViet),
         highlightUnknown: raw.highlightUnknown !== false,
         rate: Number(raw.rate) === 0.8 ? 0.8 : 1.0,
+        storyId: String(raw.storyId || "").slice(0, 60),
       };
     }
   } catch (e) {}
-  return { text: "", showPinyin: true, showHanViet: false, highlightUnknown: true, rate: 1.0 };
+  return { text: "", showPinyin: true, showHanViet: false, highlightUnknown: true, rate: 1.0, storyId: "" };
 }
 
 function readerSavePrefs() {
@@ -42,6 +46,7 @@ function readerSavePrefs() {
       showHanViet: Boolean(readerState.showHanViet),
       highlightUnknown: Boolean(readerState.highlightUnknown),
       rate: Number(readerState.rate) === 0.8 ? 0.8 : 1.0,
+      storyId: String(readerState.storyId || ""),
     }));
   } catch (e) {}
 }
@@ -103,6 +108,9 @@ function initReader() {
     speaking: false,
     speakSeq: 0,
     sentences: [],
+    storyId: p.storyId,
+    libOpen: false,
+    libLevel: 0,
   };
   if (!_readerInputWired) {
     _readerInputWired = true;
@@ -374,6 +382,69 @@ function renderReaderOutputOnly() {
   const out = document.getElementById("readerOutputHost");
   if (!out || !readerState) return;
   out.innerHTML = renderReaderOutputHtml();
+  const head = document.getElementById("readerStoryHost");
+  if (head) head.innerHTML = renderReaderStoryHeadHtml();
+}
+
+// ===== Thư viện truyện theo cấp (phiếu 036) =====
+function readerStories() {
+  return Array.isArray(window.TDH_STORIES) ? window.TDH_STORIES : null;
+}
+
+function readerFindStory(id) {
+  const list = readerStories();
+  return (list && id && list.find((st) => st && st.id === id)) || null;
+}
+
+function readerHanCount(str) {
+  return Array.from(String(str || "")).filter((c) => /[\u4e00-\u9fff]/.test(c)).length;
+}
+
+function renderReaderLibraryHtml() {
+  if (!readerState || !readerState.libOpen) return "";
+  const list = readerStories();
+  if (!list) return `<div class="tdh-rd-lib"><p class="tdh-rd-lib-empty">Đang tải thư viện truyện…</p></div>`;
+  const lv = readerState.libLevel;
+  const counts = [1, 2, 3, 4].map((L) => list.filter((st) => Number(st.level) === L).length);
+  const chips = [0, 1, 2, 3, 4].map((L) => `<button type="button" class="btn-pill${lv === L ? " active" : ""}" data-rd-lib-level="${L}">${L ? `HSK ${L} · ${counts[L - 1]}` : `Tất cả · ${list.length}`}</button>`).join("");
+  const shown = list.filter((st) => !lv || Number(st.level) === lv);
+  const cards = shown.map((st) => `
+      <button type="button" class="tdh-rd-story-card${st.id === readerState.storyId ? " is-active" : ""}" data-rd-story="${escapeHtml(st.id)}">
+        <span class="tdh-rd-story-lv">HSK ${Number(st.level) || "?"}</span>
+        <span class="tdh-rd-story-zh zh">${escapeHtml(st.title || "")}</span>
+        <span class="tdh-rd-story-vi">${escapeHtml(st.titleVi || "")}</span>
+        <span class="tdh-rd-story-len">${readerHanCount(st.zh)} chữ</span>
+      </button>`).join("");
+  return `
+    <div class="tdh-rd-lib">
+      <div class="tdh-rd-lib-head"><strong>Thư viện truyện theo cấp</strong><span>Chọn truyện đúng cấp của bạn, bấm để đọc có Pinyin.</span></div>
+      <div class="tdh-rd-lib-chips">${chips}</div>
+      <div class="tdh-rd-lib-grid">${cards || '<p class="tdh-rd-lib-empty">Cấp này chưa có truyện.</p>'}</div>
+    </div>`;
+}
+
+function renderReaderStoryHeadHtml() {
+  const st = readerState && readerFindStory(readerState.storyId);
+  if (!st || String(readerState.renderedText || "") !== String(st.zh || "")) return "";
+  return `
+    <div class="tdh-rd-story-head">
+      <span class="tdh-rd-story-lv">HSK ${Number(st.level) || "?"}</span>
+      <strong class="zh">${escapeHtml(st.title || "")}</strong>
+      <span>${escapeHtml(st.titleVi || "")}</span>
+      <details class="tdh-rd-story-trans"><summary>Xem bản dịch tiếng Việt</summary><p>${escapeHtml(st.vi || "")}</p></details>
+    </div>`;
+}
+
+function renderReaderLibraryOnly() {
+  const lib = document.getElementById("readerLibHost");
+  if (lib) lib.innerHTML = renderReaderLibraryHtml();
+  const head = document.getElementById("readerStoryHost");
+  if (head) head.innerHTML = renderReaderStoryHeadHtml();
+}
+
+function readerEnsureStories() {
+  if (readerStories()) return Promise.resolve(true);
+  return loadDataScriptOnce(READER_STORIES_SRC).then(() => !!readerStories(), () => false);
 }
 
 function renderReaderModal() {
@@ -391,12 +462,15 @@ function renderReaderModal() {
         <div class="tdh-reader-ed-actions">
           <div class="tdh-reader-ed-left">
             <button type="button" class="btn-pill primary" data-rd-act="render">Hiện Pinyin</button>
+            <button type="button" class="btn-pill" data-rd-act="library" aria-expanded="${readerState.libOpen ? "true" : "false"}">📚 Thư viện truyện</button>
             <button type="button" class="btn-pill" data-rd-act="sample">Nạp đoạn mẫu</button>
             <button type="button" class="btn-pill" data-rd-act="clear">Xóa</button>
           </div>
           <span class="tdh-reader-saved-note">Tự lưu nháp trên máy</span>
         </div>
       </div>
+      <div id="readerLibHost">${renderReaderLibraryHtml()}</div>
+      <div id="readerStoryHost">${renderReaderStoryHeadHtml()}</div>
       <div id="readerOutputHost" class="tdh-reader-output">
         ${renderReaderOutputHtml()}
       </div>
@@ -412,6 +486,7 @@ function openReaderModal() {
   });
   m.classList.remove("hidden");
   renderReaderModal();
+  if (readerState.storyId && !readerStories()) readerEnsureStories().then(() => { if (isReaderOpen()) renderReaderLibraryOnly(); });
   if (!window.EXTENDED_DICT || !window.HANVIET_CHAR_MAP) {
     Promise.all([
       typeof ensureExtendedDict === "function" ? ensureExtendedDict() : Promise.resolve(true),
@@ -490,6 +565,37 @@ function handleReaderClick(e) {
     return true;
   }
 
+  const lvBtn = e.target.closest("[data-rd-lib-level]");
+  if (lvBtn) {
+    const L = Number(lvBtn.dataset.rdLibLevel);
+    readerState.libLevel = [1, 2, 3, 4].includes(L) ? L : 0;
+    renderReaderLibraryOnly();
+    return true;
+  }
+
+  const storyBtn = e.target.closest("[data-rd-story]");
+  if (storyBtn) {
+    const st = readerFindStory(storyBtn.dataset.rdStory);
+    if (st) {
+      readerStopSpeech();
+      readerState.text = String(st.zh || "").slice(0, READER_MAX_CHARS);
+      readerState.renderedText = readerState.text;
+      readerState.storyId = st.id;
+      readerState.libOpen = false;
+      const inp = document.getElementById("readerTextInput");
+      if (inp) inp.value = readerState.text;
+      const libBtn = document.querySelector("[data-rd-act='library']");
+      if (libBtn) libBtn.setAttribute("aria-expanded", "false");
+      readerSavePrefs();
+      refreshReaderCounter();
+      renderReaderLibraryOnly();
+      renderReaderOutputOnly();
+      const head = document.getElementById("readerStoryHost");
+      if (head && typeof head.scrollIntoView === "function") head.scrollIntoView({ block: "start" });
+    }
+    return true;
+  }
+
   const actBtn = e.target.closest("[data-rd-act]");
   if (actBtn) {
     const act = actBtn.dataset.rdAct;
@@ -518,6 +624,13 @@ function handleReaderClick(e) {
       readerSavePrefs();
       refreshReaderCounter();
       renderReaderOutputOnly();
+    } else if (act === "library") {
+      readerState.libOpen = !readerState.libOpen;
+      actBtn.setAttribute("aria-expanded", readerState.libOpen ? "true" : "false");
+      renderReaderLibraryOnly();
+      if (readerState.libOpen && !readerStories()) {
+        readerEnsureStories().then(() => { if (isReaderOpen()) renderReaderLibraryOnly(); });
+      }
     } else if (act === "speak-all") {
       if (readerState.speaking) {
         readerStopSpeech();

@@ -6557,3 +6557,68 @@ html[data-theme="dark"] .tdh-wbk-good { border-color: #6fc2a8; }
   .tdh-wbk-ex { margin-left: 0; }
   .tdh-wbk-card-hz { font-size: 52px; }
 }
+
+/* ===== Đề nhỏ 10 câu cuối tab Bài tập (phiếu 034, Claude 06/12) ===== */
+.tdh-lq-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; color: var(--text-soft); margin-bottom: 12px; }
+.tdh-lq-top .tdh-mini-link { margin-left: auto; }
+.tdh-lq-empty { color: var(--text-soft); font-size: 14px; margin: 4px 0; }
+.tdh-lq-q { border: 1px solid var(--tdh-line, var(--border)); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: var(--tdh-card, var(--surface)); }
+.tdh-lq-q.is-ok { border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.tdh-lq-q.is-bad { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.tdh-lq-qhead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tdh-lq-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tdh-chip, var(--surface-2)); font-weight: 800; font-size: 13px; }
+.tdh-lq-type { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--text-soft); text-transform: uppercase; }
+.tdh-lq-ask { margin: 4px 0 8px; font-size: 15px; }
+.tdh-lq-zh { font-size: 22px; margin: 4px 0 10px; line-height: 1.9; overflow-wrap: anywhere; }
+.tdh-lq-blank { color: var(--primary); font-weight: 800; }
+.tdh-lq-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tdh-lq-opt { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--tdh-line, var(--border)); background: var(--bg, transparent); color: inherit; font: inherit; font-size: 15px; cursor: pointer; min-height: 44px; overflow-wrap: anywhere; }
+.tdh-lq-opt.zh { font-size: 18px; }
+.tdh-lq-opt b { color: var(--text-soft); margin-right: 4px; font-size: 13px; }
+.tdh-lq-opt:hover:not([disabled]) { border-color: var(--primary); }
+.tdh-lq-opt.is-right { border-color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.tdh-lq-opt.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.tdh-lq-opt.is-dim { opacity: .55; }
+.tdh-lq-opt[disabled] { cursor: default; }
+.tdh-lq-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 48px; padding: 8px; border-radius: 10px; border: 1px dashed var(--tdh-line, var(--border)); margin-bottom: 8px; }
+.tdh-lq-line-ph { color: var(--text-soft); font-size: 13px; }
+.tdh-lq-line .tdh-mini-link { margin-left: auto; }
+.tdh-lq-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.tdh-lq-tile { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--tdh-line, var(--border)); background: var(--tdh-chip, var(--surface-2)); color: inherit; font-size: 18px; cursor: pointer; min-height: 44px; }
+.tdh-lq-tile.is-placed { cursor: default; min-height: 0; padding: 4px 10px; background: transparent; }
+.tdh-lq-fb { margin-top: 10px; }
+.tdh-lq-vi { margin-top: 4px; color: var(--text-soft); font-size: 14px; }
+.tdh-lq-why { margin-top: 6px; font-size: 14px; }
+.tdh-lq-result { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--tdh-line, var(--border)); font-size: 14px; }
+.tdh-lq-result strong { font-size: 18px; }
+.tdh-lq-result.is-pass { border-color: var(--success); }
+@media (max-width: 560px) {
+  .tdh-lq-opts { grid-template-columns: 1fr; }
+  .tdh-lq-zh { font-size: 20px; }
+}
+
+/* ===== Thư viện truyện theo cấp trong Hộp Đọc (phiếu 036, Claude 06/12) ===== */
+.tdh-rd-lib { margin: 12px 0; padding: 14px; border: 1px solid var(--tdh-line, var(--border)); border-radius: 14px; background: var(--tdh-card, var(--surface)); }
+.tdh-rd-lib-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 10px; }
+.tdh-rd-lib-head span { color: var(--text-soft); font-size: 13px; }
+.tdh-rd-lib-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tdh-rd-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.tdh-rd-lib-empty { color: var(--text-soft); font-size: 14px; margin: 0; }
+.tdh-rd-story-card { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "lv len" "zh zh" "vi vi"; gap: 4px 8px; align-items: center; text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--tdh-line, var(--border)); background: var(--bg, transparent); color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.tdh-rd-story-card:hover { border-color: var(--primary); }
+.tdh-rd-story-card.is-active { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.tdh-rd-story-lv { grid-area: lv; justify-self: start; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--tdh-chip, var(--surface-2)); }
+.tdh-rd-story-len { grid-area: len; justify-self: end; font-size: 12px; color: var(--text-soft); }
+.tdh-rd-story-zh { grid-area: zh; font-size: 19px; font-weight: 700; }
+.tdh-rd-story-vi { grid-area: vi; font-size: 13px; color: var(--text-soft); }
+.tdh-rd-story-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--seal, var(--primary)); background: var(--tdh-card, var(--surface)); }
+.tdh-rd-story-head strong { font-size: 20px; }
+.tdh-rd-story-head > span:not(.tdh-rd-story-lv) { color: var(--text-soft); font-size: 14px; }
+.tdh-rd-story-trans { flex-basis: 100%; font-size: 14px; }
+.tdh-rd-story-trans summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.tdh-rd-story-trans p { margin: 8px 0 0; line-height: 1.7; }
+
+/* ===== Kho từ theo chủ đề (phiếu 037, Claude 07/12) ===== */
+.tdh-wbk-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tdh-wbk-topics .tdh-wbk-chip small { opacity: .65; font-weight: 600; margin-left: 2px; }
+.tdh-wbk-count [data-wbk-topic-study] { margin-left: 10px; }

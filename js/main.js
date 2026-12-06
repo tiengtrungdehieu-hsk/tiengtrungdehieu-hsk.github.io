@@ -96,6 +96,7 @@ function initMain() {
     if (handleShortcutClick(e)) return;
     if (handleGamesClick(e)) return;
     if (handleWordBankClick(e)) return;
+    if (handleLessonQuizClick(e)) return;
   });
   document.addEventListener("input", (e) => {
     if (!e.target) return;
@@ -476,6 +477,7 @@ function initHoanguApp() {
   initNudge();
   initGames();
   initWordBank();
+  initLessonQuiz();
   initMain();
 }
 if (document.readyState === "loading") {

@@ -20,10 +20,11 @@ const MISTAKE_SESSION_SIZE = 8;        // một lượt ôn chung
 const MISTAKE_SESSION_SIZE_EXAM = 15;  // một lượt ôn riêng cho 1 đề
 const MISTAKE_OBJ_TYPES = ["mcq", "match", "fill_char"];
 // Loại bài tập chấm tự động được vào sổ (phiếu 018). Dịch câu nâng cao (htrans) không vào: chấm khớp nguyên chuỗi, nhiều cách dịch đúng.
-const WB_MISTAKE_TYPES = ["cloze", "scr", "corr", "tf", "dict", "nohint", "hscr", "hmcq"];
+// "quiz" (phiếu 034): câu của "Đề nhỏ 10 câu" (js/lessonquiz.js), dữ liệu window.TDH_LESSON_QUIZ[bookId][bài][chỉ số].
+const WB_MISTAKE_TYPES = ["cloze", "scr", "corr", "tf", "dict", "nohint", "hscr", "hmcq", "quiz"];
 const WB_MISTAKE_LABELS = {
   cloze: "Điền từ", scr: "Sắp xếp câu", corr: "Sửa câu sai", tf: "Đúng hay sai", dict: "Nghe viết",
-  nohint: "Điền không gợi ý", hscr: "Xếp chữ nâng cao", hmcq: "Tìm câu sai",
+  nohint: "Điền không gợi ý", hscr: "Xếp chữ nâng cao", hmcq: "Tìm câu sai", quiz: "Đề nhỏ 10 câu",
 };
 const MK_CFG_MODAL = { opt: "data-mk-opt", act: "data-mk-act", inputId: "mkFillInput" };
 
@@ -287,7 +288,7 @@ function mkPickDailyMistakes(n) {
 // Dữ liệu cần để dựng các câu đã chọn đã có trong trang chưa.
 function mkDataReady(picks) {
   return (picks || []).every((p) => (p.kind === "wb"
-    ? !!(curriculum && curriculum[p.bookId])
+    ? !!(curriculum && curriculum[p.bookId]) && (p.type !== "quiz" || lqQuizDataReady(p.bookId))
     : !!(window.HSK_EXAMS_DATA && window.HSK_EXAMS_DATA[p.examId])));
 }
 
@@ -304,6 +305,8 @@ function mkEnsureData(picks) {
     }))));
   }
   books.forEach((b) => jobs.push(ensureBookLoaded(b)));
+  const quizBooks = Array.from(new Set(list.filter((p) => p.kind === "wb" && p.type === "quiz").map((p) => p.bookId)));
+  quizBooks.forEach((b) => jobs.push(lqEnsureQuizData(b)));
   return Promise.all(jobs.map((j) => Promise.resolve(j).catch(() => false))).then(() => true);
 }
 
@@ -417,6 +420,7 @@ function mkResolveWbItem(p) {
       case "nohint": { const h = hard(); return h ? h.noHintItems[p.idx] : null; }
       case "hscr": { const h = hard(); return h ? h.hardScrambleItems[p.idx] : null; }
       case "hmcq": { const h = hard(); return h ? h.mcqItems[p.idx] : null; }
+      case "quiz": return lqGetItem(p.bookId, p.lessonNum, p.idx);
       default: return null;
     }
   })();
@@ -488,6 +492,45 @@ function mkResolveWbItem(p) {
     o.answerId = letters[opts.findIndex((x) => x.isFaulty)];
     o.ansZh = String(it.right || ""); o.ansPy = String(it.pinyin || "");
     o.explain = `Câu sai: ${it.wrong} → sửa đúng: ${it.right}. ${it.explanation || ""}`.trim();
+  } else if (p.type === "quiz") {
+    // Phiếu 034: 4 dạng câu của Đề nhỏ 10 câu, đều dựng thành chọn A–D.
+    const letters = ["A", "B", "C", "D"];
+    const hasZh = (t) => /[一-鿿]/.test(String(t || ""));
+    o.explain = String(it.why || "");
+    if (it.t === "tf") {
+      o.ask = "Nhận định sau đúng hay sai?";
+      o.zh = String(it.zh || "");
+      o.hintVi = String(it.vi || "");
+      o.choices = [{ id: "T", text: "Đúng", pinyin: "", zh: false }, { id: "F", text: "Sai", pinyin: "", zh: false }];
+      o.answerId = it.ans ? "T" : "F";
+      o.answerText = it.ans ? "Đúng" : "Sai";
+      o.ansPy = String(it.py || "");
+    } else if (it.t === "order") {
+      const units = (Array.isArray(it.parts) ? it.parts : []).map(String);
+      const target = normalizeZh(it.zh);
+      const distract = mkOrderDistractors(units, target, 3);
+      if (!distract.length) return null;
+      o.ask = "Chọn cách sắp xếp đúng thành câu:";
+      o.tiles = shuffleArr(units);
+      o.hintVi = String(it.vi || "");
+      Object.assign(o, mkLetterChoices(units.join(""), distract));
+      o.ansZh = String(it.zh || ""); o.ansPy = String(it.py || ""); o.ansVi = String(it.vi || "");
+    } else {
+      const opts = (Array.isArray(it.opts) ? it.opts : []).slice(0, 4).map(String);
+      if (opts.length < 2 || !opts[it.ans]) return null;
+      if (it.t === "fill") {
+        o.ask = "Chọn từ điền vào chỗ trống:";
+        o.zh = String(it.zh || "").replace(String(it.blank || ""), "＿＿");
+        o.hintVi = String(it.vi || "");
+        o.ansZh = String(it.zh || ""); o.ansPy = String(it.py || "");
+      } else {
+        o.ask = String(it.q || "Chọn đáp án đúng:");
+        o.zh = String(it.zh || "");
+        o.zhPy = String(it.py || "");
+      }
+      o.choices = opts.map((t, i) => ({ id: letters[i], text: t, pinyin: "", zh: hasZh(t) }));
+      o.answerId = letters[it.ans];
+    }
   }
   if (o.mode === "mcq" && (!o.answerId || o.choices.length < 2)) return null;
   return o;

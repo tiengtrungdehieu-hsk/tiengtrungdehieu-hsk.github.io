@@ -342,6 +342,7 @@ function renderWorkbookTab(l) {
             ${tdhAcc({ id: "wb-5", num: 5, title: "Điền từ không gợi ý", zh: "无提示填空", hard: true, anchor: "wbHardAnchor", hint: "Tự gõ chữ còn thiếu.", body: noHintHtml })}
             ${tdhAcc({ id: "wb-6", num: 6, title: "Ghép chữ thành câu", zh: "散字组句", hard: true, hint: "Có chữ thừa, chọn đúng chữ cần dùng.", body: hardScrHtml })}
             ${tdhAcc({ id: "wb-7", num: 7, title: "Bắt lỗi và dịch", zh: "语病与翻译", hard: true, body: mcqHtml + strictTransHtml })}
+            ${tdhAcc({ id: "wb-8", num: 8, title: "Đề nhỏ 10 câu", zh: "小测验", hint: "Làm hết 10 câu, đúng từ 7 câu được +10 XP (mỗi bài 1 lần/ngày). Câu sai vào Sổ lỗi sai.", body: renderLessonQuizBlock(b.id, l.lesson) })}
           </div>
         `;
 }

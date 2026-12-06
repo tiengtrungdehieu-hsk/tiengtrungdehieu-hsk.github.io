@@ -3485,7 +3485,29 @@ function getDailyReviewLookup() {
     if (!w || !w.hanzi || !w.vi || map.has(String(w.hanzi))) return;
     map.set(String(w.hanzi), { hanzi: String(w.hanzi), pinyin: String(w.pinyin || ""), vi: String(w.vi), bookId: "", lessonNum: 0, custom: true });
   });
+  // Từ của Kho từ HSK 3.0 (js/wordbank.js) đã vào lịch ôn "u:": tra trong các cấp kho từ đã nạp.
+  if (window.TDH_WORDBANK && typeof wbkLookupRow === "function") {
+    Object.keys(state.vocabSrs || {}).forEach((k) => {
+      if (!k.startsWith(SRS_USER_PREFIX)) return;
+      const hz = k.slice(SRS_USER_PREFIX.length);
+      const row = map.has(hz) ? null : wbkLookupRow(hz);
+      if (row) map.set(hz, { hanzi: hz, pinyin: String(row[1] || ""), vi: String(row[2] || ""), bookId: "", lessonNum: 0, custom: true });
+    });
+  }
   return map;
+}
+
+// Có từ "u:" đến hạn mà chưa tra được nghĩa (từ Kho từ HSK 3.0 khi chưa nạp kho) → cần nạp kho từ trước khi bốc câu.
+function drNeedsWordBank() {
+  if (typeof wbkEnsureAll !== "function") return false;
+  const today = getLocalDateKey();
+  const srs = state.vocabSrs || {};
+  const lookup = getDailyReviewLookup();
+  return Object.keys(srs).some((k) => {
+    if (!k.startsWith(SRS_USER_PREFIX)) return false;
+    const e = normalizeSrsEntry(srs[k]);
+    return e.b > 0 && e.d && e.d <= today && !lookup.has(k.slice(SRS_USER_PREFIX.length));
+  });
 }
 
 function drNormVi(s) {
@@ -3710,7 +3732,8 @@ function startDailyReviewSession() {
   const mkPicks = typeof mkPickDailyMistakes === "function" ? mkPickDailyMistakes(DR_MISTAKE_MAX + 2) : [];
   const needComics = !(window.GRAMMAR_COMICS && window.GRAMMAR_COMICS["hsk1-1"]);
   const needMk = mkPicks.length > 0 && !mkDataReady(mkPicks);
-  if (!needComics && !needMk) {
+  const needWbk = drNeedsWordBank();
+  if (!needComics && !needMk && !needWbk) {
     beginDailyReviewQueue(mkPicks);
     return;
   }
@@ -3721,6 +3744,7 @@ function startDailyReviewSession() {
   const jobs = [];
   if (needComics) jobs.push(ensureGrammarComics("hsk1").catch(() => false));
   if (needMk) jobs.push(mkEnsureData(mkPicks).catch(() => false));
+  if (needWbk) jobs.push(wbkEnsureAll().catch(() => false));
   Promise.race([Promise.all(jobs), timeout]).then(() => {
     if (runId !== ds.runId) return;
     beginDailyReviewQueue(mkPicks);

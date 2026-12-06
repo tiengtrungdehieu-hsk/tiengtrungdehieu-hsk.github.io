@@ -441,6 +441,7 @@ function renderHomeView() {
   if (typeof renderHomeNudgeStrip === "function") renderHomeNudgeStrip();
   if (typeof renderHomeWeeklyCard === "function") renderHomeWeeklyCard();
   if (typeof renderHomeGameCard === "function") renderHomeGameCard();
+  if (typeof renderHomeWordBankCard === "function") renderHomeWordBankCard();
   if (typeof renderHomeTourBanner === "function") renderHomeTourBanner();
 
   // Mẹo 15 giây hôm nay của Thầy Alex (phiếu 013)

@@ -95,6 +95,7 @@ function initMain() {
     if (handleNudgeClick(e)) return;
     if (handleShortcutClick(e)) return;
     if (handleGamesClick(e)) return;
+    if (handleWordBankClick(e)) return;
   });
   document.addEventListener("input", (e) => {
     if (!e.target) return;
@@ -349,6 +350,7 @@ function initMain() {
       closeReaderModal();
       closeShortcutHelp();
       closeHvGameModal();
+      closeWordBankModal();
       closeAiTutorPanel();
       document.getElementById("searchModal").classList.add("hidden");
       document.getElementById("notebookModal").classList.add("hidden");
@@ -473,6 +475,7 @@ function initHoanguApp() {
   initWeekly();
   initNudge();
   initGames();
+  initWordBank();
   initMain();
 }
 if (document.readyState === "loading") {

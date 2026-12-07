@@ -461,25 +461,86 @@ function hvgSaveNameFromInput() {
   hvgSavePrefs(prefs);
 }
 
-// Thẻ nhỏ ở Trang chủ (#tdhGameHost). Không dùng .tdh-cta (Trang chủ chỉ có 1 nút chính).
+// Lưới 4 thẻ trò chơi ở Trang chủ (#tdhGameHost, trong mục #tdhGamesSec). Không dùng .tdh-cta (Trang chủ chỉ có 1 nút chính).
 function renderHomeGameCard() {
   const host = document.getElementById("tdhGameHost");
   if (!host) return;
+  const readJson = (key) => {
+    try {
+      const o = JSON.parse(localStorage.getItem(key) || "{}");
+      return o && typeof o === "object" ? o : {};
+    } catch (e) {
+      return {};
+    }
+  };
   const prefs = hvgLoadPrefs();
   const best = Math.max(0, ...[1, 2, 3, 4].map((n) => Number(prefs.best[n]) || 0));
-  host.innerHTML = `
-    <div class="tdh-hvg-home">
-      <span class="tdh-hvg-home-ico zh" aria-hidden="true">汉越</span>
-      <div class="tdh-hvg-home-txt">
-        <strong>Thử thách Hán-Việt · Đua vịt online</strong>
-        <span>${best ? "Kỷ lục của bạn: " + best + " điểm · thách bạn bè vượt qua!" : "Nhìn âm Hán-Việt, đoán nghĩa từ. Chơi xong gửi link thách bạn bè."}</span>
-      </div>
-      <div class="tdh-hvg-home-btns">
-        <button type="button" class="btn-pill" data-open-duavit>🦆 Đua online</button>
-        <button type="button" class="btn-pill" data-open-loidai>⚔️ Lôi đài</button>
-        <button type="button" class="btn-pill" data-open-hvgame>⚡ Chơi</button>
-      </div>
-    </div>`;
+  const dvPrefs = readJson("tdh_duavit_v1");
+  const dvRaces = Math.max(0, Number(dvPrefs.races) || 0);
+  const dvWins = Math.max(0, Number(dvPrefs.wins) || 0);
+  const ldPrefs = readJson("tdh_loidai_v1");
+  const ldGames = Math.max(0, Number(ldPrefs.games) || 0);
+  const ldWins = Math.max(0, Number(ldPrefs.wins) || 0);
+  const arrow = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  const cards = [
+    {
+      cls: "is-duck",
+      attr: "data-open-duavit",
+      ico: "🦆",
+      icoCls: "tdh-game-ico",
+      tags: [["Online nhiều người", true], ["6 dạng câu", false]],
+      title: "Đua vịt Hán-Việt online",
+      desc: "Vào phòng chung HSK 1–4 hoặc tạo phòng riêng mời bạn bè, cả lớp cùng trả lời nhanh để đưa vịt về đích.",
+      meta: dvRaces ? `Đã đua ${dvRaces} ván · thắng ${dvWins}` : "Phòng chung & phòng riêng · Tối đa +10 XP/ván",
+      go: "Vào đường đua",
+    },
+    {
+      cls: "is-arena",
+      attr: "data-open-loidai",
+      ico: "擂",
+      icoCls: "tdh-game-ico is-seal",
+      tags: [["Đấu loại online", true], ["Leo thang HSK 1→4", false]],
+      title: `Lôi đài Sinh tồn <span class="zh">擂台</span>`,
+      desc: "Cả phòng cùng một câu, cùng đồng hồ. Sai mất tim, dùng Khiên & Bỏ 2 phương án — người trụ cuối vô địch.",
+      meta: ldGames ? `Đã đấu ${ldGames} ván · ${ldWins} lần vô địch` : "1–3 tim · Mỗi người 1 máy · +10 XP/ván",
+      go: "Lên lôi đài",
+    },
+    {
+      cls: "is-hv",
+      attr: "data-open-hvgame",
+      ico: "汉越",
+      icoCls: "tdh-game-ico is-seal is-two",
+      tags: [["Chơi đơn · Thách bạn", true], ["10 câu × 10 giây", false]],
+      title: "Thử thách Hán-Việt",
+      desc: "Nhìn chữ Hán và âm Hán-Việt đoán nhanh nghĩa Việt, tách nghĩa từng chữ. Xong tạo link thách bạn vượt điểm.",
+      meta: best ? `Kỷ lục của bạn: ${best} điểm` : "4 cấp HSK 1–4 · Tối đa +10 XP/lượt",
+      go: "Chơi thử thách",
+    },
+    {
+      cls: "is-team",
+      attr: "data-open-teamgame",
+      ico: "🏆",
+      icoCls: "tdh-game-ico",
+      tags: [["Offline · 2–4 đội", true], ["Chung 1 màn hình", false]],
+      title: "Đấu đội tiếng Trung",
+      desc: "Gameshow chiếu lên TV hoặc máy chiếu cho lớp học và nhóm bạn: Thành ngữ, Đố chữ, Đoán từ 3 gợi ý & Văn hóa.",
+      meta: "150 câu ngoài giáo trình · Không cần mạng",
+      go: "Mở gameshow",
+    },
+  ];
+  host.innerHTML = `<div class="tdh-games-grid">${cards.map((c) => `
+    <button type="button" class="tdh-game-card ${c.cls}" ${c.attr}>
+      <span class="tdh-game-top">
+        <span class="${c.icoCls}" aria-hidden="true">${c.ico}</span>
+        <span class="tdh-game-tags">${c.tags.map(([t, mode]) => `<span class="tdh-game-tag${mode ? " is-mode" : ""}">${t}</span>`).join("")}</span>
+      </span>
+      <span class="tdh-game-title">${c.title}</span>
+      <span class="tdh-game-desc">${c.desc}</span>
+      <span class="tdh-game-foot">
+        <span class="tdh-game-meta">${c.meta}</span>
+        <span class="tdh-game-go">${c.go} ${arrow}</span>
+      </span>
+    </button>`).join("")}</div>`;
 }
 
 // Click: mở/đóng và thao tác trong Thử thách Hán-Việt. Trả về true khi đã xử lý (AGENTS.md mục 2b).

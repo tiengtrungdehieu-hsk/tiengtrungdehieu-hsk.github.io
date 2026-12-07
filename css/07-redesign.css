@@ -125,6 +125,16 @@ html[data-skin] .btn-pill.auth-pill:hover { background: var(--tdh-chip); color: 
   .sticky-reading-player { top: 72px; }
 }
 
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .topbar { padding: 0 16px; gap: 12px; }
+  .brand-left { flex-shrink: 0; }
+  .brand-seal { width: 36px; height: 36px; }
+  .brand-title { font-size: 15.5px; }
+  .tdh-topnav button { padding: 8px 10px; font-size: 14px; }
+  .fb-pill-label { display: none; }
+  .tdh-icon-btn { width: 38px; height: 38px; }
+}
+
 /* Thanh tab dưới cùng trên điện thoại */
 .tdh-tabbar { display: none; }
 @media (max-width: 1023px) {
@@ -6472,7 +6482,7 @@ html[data-theme="dark"] .tdh-weekly-delta.is-down { color: #fcd34d; }
 }
 
 /* ===== Kho từ HSK 3.0 (Claude, 06/12, js/wordbank.js) ===== */
-.tdh-deck-sub > #tdhWordBankHost { grid-column: 1 / -1; }
+.tdh-deck-sub { grid-template-columns: 1fr; }
 .tdh-wbk-home { flex: 1; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--tdh-line, var(--border)); background: var(--tdh-card, var(--bg-surface)); }
 .tdh-wbk-home-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: #2f6f5e; color: #fff; font-size: 22px; font-weight: 700; }
 .tdh-wbk-home-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -6708,3 +6718,347 @@ html[data-theme="dark"] .tdh-wbk-gfb .btn-pill.tdh-cta[data-wbk-gnext] { border-
 .tdh-wbk-gsent { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; row-gap: 4px; }
 .tdh-wbk-gfb [data-wbk-gnext] kbd { background: none; border: 0; box-shadow: none; color: inherit; padding: 0; }
 @media (hover: none), (max-width: 560px) { .tdh-wbk-gfb [data-wbk-gnext] kbd { display: none; } }
+
+/* ===== Khu Từ vựng ngoài giáo trình & Khu Trò chơi riêng trên Trang chủ (2026-12) ===== */
+.tdh-seal.is-jade { background: #2f6f5e; color: #fcf3ea; transform: rotate(-4deg); }
+html[data-theme="dark"] .tdh-seal.is-jade { background: #388872; }
+.tdh-sec-sub { margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-700); max-width: 680px; }
+#tdhOutsideSec, #tdhGamesSec { scroll-margin-top: 84px; }
+
+.tdh-outside-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.tdh-outside-main { display: flex; min-width: 0; }
+.tdh-outside-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.tdh-wbk-showcase {
+  flex: 1;
+  min-width: 0;
+  background: var(--tdh-card);
+  border: 1px solid var(--tdh-line);
+  border-radius: 20px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tdh-wbk-sc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tdh-wbk-sc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2f6f5e;
+}
+.tdh-wbk-sc-badge .zh {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #2f6f5e;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-theme="dark"] .tdh-wbk-sc-badge { color: #6fc2a8; }
+html[data-theme="dark"] .tdh-wbk-sc-badge .zh { background: #388872; }
+
+.tdh-wbk-sc-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--tdh-chip);
+  color: var(--ink-700);
+}
+.tdh-wbk-sc-status.is-on { background: rgba(47, 111, 94, 0.14); color: #245a4c; }
+.tdh-wbk-sc-status.is-due { background: rgba(187, 58, 48, 0.14); color: var(--seal); }
+html[data-theme="dark"] .tdh-wbk-sc-status.is-on { background: rgba(111, 194, 168, 0.16); color: #7cd4b8; }
+html[data-theme="dark"] .tdh-wbk-sc-status.is-due { background: rgba(217, 86, 74, 0.18); color: #fca5a5; }
+
+.tdh-wbk-sc-title {
+  margin: 2px 0 0;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--ink-900);
+}
+.tdh-wbk-sc-desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-700);
+}
+.tdh-wbk-lvl-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 2px;
+}
+.tdh-wbk-lvl-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--tdh-line);
+  background: var(--paper-0);
+  color: var(--ink-900);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .14s ease, background .14s ease, transform .14s ease;
+}
+.tdh-wbk-lvl-tile:hover {
+  border-color: #2f6f5e;
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+.tdh-wbk-lvl-tile b { font-size: 15px; font-weight: 800; }
+.tdh-wbk-lvl-tile span { font-size: 12.5px; color: var(--ink-500-aa); font-variant-numeric: tabular-nums; }
+
+.tdh-wbk-sc-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--tdh-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tdh-wbk-sc-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tdh-wbk-sc-perks span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tdh-chip);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.tdh-wbk-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1.5px solid #2f6f5e;
+  background: #2f6f5e;
+  color: #fcf3ea;
+  font: 700 14.5px var(--font-vi);
+  cursor: pointer;
+  transition: background .14s ease, transform .12s ease;
+}
+.tdh-wbk-open-btn:hover { background: #24584a; transform: translateY(-1px); }
+.tdh-wbk-open-btn .ui-ico { width: 17px; height: 17px; }
+html[data-theme="dark"] .tdh-wbk-open-btn { background: #388872; border-color: #388872; color: #fcf3ea; }
+html[data-theme="dark"] .tdh-wbk-open-btn:hover { background: #419b82; }
+
+.tdh-side-feature {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--tdh-line);
+  border-radius: 18px;
+  background: var(--tdh-card);
+  padding: 20px 22px;
+  text-align: left;
+  color: var(--ink-900);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background .14s ease, border-color .14s ease, transform .14s ease;
+}
+.tdh-side-feature:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+  transform: translateY(-1px);
+}
+.tdh-side-top { display: flex; align-items: center; gap: 10px; }
+.tdh-mini-seal {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  flex: none;
+}
+.tdh-mini-seal.is-amber { background: #b45309; }
+.tdh-mini-seal.is-indigo { background: #4338ca; }
+html[data-theme="dark"] .tdh-mini-seal.is-amber { background: #d97706; }
+html[data-theme="dark"] .tdh-mini-seal.is-indigo { background: #6366f1; }
+.tdh-side-tag { font-size: 12.5px; font-weight: 700; color: var(--ink-500-aa); }
+.tdh-side-title { font-size: 18px; font-weight: 800; letter-spacing: -0.015em; color: var(--ink-900); }
+.tdh-side-desc { font-size: 13.5px; line-height: 1.55; color: var(--ink-700); }
+.tdh-side-go {
+  margin-top: auto;
+  padding-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+.tdh-side-go .ui-ico { width: 16px; height: 16px; }
+
+/* Khu Trò chơi 4 thẻ lớn 2x2 */
+.tdh-games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.tdh-game-card {
+  --game-accent: var(--seal);
+  --game-soft: rgba(187, 58, 48, 0.12);
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--tdh-line);
+  border-radius: 20px;
+  background: var(--tdh-card);
+  padding: 24px 26px;
+  text-align: left;
+  color: var(--ink-900);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: background .14s ease, border-color .14s ease, transform .14s ease;
+}
+.tdh-game-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--game-accent);
+  transform: translateY(-2px);
+}
+.tdh-game-card.is-duck { --game-accent: #0284c7; --game-soft: rgba(14, 165, 233, 0.14); }
+.tdh-game-card.is-arena { --game-accent: #bb3a30; --game-soft: rgba(187, 58, 48, 0.12); }
+.tdh-game-card.is-hv { --game-accent: #c2571a; --game-soft: rgba(217, 119, 6, 0.14); }
+.tdh-game-card.is-team { --game-accent: #b45309; --game-soft: rgba(245, 158, 11, 0.16); }
+html[data-theme="dark"] .tdh-game-card.is-duck { --game-accent: #38bdf8; --game-soft: rgba(56, 189, 248, 0.16); }
+html[data-theme="dark"] .tdh-game-card.is-arena { --game-accent: #f87171; --game-soft: rgba(248, 113, 113, 0.16); }
+html[data-theme="dark"] .tdh-game-card.is-hv { --game-accent: #fb923c; --game-soft: rgba(251, 146, 60, 0.16); }
+html[data-theme="dark"] .tdh-game-card.is-team { --game-accent: #fbbf24; --game-soft: rgba(251, 191, 36, 0.16); }
+
+.tdh-game-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tdh-game-ico {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--game-soft);
+  font-size: 26px;
+  line-height: 1;
+}
+.tdh-game-ico.is-seal {
+  background: var(--seal);
+  color: #fcf3ea;
+  font-family: var(--font-zh);
+  font-size: 22px;
+  font-weight: 900;
+  transform: rotate(-4deg);
+}
+.tdh-game-ico.is-seal.is-two { font-size: 16px; letter-spacing: 0.02em; }
+.tdh-game-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.tdh-game-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tdh-chip);
+  color: var(--ink-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tdh-game-tag.is-mode { background: var(--game-soft); color: var(--game-accent); }
+
+.tdh-game-title {
+  margin-top: 2px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-900);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tdh-game-title .zh { font-size: 15px; color: var(--game-accent); font-weight: 800; }
+.tdh-game-desc { font-size: 14.5px; line-height: 1.55; color: var(--ink-700); }
+.tdh-game-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--tdh-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tdh-game-meta { font-size: 13px; color: var(--ink-500-aa); font-weight: 500; }
+.tdh-game-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--game-accent);
+}
+.tdh-game-go .ui-ico { width: 17px; height: 17px; }
+
+/* Nhóm mở nhanh trong cửa sổ Công cụ (#toolsLaunchRow) */
+.tdh-tools-launch { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.tdh-tools-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--tdh-chip);
+}
+.tdh-tools-group-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-500-aa);
+  min-width: 112px;
+}
+.tdh-tools-group-btns { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+
+@media (max-width: 900px) {
+  .tdh-outside-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  #tdhOutsideSec, #tdhGamesSec { scroll-margin-top: 72px; }
+  .tdh-games-grid { grid-template-columns: 1fr; gap: 12px; }
+  .tdh-wbk-showcase { padding: 20px; }
+  .tdh-side-feature { padding: 18px; }
+  .tdh-game-card { padding: 18px 20px; }
+  .tdh-game-title { font-size: 19px; }
+  .tdh-tools-group { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (max-width: 520px) {
+  .tdh-wbk-lvl-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tdh-wbk-open-btn { width: 100%; justify-content: center; }
+  .tdh-game-tags { justify-content: flex-start; }
+}

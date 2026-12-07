@@ -32,8 +32,7 @@ const DV_GOALS = [10, 15, 20];
 const DV_TIMES = [90, 120, 180];
 const DV_PUBLIC_GOAL = 12;
 const DV_PUBLIC_SEC = 120;
-const DV_AUTO_START_MS = 15000;
-const DV_RESULT_HOLD_MS = 15000;
+const DV_READY_START_MS = 3000;
 const DV_LATE_JOIN_MIN_MS = 20000;
 const DV_WRONG_LOCK_MS = 1800;
 const DV_RIGHT_LOCK_MS = 450;
@@ -42,6 +41,22 @@ const DV_DAILY_XP_RACES = 5;
 const DV_XP_MAX = 10;
 const DV_BONUS = [50, 30, 20];
 const DV_TONE_ROWS = { a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", "ü": "ǖǘǚǜ" };
+// Âm nhạc ngũ cung Đô trưởng (marimba / kalimba mộc ấm, nghe dễ chịu lâu không chói)
+const DV_BGM_STEP_MS = 254;
+const DV_BGM_VOL = 0.13;
+const DV_BGM_DUCK_VOL = 0.022;
+const DV_BGM_MELODY = [
+  523.25, 0, 659.25, 783.99, 880.0, 0, 783.99, 659.25,
+  587.33, 659.25, 783.99, 0, 659.25, 0, 523.25, 0,
+  880.0, 0, 1046.5, 880.0, 783.99, 0, 659.25, 587.33,
+  523.25, 659.25, 783.99, 0, 659.25, 0, 523.25, 0,
+];
+const DV_BGM_BASS = [
+  130.81, 0, 0, 0, 130.81, 0, 0, 0,
+  98.0, 0, 0, 0, 98.0, 0, 0, 0,
+  110.0, 0, 0, 0, 87.31, 0, 0, 0,
+  98.0, 0, 0, 0, 130.81, 0, 0, 0,
+];
 
 let dv = null; // gán trong initDuaVit()
 
@@ -59,6 +74,8 @@ function dvLoadPrefs() {
     g: DV_GOALS.includes(p.g) ? p.g : 15,
     sec: DV_TIMES.includes(p.sec) ? p.sec : 120,
     t: t.length ? t : DV_TYPE_IDS.slice(),
+    bgm: p.bgm !== false,
+    sfx: p.sfx !== false,
     xpDay: typeof p.xpDay === "string" ? p.xpDay : "",
     xpCount: Number(p.xpCount) || 0,
     races: Number(p.races) || 0,
@@ -107,6 +124,210 @@ function dvDuckSvg(color, size) {
     <path d="M37.5 10.5l6 1.6-6 2.2z" fill="#f97316"/>
     <circle cx="33" cy="9" r="1.6" fill="#1f2937"/>
   </svg>`;
+}
+
+// ---------- Âm thanh & nhạc nền (Web Audio ấm áp, không chói) ----------
+function dvAudioEnsure() {
+  if (!dv || !dv.aud) return null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const a = dv.aud;
+    if (!a.ctx) {
+      const ctx = new AC();
+      const bgmFilter = ctx.createBiquadFilter();
+      bgmFilter.type = "lowpass";
+      bgmFilter.frequency.value = 2600;
+      bgmFilter.Q.value = 0.7;
+      const bgmGain = ctx.createGain();
+      bgmGain.gain.value = DV_BGM_VOL;
+      bgmFilter.connect(bgmGain);
+      bgmGain.connect(ctx.destination);
+
+      const sfxFilter = ctx.createBiquadFilter();
+      sfxFilter.type = "lowpass";
+      sfxFilter.frequency.value = 4200;
+      sfxFilter.Q.value = 0.5;
+      sfxFilter.connect(ctx.destination);
+
+      a.ctx = ctx;
+      a.bgmFilter = bgmFilter;
+      a.bgmGain = bgmGain;
+      a.sfxFilter = sfxFilter;
+    }
+    if (a.ctx.state === "suspended") a.ctx.resume().catch(() => {});
+    return a.ctx;
+  } catch (e) {
+    return null;
+  }
+}
+function dvAudioUnlock() {
+  dvAudioEnsure();
+}
+function dvPlayMallet(ctx, dest, freq, start, dur, vol, bright) {
+  if (!ctx || !dest || !freq) return;
+  try {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.0005, start);
+    g.gain.linearRampToValueAtTime(vol, start + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0005, start + dur);
+    osc.connect(g);
+    g.connect(dest);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+
+    // Hài âm bậc 2 nhẹ mô phỏng phím gỗ marimba/kalimba
+    const over = ctx.createOscillator();
+    const og = ctx.createGain();
+    over.type = "triangle";
+    over.frequency.setValueAtTime(freq * 2, start);
+    og.gain.setValueAtTime(0.0005, start);
+    og.gain.linearRampToValueAtTime(vol * (bright ? 0.16 : 0.09), start + 0.005);
+    og.gain.exponentialRampToValueAtTime(0.0005, start + Math.min(0.055, dur * 0.5));
+    over.connect(og);
+    og.connect(dest);
+    over.start(start);
+    over.stop(start + 0.07);
+  } catch (e) {}
+}
+function dvScheduleBgmStep() {
+  const a = dv && dv.aud;
+  if (!a || !a.playing || !a.ctx || !a.bgmFilter) return;
+  try {
+    const ctx = a.ctx;
+    const stepSec = DV_BGM_STEP_MS / 1000;
+    const horizon = ctx.currentTime + 0.28;
+    if (a.nextAt < ctx.currentTime - 0.15) a.nextAt = ctx.currentTime + 0.02;
+    while (a.nextAt < horizon) {
+      const idx = a.bgmStep % DV_BGM_MELODY.length;
+      const mel = DV_BGM_MELODY[idx];
+      const bass = DV_BGM_BASS[idx];
+      if (mel) dvPlayMallet(ctx, a.bgmFilter, mel, a.nextAt, 0.34, 0.24, true);
+      if (bass) dvPlayMallet(ctx, a.bgmFilter, bass, a.nextAt, 0.48, 0.28, false);
+      if (idx % 4 === 2) dvPlayMallet(ctx, a.bgmFilter, 920, a.nextAt, 0.025, 0.045, false);
+      a.bgmStep = (a.bgmStep + 1) % DV_BGM_MELODY.length;
+      a.nextAt += stepSec;
+    }
+  } catch (e) {}
+}
+function dvStartBgm() {
+  if (!dv || !dv.aud) return;
+  const prefs = dvLoadPrefs();
+  if (!prefs.bgm || document.hidden || !dvIsOpen() || !dv.room || dv.room.phase !== "race") return;
+  const ctx = dvAudioEnsure();
+  const a = dv.aud;
+  if (!ctx || a.playing) return;
+  try {
+    if (a.bgmGain) {
+      a.bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+      a.bgmGain.gain.setValueAtTime(DV_BGM_VOL, ctx.currentTime);
+    }
+    a.playing = true;
+    a.bgmStep = 0;
+    a.nextAt = ctx.currentTime + 0.04;
+    dvScheduleBgmStep();
+    clearInterval(a.bgmTimer);
+    a.bgmTimer = setInterval(dvScheduleBgmStep, 120);
+  } catch (e) {}
+}
+function dvStopBgm() {
+  const a = dv && dv.aud;
+  if (!a) return;
+  a.playing = false;
+  clearInterval(a.bgmTimer);
+  a.bgmTimer = 0;
+  clearTimeout(a.duckTimer);
+  a.duckTimer = 0;
+  try {
+    if (a.ctx && a.bgmGain) {
+      const now = a.ctx.currentTime;
+      a.bgmGain.gain.cancelScheduledValues(now);
+      a.bgmGain.gain.setValueAtTime(DV_BGM_VOL, now);
+    }
+  } catch (e) {}
+}
+function dvDuckBgm(ms) {
+  const a = dv && dv.aud;
+  if (!a || !a.playing || !a.ctx || !a.bgmGain) return;
+  try {
+    const now = a.ctx.currentTime;
+    a.bgmGain.gain.cancelScheduledValues(now);
+    a.bgmGain.gain.setTargetAtTime(DV_BGM_DUCK_VOL, now, 0.03);
+    clearTimeout(a.duckTimer);
+    a.duckTimer = setTimeout(() => {
+      if (!a.playing || !a.ctx || !a.bgmGain) return;
+      try { a.bgmGain.gain.setTargetAtTime(DV_BGM_VOL, a.ctx.currentTime, 0.14); } catch (e) {}
+    }, ms || 2200);
+  } catch (e) {}
+}
+function dvSfx(kind, extra) {
+  const prefs = dvLoadPrefs();
+  if (!prefs.sfx) return;
+  const ctx = dvAudioEnsure();
+  const a = dv && dv.aud;
+  if (!ctx || !a || !a.sfxFilter) return;
+  try {
+    const dest = a.sfxFilter;
+    const now = ctx.currentTime + 0.005;
+    if (kind === "ok") {
+      const st = Number(extra) || 1;
+      const notes = st >= 4 ? [783.99, 1046.5, 1318.51, 1567.98]
+        : st === 3 ? [659.25, 987.77, 1318.51]
+        : st === 2 ? [587.33, 880.0]
+        : [523.25, 783.99];
+      notes.forEach((f, idx) => dvPlayMallet(ctx, dest, f, now + idx * 0.065, 0.22, 0.17, true));
+    } else if (kind === "bad") {
+      dvPlayMallet(ctx, dest, 329.63, now, 0.14, 0.11, false);
+      dvPlayMallet(ctx, dest, 261.63, now + 0.09, 0.2, 0.11, false);
+    } else if (kind === "ready") {
+      dvPlayMallet(ctx, dest, 523.25, now, 0.14, 0.13, true);
+      dvPlayMallet(ctx, dest, 659.25, now + 0.07, 0.2, 0.15, true);
+    } else if (kind === "unready") {
+      dvPlayMallet(ctx, dest, 523.25, now, 0.12, 0.1, false);
+      dvPlayMallet(ctx, dest, 392.0, now + 0.07, 0.18, 0.1, false);
+    } else if (kind === "tick") {
+      dvPlayMallet(ctx, dest, 440.0, now, 0.09, 0.1, false);
+    } else if (kind === "go") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => dvPlayMallet(ctx, dest, f, now + idx * 0.055, 0.26, 0.16, true));
+    } else if (kind === "finish") {
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, idx) => dvPlayMallet(ctx, dest, f, now + idx * 0.06, 0.3, 0.17, true));
+    } else if (kind === "win") {
+      [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, idx) => dvPlayMallet(ctx, dest, f, now + idx * 0.07, 0.36, 0.18, true));
+    } else if (kind === "end") {
+      [392.0, 523.25, 659.25].forEach((f, idx) => dvPlayMallet(ctx, dest, f, now + idx * 0.08, 0.28, 0.14, true));
+    } else if (kind === "react") {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(480, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.06, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.09);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+  } catch (e) {}
+}
+function dvSyncSoundBtns() {
+  const prefs = dvLoadPrefs();
+  const bgmBtn = document.getElementById("dvBtnBgm");
+  const sfxBtn = document.getElementById("dvBtnSfx");
+  if (bgmBtn) {
+    bgmBtn.setAttribute("aria-pressed", String(prefs.bgm));
+    bgmBtn.classList.toggle("is-off", !prefs.bgm);
+    bgmBtn.innerHTML = `${prefs.bgm ? "🎵" : "🔇"} <span>Nhạc</span>`;
+  }
+  if (sfxBtn) {
+    sfxBtn.setAttribute("aria-pressed", String(prefs.sfx));
+    sfxBtn.classList.toggle("is-off", !prefs.sfx);
+    sfxBtn.innerHTML = `${prefs.sfx ? "🔊" : "🔈"} <span>Âm</span>`;
+  }
 }
 
 // ---------- Kết nối Realtime (WebSocket thô) ----------
@@ -275,7 +496,8 @@ function dvOnPresence(topic) {
   if (!dv.room || topic !== dv.room.topic) return;
   dvRefreshPlayers();
   const room = dv.room;
-  if (room.phase === "lobby") dvRender();
+  if (room.phase === "lobby") { dvRender(); dvSyncReadyCountdown(); }
+  else if (room.phase === "result") { dvRenderResultReady(); dvSyncReadyCountdown(); }
   else if (room.phase === "race") dvRenderTrack();
 }
 
@@ -304,10 +526,13 @@ function dvUpdateHallCounts() {
   const c = dvHallCounts();
   const online = dv.net === "on" && dv.joins[dvHallTopic()] && dv.joins[dvHallTopic()].ok;
   const el = document.getElementById("dvOnlineNum");
-  if (el) el.textContent = online ? `🟢 ${c.all} người đang ở Đua vịt` : dv.net === "fail" ? "Không kết nối được" : "Đang kết nối…";
+  if (el) el.textContent = online ? `🟢 ${c.all} online` : dv.net === "fail" ? "Mất kết nối" : "Đang nối…";
   [1, 2, 3, 4].forEach((lv) => {
     const s = document.getElementById("dvPubNum" + lv);
-    if (s) s.textContent = online ? (c["p" + lv] ? `${c["p" + lv]} người đang đua` : "Chưa có ai — vào trước nhé") : "";
+    const btn = s ? s.closest("[data-dv-pub]") : null;
+    const count = c["p" + lv] || 0;
+    if (s) s.textContent = online ? (count ? `🟢 ${count} người` : "Trống") : "—";
+    if (btn) btn.classList.toggle("has-ppl", online && count > 0);
   });
 }
 
@@ -315,7 +540,14 @@ function dvUpdateHallCounts() {
 function dvMyMeta() {
   const room = dv.room;
   const prefs = dvLoadPrefs();
-  return { n: prefs.name || dv.autoName, d: prefs.duck, j: room ? room.joinedAt : Date.now(), c: room && room.creator ? 1 : 0, sp: room && room.spectate ? 1 : 0 };
+  return {
+    n: prefs.name || dv.autoName,
+    d: prefs.duck,
+    j: room ? room.joinedAt : Date.now(),
+    c: room && room.creator ? 1 : 0,
+    sp: room && room.spectate ? 1 : 0,
+    rd: room && !room.spectate ? (room.readyRound || 0) : 0,
+  };
 }
 function dvRefreshPlayers() {
   const room = dv.room;
@@ -324,11 +556,24 @@ function dvRefreshPlayers() {
   const list = [];
   map.forEach((metas, id) => {
     const m = metas[metas.length - 1] || {};
-    list.push({ id: dvStr(id, 40), n: dvCleanName(m.n) || "Vịt ẩn danh", d: dvInt(m.d, 0, DV_DUCKS.length - 1, 0), j: Number(m.j) || 0, c: room.pub ? 0 : m.c ? 1 : 0, sp: m.sp ? 1 : 0 });
+    list.push({
+      id: dvStr(id, 40),
+      n: dvCleanName(m.n) || "Vịt ẩn danh",
+      d: dvInt(m.d, 0, DV_DUCKS.length - 1, 0),
+      j: Number(m.j) || 0,
+      c: room.pub ? 0 : m.c ? 1 : 0,
+      sp: m.sp ? 1 : 0,
+      rd: dvInt(m.rd, 0, 999999, 0),
+    });
   });
-  if (!list.some((p) => p.id === dv.id)) {
-    const me = dvMyMeta();
-    list.push({ id: dv.id, n: me.n, d: me.d, j: me.j, c: room.pub ? 0 : me.c, sp: me.sp });
+  const me = dvMyMeta();
+  const selfIdx = list.findIndex((p) => p.id === dv.id);
+  if (selfIdx < 0) {
+    list.push({ id: dv.id, n: me.n, d: me.d, j: me.j, c: room.pub ? 0 : me.c, sp: me.sp, rd: me.rd });
+  } else {
+    // Luôn dùng trạng thái sẵn sàng/chỉ chiếu mới nhất của chính mình để không nháy khi chờ presence echo.
+    list[selfIdx].sp = me.sp;
+    list[selfIdx].rd = me.rd;
   }
   list.sort((a, b) => (b.c - a.c) || (a.j - b.j) || (a.id < b.id ? -1 : 1));
   room.players = list;
@@ -344,6 +589,56 @@ function dvRacers() {
 }
 function dvPlayerById(id) {
   return dv.room ? dv.room.players.find((p) => p.id === id) : null;
+}
+function dvReadyStats(room) {
+  const racers = room ? room.players.filter((p) => !p.sp) : [];
+  const nextR = room ? room.round + 1 : 1;
+  const readyCount = racers.filter((p) => p.rd === nextR).length;
+  const total = racers.length;
+  return {
+    racers,
+    nextR,
+    readyCount,
+    total,
+    allReady: total > 0 && readyCount === total,
+    meReady: !!(room && !room.spectate && room.readyRound === nextR),
+  };
+}
+function dvCanHostStart(room) {
+  const { total, allReady } = dvReadyStats(room);
+  if (!total) return false;
+  if (room.pub) return total >= 2 && allReady;
+  return total === 1 ? true : allReady;
+}
+function dvToggleReady() {
+  const room = dv.room;
+  if (!room || room.spectate || (room.phase !== "lobby" && room.phase !== "result")) return;
+  const nextR = room.round + 1;
+  room.readyRound = room.readyRound === nextR ? 0 : nextR;
+  dvSfx(room.readyRound ? "ready" : "unready");
+  dvSetMeta(room.topic, dvMyMeta());
+  dvRefreshPlayers();
+  if (room.phase === "lobby") dvRender();
+  else if (room.phase === "result") dvRenderResultReady();
+  dvSyncReadyCountdown();
+}
+function dvSyncReadyCountdown() {
+  const room = dv.room;
+  if (!room || !room.pub || !dvIsHost() || (room.phase !== "lobby" && room.phase !== "result")) return;
+  const now = Date.now();
+  const can = dvCanHostStart(room);
+  if (can && !room.cdEnd && !room.building) {
+    room.cdEnd = now + DV_READY_START_MS;
+    dvCast("cd", { by: dv.id, ms: DV_READY_START_MS });
+    if (room.phase === "lobby") dvRender(); else dvRenderResultReady();
+  } else if (!can && room.cdEnd) {
+    room.cdEnd = 0;
+    dvCast("cd", { by: dv.id, ms: 0 });
+    if (room.phase === "lobby") dvRender(); else dvRenderResultReady();
+  } else if (room.cdEnd && now >= room.cdEnd) {
+    room.cdEnd = 0;
+    dvHostStart();
+  }
 }
 
 // ---------- Bộ câu hỏi (chủ phòng soạn) ----------
@@ -482,7 +777,7 @@ function dvEnterRoom(opts) {
   dv.room = {
     pub, lv, code, creator: !!opts.creator, spectate: false,
     topic: DV_TOPIC + dv.ns + (pub ? "chung-" + lv : code),
-    joinedAt: Date.now(), phase: "lobby", round: 0,
+    joinedAt: Date.now(), phase: "lobby", round: 0, readyRound: 0,
     st: pub ? { lv, g: DV_PUBLIC_GOAL, sec: DV_PUBLIC_SEC, t: DV_TYPE_IDS.slice() } : { lv: prefs.lv, g: prefs.g, sec: prefs.sec, t: prefs.t.slice() },
     players: [], hostId: "", race: null, totals: new Map(), cdEnd: 0, err: "", building: false, resultAt: 0,
   };
@@ -496,6 +791,7 @@ function dvEnterRoom(opts) {
 function dvLeaveRoom(silent) {
   const room = dv.room;
   if (!room) return;
+  dvStopBgm();
   dvUnwant(room.topic);
   dv.room = null;
   dv.screen = "menu";
@@ -523,6 +819,11 @@ function dvOnCast(event, p) {
   } else if (event === "set") {
     if (!fromHost || room.pub || room.phase !== "lobby") return;
     room.st = dvCleanSettings(p.st, room.lv);
+    if (room.readyRound) {
+      room.readyRound = 0;
+      dvSetMeta(room.topic, dvMyMeta());
+      dvRefreshPlayers();
+    }
     dvRender();
   } else if (event === "start") {
     if (room.phase === "race" && room.race && Number(p.r) <= room.race.r) return;
@@ -534,10 +835,11 @@ function dvOnCast(event, p) {
   } else if (event === "p") {
     dvOnProgress(p);
   } else if (event === "cd") {
-    if (!fromHost || room.phase !== "lobby") return;
+    if (!fromHost || (room.phase !== "lobby" && room.phase !== "result")) return;
     const ms = dvInt(p.ms, 0, 60000, 0);
     room.cdEnd = ms ? Date.now() + ms : 0;
-    dvRender();
+    if (room.phase === "lobby") dvRender();
+    else dvRenderResultReady();
   } else if (event === "lobby") {
     if (!fromHost) return;
     dvBackToLobby();
@@ -549,7 +851,7 @@ function dvSendSync(toId) {
   const room = dv.room;
   const race = room.race;
   const now = Date.now();
-  const payload = { to: toId, by: dv.id, ph: room.phase, st: room.st, cd: room.cdEnd ? Math.max(0, room.cdEnd - now) : 0, tot: dvTotalsArray() };
+  const payload = { to: toId, by: dv.id, ph: room.phase, r: room.round, st: room.st, cd: room.cdEnd ? Math.max(0, room.cdEnd - now) : 0, tot: dvTotalsArray() };
   if (race && room.phase === "race") {
     payload.race = { r: race.r, qs: race.qs, left: Math.max(0, race.endAt - now), prog: dvProgArray(race) };
   }
@@ -573,10 +875,20 @@ function dvApplySync(p) {
     dvBeginRace(r, qs, left);
     dvMergeProg(p.race.prog);
     dvRenderTrack();
-  } else if (p.ph === "lobby" && room.phase === "lobby") {
+  } else if ((p.ph === "lobby" || p.ph === "result") && (room.phase === "lobby" || room.phase === "result")) {
+    const syncRound = dvInt(p.r, 0, 99999, 0);
+    if (syncRound > room.round) {
+      room.round = syncRound;
+      if (room.readyRound && room.readyRound <= room.round) {
+        room.readyRound = 0;
+        dvSetMeta(room.topic, dvMyMeta());
+        dvRefreshPlayers();
+      }
+    }
     const cd = dvInt(p.cd, 0, 60000, 0);
     room.cdEnd = cd ? Date.now() + cd : 0;
-    dvRender();
+    if (room.phase === "lobby") dvRender();
+    else dvRenderResultReady();
   }
 }
 
@@ -590,10 +902,13 @@ function dvBeginRace(r, qs, lateLeftMs) {
   room.phase = "race";
   room.round = r;
   room.cdEnd = 0;
+  room.readyRound = 0;
+  dvSetMeta(room.topic, dvMyMeta());
   room.race = {
     r, qs, g: room.st.g, t0, endAt: late ? now + lateLeftMs : t0 + room.st.sec * 1000, watch, late,
     me: { i: 0, c: 0, w: 0, f: 0, chosen: null, lockUntil: 0, wrong: [], streak: 0 },
     prog: new Map(), committed: false, xpDone: false, sentAt: 0, sendTimer: 0, endedAt: 0, spoke: -1,
+    lastCdNum: 0, bgmStarted: false,
   };
   dvRender();
 }
@@ -707,9 +1022,22 @@ function dvAnswer(i) {
   me.lockUntil = now + lock;
   dvQueueProg(!!me.f);
   if (me.f) setTimeout(() => dvQueueProg(true), 1200);
+  if (right) {
+    dvSfx("ok", me.streak);
+    if (me.f) dvSfx("finish");
+  } else {
+    dvSfx("bad");
+  }
   dvRenderQuestion();
   dvRenderTrack();
-  if (!right && q.k !== "nghe") { try { speak(q.z); } catch (e) {} }
+  const myDuck = document.querySelector("#dvTrack .tdh-dv-lane.is-me .tdh-dv-duck");
+  if (myDuck) {
+    myDuck.classList.remove("is-boost", "is-stun");
+    void myDuck.offsetWidth;
+    myDuck.classList.add(right ? "is-boost" : "is-stun");
+    setTimeout(() => myDuck.classList.remove("is-boost", "is-stun"), 450);
+  }
+  if (!right && q.k !== "nghe") { dvDuckBgm(2200); try { speak(q.z); } catch (e) {} }
   clearTimeout(dv.lockTimer);
   dv.lockTimer = setTimeout(() => {
     if (!dv.room || dv.room.race !== race || room.phase !== "race") return;
@@ -722,12 +1050,17 @@ function dvEndRace() {
   const room = dv.room;
   const race = room.race;
   if (!race || room.phase !== "race") return;
+  dvStopBgm();
   room.phase = "result";
   room.resultAt = Date.now();
+  room.cdEnd = 0;
+  room.readyRound = 0;
   race.endedAt = Date.now();
   clearTimeout(dv.lockTimer);
+  dvSetMeta(room.topic, dvMyMeta());
   if (!race.watch) dvQueueProg(true);
   dvGrantXp();
+  dvSfx(!race.watch && race.won ? "win" : "end");
   dvRender();
 }
 function dvGrantXp() {
@@ -772,17 +1105,21 @@ function dvTotalsArray() {
 function dvBackToLobby() {
   const room = dv.room;
   if (!room) return;
+  dvStopBgm();
   dvCommitRound();
   room.phase = "lobby";
   room.race = null;
   room.cdEnd = 0;
+  room.readyRound = 0;
+  dvSetMeta(room.topic, dvMyMeta());
   dvRender();
 }
 function dvHostStart() {
   const room = dv.room;
-  if (!room || !dvIsHost() || room.building || room.phase === "race") return;
+  if (!room || !dvIsHost() || room.building || room.phase === "race" || !dvCanHostStart(room)) return;
   room.building = true;
-  dvRender();
+  if (room.phase === "lobby") dvRender();
+  else if (room.phase === "result") dvRenderResultReady();
   const st = Object.assign({}, room.st);
   dvBuildQuestions(st).then((qs) => {
     room.building = false;
@@ -808,22 +1145,8 @@ function dvOnTick() {
   const room = dv.room;
   if (!room) return;
   const now = Date.now();
-  if (room.phase === "lobby") {
-    if (room.pub && dvIsHost()) {
-      const n = dvRacers().length;
-      if (n >= 2 && !room.cdEnd && !room.building) {
-        room.cdEnd = now + DV_AUTO_START_MS;
-        dvCast("cd", { by: dv.id, ms: DV_AUTO_START_MS });
-        dvRender();
-      } else if (n < 2 && room.cdEnd) {
-        room.cdEnd = 0;
-        dvCast("cd", { by: dv.id, ms: 0 });
-        dvRender();
-      } else if (room.cdEnd && now >= room.cdEnd) {
-        room.cdEnd = 0;
-        dvHostStart();
-      }
-    }
+  if (room.phase === "lobby" || room.phase === "result") {
+    dvSyncReadyCountdown();
     const cdEl = document.getElementById("dvCd");
     if (cdEl && room.cdEnd) cdEl.textContent = String(Math.max(0, Math.ceil((room.cdEnd - now) / 1000)));
     return;
@@ -832,10 +1155,22 @@ function dvOnTick() {
     const race = room.race;
     const cdBig = document.getElementById("dvGo");
     if (now < race.t0) {
-      if (cdBig) { cdBig.textContent = String(Math.min(3, Math.ceil((race.t0 - now) / 1000))); cdBig.classList.remove("hidden"); }
-    } else if (cdBig && !cdBig.classList.contains("hidden")) {
-      cdBig.classList.add("hidden");
-      dvRenderQuestion();
+      const num = Math.min(3, Math.ceil((race.t0 - now) / 1000));
+      if (cdBig) { cdBig.textContent = String(num); cdBig.classList.remove("hidden"); }
+      if (race.lastCdNum !== num) {
+        race.lastCdNum = num;
+        dvSfx("tick");
+      }
+    } else {
+      if (cdBig && !cdBig.classList.contains("hidden")) {
+        cdBig.classList.add("hidden");
+        dvRenderQuestion();
+      }
+      if (!race.bgmStarted) {
+        race.bgmStarted = true;
+        dvSfx("go");
+        dvStartBgm();
+      }
     }
     const left = Math.max(0, race.endAt - Math.max(now, race.t0));
     const tEl = document.getElementById("dvTimeLeft");
@@ -849,15 +1184,6 @@ function dvOnTick() {
     const lanes = dvLanes().filter((l) => l.here);
     if (now > race.t0 + 2000 && lanes.length && lanes.every((l) => l.f > 0)) dvEndRace();
     return;
-  }
-  if (room.phase === "result") {
-    if (room.pub && dvIsHost() && now - room.resultAt >= DV_RESULT_HOLD_MS) {
-      dvCast("lobby", { by: dv.id });
-      dvBackToLobby();
-      return;
-    }
-    const el = document.getElementById("dvNextIn");
-    if (el && room.pub) el.textContent = String(Math.max(0, Math.ceil((room.resultAt + DV_RESULT_HOLD_MS - now) / 1000)));
   }
 }
 
@@ -881,6 +1207,7 @@ function dvShowReaction(p) {
   dv.reactLog[id] = hist;
   const layer = document.getElementById("dvBubbles");
   if (!layer) return;
+  dvSfx("react");
   const b = document.createElement("div");
   b.className = "tdh-dv-bubble";
   b.style.left = 8 + Math.floor(Math.random() * 70) + "%";
@@ -905,6 +1232,7 @@ function openDuaVitModal(opts) {
   if (typeof closeHvGameModal === "function") closeHvGameModal();
   if (typeof closeLoiDaiModal === "function") closeLoiDaiModal();
   m.classList.remove("hidden");
+  dvSyncSoundBtns();
   if (!dv.want[dvHallTopic()]) dvWant(dvHallTopic(), dvHallMeta());
   if (opts && opts.code) {
     const prefs = dvLoadPrefs();
@@ -919,6 +1247,7 @@ function closeDuaVitModal() {
   const m = document.getElementById("duaVitModal");
   if (!m || m.classList.contains("hidden")) return;
   m.classList.add("hidden");
+  dvStopBgm();
   dvLeaveRoom(true);
   dvStopTick();
   dvDisconnect();
@@ -927,48 +1256,59 @@ function dvRenderNet() {
   const el = document.getElementById("dvNet");
   if (el) {
     el.className = "tdh-dv-net is-" + dv.net;
-    el.textContent = dv.net === "on" ? "Đã kết nối" : dv.net === "retry" ? "Mất kết nối, đang nối lại…" : dv.net === "fail" ? "Không kết nối được" : "Đang kết nối…";
+    el.textContent = dv.net === "on" ? "● Đã kết nối" : dv.net === "retry" ? "● Đang nối lại…" : dv.net === "fail" ? "● Mất kết nối" : "● Đang nối…";
   }
   dvUpdateHallCounts();
 }
 function dvMenuHtml() {
   const prefs = dvLoadPrefs();
-  const ducks = DV_DUCKS.map((c, i) => `<button type="button" class="tdh-dv-swatch${i === prefs.duck ? " is-on" : ""}" data-dv-duck="${i}" aria-label="Màu vịt ${i + 1}" style="--duck:${c}">${dvDuckSvg(c, 30)}</button>`).join("");
-  const pubs = [1, 2, 3, 4].map((lv) => `<button type="button" class="tdh-dv-pub" data-dv-pub="${lv}"><strong>HSK ${lv}</strong><span id="dvPubNum${lv}"></span></button>`).join("");
-  const pending = dv.pendingCode ? `<p class="tdh-dv-note is-info">Bạn được mời vào phòng <b>${escapeHtml(dv.pendingCode)}</b>. Đặt tên rồi bấm <b>Vào phòng</b>.</p>` : "";
+  const ducks = DV_DUCKS.map((c, i) => `<button type="button" class="tdh-dv-swatch${i === prefs.duck ? " is-on" : ""}" data-dv-duck="${i}" aria-label="Màu vịt ${i + 1}" style="--duck:${c}">${dvDuckSvg(c, 26)}</button>`).join("");
+  const pubs = [1, 2, 3, 4].map((lv) => `<button type="button" class="tdh-dv-pub is-l${lv}" data-dv-pub="${lv}"><strong>HSK ${lv}</strong><span id="dvPubNum${lv}">—</span></button>`).join("");
+  const pending = dv.pendingCode ? `<p class="tdh-dv-note is-info">Mời vào phòng <b>${escapeHtml(dv.pendingCode)}</b> — nhập tên rồi bấm <b>Vào →</b></p>` : "";
   return `
-    <div class="tdh-dv-hero">
-      <div class="tdh-dv-hero-pond" aria-hidden="true">${dvDuckSvg(DV_DUCKS[0], 46)}${dvDuckSvg(DV_DUCKS[2], 38)}${dvDuckSvg(DV_DUCKS[1], 42)}</div>
-      <div>
-        <p class="tdh-dv-lead"><strong>Đua vịt Hán-Việt</strong> — chơi online cùng bạn bè hoặc mọi người đang học. Trả lời đúng, vịt bơi lên; sai, vịt khựng 2 giây. Ai đủ số câu đúng trước thì thắng!</p>
-        <p class="tdh-dv-sub">6 dạng câu: Hán-Việt · nghĩa · chữ Hán · thanh điệu · nghe · điền vào câu. <span id="dvOnlineNum" class="tdh-dv-online"></span></p>
-      </div>
-    </div>
     ${pending}
-    <div class="tdh-dv-me">
-      <label class="tdh-dv-namebox">Tên của bạn
-        <input type="text" id="dvNameInput" maxlength="16" placeholder="VD: Minh Anh" value="${escapeHtml(prefs.name)}" autocomplete="nickname">
-      </label>
+    <div class="tdh-dv-profile">
+      <div class="tdh-dv-profile-top">
+        <div class="tdh-dv-avatar-pill" style="--duck:${DV_DUCKS[prefs.duck]}" aria-hidden="true">${dvDuckSvg(DV_DUCKS[prefs.duck], 38)}</div>
+        <label class="tdh-dv-namebox">
+          <input type="text" id="dvNameInput" maxlength="16" placeholder="Tên của bạn…" aria-label="Tên của bạn" value="${escapeHtml(prefs.name)}" autocomplete="nickname">
+        </label>
+        <span id="dvOnlineNum" class="tdh-dv-online">Đang nối…</span>
+      </div>
       <div class="tdh-dv-swatches" role="group" aria-label="Chọn màu vịt">${ducks}</div>
     </div>
-    <section class="tdh-dv-sec">
-      <h4>🌊 Đua cùng mọi người</h4>
-      <p class="tdh-dv-hint">Phòng chung theo cấp: có từ 2 người là tự xuất phát sau 15 giây, đua liên tục ván này sang ván khác.</p>
-      <div class="tdh-dv-pubs">${pubs}</div>
-    </section>
-    <section class="tdh-dv-sec">
-      <h4>🏠 Phòng riêng với bạn bè / lớp học</h4>
-      <p class="tdh-dv-hint">Tạo phòng, gửi link hoặc mã 5 ký tự. Chủ phòng chọn cấp, số câu, thời gian, dạng câu rồi bấm Xuất phát. Có chế độ chiếu màn hình cho giáo viên.</p>
-      <div class="tdh-dv-row">
-        <button type="button" class="btn-pill primary" data-dv-create>＋ Tạo phòng</button>
-        <span class="tdh-dv-or">hoặc</span>
-        <input type="text" id="dvCodeInput" class="tdh-dv-code-in" maxlength="5" placeholder="MÃ PHÒNG" value="${escapeHtml(dv.pendingCode || "")}" autocomplete="off" spellcheck="false" aria-label="Mã phòng">
-        <button type="button" class="btn-pill" data-dv-join>Vào phòng</button>
+    <div class="tdh-dv-modes">
+      <section class="tdh-dv-mode-card">
+        <div class="tdh-dv-mode-head">
+          <h4>🌊 Phòng chung</h4>
+          <span>Chọn cấp HSK</span>
+        </div>
+        <div class="tdh-dv-pubs">${pubs}</div>
+      </section>
+      <section class="tdh-dv-mode-card">
+        <div class="tdh-dv-mode-head">
+          <h4>🏠 Phòng riêng</h4>
+          <span>Bạn bè · lớp học</span>
+        </div>
+        <button type="button" class="btn-pill primary tdh-dv-create-btn" data-dv-create>＋ Tạo phòng mới</button>
+        <div class="tdh-dv-divider"><span>hoặc nhập mã</span></div>
+        <div class="tdh-dv-joinbox">
+          <input type="text" id="dvCodeInput" class="tdh-dv-code-in" maxlength="5" placeholder="MÃ 5 KÝ TỰ" value="${escapeHtml(dv.pendingCode || "")}" autocomplete="off" spellcheck="false" aria-label="Mã phòng">
+          <button type="button" class="btn-pill primary" data-dv-join>Vào →</button>
+        </div>
+        <p class="tdh-dv-err" id="dvMenuErr" aria-live="polite"></p>
+      </section>
+    </div>
+    <div class="tdh-dv-footbar">
+      <div class="tdh-dv-foot-stat">
+        ${prefs.races ? `<span>🏁 ${prefs.races} ván · 🏆 ${prefs.wins} thắng</span>` : ""}
+        <span class="tdh-dv-net is-${dv.net}" id="dvNet"></span>
       </div>
-      <p class="tdh-dv-err" id="dvMenuErr" aria-live="polite"></p>
-    </section>
-    <p class="tdh-dv-foot">${prefs.races ? `Bạn đã đua ${prefs.races} ván, thắng ${prefs.wins}. ` : ""}Muốn luyện một mình? <button type="button" class="tdh-dv-link" data-open-hvgame>Thử thách Hán-Việt 10 câu</button> · Thích đấu loại kịch tính? <button type="button" class="tdh-dv-link" data-open-loidai>⚔️ Lôi đài Sinh tồn</button></p>
-    <p class="tdh-dv-net is-${dv.net}" id="dvNet"></p>`;
+      <div class="tdh-dv-foot-links">
+        <button type="button" class="tdh-dv-pilllink" data-open-hvgame>⚡ Thử thách 10 câu</button>
+        <button type="button" class="tdh-dv-pilllink" data-open-loidai>⚔️ Lôi đài</button>
+      </div>
+    </div>`;
 }
 function dvSettingsHtml(room, canEdit) {
   const st = room.st;
@@ -1002,38 +1342,49 @@ function dvReactBarHtml() {
 }
 function dvLobbyHtml(room) {
   const host = dvIsHost();
+  const { nextR, readyCount, total, allReady, meReady } = dvReadyStats(room);
+  const canStart = dvCanHostStart(room);
   const players = room.players.map((p) => `
     <li class="${p.id === dv.id ? "is-me" : ""}${p.sp ? " is-sp" : ""}">
-      ${dvDuckSvg(DV_DUCKS[p.d], 38)}
+      ${dvDuckSvg(DV_DUCKS[p.d], 34)}
       <span>${escapeHtml(p.n)}${p.id === dv.id ? " (bạn)" : ""}</span>
-      ${p.id === room.hostId ? `<i title="Chủ phòng">👑</i>` : ""}${p.sp ? `<i title="Chỉ chiếu">📺</i>` : ""}
+      ${p.id === room.hostId ? `<i title="Chủ phòng">👑</i>` : ""}${p.sp ? `<i title="Chỉ chiếu">📺</i>` : `<em class="tdh-dv-ready-tag ${p.rd === nextR ? "is-ok" : "is-wait"}">${p.rd === nextR ? "✓ Sẵn sàng" : "Chưa"}</em>`}
     </li>`).join("");
+  const readyBtn = room.spectate ? "" : `<button type="button" class="btn-pill tdh-dv-ready-btn${meReady ? " is-ready" : ""}" data-dv-ready>${meReady ? "✓ Đã sẵn sàng" : "🙋 Sẵn sàng"}</button>`;
   let action = "";
   if (room.pub) {
-    action = room.cdEnd
-      ? `<div class="tdh-dv-cdbox">Xuất phát sau <b id="dvCd">${Math.max(0, Math.ceil((room.cdEnd - Date.now()) / 1000))}</b> giây…</div>`
-      : `<div class="tdh-dv-cdbox is-wait">Đang chờ thêm người… (cần ít nhất 2 người). Rủ bạn bè vào <b>Phòng chung HSK ${room.lv}</b> nhé!</div>`;
+    const status = room.cdEnd
+      ? `<div class="tdh-dv-cdbox">Tất cả đã sẵn sàng! Xuất phát sau <b id="dvCd">${Math.max(1, Math.ceil((room.cdEnd - Date.now()) / 1000))}</b>s…</div>`
+      : total < 2
+      ? `<div class="tdh-dv-cdbox is-wait">Đang chờ thêm người (cần tối thiểu 2 người) · Sẵn sàng: <b>${readyCount}/${total}</b></div>`
+      : `<div class="tdh-dv-cdbox is-wait">Sẵn sàng: <b>${readyCount}/${total}</b> — Chỉ xuất phát khi tất cả cùng bấm Sẵn sàng</div>`;
+    action = `<div class="tdh-dv-ready-bar">${readyBtn}${status}</div>`;
   } else if (host) {
+    const note = total >= 2 && !allReady ? `<p class="tdh-dv-hint">Cần tất cả <b>${readyCount}/${total}</b> người bấm Sẵn sàng mới xuất phát được.</p>` : "";
     action = `
       <div class="tdh-dv-row">
-        <button type="button" class="btn-pill primary tdh-dv-start" data-dv-start ${room.building || !dvRacers().length ? "disabled" : ""}>${room.building ? "Đang soạn câu hỏi…" : "🏁 Xuất phát"}</button>
-        <label class="tdh-dv-check"><input type="checkbox" data-dv-spectate ${room.spectate ? "checked" : ""}> 📺 Tôi chỉ chiếu đường đua (giáo viên, không chơi)</label>
-      </div>`;
+        ${readyBtn}
+        <button type="button" class="btn-pill primary tdh-dv-start" data-dv-start ${room.building || !canStart ? "disabled" : ""}>${room.building ? "Đang soạn câu…" : total === 1 ? "🏁 Xuất phát" : `🏁 Xuất phát (${readyCount}/${total})`}</button>
+        <label class="tdh-dv-check"><input type="checkbox" data-dv-spectate ${room.spectate ? "checked" : ""}> 📺 Chỉ chiếu (giáo viên)</label>
+      </div>${note}`;
   } else {
-    action = `<div class="tdh-dv-cdbox is-wait">Chờ chủ phòng bấm Xuất phát…</div>`;
+    const status = allReady
+      ? `<div class="tdh-dv-cdbox">Tất cả đã sẵn sàng (${readyCount}/${total}) — chờ chủ phòng Xuất phát…</div>`
+      : `<div class="tdh-dv-cdbox is-wait">Sẵn sàng: <b>${readyCount}/${total}</b> — đợi mọi người bấm Sẵn sàng…</div>`;
+    action = `<div class="tdh-dv-ready-bar">${readyBtn}${status}</div>`;
   }
   const invite = room.pub ? "" : `
     <div class="tdh-dv-invite">
-      <span>Mời bạn: gửi mã <b class="tdh-dv-code">${escapeHtml(room.code)}</b> hoặc link</span>
+      <span>Mã <b class="tdh-dv-code">${escapeHtml(room.code)}</b></span>
       <input type="text" id="dvLinkBox" readonly value="${escapeHtml(dvRoomLink(room.code))}" aria-label="Link phòng">
       <button type="button" class="btn-pill" data-dv-copy>📋 Sao chép</button>
-      ${navigator.share ? `<button type="button" class="btn-pill" data-dv-share>📤 Chia sẻ…</button>` : ""}
+      ${navigator.share ? `<button type="button" class="btn-pill" data-dv-share>📤 Chia sẻ</button>` : ""}
       <span class="tdh-dv-copied" id="dvCopied" aria-live="polite"></span>
     </div>`;
   const totals = dvTotalsHtml(room);
   return `
     ${invite}
-    ${room.pub ? `<p class="tdh-dv-hint">Luật: đúng ${room.st.g} câu trước thì về đích · ${room.st.sec / 60} phút · trộn đủ 6 dạng câu.</p>` : dvSettingsHtml(room, host)}
+    ${room.pub ? `<p class="tdh-dv-hint">Đích ${room.st.g} câu · ${room.st.sec / 60} phút · 6 dạng câu.</p>` : dvSettingsHtml(room, host)}
     <ul class="tdh-dv-players">${players}</ul>
     ${action}
     ${totals}`;
@@ -1051,9 +1402,9 @@ function dvRaceHtml(room) {
     : race.late ? `<p class="tdh-dv-note is-info">Bạn vào giữa ván — đua luôn với thời gian còn lại!</p>` : "";
   return `
     <div class="tdh-dv-bar">
-      <span>Đích: <b>${race.g}</b> câu đúng</span>
+      <span class="tdh-dv-pill">🏁 Đích <b>${race.g}</b></span>
       <span class="tdh-dv-time" id="dvTimeLeft">—</span>
-      ${race.watch ? "" : `<span>Bạn: <b id="dvMyC">${race.me.c}</b>/${race.g}</span>`}
+      ${race.watch ? `<span class="tdh-dv-pill">📺 Đang xem</span>` : `<span class="tdh-dv-hud-r"><span class="tdh-dv-streak${race.me.streak >= 2 ? "" : " hidden"}" id="dvStreak">${race.me.streak >= 2 ? "🔥 ×" + race.me.streak : ""}</span><span class="tdh-dv-pill">Bạn <b id="dvMyC">${race.me.c}</b>/${race.g}</span></span>`}
     </div>
     ${watchNote}
     <div class="tdh-dv-track${race.watch ? " is-big" : ""}" id="dvTrack"></div>
@@ -1074,15 +1425,23 @@ function dvQuestionHtml(race) {
   const ready = now >= race.t0;
   const typeInfo = DV_TYPES.find((t) => t[0] === q.k) || DV_TYPES[0];
   const optZh = q.k === "chu" || q.k === "nghe" || q.k === "cau";
+  const isLong = Array.from(q.z || "").length >= 3;
   let prompt = "";
-  if (q.k === "hv") prompt = `<div class="tdh-dv-word zh">${escapeHtml(q.z)}</div><div class="tdh-dv-hvline">${escapeHtml(q.hv)}</div><div class="tdh-dv-ask">Âm Hán-Việt gợi ý nghĩa gì?</div>`;
-  else if (q.k === "nghia") prompt = `<div class="tdh-dv-word zh">${escapeHtml(q.z)}</div><div class="tdh-dv-pyline">${escapeHtml(q.py)}</div><div class="tdh-dv-ask">Nghĩa là gì?</div>`;
-  else if (q.k === "chu") prompt = `<div class="tdh-dv-vi">${escapeHtml(q.vi)}</div><div class="tdh-dv-ask">Chữ Hán nào mang nghĩa này?</div>`;
-  else if (q.k === "thanh") prompt = `<div class="tdh-dv-word zh">${escapeHtml(q.z)}</div><div class="tdh-dv-ask">Đọc đúng thanh điệu là? <small>(${escapeHtml(q.vi)})</small></div>`;
-  else if (q.k === "nghe") {
+  if (q.k === "hv") {
+    prompt = `<div class="tdh-dv-hanzi-stage"><div class="tdh-dv-word zh${isLong ? " is-long" : ""}">${escapeHtml(q.z)}</div></div><div class="tdh-dv-hvline">Hán-Việt: ${escapeHtml(q.hv)}</div><div class="tdh-dv-ask">Nghĩa tiếng Việt là?</div>`;
+  } else if (q.k === "nghia") {
+    prompt = `<div class="tdh-dv-hanzi-stage"><div class="tdh-dv-word zh${isLong ? " is-long" : ""}">${escapeHtml(q.z)}</div></div><div class="tdh-dv-pyline">${escapeHtml(q.py)}</div><div class="tdh-dv-ask">Nghĩa là gì?</div>`;
+  } else if (q.k === "chu") {
+    prompt = `<div class="tdh-dv-vi">${escapeHtml(q.vi)}</div><div class="tdh-dv-ask">Chữ Hán nào mang nghĩa này?</div>`;
+  } else if (q.k === "thanh") {
+    prompt = `<div class="tdh-dv-hanzi-stage"><div class="tdh-dv-word zh${isLong ? " is-long" : ""}">${escapeHtml(q.z)}</div></div><div class="tdh-dv-ask">Chọn thanh điệu · <small>(${escapeHtml(q.vi)})</small></div>`;
+  } else if (q.k === "nghe") {
     const canSpeak = "speechSynthesis" in window;
     prompt = `<button type="button" class="tdh-dv-listen" data-dv-say aria-label="Nghe lại">🔊</button>${canSpeak ? "" : `<div class="tdh-dv-pyline">${escapeHtml(q.py)}</div>`}<div class="tdh-dv-ask">Nghe và chọn chữ đúng</div>`;
-  } else if (q.k === "cau") prompt = `<div class="tdh-dv-sent zh">${escapeHtml(q.s)}</div><div class="tdh-dv-ask">${escapeHtml(q.sv)}</div>`;
+  } else if (q.k === "cau") {
+    const sentHtml = escapeHtml(q.s).replace("＿＿", `<span class="tdh-dv-blank">＿＿</span>`);
+    prompt = `<div class="tdh-dv-hanzi-stage is-sent"><div class="tdh-dv-sent zh">${sentHtml}</div></div><div class="tdh-dv-ask">${escapeHtml(q.sv)}</div>`;
+  }
   const opts = q.o.map((o, i) => {
     let cls = "tdh-dv-opt" + (optZh ? " zh" : "");
     if (answered) cls += i === q.a ? " is-right" : i === me.chosen ? " is-wrong" : " is-dim";
@@ -1090,7 +1449,7 @@ function dvQuestionHtml(race) {
   }).join("");
   const right = answered && me.chosen === q.a;
   const reveal = answered
-    ? `<div class="tdh-dv-reveal ${right ? "ok" : "bad"}">${right ? `✓ Đúng!${me.streak >= 3 ? ` 🔥 ${me.streak} câu liền` : ""}` : "✗ Khựng 2 giây…"} <span class="zh">${escapeHtml(q.z)}</span> ${escapeHtml(q.py)}${q.hv ? ` · ${escapeHtml(q.hv)}` : ""} · ${escapeHtml(q.vi)}</div>`
+    ? `<div class="tdh-dv-reveal ${right ? "ok" : "bad"}">${right ? `✓ Đúng!${me.streak >= 3 ? ` 🔥 ${me.streak} câu liền` : ""}` : "✗ Khựng 2 giây…"} <span class="zh">${escapeHtml(q.z)}</span> ${escapeHtml(q.py)}${q.hv ? ` <span class="tdh-dv-hv-muted">· ${escapeHtml(q.hv)}</span>` : ""} · ${escapeHtml(q.vi)}</div>`
     : `<div class="tdh-dv-reveal is-empty"></div>`;
   return `
     <div class="tdh-dv-card">
@@ -1108,10 +1467,16 @@ function dvRenderQuestion() {
   host.innerHTML = dvQuestionHtml(race);
   const myC = document.getElementById("dvMyC");
   if (myC) myC.textContent = String(race.me.c);
+  const stEl = document.getElementById("dvStreak");
+  if (stEl) {
+    stEl.textContent = race.me.streak >= 2 ? "🔥 ×" + race.me.streak : "";
+    stEl.classList.toggle("hidden", race.me.streak < 2);
+  }
   // Dạng "nghe": tự đọc khi câu mới hiện ra.
   const q = race.qs[race.me.i % race.qs.length];
   if (!race.watch && !race.me.f && q.k === "nghe" && race.me.chosen === null && Date.now() >= race.t0 && race.spoke !== race.me.i) {
     race.spoke = race.me.i;
+    dvDuckBgm(2200);
     try { speak(q.z); } catch (e) {}
   }
 }
@@ -1147,6 +1512,41 @@ function dvRenderTrack() {
   track.querySelectorAll("[data-dv-lane]").forEach((el) => { if (!keep.has(el.dataset.dvLane)) el.remove(); });
   if (!lanes.length) track.innerHTML = `<p class="tdh-dv-hint">Chưa có ai trên đường đua.</p>`;
 }
+function dvResultReadyHtml(room) {
+  const { racers, nextR, readyCount, total, allReady, meReady } = dvReadyStats(room);
+  const canStart = dvCanHostStart(room);
+  const chips = racers.map((p) => {
+    const ok = p.rd === nextR;
+    return `<span class="tdh-dv-ready-chip${ok ? " is-ok" : ""}${p.id === dv.id ? " is-me" : ""}">${dvDuckSvg(DV_DUCKS[p.d], 18)}<em>${escapeHtml(p.n)}</em><b>${ok ? "✓" : "…"}</b></span>`;
+  }).join("");
+  const readyBtn = room.spectate ? "" : `<button type="button" class="btn-pill tdh-dv-ready-btn${meReady ? " is-ready" : ""}" data-dv-ready>${meReady ? "✓ Đã sẵn sàng" : "🙋 Sẵn sàng ván mới"}</button>`;
+  let next = "";
+  if (room.pub) {
+    next = room.cdEnd
+      ? `<div class="tdh-dv-cdbox">Tất cả đã sẵn sàng! Ván mới sau <b id="dvCd">${Math.max(1, Math.ceil((room.cdEnd - Date.now()) / 1000))}</b>s…</div>`
+      : `<div class="tdh-dv-cdbox is-wait">Sẵn sàng ván mới: <b>${readyCount}/${total}</b> — Chỉ bắt đầu khi tất cả bấm Sẵn sàng</div>`;
+    return `<div class="tdh-dv-ready-chips">${chips}</div><div class="tdh-dv-ready-bar">${readyBtn}${next}</div>`;
+  }
+  if (dvIsHost()) {
+    next = `
+      <div class="tdh-dv-row">
+        ${readyBtn}
+        <button type="button" class="btn-pill primary" data-dv-again ${room.building || !canStart ? "disabled" : ""}>${room.building ? "Đang soạn câu…" : total === 1 ? "🏁 Đua ván mới" : `🏁 Đua ván mới (${readyCount}/${total})`}</button>
+        <button type="button" class="btn-pill" data-dv-lobby>⚙️ Đổi luật</button>
+      </div>`;
+    return `<div class="tdh-dv-ready-chips">${chips}</div>${next}`;
+  }
+  next = allReady
+    ? `<div class="tdh-dv-cdbox">Tất cả đã sẵn sàng (${readyCount}/${total}) — chờ chủ phòng mở ván mới…</div>`
+    : `<div class="tdh-dv-cdbox is-wait">Sẵn sàng ván mới: <b>${readyCount}/${total}</b> — đợi mọi người bấm Sẵn sàng…</div>`;
+  return `<div class="tdh-dv-ready-chips">${chips}</div><div class="tdh-dv-ready-bar">${readyBtn}${next}</div>`;
+}
+function dvRenderResultReady() {
+  const host = document.getElementById("dvResultReady");
+  const room = dv && dv.room;
+  if (!host || !room || room.phase !== "result") return;
+  host.innerHTML = dvResultReadyHtml(room);
+}
 function dvResultHtml(room) {
   const race = room.race;
   const rank = dvRanking();
@@ -1161,12 +1561,8 @@ function dvResultHtml(room) {
   let head = "Kết quả ván " + race.r;
   if (!race.watch && mine) head = mine.rank === 1 && rank.length > 1 ? "🎉 Bạn về nhất!" : `Bạn hạng ${mine.rank}/${rank.length}`;
   const wrong = race.watch ? "" : race.me.wrong.length
-    ? `<details class="tdh-dv-wrong"><summary>Ôn lại ${race.me.wrong.length} câu sai</summary><ul>${race.me.wrong.map((q) => `<li><span class="zh">${escapeHtml(q.z)}</span> ${escapeHtml(q.py)}${q.hv ? ` · ${escapeHtml(q.hv)}` : ""} — ${escapeHtml(q.vi)}</li>`).join("")}</ul></details>`
+    ? `<details class="tdh-dv-wrong"><summary>Ôn lại ${race.me.wrong.length} câu sai</summary><ul>${race.me.wrong.map((q) => `<li><span class="zh">${escapeHtml(q.z)}</span> ${escapeHtml(q.py)}${q.hv ? ` <span class="tdh-dv-hv-muted">· ${escapeHtml(q.hv)}</span>` : ""} — ${escapeHtml(q.vi)}</li>`).join("")}</ul></details>`
     : race.me.c ? `<p class="tdh-dv-hint">Không sai câu nào. Quá đỉnh! 🦆</p>` : "";
-  let next = "";
-  if (room.pub) next = `<div class="tdh-dv-cdbox">Ván mới bắt đầu sau <b id="dvNextIn">${Math.max(0, Math.ceil((room.resultAt + DV_RESULT_HOLD_MS - Date.now()) / 1000))}</b> giây…</div>`;
-  else if (dvIsHost()) next = `<div class="tdh-dv-row"><button type="button" class="btn-pill primary" data-dv-again>🏁 Đua ván mới</button><button type="button" class="btn-pill" data-dv-lobby>⚙️ Đổi luật</button></div>`;
-  else next = `<div class="tdh-dv-cdbox is-wait">Chờ chủ phòng mở ván mới…</div>`;
   return `
     <div class="tdh-dv-result">
       <h3>${head}</h3>
@@ -1174,7 +1570,7 @@ function dvResultHtml(room) {
       <div class="tdh-dv-podium">${podium}</div>
       <div class="tdh-dv-tablewrap"><table class="tdh-dv-table"><thead><tr><th>#</th><th>Vịt</th><th>Đúng</th><th>Sai</th><th>Về đích</th><th>Điểm</th></tr></thead><tbody>${rows}</tbody></table></div>
       ${wrong}
-      ${next}
+      <div class="tdh-dv-ready-panel" id="dvResultReady">${dvResultReadyHtml(room)}</div>
     </div>`;
 }
 function dvRender() {
@@ -1190,11 +1586,16 @@ function dvRender() {
     return;
   }
   dvRefreshPlayers();
+  const wasWrongOpen = room.phase === "result" && !!body.querySelector(".tdh-dv-wrong[open]");
   let inner = "";
   if (room.phase === "lobby") inner = dvLobbyHtml(room);
   else if (room.phase === "race") inner = dvRaceHtml(room);
   else inner = dvResultHtml(room);
   body.innerHTML = `<div class="tdh-dv-room is-${room.phase}">${dvRoomHeadHtml(room)}${inner}${dvReactBarHtml()}<div class="tdh-dv-bubbles" id="dvBubbles" aria-hidden="true"></div></div>`;
+  if (wasWrongOpen) {
+    const det = body.querySelector(".tdh-dv-wrong");
+    if (det) det.open = true;
+  }
   if (room.phase === "race") {
     dvRenderTrack();
     dvRenderQuestion();
@@ -1226,6 +1627,11 @@ function dvChangeSetting(fn) {
   const prefs = dvLoadPrefs();
   prefs.lv = room.st.lv; prefs.g = room.st.g; prefs.sec = room.st.sec; prefs.t = room.st.t.slice();
   dvSavePrefs(prefs);
+  if (room.readyRound) {
+    room.readyRound = 0;
+    dvSetMeta(room.topic, dvMyMeta());
+    dvRefreshPlayers();
+  }
   dvCast("set", { by: dv.id, st: room.st });
   dvRender();
 }
@@ -1233,7 +1639,7 @@ function dvCopyLink() {
   const room = dv.room;
   if (!room || room.pub) return;
   const link = dvRoomLink(room.code);
-  const text = `Vào đua vịt Hán-Việt với mình! Mã phòng ${room.code} 👉 ${link}`;
+  const text = `Vào đua vịt tiếng Trung với mình! Mã phòng ${room.code} 👉 ${link}`;
   const done = (ok) => { const el = document.getElementById("dvCopied"); if (el) el.textContent = ok ? "Đã sao chép!" : "Hãy chọn link và sao chép."; };
   if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); return; }
   const inp = document.getElementById("dvLinkBox");
@@ -1257,6 +1663,27 @@ function handleDuaVitClick(e) {
     return true;
   }
   if (!e.target.closest("#duaVitModal") || !dv) return false;
+  dvAudioUnlock();
+  if (e.target.closest("[data-dv-bgm]")) {
+    const prefs = dvLoadPrefs();
+    prefs.bgm = !prefs.bgm;
+    dvSavePrefs(prefs);
+    dvSyncSoundBtns();
+    if (prefs.bgm) dvStartBgm(); else dvStopBgm();
+    return true;
+  }
+  if (e.target.closest("[data-dv-sfx]")) {
+    const prefs = dvLoadPrefs();
+    prefs.sfx = !prefs.sfx;
+    dvSavePrefs(prefs);
+    dvSyncSoundBtns();
+    if (prefs.sfx) dvSfx("ready");
+    return true;
+  }
+  if (e.target.closest("[data-dv-ready]")) {
+    dvToggleReady();
+    return true;
+  }
   const duck = e.target.closest("[data-dv-duck]");
   if (duck) {
     dvSaveName();
@@ -1300,7 +1727,7 @@ function handleDuaVitClick(e) {
   }
   if (e.target.closest("[data-dv-say]")) {
     const race = dv.room && dv.room.race;
-    if (race) { try { speak(race.qs[race.me.i % race.qs.length].z); } catch (err) {} }
+    if (race) { dvDuckBgm(2200); try { speak(race.qs[race.me.i % race.qs.length].z); } catch (err) {} }
     return true;
   }
   const re = e.target.closest("[data-dv-react]");
@@ -1321,7 +1748,9 @@ function handleDuaVitClick(e) {
     const room = dv.room;
     if (room && !room.pub) {
       room.spectate = !!sp.checked;
+      if (room.spectate) room.readyRound = 0;
       dvSetMeta(room.topic, dvMyMeta());
+      dvRefreshPlayers();
       dvRender();
     }
     return true;
@@ -1346,7 +1775,7 @@ function handleDuaVitClick(e) {
   }
   if (e.target.closest("[data-dv-share]")) {
     const room = dv.room;
-    if (room && !room.pub) navigator.share({ title: "Đua vịt Hán-Việt", text: `Vào đua vịt Hán-Việt với mình! Mã phòng ${room.code}`, url: dvRoomLink(room.code) }).catch(() => {});
+    if (room && !room.pub) navigator.share({ title: "Đua vịt tiếng Trung", text: `Vào đua vịt tiếng Trung với mình! Mã phòng ${room.code}`, url: dvRoomLink(room.code) }).catch(() => {});
     return true;
   }
   return false;
@@ -1365,10 +1794,13 @@ function initDuaVit() {
     autoName: "Vịt " + (100 + Math.floor(Math.random() * 900)),
     screen: "menu", room: null, sock: null, net: "off", ref: 0, retry: 0, retryTimer: 0,
     ns: "", want: {}, joins: {}, pres: {}, tick: 0, lockTimer: 0, slow: 1, lastReact: 0, reactLog: {}, pendingCode: "",
+    aud: { ctx: null, bgmGain: null, bgmFilter: null, sfxFilter: null, bgmTimer: 0, bgmStep: 0, nextAt: 0, playing: false, duckTimer: 0 },
   };
+  dvSyncSoundBtns();
   // Phím: 1–4 chọn đáp án khi đang đua; Enter trong ô mã phòng = Vào phòng.
   document.addEventListener("keydown", (ev) => {
     if (!dvIsOpen()) return;
+    dvAudioUnlock();
     if (ev.target && /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) {
       if (ev.key === "Enter" && (ev.target.id === "dvCodeInput" || ev.target.id === "dvNameInput")) {
         ev.preventDefault();
@@ -1392,7 +1824,11 @@ function initDuaVit() {
       if (v !== ev.target.value) ev.target.value = v;
     }
   });
-  window.addEventListener("pagehide", () => { if (dv.sock) dvDisconnect(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) dvStopBgm();
+    else if (dvIsOpen() && dv.room && dv.room.phase === "race") dvStartBgm();
+  });
+  window.addEventListener("pagehide", () => { dvStopBgm(); if (dv.sock) dvDisconnect(); });
   const code = dvReadHashRoom();
   if (code) setTimeout(() => openDuaVitModal({ code }), 300);
   window.addEventListener("hashchange", () => {

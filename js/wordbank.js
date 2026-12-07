@@ -394,7 +394,14 @@ function openWordBankModal(opts = {}) {
     if (el) el.classList.add("hidden");
   });
   if (typeof closeMobileDrawer === "function") closeMobileDrawer();
-  if (WBK_LEVELS.includes(Number(opts.level))) wbk.level = Number(opts.level);
+  const reqLv = Number(opts.level);
+  if (WBK_LEVELS.includes(reqLv)) {
+    if (reqLv !== wbk.level || wbk.screen === "deck") {
+      wbk.screen = "home";
+      wbk.topic = "";
+    }
+    wbk.level = reqLv;
+  }
   if (wbk.screen === "study" || wbk.screen === "done") wbk.screen = "home";
   if (wbk.screen === "game" || wbk.screen === "gameover") wbkLeaveGame(true);
   m.classList.remove("hidden");
@@ -919,20 +926,44 @@ function wbkGameOverHtml() {
     </div>`;
 }
 
-// Thẻ nhỏ ở Trang chủ (#tdhWordBankHost). Không dùng .tdh-cta (Trang chủ chỉ có 1 nút chính). Chỉ đọc state.
+// Thẻ showcase ở Trang chủ (#tdhWordBankHost, trong mục #tdhOutsideSec). Không dùng .tdh-cta (Trang chủ chỉ có 1 nút chính). Chỉ đọc state.
 function renderHomeWordBankCard() {
   const host = document.getElementById("tdhWordBankHost");
   if (!host || !state) return;
   const enrolled = wbkEnrolledCount();
   const due = wbkDueKeys().length;
+  const fallbackCounts = { 1: 446, 2: 790, 3: 986, 4: 987 };
+  const statusPill = due
+    ? `<span class="tdh-wbk-sc-status is-due">${due} từ đến hạn hôm nay</span>`
+    : enrolled
+      ? `<span class="tdh-wbk-sc-status is-on">Đang ôn ${enrolled} từ</span>`
+      : `<span class="tdh-wbk-sc-status">Gói 20 từ · 12 chủ đề · 3 mini-game</span>`;
+  const desc = enrolled
+    ? `Bạn đang ôn <b>${enrolled} từ</b>${due ? ` · <b>${due} từ đến hạn hôm nay</b>` : " · hôm nay không có từ đến hạn"}. Đủ từ vựng thi HSK 1–4 kể cả ngoài giáo trình, có câu ví dụ và 3 mini-game.`
+    : "Đủ toàn bộ từ vựng thi HSK 1–4, gồm cả những từ giáo trình không dạy. Chia gói 20 từ dễ học, lọc theo chủ đề, thẻ lật SRS và 3 mini-game.";
+  const lvlTiles = WBK_LEVELS.map((L) => {
+    const rows = wbkData(L);
+    const cnt = rows ? rows.length : fallbackCounts[L];
+    return `<button type="button" class="tdh-wbk-lvl-tile" data-open-wordbank="${L}"><b>HSK ${L}</b><span>${cnt} từ</span></button>`;
+  }).join("");
+  const arrow = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
   host.innerHTML = `
-    <div class="tdh-wbk-home">
-      <span class="tdh-wbk-home-ico zh" aria-hidden="true">词</span>
-      <div class="tdh-wbk-home-txt">
-        <strong>Kho từ HSK 3.0 · 3.200 từ</strong>
-        <span>${enrolled ? `Bạn đang ôn ${enrolled} từ${due ? ` · <b>${due} từ đến hạn hôm nay</b>` : " · hôm nay không có từ đến hạn"}` : "Đủ từ vựng thi HSK 1–4, cả những từ giáo trình không dạy. Học theo gói 20 từ, có câu ví dụ."}</span>
+    <div class="tdh-wbk-showcase">
+      <div class="tdh-wbk-sc-head">
+        <span class="tdh-wbk-sc-badge"><span class="zh" aria-hidden="true">词</span>Kho từ HSK 3.0 · 3.209 từ</span>
+        ${statusPill}
       </div>
-      <button type="button" class="btn-pill" data-open-wordbank>📚 Mở</button>
+      <h3 class="tdh-wbk-sc-title">Kho từ HSK 3.0 trọn bộ</h3>
+      <p class="tdh-wbk-sc-desc">${desc}</p>
+      <div class="tdh-wbk-lvl-pills">${lvlTiles}</div>
+      <div class="tdh-wbk-sc-foot">
+        <div class="tdh-wbk-sc-perks">
+          <span>Thẻ lật SRS</span>
+          <span>12 chủ đề</span>
+          <span>Đoán nhanh · Ghép cặp · Điền câu</span>
+        </div>
+        <button type="button" class="tdh-wbk-open-btn" data-open-wordbank><span>${due ? `Mở Kho từ (${due} đến hạn)` : "Mở Kho từ"}</span>${arrow}</button>
+      </div>
     </div>`;
 }
 

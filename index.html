@@ -188,8 +188,6 @@
           </div>
           <div class="tdh-deck-sub" id="tdhDeckSub">
             <div class="tdh-srs-home-host" id="tdhGoalHost"></div>
-            <div class="tdh-srs-home-host" id="tdhGameHost"></div>
-            <div class="tdh-srs-home-host" id="tdhWordBankHost"></div>
           </div>
         </div>
       </div>
@@ -226,6 +224,49 @@
           <button type="button" class="tdh-textlink" data-open-modal="roadmap">Xem toàn bộ lộ trình</button>
         </div>
         <div class="tdh-books" id="bookshelfGrid"></div>
+      </section>
+
+      <section id="tdhOutsideSec" class="tdh-outside-sec" aria-labelledby="tdhOutsideTitle">
+        <div class="tdh-h2row">
+          <div>
+            <h2 class="tdh-h2" id="tdhOutsideTitle"><span class="tdh-seal is-jade">词</span>Từ vựng ngoài giáo trình</h2>
+            <p class="tdh-sec-sub">Mở rộng vốn từ chuẩn HSK 3.0 ngoài 68 bài giáo trình, kèm đọc truyện theo cấp và luyện tai thanh điệu.</p>
+          </div>
+          <button type="button" class="tdh-textlink" data-open-wordbank>Mở trọn bộ 3.209 từ</button>
+        </div>
+        <div class="tdh-outside-grid">
+          <div class="tdh-outside-main" id="tdhWordBankHost"></div>
+          <div class="tdh-outside-side">
+            <button type="button" class="tdh-side-feature" data-open-reader>
+              <span class="tdh-side-top">
+                <span class="tdh-mini-seal is-amber zh" aria-hidden="true">读</span>
+                <span class="tdh-side-tag">Đọc mở rộng · HSK 1–4</span>
+              </span>
+              <span class="tdh-side-title">Thư viện truyện &amp; Đọc bất kỳ</span>
+              <span class="tdh-side-desc">8 truyện ngắn theo cấp HSK 1–4 hoặc dán đoạn chữ Hán bất kỳ để tự gắn Pinyin, Hán-Việt, % từ đã biết và nghe đọc.</span>
+              <span class="tdh-side-go">Mở hộp đọc <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+            <button type="button" class="tdh-side-feature" data-open-tonelab>
+              <span class="tdh-side-top">
+                <span class="tdh-mini-seal is-indigo zh" aria-hidden="true">调</span>
+                <span class="tdh-side-tag">Luyện tai · 4 thanh &amp; biến điệu</span>
+              </span>
+              <span class="tdh-side-title">Phòng luyện thanh điệu</span>
+              <span class="tdh-side-desc">80 âm đơn và 20 cặp thanh điệu dễ nhầm (có biến điệu thanh 3). Nghe và phân biệt đến khi thành phản xạ.</span>
+              <span class="tdh-side-go">Vào phòng luyện <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tdhGamesSec" class="tdh-games-sec" aria-labelledby="tdhGamesTitle">
+        <div class="tdh-h2row">
+          <div>
+            <h2 class="tdh-h2" id="tdhGamesTitle"><span class="tdh-seal">玩</span>Trò chơi tiếng Trung</h2>
+            <p class="tdh-sec-sub">Vừa học vừa chơi: đua tốc độ online cùng bạn bè, đấu loại lôi đài, thử thách Hán-Việt cá nhân hoặc gameshow cả lớp.</p>
+          </div>
+        </div>
+        <div class="tdh-games-host" id="tdhGameHost"></div>
       </section>
 
       <section aria-labelledby="tdhPracticeTitle">
@@ -366,13 +407,23 @@
       </div>
       <div class="modal-body">
         <div class="tdh-tools-launch" id="toolsLaunchRow">
-          <button type="button" class="btn-pill" data-open-tonelab>🎵 Luyện thanh điệu</button>
-          <button type="button" class="btn-pill" data-open-reader>📖 Đọc bất kỳ</button>
-          <button type="button" class="btn-pill" data-open-hvgame>⚡ Thử thách Hán-Việt</button>
-          <button type="button" class="btn-pill" data-open-duavit>🦆 Đua vịt online</button>
-          <button type="button" class="btn-pill" data-open-teamgame>🏆 Đấu đội</button>
-          <button type="button" class="btn-pill" data-open-loidai>⚔️ Lôi đài online</button>
-          <button type="button" class="btn-pill" data-open-wordbank>📚 Kho từ HSK 3.0</button>
+          <div class="tdh-tools-group">
+            <span class="tdh-tools-group-lbl">Ngoài giáo trình</span>
+            <div class="tdh-tools-group-btns">
+              <button type="button" class="btn-pill" data-open-wordbank>📚 Kho từ HSK 3.0</button>
+              <button type="button" class="btn-pill" data-open-reader>📖 Đọc bất kỳ</button>
+              <button type="button" class="btn-pill" data-open-tonelab>🎵 Luyện thanh điệu</button>
+            </div>
+          </div>
+          <div class="tdh-tools-group">
+            <span class="tdh-tools-group-lbl">Trò chơi</span>
+            <div class="tdh-tools-group-btns">
+              <button type="button" class="btn-pill" data-open-duavit>🦆 Đua vịt online</button>
+              <button type="button" class="btn-pill" data-open-loidai>⚔️ Lôi đài online</button>
+              <button type="button" class="btn-pill" data-open-hvgame>⚡ Thử thách Hán-Việt</button>
+              <button type="button" class="btn-pill" data-open-teamgame>🏆 Đấu đội</button>
+            </div>
+          </div>
         </div>
         <div class="tools-tabs" id="toolsTabBar">
           <button class="tools-tab active" data-tools-tab="pinyin">Bảng Pinyin (410 âm)</button>
@@ -432,8 +483,12 @@
   <div class="modal-backdrop hidden" id="duaVitModal" role="dialog" aria-modal="true" aria-labelledby="lblDuaVitTitle">
     <div class="modal-card wide tdh-dv-modal">
       <div class="modal-head">
-        <strong id="lblDuaVitTitle">🦆 Đua vịt Hán-Việt online</strong>
-        <button type="button" class="btn-pill" id="btnCloseDuaVit">✕ Đóng</button>
+        <strong id="lblDuaVitTitle">🦆 Đua vịt tiếng Trung online</strong>
+        <div class="tdh-dv-head-actions">
+          <button type="button" class="btn-pill tdh-dv-snd" id="dvBtnBgm" data-dv-bgm aria-pressed="true" aria-label="Bật/tắt nhạc nền" title="Nhạc nền khi đua">🎵 <span>Nhạc</span></button>
+          <button type="button" class="btn-pill tdh-dv-snd" id="dvBtnSfx" data-dv-sfx aria-pressed="true" aria-label="Bật/tắt hiệu ứng âm thanh" title="Hiệu ứng âm thanh">🔊 <span>Âm</span></button>
+          <button type="button" class="btn-pill" id="btnCloseDuaVit">✕ Đóng</button>
+        </div>
       </div>
       <div class="modal-body" id="duaVitBody"></div>
     </div>

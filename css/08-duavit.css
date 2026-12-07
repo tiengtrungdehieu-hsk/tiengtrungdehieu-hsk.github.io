@@ -270,7 +270,9 @@ html[data-theme="dark"] .tdh-dv-go:not(.hidden) { color: #7dd3fc; }
 @media (max-width: 640px) {
   .tdh-tg-two, .tdh-tg-opts { grid-template-columns: 1fr; }
   .tdh-tg-card { padding: 14px 12px; }
-  .tdh-tg-board { grid-template-columns: 1fr 1fr; }
+  .tdh-tg-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .tdh-tg-team { padding: 6px 8px; gap: 6px; min-width: 0; }
+  .tdh-tg-score { font-size: 22px; min-width: 24px; }
   .tdh-tg-podium { gap: 6px; height: 180px; }
 }
 

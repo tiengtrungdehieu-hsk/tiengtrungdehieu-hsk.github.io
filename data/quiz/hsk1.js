@@ -1,5 +1,5 @@
 // Đề nhỏ 10 câu — HSK 1 (phiếu 034). Định dạng: tasks/034-de-luyen-tung-bai.md. Kiểm tra: node scripts/check_lesson_quiz.mjs
-// Claude 06/12/2026: Bài 1–3. Antigravity 07/12/2026: Bài 4–8 (thêm khóa 9..15 cho các ngày sau).
+// Claude 06/12/2026: Bài 1–3. Antigravity 07/12/2026: Bài 4–8. Antigravity 08/12/2026: Bài 9–15 (trọn bộ HSK 1).
 window.TDH_LESSON_QUIZ = window.TDH_LESSON_QUIZ || {};
 window.TDH_LESSON_QUIZ.hsk1 = Object.assign(window.TDH_LESSON_QUIZ.hsk1 || {}, {
   1: [
@@ -97,5 +97,89 @@ window.TDH_LESSON_QUIZ.hsk1 = Object.assign(window.TDH_LESSON_QUIZ.hsk1 || {}, {
     { t: "tf", zh: "大医院病人多，医生非常忙。", py: "Dà yīyuàn bìngrén duō, yīshēng fēicháng máng.", vi: "Ở bệnh viện lớn, bác sĩ rất rảnh vì ít bệnh nhân.", ans: false, why: "病人多 = bệnh nhân đông; 医生非常忙 = bác sĩ vô cùng bận rộn." },
     { t: "order", zh: "我爸爸也在医院工作。", py: "Wǒ bàba yě zài yīyuàn gōngzuò.", vi: "Bố tôi cũng làm việc ở bệnh viện.", parts: ["我爸爸", "也", "在医院", "工作"], why: "Mẫu câu trọng tâm Bài 8: Chủ ngữ (我爸爸) + 也 + 在 + Địa điểm (医院) + Động từ (工作)." },
     { t: "mcq", q: "Bạn muốn hỏi một người làm việc ở đâu, nên nói câu nào?", opts: ["你工作哪儿？", "你在工作哪儿？", "你在哪儿工作？", "哪儿你工作在？"], ans: 2, why: "Cụm 在哪儿 (ở đâu) phải đặt TRƯỚC động từ 工作: 你在哪儿工作？" }
+  ],
+  9: [
+    { t: "mcq", q: "Muốn nói 'Sáng mai tôi học tiếng Trung ở trường', trật tự nào ĐÚNG?", opts: ["我明天上午在学校学习汉语。", "我在学校明天上午学习汉语。", "我学习汉语明天上午在学校。", "明天上午学习汉语我在学校。"], ans: 0, why: "Khi có cả thời gian và nơi chốn, thời gian (明天上午) luôn đứng TRƯỚC địa điểm (在学校) rồi mới đến động từ." },
+    { t: "fill", zh: "椅子上有一本书。", py: "Yǐzi shàng yǒu yì běn shū.", vi: "Trên ghế có một quyển sách.", blank: "本", opts: ["个", "口", "本", "件"], ans: 2, why: "Lượng từ 本 dùng để đếm sách, vở (一本书 = một quyển sách)." },
+    { t: "fill", zh: "学校前边有一个电影院。", py: "Xuéxiào qiánbian yǒu yí ge diànyǐngyuàn.", vi: "Phía trước trường học có một rạp chiếu phim.", blank: "前边", opts: ["白天", "前边", "学习", "好听"], ans: 1, why: "前边 = phía trước; mẫu câu tồn tại: [Nơi chốn + phương vị] + 有 + [Người/Vật]." },
+    { t: "tf", zh: "房间里有两个人。", py: "Fángjiān lǐ yǒu liǎng ge rén.", vi: "Câu này dùng để nói: Trong phòng có hai người.", ans: true, why: "房间里 = trong phòng, 有两个人 = có hai người." },
+    { t: "order", zh: "我明天上午在学校学习汉语。", py: "Wǒ míngtiān shàngwǔ zài xuéxiào xuéxí Hànyǔ.", vi: "Sáng mai tôi học tiếng Hán ở trường.", parts: ["我明天上午", "在学校", "学习", "汉语"], why: "Trật tự chuẩn: Chủ ngữ + Thời gian (明天上午) + 在 + Địa điểm (学校) + Động từ (学习) + Tân ngữ (汉语)." },
+    { t: "mcq", q: "Câu này khen bạn điều gì?", zh: "你唱歌很好听。", py: "Nǐ chànggē hěn hǎotīng.", opts: ["Bạn đọc sách rất nhanh", "Bạn hát rất hay", "Bạn nấu cơm rất ngon", "Bạn đi làm rất sớm"], ans: 1, why: "唱歌 = hát, 好听 = hay (về âm thanh), êm tai." },
+    { t: "tf", zh: "我白天在家里读书，晚上在家里睡觉。", py: "Wǒ báitiān zài jiālǐ dúshū, wǎnshang zài jiālǐ shuìjiào.", vi: "Người nói ban ngày đi làm ở ngoài, tối mới về nhà đọc sách.", ans: false, why: "白天在家里读书 = ban ngày đọc sách ở nhà; 晚上在家里睡觉 = tối ngủ ở nhà." },
+    { t: "mcq", q: "Từ chỉ vị trí nào trái nghĩa với 里边 (bên trong)?", opts: ["前边", "上边", "白天", "外边"], ans: 3, why: "里边 (bên trong) trái nghĩa với 外边 (bên ngoài)." },
+    { t: "order", zh: "桌子上有一本中文书。", py: "Zhuōzi shàng yǒu yì běn Zhōngwén shū.", vi: "Trên bàn có một quyển sách tiếng Trung.", parts: ["桌子上", "有", "一本", "中文书"], why: "Câu tồn tại: Vị trí (桌子上) + 有 + Số lượng (一本) + Danh từ (中文书)." },
+    { t: "mcq", q: "Muốn nói 'Tối 7 giờ chúng ta gặp nhau bên ngoài rạp chiếu phim', câu nào ĐÚNG?", opts: ["我们晚上七点在电影院外边见。", "我们见晚上七点在电影院外边。", "我们在电影院见晚上七点外边。", "我们外边电影院在七点晚上见。"], ans: 0, why: "Thời gian (晚上七点) + 在 + Vị trí (电影院外边) cùng đứng trước động từ 见." }
+  ],
+  10: [
+    { t: "mcq", q: "Muốn nói 'Chiếc áo này rất rẻ', câu nào ĐÚNG ngữ pháp?", opts: ["这件衣服是很便宜。", "这件衣服很便宜。", "这本衣服很便宜。", "这件衣服便宜很。"], ans: 1, why: "Tính từ làm vị ngữ dùng S + 很 + Tính từ, KHÔNG dùng 是; lượng từ của 衣服 là 件." },
+    { t: "fill", zh: "这件衣服一百元。", py: "Zhè jiàn yīfu yìbǎi yuán.", vi: "Chiếc áo này một trăm tệ.", blank: "件", opts: ["件", "本", "口", "个"], ans: 0, why: "Lượng từ 件 dùng cho áo, quần áo (这件衣服 = chiếc áo này)." },
+    { t: "fill", zh: "这个苹果多少钱？", py: "Zhè ge píngguǒ duōshao qián?", vi: "Quả táo này bao nhiêu tiền?", blank: "钱", opts: ["块", "元", "钱", "水"], ans: 2, why: "Hỏi giá tiền dùng mẫu: [Đồ vật] + 多少钱？" },
+    { t: "tf", zh: "这儿的苹果真便宜，一点儿也不贵。", py: "Zhèr de píngguǒ zhēn piányi, yìdiǎnr yě bú guì.", vi: "Táo ở đây rất rẻ, chẳng đắt chút nào.", ans: true, why: "便宜 = rẻ, 贵 = đắt, 一点儿也不贵 = không đắt chút nào." },
+    { t: "order", zh: "这儿的水果真便宜！", py: "Zhèr de shuǐguǒ zhēn piányi!", vi: "Hoa quả ở đây rẻ thật đấy!", parts: ["这儿的", "水果", "真", "便宜"], why: "Câu cảm thán: Chủ ngữ (这儿的水果) + 真 + Tính từ (便宜)." },
+    { t: "mcq", q: "Sự khác nhau giữa 块 và 元 khi nói giá tiền là gì?", opts: ["块 là 10 tệ, 元 là 1 tệ", "块 thường dùng trong khẩu ngữ, 元 dùng trong văn viết hoặc biển giá", "块 chỉ dùng cho trái cây, 元 chỉ dùng cho quần áo", "块 rẻ hơn 元"], ans: 1, why: "块 và 元 đều là đơn vị Nhân dân tệ: 块 dùng khi nói chuyện hằng ngày, 元 trang trọng hơn (văn viết, hóa đơn)." },
+    { t: "mcq", q: "Bạn muốn hỏi nhận xét của bạn mình về chiếc áo này, hỏi thế nào?", opts: ["这件衣服怎么样？", "这件衣服谁？", "这件衣服哪儿？", "这件衣服几岁？"], ans: 0, why: "怎么样 dùng để hỏi nhận xét, đánh giá hoặc tình hình (như thế nào)." },
+    { t: "tf", zh: "这家商店的水果很贵，我不想买。", py: "Zhè jiā shāngdiàn de shuǐguǒ hěn guì, wǒ bù xiǎng mǎi.", vi: "Người nói muốn mua nhiều hoa quả ở cửa hàng này vì giá rẻ.", ans: false, why: "很贵 = rất đắt; 不想买 = không muốn mua." },
+    { t: "order", zh: "那个杯子十块钱。", py: "Nà ge bēizi shí kuài qián.", vi: "Cái cốc kia mười tệ.", parts: ["那个", "杯子", "十块", "钱"], why: "Báo giá trực tiếp: Đồ vật (那个杯子) + Số tiền (十块钱), không cần thêm 是." },
+    { t: "mcq", q: "Câu nào SAI ngữ pháp?", opts: ["这个杯子五块钱。", "这些苹果非常好吃。", "这件衣服很好看。", "那件衣服是非常贵。"], ans: 3, why: "Không dùng 是 trước tính từ (非常贵); đúng phải nói 那件衣服非常贵。" }
+  ],
+  11: [
+    { t: "mcq", q: "Muốn nói 'Anh ấy đang lái xe đấy', câu nào ĐÚNG?", opts: ["他开车正在呢。", "他正在开车呢。", "他呢正在开车。", "正在他开车呢。"], ans: 1, why: "Cấu trúc đang diễn ra: Chủ ngữ + 正在 + Động từ + 呢." },
+    { t: "fill", zh: "弟弟正在睡觉呢。", py: "Dìdi zhèngzài shuìjiào ne.", vi: "Em trai đang ngủ đấy.", blank: "正在", opts: ["昨天", "知道", "正在", "怎么"], ans: 2, why: "正在 + 睡觉 + 呢 diễn tả hành động ngủ đang diễn ra ngay lúc nói." },
+    { t: "mcq", q: "Câu hỏi chính phản nào ĐÚNG ngữ pháp?", opts: ["明天你去不去书店吗？", "明天你去不去书店？", "明天你是不是去书店吗？", "你忙不忙吗？"], ans: 1, why: "Câu hỏi chính phản (V + 不 + V hoặc 是不是) đã mang nghĩa nghi vấn, KHÔNG được thêm 吗 ở cuối câu." },
+    { t: "fill", zh: "饭店是不是在超市后边？", py: "Fàndiàn shìbushì zài chāoshì hòubian?", vi: "Nhà hàng có phải ở phía sau siêu thị không?", blank: "是不是", opts: ["是不是", "怎么样", "多少钱", "不客气"], ans: 0, why: "是不是 dùng để hỏi xác nhận: có phải ... không?" },
+    { t: "tf", zh: "我读大学呢，我是大学生。", py: "Wǒ dú dàxué ne, wǒ shì dàxuésheng.", vi: "Người nói đang theo học đại học và là sinh viên.", ans: true, why: "读大学呢 = đang học đại học, 大学生 = sinh viên đại học." },
+    { t: "order", zh: "他正在找手机呢。", py: "Tā zhèngzài zhǎo shǒujī ne.", vi: "Anh ấy đang tìm điện thoại đấy.", parts: ["他", "正在", "找手机", "呢"], why: "Mẫu tiếp diễn: Chủ ngữ (他) + 正在 + Động từ tân ngữ (找手机) + 呢." },
+    { t: "mcq", q: "Phân biệt 知道 và 认识: muốn nói 'Tôi không biết tên anh ấy', câu nào ĐÚNG?", opts: ["我不知道他的名字。", "我不认识他的名字。", "我不找他的名字。", "我不读他的名字。"], ans: 0, why: "知道 = biết (một thông tin/sự việc); 认识 = quen biết (một người hoặc mặt chữ)." },
+    { t: "tf", zh: "他昨天没开车，他坐出租车去的。", py: "Tā zuótiān méi kāichē, tā zuò chūzūchē qù de.", vi: "Hôm qua anh ấy tự lái ô tô đi.", ans: false, why: "没开车 = không lái xe; 坐出租车 = đi bằng taxi." },
+    { t: "order", zh: "明天你去不去书店？", py: "Míngtiān nǐ qù bú qù shūdiàn?", vi: "Ngày mai bạn có đi hiệu sách không?", parts: ["明天你", "去不去", "书店"], why: "Câu hỏi chính phản: Thời gian + Chủ ngữ + V 不 V (去不去) + Tân ngữ (书店)." },
+    { t: "mcq", q: "Có người gọi điện tìm bố nhưng bố đang ngủ, bạn trả lời thế nào hợp lý nhất?", opts: ["我爸爸昨天睡觉。", "我爸爸正在睡觉呢。", "我爸爸不会睡觉。", "我爸爸睡觉吗？"], ans: 1, why: "Diễn tả hành động đang xảy ra ngay lúc này dùng 正在……呢." }
+  ],
+  12: [
+    { t: "mcq", q: "Muốn nói 'Hôm qua trời không mưa', câu nào ĐÚNG?", opts: ["昨天没下雨了。", "昨天没下雨。", "昨天不下雨了。", "昨天没有了下雨。"], ans: 1, why: "Phủ định hành động trong quá khứ dùng 没 + Động từ, và KHÔNG giữ trợ từ 了 ở cuối." },
+    { t: "fill", zh: "今天天气太冷了！", py: "Jīntiān tiānqì tài lěng le!", vi: "Thời tiết hôm nay lạnh quá đi mất!", blank: "太", opts: ["太", "几", "谁", "哪"], ans: 0, why: "Cấu trúc cảm thán: 太 + Tính từ + 了！(quá ... rồi)." },
+    { t: "fill", zh: "今天的天气有点儿热。", py: "Jīntiān de tiānqì yǒudiǎnr rè.", vi: "Thời tiết hôm nay hơi nóng.", blank: "有点儿", opts: ["一点儿", "有点儿", "多少", "什么"], ans: 1, why: "有点儿 đứng TRƯỚC tính từ (有点儿热 = hơi nóng); còn 一点儿 đứng trước danh từ hoặc sau động từ." },
+    { t: "mcq", q: "Phân biệt 有点儿 và 一点儿: muốn nói 'Uống một chút nước đi', câu nào ĐÚNG?", opts: ["喝有点儿水吧。", "有点儿喝水吧。", "喝一点儿水吧。", "水一点儿喝吧。"], ans: 2, why: "Đứng giữa động từ và danh từ để chỉ số lượng ít dùng 一点儿: 喝一点儿水." },
+    { t: "tf", zh: "昨天没下雨，下雪了。", py: "Zuótiān méi xià yǔ, xià xuě le.", vi: "Hôm qua trời không mưa mà tuyết đã rơi.", ans: true, why: "没下雨 = không mưa; 下雪了 = đã đổ tuyết rồi." },
+    { t: "order", zh: "我昨天去医院看病了。", py: "Wǒ zuótiān qù yīyuàn kànbìng le.", vi: "Hôm qua tôi đã đi bệnh viện khám bệnh.", parts: ["我昨天", "去医院", "看病", "了"], why: "Câu liên động đã hoàn thành: Chủ ngữ + Thời gian + 去 + Nơi chốn + Làm gì + 了." },
+    { t: "mcq", q: "Cặp từ 生病 và 看病 có nghĩa lần lượt là gì?", opts: ["Đi khám bệnh và bị ốm", "Bị ốm và đi khám bệnh", "Uống nước và nghỉ ngơi", "Trời lạnh và trời mưa"], ans: 1, why: "生病 = bị ốm, phát bệnh; 看病 = đi khám bệnh (hoặc bác sĩ khám cho bệnh nhân)." },
+    { t: "tf", zh: "他生病了，医生说今天在家休息半天。", py: "Tā shēngbìng le, yīshēng shuō jīntiān zài jiā xiūxi bàntiān.", vi: "Bác sĩ khuyên anh ấy hôm nay vẫn nên đi làm cả ngày.", ans: false, why: "在家休息半天 = nghỉ ngơi ở nhà nửa ngày, không phải đi làm cả ngày." },
+    { t: "order", zh: "回家后喝一点儿热水。", py: "Huí jiā hòu hē yìdiǎnr rè shuǐ.", vi: "Sau khi về nhà hãy uống một chút nước nóng.", parts: ["回家后", "喝", "一点儿", "热水"], why: "回家后 (sau khi về nhà) đứng đầu, tiếp theo là Động từ (喝) + 一点儿 + Danh từ (热水)." },
+    { t: "mcq", q: "Muốn hỏi 'Thời tiết hôm nay thế nào?', câu nào ĐÚNG?", opts: ["今天天气怎么样？", "今天天气几岁？", "今天天气多少？", "今天天气是谁？"], ans: 0, why: "Hỏi tình hình thời tiết dùng 怎么样: 今天天气怎么样？" }
+  ],
+  13: [
+    { t: "mcq", q: "Vào quán gọi một cốc trà một cách lịch sự, câu nào ĐÚNG?", opts: ["服务员，请给我一杯茶。", "服务员，请茶给我一杯。", "服务员，请我给一杯茶。", "服务员，给一杯茶请我。"], ans: 0, why: "Mẫu câu hai tân ngữ lịch sự: 请 + 给 + Người nhận (我) + Đồ vật (一杯茶)." },
+    { t: "fill", zh: "我可以坐这儿吗？", py: "Wǒ kěyǐ zuò zhèr ma?", vi: "Tôi có thể ngồi ở đây không?", blank: "可以", opts: ["知道", "可以", "喜欢", "认识"], ans: 1, why: "可以 + Động từ + 吗 dùng để xin phép lịch sự." },
+    { t: "fill", zh: "我给妈妈打电话。", py: "Wǒ gěi māma dǎ diànhuà.", vi: "Tôi gọi điện thoại cho mẹ.", blank: "给", opts: ["在", "是", "给", "叫"], ans: 2, why: "Mẫu gọi điện cho ai: 给 + [Người] + 打电话." },
+    { t: "mcq", q: "Thêm 一下 sau động từ (như 看一下, 问一下) có tác dụng gì?", opts: ["Biểu thị hành động kéo dài cả ngày", "Làm ngữ khí nhẹ nhàng, lịch sự hoặc chỉ hành động diễn ra ngắn, thử một chút", "Biểu thị phủ định hoàn toàn", "Dùng để hỏi giá tiền"], ans: 1, why: "Động từ + 一下 giúp câu nói tự nhiên, mềm mại hơn hoặc chỉ làm nhanh một chút." },
+    { t: "tf", zh: "先生，请坐！您想喝什么？", py: "Xiānsheng, qǐng zuò! Nín xiǎng hē shénme?", vi: "Nhân viên đang mời vị khách nam ngồi và hỏi muốn uống gì.", ans: true, why: "先生 = ông/ngài, 请坐 = mời ngồi, 您想喝什么 = ngài muốn uống gì." },
+    { t: "order", zh: "请给我一杯牛奶。", py: "Qǐng gěi wǒ yì bēi niúnǎi.", vi: "Xin cho tôi một cốc sữa bò.", parts: ["请", "给我", "一杯", "牛奶"], why: "Câu nhờ vả: 请 + 给 + Tân ngữ gián tiếp (我) + Tân ngữ trực tiếp (一杯牛奶)." },
+    { t: "mcq", q: "Bữa sáng trong câu sau gồm những món nào?", zh: "我早饭吃面包和鸡蛋。", py: "Wǒ zǎofàn chī miànbāo hé jīdàn.", opts: ["Bánh bao và mì sợi", "Bánh mì và trứng gà", "Sủi cảo và cơm trắng", "Táo và trà nóng"], ans: 1, why: "面包 = bánh mì, 鸡蛋 = trứng gà; 早饭 = bữa sáng." },
+    { t: "tf", zh: "我还没吃早饭，现在很饿。", py: "Wǒ hái méi chī zǎofàn, xiànzài hěn è.", vi: "Người nói đã ăn sáng no rồi.", ans: false, why: "还没吃早饭 = vẫn chưa ăn sáng; 现在很饿 = bây giờ rất đói." },
+    { t: "order", zh: "你可以打电话问一下。", py: "Nǐ kěyǐ dǎ diànhuà wèn yíxià.", vi: "Bạn có thể gọi điện hỏi một chút.", parts: ["你", "可以", "打电话", "问一下"], why: "Chủ ngữ (你) + 可以 + Phương thức (打电话) + Hành động (问一下)." },
+    { t: "mcq", q: "Câu nào diễn đạt đúng 'Thầy Vương đã đưa cho tôi một quyển sách tiếng Trung'?", opts: ["王老师给了我一本中文书。", "王老师给一本中文书了我。", "王老师我给了一本中文书。", "王老师中文书给了我一本。"], ans: 0, why: "Hai tân ngữ với 给 đã hoàn thành: S + 给了 + Người nhận (我) + Vật (一本中文书)." }
+  ],
+  14: [
+    { t: "mcq", q: "Muốn nói 'Tôi đã xem một bộ phim', đặt chữ 了 ở đâu là ĐÚNG?", opts: ["我看了电影一个。", "我看了一个电影。", "我了看一个电影。", "我一个电影看了。"], ans: 1, why: "Khi tân ngữ có số lượng (一个电影), trợ từ động thái 了 đứng ngay sau động từ: 看了 + 一个电影." },
+    { t: "fill", zh: "请大家不要说话！", py: "Qǐng dàjiā búyào shuōhuà!", vi: "Xin mọi người đừng nói chuyện!", blank: "不要", opts: ["不要", "没有", "不是", "有点儿"], ans: 0, why: "不要 + Động từ dùng để khuyên ngăn, cấm đoán: 不要说话 = đừng nói chuyện." },
+    { t: "fill", zh: "我们都会写汉字了。", py: "Wǒmen dōu huì xiě Hànzì le.", vi: "Chúng tôi đều đã biết viết chữ Hán rồi.", blank: "都", opts: ["也", "都", "呢", "吗"], ans: 1, why: "Phó từ 都 (đều, tất cả) đứng sau chủ ngữ số nhiều (我们) và trước động từ." },
+    { t: "mcq", q: "Câu nào đặt vị trí chữ 都 ĐÚNG ngữ pháp?", opts: ["都我们是中学生。", "我们是都中学生。", "我们都是中学生。", "我们是中学生都。"], ans: 2, why: "都 luôn đứng sau chủ ngữ, trước động từ: 我们都是中学生。" },
+    { t: "tf", zh: "开车的时候不要打电话。", py: "Kāichē de shíhou búyào dǎ diànhuà.", vi: "Câu này khuyên: Lúc lái xe đừng gọi điện thoại.", ans: true, why: "开车的时候 = lúc lái xe, 不要打电话 = đừng gọi điện thoại." },
+    { t: "order", zh: "我昨天买了一本汉语书。", py: "Wǒ zuótiān mǎi le yì běn Hànyǔ shū.", vi: "Hôm qua tôi đã mua một quyển sách tiếng Hán.", parts: ["我昨天", "买了", "一本", "汉语书"], why: "Trật tự: Chủ ngữ + Thời gian + Động từ了 (买了) + Số lượng (一本) + Danh từ (汉语书)." },
+    { t: "mcq", q: "Câu này miêu tả điều gì trên tàu hỏa?", zh: "火车上，有的人在看书，有的人在睡觉。", py: "Huǒchē shàng, yǒude rén zài kànshū, yǒude rén zài shuìjiào.", opts: ["Trên tàu hỏa không có ai cả", "Trên tàu hỏa ai cũng đang nói chuyện", "Trên tàu hỏa có người đang đọc sách, có người đang ngủ", "Trên tàu hỏa mọi người đều đang ăn cơm"], ans: 2, why: "有的……有的…… = có người/cái thì..., có người/cái thì..." },
+    { t: "tf", zh: "老师，我听不见您说话。", py: "Lǎoshī, wǒ tīng bú jiàn nín shuōhuà.", vi: "Học sinh nghe rất rõ lời thầy giáo nói.", ans: false, why: "听不见 = không nghe thấy (nghe không rõ)." },
+    { t: "order", zh: "他们都在学写汉字。", py: "Tāmen dōu zài xué xiě Hànzì.", vi: "Họ đều đang học viết chữ Hán.", parts: ["他们", "都", "在学", "写汉字"], why: "Chủ ngữ (他们) + Phó từ 都 + Đang (在学) + Tân ngữ hành động (写汉字)." },
+    { t: "mcq", q: "Cặp từ 汉语 và 汉字 khác nhau thế nào?", opts: ["汉语 là chữ Hán, 汉字 là tiếng Hán", "汉语 là tiếng Hán (ngôn ngữ), 汉字 là chữ Hán (chữ viết)", "Cả hai đều chỉ trường trung học", "汉语 dùng cho học sinh, 汉字 dùng cho thầy cô"], ans: 1, why: "汉语 (Hán ngữ) chỉ ngôn ngữ nói chung; 汉字 (Hán tự) chỉ từng ký tự chữ viết." }
+  ],
+  15: [
+    { t: "mcq", q: "Muốn hỏi 'Ngày mai khi nào bạn đến Bắc Kinh?', câu nào ĐÚNG?", opts: ["你明天什么时候到北京？", "你明天到北京什么时候？", "什么时候你到明天北京？", "你明天几岁到北京？"], ans: 0, why: "Từ để hỏi thời gian 什么时候 đứng sau chủ ngữ (hoặc sau từ chỉ ngày 明天) và trước động từ 到." },
+    { t: "fill", zh: "坐飞机到北京要九个小时。", py: "Zuò fēijī dào Běijīng yào jiǔ ge xiǎoshí.", vi: "Đi máy bay đến Bắc Kinh cần chín tiếng đồng hồ.", blank: "小时", opts: ["点", "号", "小时", "岁"], ans: 2, why: "小时 = tiếng đồng hồ (chỉ khoảng thời gian); còn 点 là giờ (thời điểm trên đồng hồ)." },
+    { t: "fill", zh: "我买了苹果，还买了茶。", py: "Wǒ mǎi le píngguǒ, hái mǎi le chá.", vi: "Tôi đã mua táo, còn mua thêm trà nữa.", blank: "还", opts: ["吗", "呢", "的", "还"], ans: 3, why: "Phó từ 还 đứng trước động từ để bổ sung thêm hành động: còn ... nữa." },
+    { t: "mcq", q: "Cụm từ 'hai tiếng đồng hồ' trong tiếng Trung nói thế nào cho đúng?", opts: ["二小时", "两小时个", "两个小时", "两点小时"], ans: 2, why: "小时 thường có lượng từ 个 đi kèm và số 2 trước lượng từ phải dùng 两: 两个小时." },
+    { t: "tf", zh: "我姐姐明天有时间，她可以去机场接你们。", py: "Wǒ jiějie míngtiān yǒu shíjiān, tā kěyǐ qù jīchǎng jiē nǐmen.", vi: "Ngày mai chị gái người nói bận nên không ra sân bay đón được.", ans: false, why: "有时间 = có thời gian (rảnh); 可以去机场接你们 = có thể ra sân bay đón các bạn." },
+    { t: "order", zh: "我们星期日早上八点到大兴机场。", py: "Wǒmen xīngqīrì zǎoshang bā diǎn dào Dàxīng Jīchǎng.", vi: "Sáng Chủ nhật lúc 8 giờ chúng tôi đến sân bay Đại Hưng.", parts: ["我们星期日", "早上八点", "到", "大兴机场"], why: "Thời gian xếp từ lớn đến nhỏ (星期日 → 早上八点) trước động từ 到 + địa điểm (大兴机场)." },
+    { t: "mcq", q: "Trong câu sau, người nói kể điều gì?", zh: "去年我和男朋友去了北京，非常好玩儿。", py: "Qùnián wǒ hé nánpéngyou qù le Běijīng, fēicháng hǎowánr.", opts: ["Năm sau tôi sẽ đi làm ở Bắc Kinh", "Năm ngoái tôi và bạn trai đã đi Bắc Kinh, rất vui", "Hôm qua bạn trai tôi ra sân bay đón tôi", "Năm ngoái tôi sống ở trường đại học"], ans: 1, why: "去年 = năm ngoái, 男朋友 = bạn trai, 好玩儿 = thú vị, vui." },
+    { t: "tf", zh: "我家人都在北京，你可以住我家。", py: "Wǒ jiārén dōu zài Běijīng, nǐ kěyǐ zhù wǒ jiā.", vi: "Người nhà của người nói đều ở Bắc Kinh và mời bạn ở lại nhà mình.", ans: true, why: "家人 = người nhà, 住我家 = ở tại nhà tôi." },
+    { t: "order", zh: "我姐姐明天去机场接你。", py: "Wǒ jiějie míngtiān qù jīchǎng jiē nǐ.", vi: "Ngày mai chị gái tôi ra sân bay đón bạn.", parts: ["我姐姐明天", "去机场", "接", "你"], why: "Câu liên động: Chủ ngữ + Thời gian + 去机场 (đến sân bay) + 接你 (đón bạn)." },
+    { t: "mcq", q: "Phân biệt 几点 và 什么时候: muốn hỏi 'Khi nào bạn đi Trung Quốc?', nên dùng câu nào?", opts: ["你什么时候去中国？", "你几点去中国？", "你几个小时去中国？", "你多少钱去中国？"], ans: 0, why: "Hỏi mốc thời gian rộng (năm, tháng, ngày...) dùng 什么时候; 几点 chỉ hỏi giờ cụ thể trong ngày." }
   ]
 });

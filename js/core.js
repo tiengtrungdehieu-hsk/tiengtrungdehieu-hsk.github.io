@@ -30,7 +30,7 @@ function formatLessonDisplayNum(bookId, lessonNum) {
 let curriculum; // trước là const; gán trong initCore() (chạy lúc DOMContentLoaded)
 
 /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-const DATA_ASSET_VER = "20261206a";
+const DATA_ASSET_VER = "20261209a";
 const _lazyScriptCache = {};
 function loadDataScriptOnce(src) {
   if (_lazyScriptCache[src]) return _lazyScriptCache[src];

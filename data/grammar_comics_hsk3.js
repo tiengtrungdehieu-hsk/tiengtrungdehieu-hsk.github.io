@@ -1,5 +1,5 @@
 // Tiếng Trung Dễ Hiểu · Truyện tranh ngữ pháp HSK 3 (phiếu 035) — nạp lười khi mở tab Ngữ pháp.
-// Claude 06/12/2026: mẫu Bài 01 (2 chương). Antigravity 09/12/2026: Bài 01–06 (12 chương). Soạn tiếp Bài 07–18,
+// Claude 06/12/2026: mẫu Bài 01 (2 chương). Antigravity 09/12/2026: Bài 01–06 (12 chương). Antigravity 10/12/2026: Bài 07–12 (18 chương). Soạn tiếp Bài 13–18,
 // chạy `node scripts/check_grammar_comics.mjs hsk3` sau mỗi đợt. CHỈ khi đủ 18 bài mới thêm `hsk3` vào GRAMMAR_COMIC_BOOKS (js/core.js).
 window.GRAMMAR_COMICS = window.GRAMMAR_COMICS || {};
 Object.assign(window.GRAMMAR_COMICS, {
@@ -470,6 +470,361 @@ Object.assign(window.GRAMMAR_COMICS, {
         { mark: "*1", text: "**Bẫy trật tự:** Ở vế kết quả, phó từ **就** luôn đứng **SAU chủ ngữ** và **TRƯỚC động từ** (**我就不去了**), không đặt trước chủ ngữ (_就我不去了_)." },
         { mark: "*2", text: "Cuối vế điều kiện **如果……** có thể thêm **的话** để nghe mềm mại hơn trong giao tiếp (**如果明天下雨的话**)." },
         { mark: "*3", text: "Ở vế 1, chủ ngữ có thể đứng trước hoặc sau **如果** (**你如果有时间** hoặc **如果你有时间**), nhưng vế 2 luôn giữ **Chủ ngữ + 就**." }
+      ]
+    }
+  ],
+
+  "hsk3-7": [
+    {
+      formula: "Tính từ + 极了 · Cùng S: S + 不但……，而且…… · Khác S: 不但 + S1……，而且 + S2……",
+      cols: 2,
+      panels: [
+        {
+          stamp: "Thừa 很 trước 极了",
+          layout: "duo",
+          chars: ["mao_happy", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "这条裙子很好看极了！", wrong: true, vi: "Chiếc váy này rất đẹp cực kỳ!" },
+            { side: "right", sayVi: "**极了** đã là mức cao nhất, bỏ **很 / 非常** đi!", fn: 1 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["mao_aha"],
+          bubbles: [
+            { side: "center", zh: "这条裙子好看极了，穿着凉快又舒服！", py: "Zhè tiáo qúnzi hǎokàn jíle, chuānzhe liángkuai yòu shūfu!", speak: true, fn: 2, vi: "Chiếc váy này đẹp cực kỳ, mặc vừa mát vừa thoải mái!" }
+          ]
+        },
+        {
+          stamp: "Cùng chủ ngữ",
+          layout: "solo",
+          chars: ["alex_teach"],
+          bubbles: [
+            { side: "center", zh: "他不但聪明，而且工作非常认真。", py: "Tā búdàn cōngming, érqiě gōngzuò fēicháng rènzhēn.", speak: true, fn: 3, vi: "Anh ấy không những thông minh mà làm việc còn rất chăm chỉ." }
+          ]
+        },
+        {
+          stamp: "Bẫy khác chủ ngữ",
+          layout: "duo",
+          chars: ["mao_confused", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "我不但喜欢这条裙子，而且妈妈也喜欢。", wrong: true, vi: "Không những em thích chiếc váy này, mà mẹ cũng thích." },
+            { side: "right", sayVi: "Khác chủ ngữ phải đặt **不但** ra **đầu câu** trước **我**!", fn: 4 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_present"],
+          bubbles: [
+            { side: "center", zh: "不但我喜欢这条裙子，而且妈妈也觉得好看极了！", py: "Búdàn wǒ xǐhuan zhè tiáo qúnzi, érqiě māma yě juéde hǎokàn jíle!", speak: true, vi: "Không những em thích chiếc váy này, mà mẹ cũng thấy đẹp cực kỳ!" }
+          ]
+        },
+        {
+          layout: "duo",
+          chars: ["mao_wave", "alex_thumb"],
+          bubbles: [
+            { side: "left", zh: "这条短裤不但便宜，而且穿着舒服极了。", py: "Zhè tiáo duǎnkù búdàn piányi, érqiě chuānzhe shūfu jíle.", speak: true, vi: "Chiếc quần đùi này không những rẻ mà mặc còn cực kỳ thoải mái." },
+            { side: "right", zh: "夏天穿它去公园散步，一定凉快极了！", py: "Xiàtiān chuān tā qù gōngyuán sànbù, yídìng liángkuai jíle!", speak: true, vi: "Mùa hè mặc nó ra công viên đi dạo nhất định sẽ mát cực kỳ!" }
+          ]
+        }
+      ],
+      footnotes: [
+        { mark: "*1", text: "**Bẫy phòng thi:** Sau tính từ có **极了** (*vô cùng, cực kỳ*) thì phía trước **không** dùng **很 / 非常 / 太** (chỉ nói **好看极了**, **高兴极了**)." },
+        { mark: "*2", text: "**Tính từ / Động từ tâm lý + 极了** diễn tả sắc thái cảm thán cao nhất, cuối câu thường kết thúc bằng **了**." },
+        { mark: "*3", text: "Khi hai vế **cùng chủ ngữ**, **不但** đứng **sau chủ ngữ** (**他不但聪明，而且……**)." },
+        { mark: "*4", text: "Khi hai vế **khác chủ ngữ**, **不但** bắt buộc đứng **trước chủ ngữ thứ nhất** (**不但我喜欢，而且妈妈也喜欢**)." }
+      ]
+    }
+  ],
+
+  "hsk3-8": [
+    {
+      formula: "Động từ + 下去 (làm tiếp) · Từ ly hợp tách đôi: V + (了) + Thời lượng + O",
+      cols: 2,
+      panels: [
+        {
+          layout: "duo",
+          chars: ["alex_teach", "mao_aha"],
+          bubbles: [
+            { side: "left", sayVi: "**V + 下去** nghĩa là **làm tiếp** việc đang nói.", fn: 1 },
+            { side: "right", zh: "遇到困难也要坚持学下去！", py: "Yùdào kùnnan yě yào jiānchí xué xiàqù!", speak: true, vi: "Gặp khó khăn cũng phải kiên trì học tiếp nhé!" }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_listen"],
+          bubbles: [
+            { side: "center", zh: "你刚才讲的故事很有意思，请继续说下去吧。", py: "Nǐ gāngcái jiǎng de gùshi hěn yǒuyìsi, qǐng jìxù shuō xiàqù ba.", speak: true, vi: "Câu chuyện bạn vừa kể rất hay, xin hãy tiếp tục kể đi." }
+          ]
+        },
+        {
+          stamp: "Bẫy từ ly hợp",
+          layout: "duo",
+          chars: ["mao_confused", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "我们在医院见面了两个小时。", wrong: true, vi: "Chúng tôi gặp nhau ở bệnh viện hai tiếng đồng hồ." },
+            { side: "right", sayVi: "**见面** là từ ly hợp — tách ra đặt thời lượng vào giữa!", fn: 2 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["mao_happy"],
+          bubbles: [
+            { side: "center", zh: "我们见了两个小时面，聊了很多以前的事。", py: "Wǒmen jiàn le liǎng gè xiǎoshí miàn, liáo le hěn duō yǐqián de shì.", speak: true, fn: 3, vi: "Chúng tôi gặp nhau hai tiếng, trò chuyện rất nhiều chuyện trước đây." }
+          ]
+        },
+        {
+          layout: "duo",
+          chars: ["mao_peek", "alex_glasses"],
+          bubbles: [
+            { side: "left", zh: "我住了五天院，今天终于出院了！", py: "Wǒ zhù le wǔ tiān yuàn, jīntiān zhōngyú chūyuàn le!", speak: true, vi: "Tôi nằm viện năm ngày, hôm nay cuối cùng cũng xuất viện rồi!" },
+            { side: "right", zh: "恢复以后要多休息，也要坚持锻炼下去。", py: "Huīfù yǐhòu yào duō xiūxi, yě yào jiānchí duànliàn xiàqù.", speak: true, vi: "Sau khi hồi phục phải nghỉ ngơi nhiều, cũng phải kiên trì tập luyện tiếp nhé." }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_thumb"],
+          bubbles: [
+            { side: "center", zh: "每天游半个小时泳，身体很快就会恢复！", py: "Měitiān yóu bàn gè xiǎoshí yǒng, shēntǐ hěn kuài jiù huì huīfù!", speak: true, fn: 4, vi: "Mỗi ngày bơi nửa tiếng, cơ thể sẽ rất nhanh hồi phục!" }
+          ]
+        }
+      ],
+      footnotes: [
+        { mark: "*1", text: "**V + 下去** biểu thị hành động đang diễn ra sẽ **tiếp tục kéo dài** về sau (**说下去**, **学下去**, **坚持下去**)." },
+        { mark: "*2", text: "**Bẫy HSK 3:** Từ ly hợp (**见面**, **住院**, **游泳**, **睡觉**) không mang trực tiếp bổ ngữ thời lượng ở sau (_见面了两个小时_ là sai)." },
+        { mark: "*3", text: "Cách đúng: tách đôi động từ và danh từ, chèn **了 + Thời lượng + (的)** vào giữa (**见了两个小时面**, **住了五天院**)." },
+        { mark: "*4", text: "Các từ ly hợp hay thi: **游半个小时泳**, **睡八个小时觉**, **唱了一会儿歌**, **帮了很大忙**." }
+      ]
+    }
+  ],
+
+  "hsk3-9": [
+    {
+      formula: "V + 得 / 不 + Bổ ngữ (năng lực/điều kiện) · 越 + A + 越 + B (càng A càng B)",
+      cols: 2,
+      panels: [
+        {
+          stamp: "Thừa 能 trước 得",
+          layout: "duo",
+          chars: ["mao_confused", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "黑板上的汉字你能看得清楚吗？", wrong: true, vi: "Chữ Hán trên bảng đen bạn có thể nhìn rõ không?" },
+            { side: "right", sayVi: "**V + 得 + Bổ ngữ** đã mang nghĩa *có thể*, bỏ **能** đi!", fn: 1 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["mao_aha"],
+          bubbles: [
+            { side: "center", zh: "黑板上的汉字你看得清楚吗？我听得懂！", py: "Hēibǎn shàng de Hànzì nǐ kàn de qīngchu ma? Wǒ tīng de dǒng!", speak: true, fn: 2, vi: "Chữ Hán trên bảng bạn nhìn rõ không? Tôi nghe hiểu được!" }
+          ]
+        },
+        {
+          layout: "duo",
+          chars: ["alex_sigh", "mao_wave"],
+          bubbles: [
+            { side: "left", zh: "这件行李太重了，我一个人拿不动。", py: "Zhè jiàn xíngli tài zhòng le, wǒ yí gè rén ná bu dòng.", speak: true, vi: "Kiện hành lý này nặng quá, một mình tôi nhấc không nổi." },
+            { side: "right", zh: "打不好没关系，我来帮你一起练习！", py: "Dǎ bu hǎo méiguānxi, wǒ lái bāng nǐ yìqǐ liànxí!", speak: true, vi: "Đánh chưa tốt không sao đâu, mình giúp bạn cùng luyện tập nhé!" }
+          ]
+        },
+        {
+          stamp: "Bẫy thêm 很 sau 越",
+          layout: "duo",
+          chars: ["mao_book", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "外面的雨越下越很大了！", wrong: true, vi: "Mưa bên ngoài càng rơi càng rất to rồi!" },
+            { side: "right", sayVi: "Sau **越** không chèn **很 / 非常** đâu!", fn: 3 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_present"],
+          bubbles: [
+            { side: "center", zh: "为了准备比赛，她越练越熟练！", py: "Wèile zhǔnbèi bǐsài, tā yuè liàn yuè shúliàn!", speak: true, fn: 4, vi: "Để chuẩn bị cho cuộc thi, cô ấy càng luyện càng thành thạo!" }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["mao_happy"],
+          bubbles: [
+            { side: "center", zh: "汉字越写越好看，汉语也越说越清楚了！", py: "Hànzì yuè xiě yuè hǎokàn, Hànyǔ yě yuè shuō yuè qīngchu le!", speak: true, vi: "Chữ Hán càng viết càng đẹp, tiếng Trung cũng càng nói càng rõ rồi!" }
+          ]
+        }
+      ],
+      footnotes: [
+        { mark: "*1", text: "**Bẫy phòng thi:** Không ghép **能 / 可以** với bổ ngữ khả năng khẳng định (**看得清楚吗？** hoặc **看得清楚看不清楚？**, không nói _能看得清楚吗_)." },
+        { mark: "*2", text: "Khẳng định dùng **V + 得 + Bổ ngữ** (**听得懂**, **吃得完**); phủ định thay bằng **不** (**听不懂**, **拿不动**, **打不好**)." },
+        { mark: "*3", text: "Trong cấu trúc **越 A 越 B**, bản thân **越** đã chỉ mức độ tăng tiến, tuyệt đối không chèn **很 / 非常 / 太** trước B." },
+        { mark: "*4", text: "Nếu có tân ngữ hoặc muốn nhấn mạnh mục đích ở đầu câu, kết hợp cùng **为了……** (**为了准备比赛，越练越熟练**)." }
+      ]
+    }
+  ],
+
+  "hsk3-10": [
+    {
+      formula: "S + (不/没/想/要/请) + 把 + O xác định + V + Thành phần khác (给/在/到/完/干净…)",
+      cols: 2,
+      panels: [
+        {
+          stamp: "Bẫy đặt 没 sau 把",
+          layout: "duo",
+          chars: ["mao_confused", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "对不起，我把书没带回来！", wrong: true, vi: "Xin lỗi, tôi đã không mang sách về!" },
+            { side: "right", sayVi: "**不 / 没** và **想 / 要** luôn đứng **TRƯỚC 把**!", fn: 1 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["mao_aha"],
+          bubbles: [
+            { side: "center", zh: "我没把书带回来，你明天再把书还给我吧。", py: "Wǒ méi bǎ shū dài huílai, nǐ míngtiān zài bǎ shū huán gěi wǒ ba.", speak: true, fn: 2, vi: "Tôi chưa mang sách về, ngày mai bạn hãy trả sách lại cho tôi nhé." }
+          ]
+        },
+        {
+          stamp: "Động từ không đứng trơ",
+          layout: "duo",
+          chars: ["alex_teach", "mao_happy"],
+          bubbles: [
+            { side: "left", zh: "请你把教室的窗户打开一下。", py: "Qǐng nǐ bǎ jiàoshì de chuānghù dǎkāi yíxià.", speak: true, fn: 3, vi: "Xin bạn hãy mở cửa sổ phòng học ra một chút." },
+            { side: "right", zh: "好的！我马上把房间打扫干净！", py: "Hǎo de! Wǒ mǎshàng bǎ fángjiān dǎsǎo gānjìng!", speak: true, vi: "Vâng! Em lập tức quét dọn căn phòng sạch sẽ ngay!" }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_glasses"],
+          bubbles: [
+            { side: "center", zh: "我决定把笔记本放到书包里，不会再忘了！", py: "Wǒ juédìng bǎ bǐjìběn fàng dào shūbāo lǐ, bú huì zài wàng le!", speak: true, fn: 4, vi: "Tôi quyết định bỏ sổ ghi chép vào trong cặp, sẽ không quên nữa đâu!" }
+          ]
+        }
+      ],
+      footnotes: [
+        { mark: "*1", text: "**Bẫy kinh điển câu chữ 把:** Phó từ phủ định (**不 / 没**), trạng từ thời gian và động từ năng nguyện (**想 / 要 / 应该 / 可以**) phải đứng **trước 把**, cấm đặt sau tân ngữ." },
+        { mark: "*2", text: "Chú ý âm đọc: **还** trong **还给** (*trả lại*) đọc là **huán**, khác với phó từ **hái** (*vẫn, còn*)." },
+        { mark: "*3", text: "Sau động từ chính trong câu chữ **把** **không được đứng một mình**; phải có bổ ngữ kết quả/xu hướng (**打开**, **打扫干净**), **了**, lặp động từ hoặc **一下**." },
+        { mark: "*4", text: "Tân ngữ sau **把** phải là đối tượng **xác định** mà người nghe biết rõ là cái nào (**把笔记本**, **把教室的窗户**)." }
+      ]
+    }
+  ],
+
+  "hsk3-11": [
+    {
+      formula: "对 + [Đối tượng] + 来说，[Nhận xét] · Câu kể: A + 或者 + B (khác câu hỏi 还是)",
+      cols: 2,
+      panels: [
+        {
+          layout: "duo",
+          chars: ["alex_glasses", "mao_aha"],
+          bubbles: [
+            { side: "left", sayVi: "Nêu góc nhìn của ai đó: dùng **对……来说**.", fn: 1 },
+            { side: "right", zh: "对留学生来说，汉语的声调挺难的。", py: "Duì liúxuéshēng láishuō, Hànyǔ de shēngdiào tǐng nán de.", speak: true, vi: "Đối với du học sinh mà nói, thanh điệu tiếng Trung khá khó đấy." }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["mao_peek"],
+          bubbles: [
+            { side: "center", zh: "对我来说，这个问题有点儿难，看来我没办法解决。", py: "Duì wǒ láishuō, zhège wèntí yǒudiǎnr nán, kànlái wǒ méi bànfǎ jiějué.", speak: true, fn: 2, vi: "Đối với tôi mà nói, vấn đề này hơi khó, xem ra tôi không có cách nào giải quyết." }
+          ]
+        },
+        {
+          stamp: "Bẫy 或者 vs 还是",
+          layout: "duo",
+          chars: ["mao_confused", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "请问，你想喝茶或者喝咖啡？", wrong: true, vi: "Xin hỏi, bạn muốn uống trà hay uống cà phê?" },
+            { side: "right", sayVi: "Câu hỏi lựa chọn phải dùng **还是**, không dùng **或者**!", fn: 3 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_teach"],
+          bubbles: [
+            { side: "center", zh: "周六我可以跟你去爬山，或者在家一起做饭。", py: "Zhōuliù wǒ kěyǐ gēn nǐ qù páshān, huòzhě zài jiā yìqǐ zuò fàn.", speak: true, fn: 4, vi: "Thứ Bảy tôi có thể đi leo núi cùng bạn, hoặc ở nhà cùng nấu cơm." }
+          ]
+        },
+        {
+          layout: "duo",
+          chars: ["mao_happy", "alex_thumb"],
+          bubbles: [
+            { side: "left", zh: "我们可以先问问老师，或者上网查资料。", py: "Wǒmen kěyǐ xiān wènwen lǎoshī, huòzhě shàngwǎng chá zīliào.", speak: true, vi: "Chúng ta có thể hỏi thử cô giáo trước, hoặc lên mạng tra tài liệu." },
+            { side: "right", zh: "好主意！看来我们很快就能解决这个问题了。", py: "Hǎo zhǔyi! Kànlái wǒmen hěn kuài jiù néng jiějué zhège wèntí le.", speak: true, vi: "Ý hay đấy! Xem ra chúng ta rất nhanh sẽ giải quyết được vấn đề này thôi." }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_present"],
+          bubbles: [
+            { side: "center", zh: "对大家来说，多练习才是学好汉语最好的办法！", py: "Duì dàjiā láishuō, duō liànxí cái shì xuéhǎo Hànyǔ zuì hǎo de bànfǎ!", speak: true, vi: "Đối với mọi người mà nói, luyện tập nhiều mới là cách tốt nhất để học giỏi tiếng Trung!" }
+          ]
+        }
+      ],
+      footnotes: [
+        { mark: "*1", text: "**对 + [Ai / Cái gì] + 来说** (*đối với… mà nói*) thường đặt ở đầu câu (hoặc sau chủ ngữ thứ 2) để giới hạn góc độ đánh giá." },
+        { mark: "*2", text: "**看来** (*xem ra, có vẻ như*) đứng đầu vế nhận xét, nêu phán đoán dựa trên tình huống đã thấy." },
+        { mark: "*3", text: "**Phân biệt cặp vàng HSK:** **或者** dùng trong **câu trần thuật / kể**; còn **câu hỏi lựa chọn** bắt buộc dùng **还是** (*bạn uống trà hay cà phê?*)." },
+        { mark: "*4", text: "Có thể dùng cặp **或者……或者……** (*hoặc là… hoặc là…*) để liệt kê rõ 2 phương án ngang nhau." }
+      ]
+    }
+  ],
+
+  "hsk3-12": [
+    {
+      formula: "V + 起来 (bắt đầu / nổi lên) · V + 下来 (lắng xuống / lưu lại) · Tân ngữ đặt giữa V + 起 + O + 来",
+      cols: 2,
+      panels: [
+        {
+          stamp: "Bẫy vị trí tân ngữ",
+          layout: "duo",
+          chars: ["mao_confused", "alex_stop"],
+          bubbles: [
+            { side: "left", zh: "雨停了，大家高兴地唱起来歌了！", wrong: true, vi: "Mưa tạnh rồi, mọi người vui vẻ bắt đầu hát ca!" },
+            { side: "right", sayVi: "Có tân ngữ **歌** thì chèn vào giữa: **唱起歌来**!", fn: 1 }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["mao_happy"],
+          bubbles: [
+            { side: "center", zh: "下课以后，同学们都高兴地唱起歌来了！", py: "Xiàkè yǐhòu, tóngxuémen dōu gāoxìng de chàng qǐ gē lái le!", speak: true, fn: 2, vi: "Tan học xong, các bạn học sinh đều vui vẻ cất tiếng hát!" }
+          ]
+        },
+        {
+          layout: "duo",
+          chars: ["alex_teach", "mao_aha"],
+          bubbles: [
+            { side: "left", sayVi: "Lưu giữ hoặc lắng xuống: dùng **V + 下来**.", fn: 3 },
+            { side: "right", zh: "请先把这几个生词写下来，然后跟着我读起来。", py: "Qǐng xiān bǎ zhè jǐ gè shēngcí xiě xiàlái, ránhòu gēnzhe wǒ dú qǐlái.", speak: true, vi: "Hãy viết mấy từ mới này xuống trước rồi cùng tôi đọc to lên nhé." }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_glasses"],
+          bubbles: [
+            { side: "center", zh: "这个季节天气变化很快，晚上慢慢凉快下来了。", py: "Zhège jìjié tiānqì biànhuà hěn kuài, wǎnshang mànmàn liángkuai xiàlái le.", speak: true, vi: "Mùa này thời tiết thay đổi rất nhanh, buổi tối dần dần mát mẻ xuống rồi." }
+          ]
+        },
+        {
+          layout: "duo",
+          chars: ["mao_wave", "alex_thumb"],
+          bubbles: [
+            { side: "left", zh: "这里的风景真美，我把照片都拍下来了！", py: "Zhèlǐ de fēngjǐng zhēn měi, wǒ bǎ zhàopiàn dōu pāi xiàlái le!", speak: true, vi: "Phong cảnh ở đây đẹp thật, tôi chụp lưu lại hết ảnh rồi!" },
+            { side: "right", zh: "天快黑了，外面也渐渐安静下来了。", py: "Tiān kuài hēi le, wàimiàn yě jiànjiàn ānjìng xiàlái le.", speak: true, vi: "Trời sắp tối rồi, bên ngoài cũng dần dần yên tĩnh lại rồi." }
+          ]
+        },
+        {
+          layout: "solo",
+          chars: ["alex_present"],
+          bubbles: [
+            { side: "center", zh: "周末天气变化大，我们或者去书店，或者在家看电影。", py: "Zhōumò tiānqì biànhuà dà, wǒmen huòzhě qù shūdiàn, huòzhě zài jiā kàn diànyǐng.", speak: true, fn: 4, vi: "Cuối tuần thời tiết thay đổi nhiều, chúng ta hoặc là đi hiệu sách, hoặc là ở nhà xem phim." }
+          ]
+        }
+      ],
+      footnotes: [
+        { mark: "*1", text: "**Bẫy HSK 3:** Khi **V + 起来** đi với tân ngữ danh từ thông thường, **không** viết _唱起来歌_; phải tách đặt tân ngữ vào giữa: **唱起歌来**, **说起话来**." },
+        { mark: "*2", text: "**V + 起来** diễn tả hành động/trạng thái **bắt đầu khởi phát** và tiếp diễn (**唱起来**, **下起雨来**, **好起来**)." },
+        { mark: "*3", text: "**V / Adj + 下来** mang 2 nghĩa mở rộng quan trọng: (a) **lưu giữ lại** (**写下来**, **拍下来**); (b) **dần lắng xuống / giảm dần** (**安静下来**, **停下来**)." },
+        { mark: "*4", text: "Khi dùng câu chữ **把** (**把生词写下来**, **把照片拍下来**), tân ngữ đã đứng trước động từ nên giữ nguyên **写下来 / 拍下来** ở cuối." }
       ]
     }
   ]

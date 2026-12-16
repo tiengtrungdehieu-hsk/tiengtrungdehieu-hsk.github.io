@@ -7,7 +7,7 @@
    Dùng tên của: core.js (loadDataScriptOnce, getLocalDateKey, addXp, escapeHtml, getCurrentBook, getCurrentLesson),
    home.js (renderRubyHanzi), mistakes.js (recordWorkbookCheck), workbook.js gọi renderLessonQuizBlock. Click: handleLessonQuizClick. */
 const LQ_STORE_KEY = "tdh_lessonquiz_v1";
-const LQ_BOOK_FILES = { hsk1: "data/quiz/hsk1.js" };
+const LQ_BOOK_FILES = { hsk1: "data/quiz/hsk1.js", hsk2: "data/quiz/hsk2.js", hsk3: "data/quiz/hsk3.js", hsk4a: "data/quiz/hsk4a.js", hsk4b: "data/quiz/hsk4b.js" };
 const LQ_XP = 10;
 const LQ_PASS = 7;
 const LQ_TYPE_LABELS = { mcq: "Chọn đáp án", fill: "Điền từ", tf: "Đúng hay sai", order: "Sắp xếp câu" };

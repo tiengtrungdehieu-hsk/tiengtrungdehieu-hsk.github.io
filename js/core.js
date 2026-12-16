@@ -30,7 +30,7 @@ function formatLessonDisplayNum(bookId, lessonNum) {
 let curriculum; // trước là const; gán trong initCore() (chạy lúc DOMContentLoaded)
 
 /* On-demand lazy loader for heavy/per-book offline data scripts (100% file:// safe) */
-const DATA_ASSET_VER = "20261210a";
+const DATA_ASSET_VER = "20261216b";
 const _lazyScriptCache = {};
 function loadDataScriptOnce(src) {
   if (_lazyScriptCache[src]) return _lazyScriptCache[src];
@@ -75,7 +75,7 @@ function ensureAllBooksLoaded() {
 function ensureVocabImages() {
   return window.VOCAB_IMAGE_MAP ? Promise.resolve(true) : loadDataScriptOnce("data/vocab_images.js");
 }
-const GRAMMAR_COMIC_BOOKS = { hsk1: "data/grammar_comics_hsk1.js", hsk2: "data/grammar_comics_hsk2.js" };
+const GRAMMAR_COMIC_BOOKS = { hsk1: "data/grammar_comics_hsk1.js", hsk2: "data/grammar_comics_hsk2.js", hsk3: "data/grammar_comics_hsk3.js", hsk4a: "data/grammar_comics_hsk4a.js", hsk4b: "data/grammar_comics_hsk4b.js" };
 const grammarTabState = { mode: "comic" };
 function ensureGrammarComics(bookId) {
   const src = GRAMMAR_COMIC_BOOKS[bookId];

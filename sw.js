@@ -7,7 +7,7 @@
 //   - Chỉ APP_SHELL được tải sẵn; bài, đề, nét viết, ảnh khác vào cache khi học viên mở tới.
 //
 // Xuất bản nội dung mới KHÔNG cần sửa tệp này. Chỉ tăng CACHE_VERSION khi đổi sw.js hoặc APP_SHELL.
-const CACHE_VERSION = "20261207-2";
+const CACHE_VERSION = "20261227-1";
 const CACHE_PREFIX = "tdh-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const NETWORK_TIMEOUT_MS = 4000;
@@ -47,6 +47,7 @@ const APP_SHELL = [
   "js/duavit.js",
   "js/teamgame.js",
   "js/loidai.js",
+  "js/notebook.js",
   "js/main.js",
   "data/hsk1_data.js",
   "data/textbook_texts_hsk1.js",

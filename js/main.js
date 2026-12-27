@@ -310,20 +310,7 @@ function initMain() {
       reader.readAsText(file);
     }
   });
-  document.getElementById("customWordForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const hz = document.getElementById("cwHanzi").value.trim();
-    const py = document.getElementById("cwPinyin").value.trim();
-    const vi = document.getElementById("cwMeaning").value.trim();
-    if (!hz || !py || !vi) return;
-    state.customWords.unshift({ hanzi: hz, pinyin: py, vi, source: "Tự thêm" });
-    document.getElementById("cwHanzi").value = "";
-    document.getElementById("cwPinyin").value = "";
-    document.getElementById("cwMeaning").value = "";
-    saveState();
-    updateHeaderStats();
-    renderNotebook();
-  });
+  // #customWordForm submit listener đã chuyển vào initNotebook() trong js/notebook.js
   document.addEventListener("keydown", (e) => {
     if (handlePlacementKeydown(e)) return;
     if (handleDailyReviewKeydown(e)) return;
@@ -360,7 +347,7 @@ function initMain() {
       closeLoiDaiModal();
       closeAiTutorPanel();
       document.getElementById("searchModal").classList.add("hidden");
-      document.getElementById("notebookModal").classList.add("hidden");
+      closeNotebookModal();
       document.getElementById("toolsModal").classList.add("hidden");
       document.getElementById("charModal").classList.add("hidden");
       document.getElementById("printStudioModal").classList.add("hidden");
@@ -487,6 +474,7 @@ function initHoanguApp() {
   initDuaVit();
   initTeamGame();
   initLoiDai();
+  initNotebook();
   initMain();
 }
 if (document.readyState === "loading") {

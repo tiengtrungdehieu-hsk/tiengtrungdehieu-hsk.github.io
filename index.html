@@ -161,6 +161,7 @@
               <button type="button" class="tdh-chip" data-open-modal="tools"><span class="zh">部</span>214 bộ thủ</button>
               <button type="button" class="tdh-chip" data-open-modal="search"><span class="zh">词</span>Tra từ</button>
               <button type="button" class="tdh-chip" data-open-modal="roadmap"><span class="zh">路</span>Lộ trình</button>
+              <button type="button" class="tdh-chip" data-open-modal="notebook"><span class="zh">本</span>Sổ tay &amp; Nhập từ</button>
               <button type="button" class="tdh-chip tdh-chip-test" id="btnOpenPlacement" data-open-modal="placement"><span class="zh">测</span>Test trình độ 3 phút</button>
             </div>
           </div>
@@ -376,25 +377,18 @@
     </div>
   </div>
 
-  <!-- Vocabulary Notebook Modal -->
-  <div class="modal-backdrop hidden" id="notebookModal">
-    <div class="modal-card">
+  <!-- Vocabulary Notebook Modal (Personal Vocab Studio — js/notebook.js) -->
+  <div class="modal-backdrop hidden" id="notebookModal" role="dialog" aria-modal="true" aria-labelledby="lblNotebookTitle">
+    <div class="modal-card wide tdh-nb-modal">
       <div class="modal-head">
-        <strong>Sổ tay từ vựng</strong>
+        <strong id="lblNotebookTitle" class="tdh-nb-head-title"><span class="tdh-seal sm">词</span><span>Sổ tay từ vựng</span><span class="tdh-nb-head-stat" id="nbHeadStat"></span></strong>
         <div class="toolbar-row">
-          <button class="btn-pill primary" id="btnPrintNotebook">In phiếu A4</button>
-          <button class="btn-pill" id="btnCloseNotebook">✕ Đóng</button>
+          <button type="button" class="btn-pill" data-nb-tab="import">📥 Nhập file</button>
+          <button type="button" class="btn-pill" id="btnPrintNotebook">In phiếu A4</button>
+          <button type="button" class="btn-pill" id="btnCloseNotebook">✕ Đóng</button>
         </div>
       </div>
-      <div class="modal-body">
-        <form class="custom-word-form" id="customWordForm">
-          <input type="text" class="text-input" id="cwHanzi" placeholder="Chữ Hán *" required style="margin:0" />
-          <input type="text" class="text-input" id="cwPinyin" data-pinyin-ime="true" placeholder="Pinyin (gõ han4 yu3 ➔ hàn yǔ)" required style="margin:0" />
-          <input type="text" class="text-input" id="cwMeaning" placeholder="Nghĩa tiếng Việt *" required style="margin:0" />
-          <button type="submit" class="btn-pill primary">+ Thêm từ mới</button>
-        </form>
-        <div id="notebookList"></div>
-      </div>
+      <div class="modal-body tdh-nb-body" id="notebookBody"></div>
     </div>
   </div>
 
@@ -411,6 +405,7 @@
             <span class="tdh-tools-group-lbl">Ngoài giáo trình</span>
             <div class="tdh-tools-group-btns">
               <button type="button" class="btn-pill" data-open-wordbank>📚 Kho từ HSK 3.0</button>
+              <button type="button" class="btn-pill" data-open-modal="notebook">📥 Sổ tay &amp; Nhập Excel</button>
               <button type="button" class="btn-pill" data-open-reader>📖 Đọc bất kỳ</button>
               <button type="button" class="btn-pill" data-open-tonelab>🎵 Luyện thanh điệu</button>
             </div>
@@ -741,6 +736,7 @@
   <script src="js/duavit.js"></script>
   <script src="js/teamgame.js"></script>
   <script src="js/loidai.js"></script>
+  <script src="js/notebook.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

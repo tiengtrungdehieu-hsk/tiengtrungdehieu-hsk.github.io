@@ -432,43 +432,12 @@ function renderSearchResults(query) {
         ` : "");
 }
 
-/* Notebook Modal + Print A4 */
+/* Notebook Modal + Print A4 (renderNotebook & handleNotebookClick đã chuyển sang js/notebook.js) */
 function getAllNotebookWords() {
   return [
     ...state.customWords.map((w, i) => ({ ...w, custom: true, idx: i })),
     ...state.savedWords.map((w, i) => ({ ...w, custom: false, idx: i })),
   ];
-}
-
-function renderNotebook() {
-  const words = getAllNotebookWords();
-  const box = document.getElementById("notebookList");
-  if (!words.length) {
-    box.innerHTML = `
-      <div class="tdh-empty">
-        <span class="tdh-seal sm">词</span>
-        <p class="tdh-empty-msg">Sổ tay chưa có từ nào. Bấm ☆ trên thẻ từ khi học bài hoặc nhập từ mới ở khung phía trên để tự ôn lại.</p>
-        <button type="button" class="btn-pill primary" data-nb-empty-go="1">Mở bài học để lưu từ →</button>
-      </div>`;
-    return;
-  }
-  box.innerHTML = `<div class="vocab-grid">` + words.map((w) => `
-          <div class="vocab-card">
-            <div class="vocab-top">
-              <div>
-                <div class="vocab-zh">${escapeHtml(w.hanzi)}</div>
-                <div class="vocab-py">${escapeHtml(w.pinyin)}</div>
-              </div>
-              <div class="toolbar-row">
-                <button class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe phát âm ${escapeHtml(w.hanzi)}">🔊</button>
-                <button class="btn-pill${isUserSrsEnrolled(w.hanzi) ? " is-on" : ""}" data-srs-user="${escapeHtml(w.hanzi)}" style="padding:3px 8px;" aria-pressed="${isUserSrsEnrolled(w.hanzi) ? "true" : "false"}" title="${isUserSrsEnrolled(w.hanzi) ? "Bấm để bỏ khỏi lịch ôn" : "Thêm vào Hộp Ôn 5 phút"}">${isUserSrsEnrolled(w.hanzi) ? "✓ Đang ôn" : "＋ Lịch ôn"}</button>
-                <button class="btn-pill" data-del-notebook="${w.custom ? "custom" : "saved"}" data-idx="${w.idx}" style="padding:3px 8px;" aria-label="Xóa từ ${escapeHtml(w.hanzi)} khỏi sổ tay">✕</button>
-              </div>
-            </div>
-            <div class="vocab-vi">${escapeHtml(w.vi)}</div>
-            <div style="font-size:11.5px;color:var(--text-soft);">${escapeHtml(w.source || "Tự thêm")}</div>
-          </div>
-        `).join("") + `</div>`;
 }
 
 /* Package 3: Character Inspector across 68 lessons */
@@ -6629,54 +6598,4 @@ function handleSearchClick(e) {
   }
   return false;
 }
-
-// Click: cửa sổ Sổ tay.
-// Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
-function handleNotebookClick(e) {
-  // Notebook Modal controls
-  if (e.target.closest("#btnOpenNotebook")) {
-    closeMobileDrawer();
-    renderNotebook();
-    document.getElementById("notebookModal").classList.remove("hidden");
-    return true;
-  }
-  if (e.target.id === "btnCloseNotebook" || e.target.id === "notebookModal") {
-    document.getElementById("notebookModal").classList.add("hidden");
-    return true;
-  }
-  if (e.target.closest("[data-nb-empty-go]")) {
-    document.getElementById("notebookModal").classList.add("hidden");
-    state.activeTab = "vocab";
-    selectBook(state.bookId || "hsk1", state.lessonNum || 1, "lesson");
-    return true;
-  }
-  if (e.target.id === "btnPrintNotebook") {
-    printNotebookA4();
-    return true;
-  }
-  const srsUserBtn = e.target.closest("[data-srs-user]");
-  if (srsUserBtn) {
-    const hz = srsUserBtn.dataset.srsUser;
-    setUserSrsEnrolled(hz, !isUserSrsEnrolled(hz));
-    renderNotebook();
-    if (state.view === "home") renderHomeView();
-    return true;
-  }
-  const delNb = e.target.closest("[data-del-notebook]");
-  if (delNb) {
-    const kind = delNb.dataset.delNotebook;
-    const idx = Number(delNb.dataset.idx);
-    const delList = kind === "custom" ? state.customWords : state.savedWords;
-    const delHz = delList[idx] && delList[idx].hanzi;
-    if (kind === "custom") state.customWords.splice(idx, 1);
-    else state.savedWords.splice(idx, 1);
-    // Từ bị xóa khỏi Sổ tay (cả 2 danh sách) thì cũng bỏ khỏi lịch ôn tự tạo (phiếu 027).
-    if (delHz && !state.customWords.some((w) => w && w.hanzi === delHz) && !state.savedWords.some((w) => w && w.hanzi === delHz)) setUserSrsEnrolled(delHz, false);
-    saveState();
-    updateHeaderStats();
-    renderNotebook();
-    if (state.activeTab === "study" || state.activeTab === "vocab") renderTabContent();
-    return true;
-  }
-  return false;
-}
+// handleNotebookClick đã chuyển sang js/notebook.js (Personal Vocab Studio).

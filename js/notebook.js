@@ -21,11 +21,11 @@ const NB_COL_ROLES = [
   ["source", "Bộ từ / Bài"],
 ];
 const NB_MODES = [
-  { id: "deep", ico: "🎯", title: "Học sâu theo cụm", tag: "Đề xuất", desc: "4 pha khoa học: Khám phá + Nét viết → Nghe & Nhìn → Phản xạ gõ/ghép/nói → Đóng dấu SRS." },
-  { id: "srs", ico: "⏰", title: "Ôn thẻ SRS 3 chiều", tag: "Gợi nhớ", desc: "Lật thẻ theo Chữ Hán, Nghĩa Việt hoặc chỉ nghe âm thanh; hẹn lịch ôn tự động 1–30 ngày." },
-  { id: "reflex", ico: "⚡", title: "Phản xạ & Ghép cặp", tag: "Tốc độ", desc: "Trắc nghiệm giữ chuỗi Combo x5 hoặc nối cặp Siêu tốc bấm giờ." },
-  { id: "dict", ico: "🎧", title: "Nghe & Chính tả", tag: "Tai nghe", desc: "Nghe chuẩn/chậm rồi gõ chữ Hán, Pinyin số hoặc chạm ghép từng chữ." },
-  { id: "write", ico: "✍️", title: "Tập viết chấm nét", tag: "Tay nhớ", desc: "Tô và chấm đúng thứ tự nét chữ Hán trực tiếp trên khung giấy điền tự." },
+  { id: "deep", ico: "🎯", title: "Học sâu", sub: "Khám phá → Nhận diện → Gõ/Nói → SRS" },
+  { id: "srs", ico: "🃏", title: "Thẻ lật SRS", sub: "" },
+  { id: "reflex", ico: "⚡", title: "Phản xạ nhanh", sub: "" },
+  { id: "dict", ico: "🎧", title: "Nghe & Chép", sub: "Nghe âm · Gõ hoặc ghép chữ" },
+  { id: "write", ico: "✍️", title: "Tập viết", sub: "Chấm đúng thứ tự nét" },
 ];
 const NB_STARTER_WORDS = [
   { hanzi: "你好", pinyin: "nǐ hǎo", vi: "xin chào", example: "你好，请问你叫什么名字？", exampleVi: "Xin chào, xin hỏi bạn tên gì?", note: "Lời chào phổ biến nhất mọi tình huống." },
@@ -60,6 +60,9 @@ function nbDefaultState() {
     query: "",
     limit: NB_PAGE_SIZE,
     quickOpen: false,
+    addFormOpen: false,
+    shuffled: false,
+    shuffleOrder: [],
     exportMenu: false,
     editIdx: -1,
     delDeckConfirm: "",
@@ -94,6 +97,8 @@ function nbDefaultState() {
       srsDir: "zh2vi",    // "zh2vi" | "vi2zh" | "audio"
       reflexKind: "quiz", // "quiz" | "match"
       inputKind: "type",  // "type" | "tiles"
+      shuffle: false,
+      justShuffled: false,
       session: null,
       timer: 0,
       strokeRaf: 0,
@@ -129,11 +134,12 @@ function nbLoadPrefs() {
       size: [0, 5, 8, 12].includes(Number(p.size)) ? Number(p.size) : 5,
       srsDir: ["zh2vi", "vi2zh", "audio"].includes(p.srsDir) ? p.srsDir : "zh2vi",
       inputKind: p.inputKind === "tiles" ? "tiles" : "type",
+      shuffle: Boolean(p.shuffle),
       bestMatchSec: Number(p.bestMatchSec) > 0 ? Number(p.bestMatchSec) : 0,
       bestQuizScore: Math.max(0, Number(p.bestQuizScore) || 0),
     };
   } catch (e) {
-    return { xpDay: "", xpCount: 0, size: 5, srsDir: "zh2vi", inputKind: "type", bestMatchSec: 0, bestQuizScore: 0 };
+    return { xpDay: "", xpCount: 0, size: 5, srsDir: "zh2vi", inputKind: "type", shuffle: false, bestMatchSec: 0, bestQuizScore: 0 };
   }
 }
 
@@ -1426,11 +1432,134 @@ function nbGetDecks(words) {
   return Array.from(map.values());
 }
 
+function nbShuffleDifferent(arr, keyFn) {
+  const src = Array.isArray(arr) ? arr.slice() : [];
+  if (src.length < 2) return src;
+  const origKeys = src.map((x) => (keyFn ? keyFn(x) : x));
+  const origFirst = origKeys[0];
+  let out = src;
+  for (let t = 0; t < 6; t++) {
+    out = shuffleArr(src.slice());
+    const newKeys = out.map((x) => (keyFn ? keyFn(x) : x));
+    const sameSeq = newKeys.every((k, i) => k === origKeys[i]);
+    if (!sameSeq && newKeys[0] !== origFirst) return out;
+  }
+  // Đảm bảo thứ tự khác biệt rõ nếu ngẫu nhiên trùng đầu
+  if (keyFn ? keyFn(out[0]) === origFirst : out[0] === origFirst) {
+    const first = out.shift();
+    out.push(first);
+  }
+  return out;
+}
+
+function nbTriggerShuffleAnim() {
+  if (!nb) return;
+  nb.study.justShuffled = true;
+}
+
+function nbShuffleList() {
+  nbStopAudioLoop();
+  const all = getAllNotebookWords();
+  const visible = nbFilterWords(all);
+  const visSet = new Set(visible.map((w) => w.hanzi));
+  let order = nbShuffleDifferent(all.map((w) => w.hanzi));
+  if (visible.length >= 2) {
+    const oldFirst = visible[0].hanzi;
+    for (let t = 0; t < 6; t++) {
+      const nextVis = order.filter((h) => visSet.has(h));
+      if (nextVis[0] !== oldFirst) break;
+      order = nbShuffleDifferent(all.map((w) => w.hanzi));
+    }
+    const checkVis = order.filter((h) => visSet.has(h));
+    if (checkVis[0] === oldFirst) {
+      const idx = order.indexOf(oldFirst);
+      if (idx >= 0) order.push(order.splice(idx, 1)[0]);
+    }
+  }
+  nb.shuffleOrder = order;
+  nb.shuffled = true;
+  nb.limit = NB_PAGE_SIZE;
+  renderNotebook();
+}
+
+function nbUnshuffleList() {
+  nbStopAudioLoop();
+  nb.shuffled = false;
+  nb.shuffleOrder = [];
+  nb.limit = NB_PAGE_SIZE;
+  renderNotebook();
+}
+
+function nbShuffleActiveSession() {
+  const s = nb && nb.study && nb.study.session;
+  if (!s) return;
+  if (s.mode === "srs") {
+    if (s.idx >= s.cards.length) return;
+    const head = s.cards.slice(0, s.idx);
+    const tail = nbShuffleDifferent(s.cards.slice(s.idx), (c) => c.w.hanzi);
+    s.cards = head.concat(tail);
+    s.flipped = false;
+    s.shuffled = true;
+    nbTriggerShuffleAnim();
+    playSfx("ok");
+    if (nb.study.srsDir === "audio" && s.cards[s.idx]) speak(s.cards[s.idx].w.hanzi);
+    renderNotebook();
+    return;
+  }
+  if (s.mode === "deep" && s.phase === 1) {
+    if (s.idx >= s.words.length) return;
+    const head = s.words.slice(0, s.idx);
+    const tail = nbShuffleDifferent(s.words.slice(s.idx), (w) => w.hanzi);
+    s.words = head.concat(tail);
+    s.shuffled = true;
+    nbTriggerShuffleAnim();
+    playSfx("ok");
+    if (s.words[s.idx]) speak(s.words[s.idx].hanzi);
+    renderNotebook();
+    return;
+  }
+  if (s.mode === "dict") {
+    const qCur = s.qs[s.idx];
+    const start = qCur && qCur.feedback ? s.idx + 1 : s.idx;
+    if (start >= s.qs.length) return;
+    const prevHz = qCur && qCur.w.hanzi;
+    const head = s.qs.slice(0, start);
+    const tail = nbShuffleDifferent(s.qs.slice(start), (q) => q.w.hanzi);
+    s.qs = head.concat(tail);
+    s.shuffled = true;
+    nbTriggerShuffleAnim();
+    playSfx("ok");
+    if (s.qs[s.idx] && s.qs[s.idx].w.hanzi !== prevHz) speak(s.qs[s.idx].w.hanzi);
+    renderNotebook();
+    return;
+  }
+  if (s.mode === "write") {
+    if (s.idx >= s.words.length) return;
+    const head = s.words.slice(0, s.idx);
+    const tail = nbShuffleDifferent(s.words.slice(s.idx), (w) => w.hanzi);
+    s.words = head.concat(tail);
+    s.shuffled = true;
+    nbResetWriteChar(s.idx, 0);
+    nbTriggerShuffleAnim();
+    playSfx("ok");
+    renderNotebook();
+    return;
+  }
+  if (s.mode === "reflex" && s.kind === "match") {
+    s.left = nbShuffleDifferent(s.left, (w) => w.hanzi);
+    s.right = nbShuffleDifferent(s.right, (w) => w.hanzi);
+    s.sel = null;
+    nbTriggerShuffleAnim();
+    playSfx("ok");
+    renderNotebook();
+  }
+}
+
 function nbFilterWords(words) {
   const q = String(nb.query || "").trim();
   const qf = nbFold(q);
   const ql = q.toLowerCase();
-  return words.filter((w) => {
+  const filtered = words.filter((w) => {
     if (nb.deck && (String(w.source || "Tự thêm").trim() || "Tự thêm") !== nb.deck) return false;
     if (nb.filter !== "all") {
       const info = nbWordSrsInfo(w.hanzi);
@@ -1446,6 +1575,15 @@ function nbFilterWords(words) {
       || String(w.example || "").includes(q)
       || String(w.note || "").toLowerCase().includes(ql);
   });
+  if (nb.shuffled && nb.shuffleOrder && nb.shuffleOrder.length) {
+    const pos = new Map(nb.shuffleOrder.map((h, i) => [h, i]));
+    filtered.sort((a, b) => {
+      const ia = pos.has(a.hanzi) ? pos.get(a.hanzi) : -1;
+      const ib = pos.has(b.hanzi) ? pos.get(b.hanzi) : -1;
+      return ia - ib;
+    });
+  }
+  return filtered;
 }
 
 function nbStopAudioLoop() {
@@ -1471,7 +1609,7 @@ function nbStepAudioLoop() {
   const card = document.querySelector(`#notebookList .vocab-card[data-nb-hz="${CSS && CSS.escape ? CSS.escape(w.hanzi) : w.hanzi}"]`);
   if (card) { card.classList.add("is-playing"); card.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   const btn = document.getElementById("nbAudioLoopBtn");
-  if (btn) btn.textContent = `⏹ Dừng (${nb.audioLoop.idx + 1}/${list.length})`;
+  if (btn) btn.textContent = `⏹ ${nb.audioLoop.idx + 1}/${list.length}`;
   speak(w.hanzi, Number(state.speechRate) || 1.0);
   nb.audioLoop.timer = setTimeout(() => {
     nb.audioLoop.idx += 1;
@@ -1493,14 +1631,14 @@ function nbToggleAudioLoop() {
 
 function nbMasteryRingSvg(known, total) {
   const pct = total ? Math.round((known / total) * 100) : 0;
-  const r = 24;
+  const r = 19;
   const c = 2 * Math.PI * r;
   const off = c - (pct / 100) * c;
   return `
-    <div class="tdh-nb-ring" title="${known}/${total} từ đã thuộc vững">
-      <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
-        <circle cx="30" cy="30" r="${r}" class="tdh-nb-ring-bg"/>
-        <circle cx="30" cy="30" r="${r}" class="tdh-nb-ring-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+    <div class="tdh-nb-ring" title="${known}/${total} đã thuộc">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+        <circle cx="24" cy="24" r="${r}" class="tdh-nb-ring-bg"/>
+        <circle cx="24" cy="24" r="${r}" class="tdh-nb-ring-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
       </svg>
       <span><b>${pct}%</b></span>
     </div>`;
@@ -1543,18 +1681,18 @@ function nbWordCardHtml(w) {
           </div>
         </div>
         <div class="toolbar-row tdh-nb-card-acts">
-          <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe phát âm ${escapeHtml(w.hanzi)}">🔊</button>
-          <button type="button" class="btn-pill tdh-nb-srs-btn${enrolled ? " is-on" : ""}" data-srs-user="${escapeHtml(w.hanzi)}" aria-pressed="${enrolled ? "true" : "false"}" title="${enrolled ? "Bấm để bỏ khỏi lịch ôn" : "Thêm vào Hộp Ôn 5 phút"}">${enrolled ? "✓ Đang ôn" : "＋ Lịch ôn"}</button>
-          ${w.custom ? `<button type="button" class="btn-pill tdh-nb-ico-btn" data-nb-edit="${w.idx}" title="Sửa từ" aria-label="Sửa từ ${escapeHtml(w.hanzi)}">✎</button>` : ""}
-          <button type="button" class="btn-pill tdh-nb-ico-btn" data-del-notebook="${w.custom ? "custom" : "saved"}" data-idx="${w.idx}" aria-label="Xóa từ ${escapeHtml(w.hanzi)} khỏi sổ tay">✕</button>
+          <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe ${escapeHtml(w.hanzi)}">🔊</button>
+          <button type="button" class="btn-pill tdh-nb-srs-btn${enrolled ? " is-on" : ""}" data-srs-user="${escapeHtml(w.hanzi)}" aria-pressed="${enrolled ? "true" : "false"}" title="${enrolled ? "Bỏ khỏi lịch ôn" : "Thêm vào lịch ôn"}">${enrolled ? "✓ Đang ôn" : "＋ Ôn"}</button>
+          ${w.custom ? `<button type="button" class="btn-pill tdh-nb-ico-btn tdh-nb-quiet-btn" data-nb-edit="${w.idx}" title="Sửa" aria-label="Sửa ${escapeHtml(w.hanzi)}">✎</button>` : ""}
+          <button type="button" class="btn-pill tdh-nb-ico-btn tdh-nb-quiet-btn" data-del-notebook="${w.custom ? "custom" : "saved"}" data-idx="${w.idx}" title="Xóa" aria-label="Xóa ${escapeHtml(w.hanzi)}">✕</button>
         </div>
       </div>
       <div class="vocab-vi">${escapeHtml(w.vi || "")}</div>
       ${w.example ? `<div class="tdh-nb-ex"><span class="zh">${escapeHtml(w.example)}</span>${w.exampleVi ? `<small>${escapeHtml(w.exampleVi)}</small>` : ""}</div>` : ""}
       ${w.note ? `<div class="tdh-nb-note">💡 ${escapeHtml(w.note)}</div>` : ""}
       <div class="tdh-nb-card-foot">
-        <span class="tdh-nb-deck-tag">${escapeHtml(w.source || "Tự thêm")}</span>
-        <span class="tdh-nb-meter is-${info.status}" title="Hộp trí nhớ ${info.box}/4">
+        ${!nb.deck ? `<span class="tdh-nb-deck-tag">${escapeHtml(w.source || "Tự thêm")}</span>` : `<span class="tdh-nb-deck-spacer"></span>`}
+        <span class="tdh-nb-meter is-${info.status}" title="Hộp ${info.box}/4">
           <span class="tdh-nb-dots">${dots}</span>
           <span>${escapeHtml(info.label)}</span>
         </span>
@@ -1572,20 +1710,20 @@ function nbQuickFormHtml(decks) {
       <div class="tdh-nb-quick-row">
         <div class="tdh-nb-hz-input">
           <input type="text" class="text-input" id="cwHanzi" placeholder="Chữ Hán *" required />
-          <button type="button" class="btn-pill tdh-nb-fill-btn" data-nb-autofill-cw title="Tự điền Pinyin, nghĩa & ví dụ từ từ điển offline">✨ Tự điền</button>
+          <button type="button" class="btn-pill tdh-nb-fill-btn" data-nb-autofill-cw title="Tự điền Pinyin, nghĩa & ví dụ">✨ Tra</button>
         </div>
-        <input type="text" class="text-input" id="cwPinyin" data-pinyin-ime="true" placeholder="Pinyin (gõ han4 yu3 → hàn yǔ)" required />
-        <input type="text" class="text-input" id="cwMeaning" placeholder="Nghĩa tiếng Việt *" required />
-        <button type="submit" class="btn-pill primary tdh-nb-add-btn">+ Thêm từ mới</button>
+        <input type="text" class="text-input" id="cwPinyin" data-pinyin-ime="true" placeholder="Pinyin" required />
+        <input type="text" class="text-input" id="cwMeaning" placeholder="Nghĩa Việt *" required />
+        <button type="submit" class="btn-pill primary tdh-nb-add-btn">＋ Thêm</button>
       </div>
       <div class="tdh-nb-quick-extra${nb.quickOpen ? "" : " hidden"}" id="nbQuickExtra">
-        <input type="text" class="text-input" id="cwDeck" list="nbDeckOptions" value="${escapeHtml(nb.deck || "")}" placeholder="Bộ từ / Chủ đề (vd: Giao tiếp, Công việc...)" />
-        <input type="text" class="text-input" id="cwExample" placeholder="Câu ví dụ chữ Hán (tùy chọn)" />
-        <input type="text" class="text-input" id="cwNote" placeholder="Mẹo nhớ / Ghi chú (tùy chọn)" />
+        <input type="text" class="text-input" id="cwDeck" list="nbDeckOptions" value="${escapeHtml(nb.deck || "")}" placeholder="Bộ từ" />
+        <input type="text" class="text-input" id="cwExample" placeholder="Ví dụ" />
+        <input type="text" class="text-input" id="cwNote" placeholder="Ghi chú" />
       </div>
       <div class="tdh-nb-quick-meta">
-        <button type="button" class="tdh-textlink tdh-nb-mini-link" data-nb-toggle-quick>${nb.quickOpen ? "Thu gọn trường phụ" : "＋ Thêm bộ từ, ví dụ & mẹo nhớ"}</button>
-        <span class="tdh-nb-quick-hint">Mẹo: gõ chữ Hán rồi bấm <b>✨ Tự điền</b> để tra Pinyin, nghĩa và ví dụ tự động.</span>
+        <button type="button" class="tdh-textlink tdh-nb-mini-link" data-nb-toggle-quick>${nb.quickOpen ? "Thu gọn" : "+ Bộ từ, ví dụ, ghi chú"}</button>
+        <button type="button" class="tdh-nb-close-mini" data-nb-toggle-add aria-label="Đóng khung thêm từ">✕</button>
       </div>
       ${nbDeckOptionsHtml(decks)}
     </form>`;
@@ -1613,35 +1751,35 @@ function nbRenderListTab() {
   if (!allWords.length) {
     return `
       ${toastHtml}
-      ${nbQuickFormHtml(decks)}
+      ${nb.addFormOpen ? nbQuickFormHtml(decks) : ""}
       <div id="notebookList">
-        <div class="tdh-nb-empty-hero" data-nb-dropzone="1">
+        <div class="tdh-empty tdh-nb-empty-hero" data-nb-dropzone="1">
           <div class="tdh-nb-empty-seal zh" aria-hidden="true">词</div>
-          <h3>Biến file từ vựng của bạn thành phòng học thông minh</h3>
-          <p>Kéo thả file <b>Excel (.xlsx)</b>, <b>CSV</b>, <b>Word (.docx)</b>, <b>ODS</b>, <b>TXT</b>, <b>Markdown</b> hoặc <b>JSON</b> vào đây — tự nhận diện cột, tự điền Pinyin/nghĩa còn thiếu và học theo 5 chế độ khoa học.</p>
+          <h3>Sổ tay từ vựng của bạn</h3>
+          <p>Kéo thả file Excel, CSV, Word, TXT hoặc nạp bộ mẫu để bắt đầu.</p>
           <div class="tdh-nb-empty-acts">
-            <button type="button" class="tdh-cta" data-nb-pick-file>📂 Chọn file từ máy</button>
-            <button type="button" class="btn-pill primary" data-nb-load-starter>✨ Nạp thử 10 từ giao tiếp mẫu</button>
-            <button type="button" class="btn-pill" data-nb-dl-tpl="xlsx">⬇ File Excel mẫu</button>
+            <button type="button" class="tdh-cta" data-nb-pick-file>📂 Chọn file</button>
+            <button type="button" class="btn-pill primary" data-nb-load-starter>✨ 10 từ mẫu</button>
+            <button type="button" class="btn-pill" data-nb-toggle-add>＋ Thêm từ</button>
           </div>
           <div class="tdh-nb-empty-foot">
-            <button type="button" class="tdh-textlink" data-nb-tab="import">Hoặc dán trực tiếp từ Excel / Google Sheets →</button>
-            <button type="button" class="tdh-textlink" data-nb-empty-go="1">Mở bài học để lưu từ →</button>
+            <button type="button" class="tdh-textlink" data-nb-dl-tpl="xlsx">File mẫu .xlsx</button>
+            <button type="button" class="tdh-textlink" data-nb-empty-go="1">Mở bài học →</button>
           </div>
         </div>
       </div>`;
   }
 
   // Nút CTA thông minh theo trạng thái ôn
-  let ctaLabel = `🚀 Học cụm 5 từ mới`;
+  let ctaLabel = `Học 5 từ mới →`;
   let ctaMode = "deep";
   let ctaScope = nb.deck || "__new__";
   if (stats.due > 0) {
-    ctaLabel = `🔥 Ôn ngay ${stats.due} từ đến hạn`;
+    ctaLabel = `Ôn ${stats.due} từ đến hạn →`;
     ctaMode = "srs";
     ctaScope = nb.deck || "__due__";
   } else if (stats.fresh === 0) {
-    ctaLabel = `⚡ Luyện phản xạ bộ này`;
+    ctaLabel = `Luyện ngay →`;
     ctaMode = "reflex";
     ctaScope = nb.deck || "";
   }
@@ -1649,21 +1787,21 @@ function nbRenderListTab() {
   const activeDeckObj = decks.find((d) => d.name === nb.deck);
   const deckBarHtml = activeDeckObj && activeDeckObj.customCount > 0 ? `
     <div class="tdh-nb-deckbar">
-      <strong>Bộ “${escapeHtml(activeDeckObj.name)}” (${activeDeckObj.count} từ)</strong>
       <div class="tdh-nb-deckbar-acts">
-        <button type="button" class="btn-pill primary" data-nb-study-deck="${escapeHtml(activeDeckObj.name)}">🚀 Học bộ này</button>
-        <button type="button" class="btn-pill" data-nb-enroll-deck="${escapeHtml(activeDeckObj.name)}">＋ Bật lịch ôn cả bộ</button>
-        <button type="button" class="btn-pill" data-nb-rename-deck="${escapeHtml(activeDeckObj.name)}">✎ Đổi tên</button>
+        <button type="button" class="btn-pill primary" data-nb-study-deck="${escapeHtml(activeDeckObj.name)}">Học bộ này</button>
+        <button type="button" class="btn-pill" data-nb-study-deck-shuffle="${escapeHtml(activeDeckObj.name)}">🔀 Trộn &amp; Ôn</button>
+        <button type="button" class="btn-pill" data-nb-enroll-deck="${escapeHtml(activeDeckObj.name)}">Bật lịch ôn</button>
+        <button type="button" class="btn-pill" data-nb-rename-deck="${escapeHtml(activeDeckObj.name)}">Đổi tên</button>
         ${nb.delDeckConfirm === activeDeckObj.name
-          ? `<button type="button" class="btn-pill tdh-nb-danger" data-nb-delete-deck-yes="${escapeHtml(activeDeckObj.name)}">Xác nhận xóa (${activeDeckObj.customCount} từ)</button><button type="button" class="btn-pill" data-nb-delete-deck-no>Hủy</button>`
-          : `<button type="button" class="btn-pill" data-nb-delete-deck="${escapeHtml(activeDeckObj.name)}">🗑 Xóa bộ</button>`}
+          ? `<button type="button" class="btn-pill tdh-nb-danger" data-nb-delete-deck-yes="${escapeHtml(activeDeckObj.name)}">Xác nhận xóa (${activeDeckObj.customCount})</button><button type="button" class="btn-pill" data-nb-delete-deck-no>Hủy</button>`
+          : `<button type="button" class="btn-pill tdh-nb-quiet-del" data-nb-delete-deck="${escapeHtml(activeDeckObj.name)}">Xóa</button>`}
       </div>
     </div>` : "";
 
   const deckChipsHtml = `
     <div class="tdh-nb-decks" aria-label="Bộ từ">
-      <button type="button" class="tdh-nb-chip${!nb.deck ? " is-active" : ""}" data-nb-deck="">Tất cả <small>${allWords.length}</small></button>
-      ${decks.map((d) => `<button type="button" class="tdh-nb-chip${nb.deck === d.name ? " is-active" : ""}" data-nb-deck="${escapeHtml(d.name)}">${escapeHtml(d.name)} <small>${d.count}${d.due ? ` · ${d.due}⏰` : ""}</small></button>`).join("")}
+      <button type="button" class="tdh-nb-chip${!nb.deck ? " is-active" : ""}" data-nb-deck=""><span>Tất cả</span><span class="tdh-nb-chip-cnt">${allWords.length}</span></button>
+      ${decks.map((d) => `<button type="button" class="tdh-nb-chip${nb.deck === d.name ? " is-active" : ""}" data-nb-deck="${escapeHtml(d.name)}"><span>${escapeHtml(d.name)}</span><span class="tdh-nb-chip-cnt">${d.count}</span>${d.due ? `<span class="tdh-nb-chip-due" title="${d.due} từ cần ôn">${d.due}</span>` : ""}</button>`).join("")}
     </div>`;
 
   const filterChips = [
@@ -1672,7 +1810,7 @@ function nbRenderListTab() {
     ["new", `Mới`, stats.fresh],
     ["learning", `Đang học`, stats.learning],
     ["known", `Đã thuộc`, stats.known],
-  ].map(([k, lbl, n]) => `<button type="button" class="tdh-nb-filter${nb.filter === k ? " is-active" : ""}${k === "due" && n > 0 ? " is-hot" : ""}" data-nb-filter="${k}">${lbl} <b>${n}</b></button>`).join("");
+  ].map(([k, lbl, n]) => `<button type="button" class="tdh-nb-filter${nb.filter === k ? " is-active" : ""}${k === "due" && n > 0 ? " is-hot" : ""}${n === 0 && nb.filter !== k ? " is-zero" : ""}" data-nb-filter="${k}">${lbl} <b>${n}</b></button>`).join("");
 
   return `
     ${toastHtml}
@@ -1680,41 +1818,45 @@ function nbRenderListTab() {
       <div class="tdh-nb-hero-left">
         ${nbMasteryRingSvg(stats.known, stats.total)}
         <div class="tdh-nb-hero-copy">
-          <div class="tdh-nb-hero-title"><b>${stats.total}</b> từ${nb.deck ? ` trong <span>“${escapeHtml(nb.deck)}”</span>` : " trong sổ tay"}</div>
+          <div class="tdh-nb-hero-title"><b>${stats.total}</b> từ${nb.deck ? ` · <span>${escapeHtml(nb.deck)}</span>` : ""}</div>
           <div class="tdh-nb-filters">${filterChips}</div>
         </div>
       </div>
       <div class="tdh-nb-hero-acts">
         <button type="button" class="tdh-cta tdh-nb-cta" data-nb-quick-study="${ctaMode}" data-nb-scope="${escapeHtml(ctaScope)}">${ctaLabel}</button>
-        <div class="tdh-nb-hero-subacts">
-          <button type="button" class="btn-pill${nb.audioLoop.active ? " primary" : ""}" id="nbAudioLoopBtn" data-nb-audio-loop>${nb.audioLoop.active ? `⏹ Dừng (${nb.audioLoop.idx + 1}/${nb.audioLoop.list.length})` : "🎧 Nghe liên hoàn"}</button>
-          <div class="tdh-nb-exp-wrap">
-            <button type="button" class="btn-pill" data-nb-toggle-export>⬇ Xuất file ▾</button>
-            ${nb.exportMenu ? `
-              <div class="tdh-nb-exp-menu">
-                <button type="button" data-nb-export="xlsx">Excel (.xlsx)</button>
-                <button type="button" data-nb-export="csv">CSV UTF-8 (.csv)</button>
-                <button type="button" data-nb-export="json">JSON (.json)</button>
-              </div>` : ""}
-          </div>
+      </div>
+    </div>
+
+    <div class="tdh-nb-toolbar">
+      <input type="search" id="nbSearchInput" class="text-input tdh-nb-search" value="${escapeHtml(nb.query || "")}" placeholder="Tìm chữ Hán, pinyin, nghĩa..." autocomplete="off" />
+      <div class="tdh-nb-tool-btns">
+        <div class="tdh-nb-shuf-grp">
+          <button type="button" class="btn-pill tdh-nb-tool-btn${nb.shuffled ? " is-active" : ""}" data-nb-shuffle-list title="Xáo trộn thứ tự từ vựng">🔀 Trộn</button>
+          ${nb.shuffled ? `<button type="button" class="btn-pill tdh-nb-tool-btn tdh-nb-reset-shuf" data-nb-unshuffle-list title="Về thứ tự gốc" aria-label="Về thứ tự gốc">↺</button>` : ""}
+        </div>
+        <button type="button" class="btn-pill tdh-nb-tool-btn${nb.audioLoop.active ? " primary" : ""}" id="nbAudioLoopBtn" data-nb-audio-loop title="Nghe liên hoàn">${nb.audioLoop.active ? `⏹ ${nb.audioLoop.idx + 1}/${nb.audioLoop.list.length}` : "🎧 Nghe"}</button>
+        <button type="button" class="btn-pill tdh-nb-tool-btn${nb.addFormOpen ? " is-active" : ""}" data-nb-toggle-add title="Thêm từ mới">＋ Thêm</button>
+        <div class="tdh-nb-exp-wrap">
+          <button type="button" class="btn-pill tdh-nb-tool-btn" data-nb-toggle-export title="Xuất file">⬇</button>
+          ${nb.exportMenu ? `
+            <div class="tdh-nb-exp-menu">
+              <button type="button" data-nb-export="xlsx">Excel (.xlsx)</button>
+              <button type="button" data-nb-export="csv">CSV (.csv)</button>
+              <button type="button" data-nb-export="json">JSON (.json)</button>
+            </div>` : ""}
         </div>
       </div>
     </div>
 
-    ${nbQuickFormHtml(decks)}
+    ${nb.addFormOpen ? nbQuickFormHtml(decks) : ""}
     ${deckChipsHtml}
     ${deckBarHtml}
-
-    <div class="tdh-nb-toolbar">
-      <input type="search" id="nbSearchInput" class="text-input tdh-nb-search" value="${escapeHtml(nb.query || "")}" placeholder="Tìm chữ Hán, pinyin không dấu, nghĩa, ví dụ..." autocomplete="off" />
-      <span class="tdh-nb-count">${filtered.length} từ</span>
-    </div>
 
     <div id="notebookList">
       ${filtered.length
         ? `<div class="vocab-grid tdh-nb-grid">${shown.map(nbWordCardHtml).join("")}</div>
-           ${hasMore ? `<div class="tdh-nb-more"><button type="button" class="btn-pill" data-nb-show-more>Hiện thêm ${Math.min(NB_PAGE_SIZE, filtered.length - shown.length)} từ (còn ${filtered.length - shown.length})</button></div>` : ""}`
-        : `<div class="tdh-empty"><p class="tdh-empty-msg">Không có từ nào khớp bộ lọc hiện tại.</p><button type="button" class="btn-pill" data-nb-reset-filter>Xóa bộ lọc</button></div>`}
+           ${hasMore ? `<div class="tdh-nb-more"><button type="button" class="btn-pill" data-nb-show-more>Xem thêm ${Math.min(NB_PAGE_SIZE, filtered.length - shown.length)} từ</button></div>` : ""}`
+        : `<div class="tdh-empty"><p class="tdh-empty-msg">Không có từ khớp bộ lọc.</p><button type="button" class="btn-pill" data-nb-reset-filter>Xóa lọc</button></div>`}
     </div>`;
 }
 
@@ -1742,43 +1884,40 @@ function nbRenderImportTab() {
 
   const modeSwitch = `
     <div class="tdh-nb-imp-switch" role="tablist">
-      <button type="button" role="tab" class="tdh-nb-imp-tab${imp.mode === "file" ? " is-active" : ""}" data-nb-imp-mode="file" aria-selected="${imp.mode === "file"}">📂 Tải file lên</button>
-      <button type="button" role="tab" class="tdh-nb-imp-tab${imp.mode === "paste" ? " is-active" : ""}" data-nb-imp-mode="paste" aria-selected="${imp.mode === "paste"}">📋 Dán từ Excel / Văn bản</button>
+      <button type="button" role="tab" class="tdh-nb-imp-tab${imp.mode === "file" ? " is-active" : ""}" data-nb-imp-mode="file" aria-selected="${imp.mode === "file"}">📂 Tải file</button>
+      <button type="button" role="tab" class="tdh-nb-imp-tab${imp.mode === "paste" ? " is-active" : ""}" data-nb-imp-mode="paste" aria-selected="${imp.mode === "paste"}">📋 Dán chữ</button>
     </div>`;
 
   let sourceHtml = "";
   if (imp.mode === "file") {
     sourceHtml = imp.sheets.length
       ? `<div class="tdh-nb-drop-mini" data-nb-dropzone="1">
-          <span>📄 Đã nạp <b>${escapeHtml(imp.fileName || "file")}</b> (${escapeHtml(imp.format)}) — kéo thả file khác vào đây để đổi.</span>
+          <span>📄 <b>${escapeHtml(imp.fileName || "file")}</b> · ${escapeHtml(imp.format)}</span>
           <div class="toolbar-row">
             <button type="button" class="btn-pill" data-nb-pick-file>Đổi file</button>
-            <button type="button" class="btn-pill" data-nb-dl-tpl="xlsx">⬇ File mẫu</button>
+            <button type="button" class="btn-pill" data-nb-dl-tpl="xlsx">File mẫu</button>
           </div>
         </div>`
       : `
       <div class="tdh-nb-dropzone" data-nb-dropzone="1">
         <div class="tdh-nb-drop-ico" aria-hidden="true">📄</div>
-        <h3>Kéo thả file từ vựng vào đây hoặc bấm chọn</h3>
-        <p>Xử lý 100% trên máy của bạn (offline, bảo mật, không gửi file lên mạng).</p>
+        <h3>Kéo thả file vào đây hoặc chọn từ máy</h3>
         <div class="tdh-nb-fmt-row">
-          <span>.xlsx</span><span>.csv</span><span>.tsv</span><span>.docx</span><span>.ods</span><span>.txt</span><span>.md</span><span>.json</span><span>.xls (HTML/XML)</span>
+          <span>.xlsx</span><span>.csv</span><span>.tsv</span><span>.docx</span><span>.ods</span><span>.txt</span><span>.md</span><span>.json</span>
         </div>
         <div class="tdh-nb-drop-acts">
-          <button type="button" class="btn-pill primary" data-nb-pick-file>📂 Chọn file từ máy</button>
-          <button type="button" class="btn-pill" data-nb-dl-tpl="xlsx">⬇ File mẫu Excel (.xlsx)</button>
-          <button type="button" class="btn-pill" data-nb-dl-tpl="csv">⬇ File mẫu CSV</button>
+          <button type="button" class="btn-pill primary" data-nb-pick-file>📂 Chọn file</button>
+          <button type="button" class="tdh-textlink tdh-nb-mini-link" data-nb-dl-tpl="xlsx">File mẫu .xlsx</button>
+          <button type="button" class="tdh-textlink tdh-nb-mini-link" data-nb-dl-tpl="csv">CSV</button>
         </div>
       </div>`;
   } else {
     sourceHtml = `
       <div class="tdh-nb-paste-box">
-        <label class="tdh-nb-label" for="nbPasteInput">Dán bảng từ Excel / Google Sheets / Notion hoặc danh sách tự do</label>
-        <textarea id="nbPasteInput" class="text-input tdh-nb-textarea" rows="7" placeholder="Ví dụ copy thẳng từ Excel hoặc gõ mỗi dòng 1 từ:&#10;习惯&#9;xíguàn&#9;thói quen&#10;安排 (an1 pai2): sắp xếp&#10;舒服 - shūfu - thoải mái&#10;加油">${escapeHtml(imp.pasteText || "")}</textarea>
+        <textarea id="nbPasteInput" class="text-input tdh-nb-textarea" rows="7" placeholder="习惯&#9;xíguàn&#9;thói quen&#10;安排 (an1 pai2): sắp xếp&#10;舒服 - shūfu - thoải mái&#10;加油">${escapeHtml(imp.pasteText || "")}</textarea>
         <div class="tdh-nb-paste-acts">
-          <button type="button" class="btn-pill primary" data-nb-parse-paste>🔍 Phân tích &amp; Xem trước</button>
-          <button type="button" class="btn-pill" data-nb-fill-paste-demo>Điền ví dụ mẫu</button>
-          <span class="tdh-nb-quick-hint">Chỉ cần dán chữ Hán, web có thể tự điền Pinyin, nghĩa &amp; ví dụ!</span>
+          <button type="button" class="btn-pill primary" data-nb-parse-paste>Xem trước</button>
+          <button type="button" class="btn-pill" data-nb-fill-paste-demo>Điền mẫu</button>
         </div>
       </div>`;
   }
@@ -1859,20 +1998,20 @@ function nbRenderImportTab() {
 
         <div class="tdh-nb-imp-opts">
           <label class="tdh-nb-opt">
-            <span>Tên bộ từ mặc định</span>
-            <input type="text" class="text-input" id="nbDeckNameInput" value="${escapeHtml(imp.deckName || "")}" placeholder="vd: HSK 3 bài 5, Từ công ty..." ${imp.allSheets ? "disabled" : ""} />
+            <span>Bộ từ</span>
+            <input type="text" class="text-input" id="nbDeckNameInput" value="${escapeHtml(imp.deckName || "")}" placeholder="vd: HSK 3 bài 5..." ${imp.allSheets ? "disabled" : ""} />
           </label>
           <label class="tdh-nb-opt">
-            <span>Khi gặp từ đã có</span>
+            <span>Từ trùng</span>
             <select class="text-input" id="nbDupMode">
-              <option value="skip"${imp.dupMode === "skip" ? " selected" : ""}>Bỏ qua từ trùng</option>
-              <option value="update"${imp.dupMode === "update" ? " selected" : ""}>Cập nhật thông tin mới</option>
-              <option value="deck"${imp.dupMode === "deck" ? " selected" : ""}>Chỉ gộp vào bộ từ</option>
+              <option value="skip"${imp.dupMode === "skip" ? " selected" : ""}>Bỏ qua</option>
+              <option value="update"${imp.dupMode === "update" ? " selected" : ""}>Cập nhật</option>
+              <option value="deck"${imp.dupMode === "deck" ? " selected" : ""}>Gộp bộ</option>
             </select>
           </label>
           <div class="tdh-nb-opt-checks">
             ${!imp.allSheets ? `<label><input type="checkbox" id="nbHasHeader"${imp.hasHeader ? " checked" : ""} /> Dòng đầu là tiêu đề</label>` : ""}
-            <label><input type="checkbox" id="nbAutoSrs"${imp.autoSrs ? " checked" : ""} /> Đưa từ mới vào lịch ôn SRS</label>
+            <label><input type="checkbox" id="nbAutoSrs"${imp.autoSrs ? " checked" : ""} /> Bật lịch ôn SRS</label>
           </div>
         </div>
 
@@ -2046,7 +2185,7 @@ function nbBuildQuizQ(w, pool, kind, retry) {
   return { w, kind, field, opts, answer: opts.indexOf(w), picked: -1, retry: !!retry };
 }
 
-function nbStartStudy(mode, scope) {
+function nbStartStudy(mode, scope, opts) {
   nbStopAudioLoop();
   nbStopTimer();
   nbStopMiniStrokeAnim();
@@ -2055,6 +2194,7 @@ function nbStartStudy(mode, scope) {
   nb.study.mode = mode || nb.study.mode || "deep";
   nb.study.inputKind = prefs.inputKind;
   nb.study.srsDir = prefs.srsDir;
+  const useShuffle = (opts && typeof opts.shuffle === "boolean") ? opts.shuffle : Boolean(nb.study.shuffle);
   nb.tab = "study";
 
   let raw = nbCollectPoolWords(nb.study.srcDeck);
@@ -2067,14 +2207,19 @@ function nbStartStudy(mode, scope) {
     return;
   }
 
-  // Ưu tiên từ đến hạn rồi từ mới khi lấy cụm
-  const ordered = raw.slice().sort((a, b) => {
-    const ia = nbWordSrsInfo(a.hanzi), ib = nbWordSrsInfo(b.hanzi);
-    const rank = (x) => (x.isDue ? 0 : x.box === 0 ? 1 : x.isKnown ? 3 : 2);
-    return rank(ia) - rank(ib);
+  // Phân nhóm theo độ ưu tiên SRS; khi trộn thì xáo trong từng nhóm rồi xáo lại danh sách cuối
+  const buckets = [[], [], [], []];
+  raw.forEach((w) => {
+    const info = nbWordSrsInfo(w.hanzi);
+    const rank = info.isDue ? 0 : info.box === 0 ? 1 : info.isKnown ? 3 : 2;
+    buckets[rank].push(w);
   });
+  const ordered = useShuffle
+    ? buckets.flatMap((b) => shuffleArr(b))
+    : buckets.flat();
   const limit = nb.study.size > 0 ? nb.study.size : ordered.length;
-  const words = ordered.slice(0, limit);
+  const sliced = ordered.slice(0, limit);
+  const words = useShuffle ? shuffleArr(sliced) : sliced;
   const allPool = nbUniqueByHanzi(getAllNotebookWords());
   const chars = Array.from(new Set(words.flatMap((w) => Array.from(w.hanzi).filter((c) => /[\u4e00-\u9fff]/.test(c)))));
   ensureStrokeData(chars).then(() => {
@@ -2086,6 +2231,7 @@ function nbStartStudy(mode, scope) {
       mode: "deep",
       words,
       pool: allPool,
+      shuffled: useShuffle,
       phase: 1, // 1: explore, 2: recognize, 3: recall, 4: done
       idx: 0,
       knownSkip: {},
@@ -2112,6 +2258,7 @@ function nbStartStudy(mode, scope) {
     nb.study.session = {
       mode: "srs",
       words,
+      shuffled: useShuffle,
       cards: words.map((w) => ({ w, recorded: false, requeued: false, outcome: "" })),
       idx: 0,
       flipped: false,
@@ -2138,6 +2285,7 @@ function nbStartStudy(mode, scope) {
       nb.study.session = {
         mode: "reflex",
         kind: "match",
+        shuffled: useShuffle,
         words: mWords,
         rounds,
         round: 0,
@@ -2166,10 +2314,12 @@ function nbStartStudy(mode, scope) {
       return;
     }
     const qKinds = "speechSynthesis" in window ? ["zh2vi", "vi2zh", "audio"] : ["zh2vi", "vi2zh"];
-    const qs = shuffleArr(words).map((w, i) => nbBuildQuizQ(w, allPool, qKinds[i % qKinds.length], false));
+    const qSrc = useShuffle ? shuffleArr(words) : words;
+    const qs = qSrc.map((w, i) => nbBuildQuizQ(w, allPool, qKinds[i % qKinds.length], false));
     nb.study.session = {
       mode: "reflex",
       kind: "quiz",
+      shuffled: useShuffle,
       words,
       pool: allPool,
       qs,
@@ -2190,7 +2340,8 @@ function nbStartStudy(mode, scope) {
   }
 
   if (mode === "dict") {
-    const qs = shuffleArr(words).map((w) => ({
+    const dSrc = useShuffle ? shuffleArr(words) : words;
+    const qs = dSrc.map((w) => ({
       w,
       tiles: nbBuildCharTiles(w.hanzi, allPool),
       picked: [],
@@ -2199,6 +2350,7 @@ function nbStartStudy(mode, scope) {
     }));
     nb.study.session = {
       mode: "dict",
+      shuffled: useShuffle,
       words,
       qs,
       idx: 0,
@@ -2208,12 +2360,12 @@ function nbStartStudy(mode, scope) {
     };
     nb.study.screen = "run";
     renderNotebook();
-    if (words[0]) speak(words[0].hanzi);
+    if (qs[0]) speak(qs[0].w.hanzi);
     return;
   }
 
   if (mode === "write") {
-    nb.study.session = { mode: "write", words, idx: 0, graded: 0, xpGain: 0 };
+    nb.study.session = { mode: "write", shuffled: useShuffle, words, idx: 0, graded: 0, xpGain: 0 };
     nbResetWriteChar(0, 0);
     nb.study.screen = "run";
     renderNotebook();
@@ -2245,16 +2397,21 @@ function nbResetWriteChar(wordIdx, charIdx) {
   };
 }
 
+function nbProgressBarHtml(cur, total) {
+  const pct = total > 0 ? Math.min(100, Math.round((cur / total) * 100)) : 0;
+  return `<div class="tdh-nb-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+}
+
 function nbRenderHub() {
   const all = nbUniqueByHanzi(getAllNotebookWords());
   if (!all.length) {
     return `
       <div class="tdh-empty">
         <span class="tdh-seal sm">学</span>
-        <p class="tdh-empty-msg">Bạn chưa có từ vựng nào để học. Hãy tải file Excel/CSV hoặc nạp thử 10 từ giao tiếp mẫu nhé!</p>
+        <p class="tdh-empty-msg">Chưa có từ vựng nào.</p>
         <div class="tdh-nb-empty-acts">
-          <button type="button" class="tdh-cta" data-nb-tab="import">📥 Nhập file từ vựng</button>
-          <button type="button" class="btn-pill primary" data-nb-load-starter>✨ Nạp thử 10 từ mẫu</button>
+          <button type="button" class="tdh-cta" data-nb-tab="import">📂 Nhập file</button>
+          <button type="button" class="btn-pill primary" data-nb-load-starter>✨ 10 từ mẫu</button>
         </div>
       </div>`;
   }
@@ -2263,13 +2420,13 @@ function nbRenderHub() {
   const newN = all.filter((w) => nbWordSrsInfo(w.hanzi).box === 0).length;
   const prefs = nbLoadPrefs();
   const srcOpts = [
-    `<option value=""${nb.study.srcDeck === "" ? " selected" : ""}>Tất cả sổ tay (${all.length} từ)</option>`,
-    dueN ? `<option value="__due__"${nb.study.srcDeck === "__due__" ? " selected" : ""}>🔥 Chỉ từ đến hạn hôm nay (${dueN} từ)</option>` : "",
-    newN ? `<option value="__new__"${nb.study.srcDeck === "__new__" ? " selected" : ""}>✨ Chỉ từ chưa học (${newN} từ)</option>` : "",
-    ...decks.map((d) => `<option value="${escapeHtml(d.name)}"${nb.study.srcDeck === d.name ? " selected" : ""}>📁 ${escapeHtml(d.name)} (${d.count} từ)</option>`),
+    `<option value=""${nb.study.srcDeck === "" ? " selected" : ""}>Tất cả · ${all.length}</option>`,
+    dueN ? `<option value="__due__"${nb.study.srcDeck === "__due__" ? " selected" : ""}>Đến hạn · ${dueN}</option>` : "",
+    newN ? `<option value="__new__"${nb.study.srcDeck === "__new__" ? " selected" : ""}>Chưa học · ${newN}</option>` : "",
+    ...decks.map((d) => `<option value="${escapeHtml(d.name)}"${nb.study.srcDeck === d.name ? " selected" : ""}>📁 ${escapeHtml(d.name)} · ${d.count}</option>`),
   ].join("");
-  const sizeBtns = [[5, "5 từ · 3 phút"], [8, "8 từ"], [12, "12 từ"], [0, "Tất cả"]].map(([v, lbl]) =>
-    `<button type="button" class="tdh-nb-chip${nb.study.size === v ? " is-active" : ""}" data-nb-study-size="${v}">${lbl}</button>`
+  const sizeBtns = [[5, "5"], [8, "8"], [12, "12"], [0, "Tất cả"]].map(([v, lbl]) =>
+    `<button type="button" class="tdh-nb-seg-btn${nb.study.size === v ? " is-active" : ""}" data-nb-study-size="${v}">${lbl}</button>`
   ).join("");
   const srsDirs = [["zh2vi", "Chữ → Nghĩa"], ["vi2zh", "Nghĩa → Chữ"], ["audio", "🎧 Nghe"]].map(([v, lbl]) =>
     `<button type="button" class="tdh-nb-chip${nb.study.srsDir === v ? " is-active" : ""}" data-nb-srs-dir="${v}">${lbl}</button>`
@@ -2277,13 +2434,20 @@ function nbRenderHub() {
 
   return `
     <div class="tdh-nb-hub-head">
-      <div class="tdh-nb-hub-picker">
+      <div class="tdh-nb-hub-picker tdh-nb-hub-src">
         <label class="tdh-nb-small-lbl" for="nbStudyDeckSel">Nguồn từ</label>
         <select id="nbStudyDeckSel" class="text-input">${srcOpts}</select>
       </div>
       <div class="tdh-nb-hub-picker">
-        <span class="tdh-nb-small-lbl">Số từ mỗi lượt</span>
-        <div class="tdh-nb-size-row">${sizeBtns}</div>
+        <span class="tdh-nb-small-lbl">Số từ</span>
+        <div class="tdh-nb-seg">${sizeBtns}</div>
+      </div>
+      <div class="tdh-nb-hub-picker">
+        <span class="tdh-nb-small-lbl">Thứ tự</span>
+        <div class="tdh-nb-seg">
+          <button type="button" class="tdh-nb-seg-btn${!nb.study.shuffle ? " is-active" : ""}" data-nb-study-order="seq">Tuần tự</button>
+          <button type="button" class="tdh-nb-seg-btn is-shuf${nb.study.shuffle ? " is-active" : ""}" data-nb-study-order="shuffle">🔀 Trộn</button>
+        </div>
       </div>
     </div>
 
@@ -2291,13 +2455,12 @@ function nbRenderHub() {
       ${NB_MODES.map((m) => `
         <div class="tdh-nb-mode-card${m.id === "deep" ? " is-featured" : ""}">
           <div class="tdh-nb-mode-body">
-            <div class="tdh-nb-mode-top">
+            <div class="tdh-nb-mode-head">
               <span class="tdh-nb-mode-ico" aria-hidden="true">${m.ico}</span>
-              <span class="tdh-nb-mode-tag">${m.tag}</span>
+              <h4>${m.title}</h4>
             </div>
-            <h4>${m.title}</h4>
-            <p>${m.desc}</p>
-            ${m.id === "srs" ? `<div class="tdh-nb-mode-sub"><span>Chiều ôn:</span>${srsDirs}</div>` : ""}
+            ${m.id === "deep" ? `<div class="tdh-nb-mode-steps"><span>Khám phá</span><i>→</i><span>Nhận diện</span><i>→</i><span>Gõ / Nói</span><i>→</i><span>SRS</span></div>` : (m.sub ? `<p>${m.sub}</p>` : "")}
+            ${m.id === "srs" ? `<div class="tdh-nb-mode-sub">${srsDirs}</div>` : ""}
             ${m.id === "reflex" ? `
               <div class="tdh-nb-mode-sub">
                 <button type="button" class="tdh-nb-chip${nb.study.reflexKind === "quiz" ? " is-active" : ""}" data-nb-reflex-kind="quiz">⚡ Đoán nhanh${prefs.bestQuizScore ? ` · ${prefs.bestQuizScore}đ` : ""}</button>
@@ -2341,6 +2504,7 @@ function nbMiniTianziHtml(w) {
 }
 
 function nbRenderDeepRun(s) {
+  const shufCls = nb.study.justShuffled ? " is-shuffled-in" : "";
   if (s.phase === 1) {
     const w = s.words[s.idx];
     const hv = getHanVietLabel(w.hanzi);
@@ -2348,14 +2512,17 @@ function nbRenderDeepRun(s) {
       <div class="tdh-nb-run-head">
         <button type="button" class="btn-pill" data-nb-study-hub>← Thoát</button>
         ${nbPhaseBarHtml(1)}
-        <span class="tdh-nb-run-cnt">${s.idx + 1}/${s.words.length}</span>
+        <div class="tdh-nb-run-right">
+          ${s.words.length - s.idx >= 2 ? `<button type="button" class="btn-pill tdh-nb-shuf-mini" data-nb-deep-shuffle title="Trộn từ còn lại">🔀 Trộn</button>` : ""}
+          <span class="tdh-nb-run-cnt">${s.idx + 1}/${s.words.length}</span>
+        </div>
       </div>
-      <div class="tdh-nb-stage-card">
-        <div class="tdh-nb-stage-top">
-          <span class="tdh-nb-kicker">Pha 1 · Khám phá &amp; Mỏ neo trí nhớ</span>
+      ${nbProgressBarHtml(s.idx + 1, s.words.length)}
+      <div class="tdh-nb-stage-card tdh-nb-stage-narrow${shufCls}">
+        <div class="tdh-nb-stage-top tdh-nb-stage-top-end">
           <div class="toolbar-row">
-            <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="1.0">🔊 Nghe</button>
-            <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65">🐢 Chậm</button>
+            <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="1.0" title="Nghe">🔊</button>
+            <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65" title="Nghe chậm">🐢</button>
           </div>
         </div>
         ${nbMiniTianziHtml(w)}
@@ -2365,12 +2532,11 @@ function nbRenderDeepRun(s) {
         </div>
         ${w.example ? `<div class="tdh-nb-stage-ex"><span class="zh">${escapeHtml(w.example)}</span><button type="button" class="audio-btn" data-speak="${escapeHtml(w.example)}" aria-label="Nghe câu ví dụ">🔊</button>${w.exampleVi ? `<small>${escapeHtml(w.exampleVi)}</small>` : ""}</div>` : ""}
         <div class="tdh-nb-memo-row">
-          <label for="nbNoteInput">💡 Mẹo nhớ riêng của bạn (tự lưu):</label>
-          <input type="text" id="nbNoteInput" class="text-input" data-nb-note-hz="${escapeHtml(w.hanzi)}" value="${escapeHtml(w.note || "")}" placeholder="Ví dụ: liên tưởng hình ảnh, âm Hán-Việt, tình huống dùng..." />
+          <input type="text" id="nbNoteInput" class="text-input" data-nb-note-hz="${escapeHtml(w.hanzi)}" value="${escapeHtml(w.note || "")}" placeholder="💡 Ghi mẹo nhớ riêng..." aria-label="Mẹo nhớ riêng" />
         </div>
         <div class="tdh-nb-stage-acts">
-          <button type="button" class="btn-pill" data-nb-deep-known>✓ Tôi đã thuộc sẵn từ này</button>
-          <button type="button" class="tdh-cta" data-nb-deep-p1-next>${s.idx + 1 < s.words.length ? "Đã nhớ sơ, từ tiếp →" : "Sang Pha 2: Kiểm tra →"}</button>
+          <button type="button" class="btn-pill" data-nb-deep-known>Đã thuộc</button>
+          <button type="button" class="tdh-cta" data-nb-deep-p1-next>${s.idx + 1 < s.words.length ? "Tiếp →" : "Kiểm tra →"}</button>
         </div>
       </div>`;
   }
@@ -2379,7 +2545,7 @@ function nbRenderDeepRun(s) {
     const q = s.p2Qs[s.idx];
     const w = q.w;
     const promptHtml = q.kind === "audio"
-      ? `<div class="tdh-nb-audio-prompt"><button type="button" class="tdh-cta tdh-nb-big-audio" data-speak="${escapeHtml(w.hanzi)}">🔊 Nghe từ này</button><button type="button" class="btn-pill" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65">🐢 Nghe chậm</button></div>`
+      ? `<div class="tdh-nb-audio-prompt"><button type="button" class="tdh-cta tdh-nb-big-audio" data-speak="${escapeHtml(w.hanzi)}">🔊 Nghe</button><button type="button" class="btn-pill" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65">🐢 Chậm</button></div>`
       : `<div class="tdh-nb-big-hz zh">${escapeHtml(w.hanzi)}</div>`;
     const optsHtml = q.opts.map((o, i) => {
       let cls = "tdh-nb-opt-btn";
@@ -2396,17 +2562,17 @@ function nbRenderDeepRun(s) {
         ${nbPhaseBarHtml(2)}
         <span class="tdh-nb-run-cnt">${s.combo >= 2 ? `🔥 x${s.combo} · ` : ""}${s.idx + 1}/${s.p2Qs.length}</span>
       </div>
-      <div class="tdh-nb-stage-card">
-        <span class="tdh-nb-kicker">${q.kind === "audio" ? "Nghe âm thanh → Chọn chữ Hán" : "Nhìn chữ Hán (ẩn Pinyin) → Chọn nghĩa"}</span>
+      ${nbProgressBarHtml(s.idx + 1, s.p2Qs.length)}
+      <div class="tdh-nb-stage-card tdh-nb-stage-narrow">
         ${promptHtml}
         <div class="tdh-nb-opts-grid">${optsHtml}</div>
         ${q.picked >= 0 ? `
           <div class="tdh-nb-fb ${q.picked === q.answer ? "is-ok" : "is-bad"}">
             <div>
-              <strong>${q.picked === q.answer ? "Chính xác!" : "Chưa đúng — từ này sẽ hỏi lại cuối pha."}</strong>
+              <strong>${q.picked === q.answer ? "Chính xác!" : "Chưa đúng · sẽ hỏi lại"}</strong>
               <p><span class="zh">${escapeHtml(w.hanzi)}</span> (${escapeHtml(w.pinyin)}) — ${escapeHtml(w.vi)}</p>
             </div>
-            <button type="button" class="tdh-cta" data-nb-deep-p2-next>Tiếp tục →</button>
+            <button type="button" class="tdh-cta" data-nb-deep-p2-next>Tiếp →</button>
           </div>` : ""}
       </div>`;
   }
@@ -2416,11 +2582,11 @@ function nbRenderDeepRun(s) {
     const w = q.w;
     const hv = getHanVietLabel(w.hanzi);
     const pyFirst = String(w.pinyin || "").split(/\s+/)[0] || "";
-    const hintText = s.p3Hint >= 2 ? `Gợi ý: ${hv ? hv + " · " : ""}${pyFirst.slice(0, 2)}...` : (s.p3Hint === 1 ? `Hán-Việt: ${hv || "chưa có"}` : "");
+    const hintText = s.p3Hint >= 2 ? `${hv ? hv + " · " : ""}${pyFirst.slice(0, 2)}...` : (s.p3Hint === 1 ? (hv || pyFirst.slice(0, 2) + "...") : "");
     const tilesHtml = nb.study.inputKind === "tiles" ? `
-      <div class="tdh-nb-tiles-ans">${s.p3Picked.length ? s.p3Picked.map((t, k) => `<button type="button" class="tdh-nb-tile is-picked zh" data-nb-p3-unpick="${k}">${escapeHtml(t.ch)}</button>`).join("") : `<span class="tdh-nb-quick-hint">Chạm các chữ bên dưới để ghép từ</span>`}</div>
+      <div class="tdh-nb-tiles-ans">${s.p3Picked.length ? s.p3Picked.map((t, k) => `<button type="button" class="tdh-nb-tile is-picked zh" data-nb-p3-unpick="${k}">${escapeHtml(t.ch)}</button>`).join("") : `<span class="tdh-nb-quick-hint">Chạm ghép chữ</span>`}</div>
       <div class="tdh-nb-tiles-pool">${q.tiles.map((ch, k) => `<button type="button" class="tdh-nb-tile zh" data-nb-p3-pick="${k}" ${s.p3Picked.some((p) => p.i === k) ? "disabled" : ""}>${escapeHtml(ch)}</button>`).join("")}</div>` : `
-      <input type="text" id="nbRecallInput" class="text-input tdh-nb-recall-inp" data-pinyin-ime="true" value="${escapeHtml(s.p3Input || "")}" placeholder="Gõ Pinyin số (vd: ni3 hao3) hoặc chữ Hán..." autocomplete="off" ${s.p3Feedback ? "disabled" : ""} />`;
+      <input type="text" id="nbRecallInput" class="text-input tdh-nb-recall-inp" data-pinyin-ime="true" value="${escapeHtml(s.p3Input || "")}" placeholder="Gõ Pinyin hoặc chữ Hán..." autocomplete="off" ${s.p3Feedback ? "disabled" : ""} />`;
 
     return `
       <div class="tdh-nb-run-head">
@@ -2428,34 +2594,34 @@ function nbRenderDeepRun(s) {
         ${nbPhaseBarHtml(3)}
         <span class="tdh-nb-run-cnt">${s.idx + 1}/${s.p3Qs.length}</span>
       </div>
-      <div class="tdh-nb-stage-card">
-        <div class="tdh-nb-stage-top">
-          <span class="tdh-nb-kicker">Pha 3 · Phản xạ chủ động (Active Recall)</span>
-          <div class="toolbar-row">
-            <button type="button" class="btn-pill${nb.study.inputKind === "type" ? " primary" : ""}" data-nb-input-kind="type">⌨ Gõ</button>
-            <button type="button" class="btn-pill${nb.study.inputKind === "tiles" ? " primary" : ""}" data-nb-input-kind="tiles">🧩 Ghép chữ</button>
+      ${nbProgressBarHtml(s.idx + 1, s.p3Qs.length)}
+      <div class="tdh-nb-stage-card tdh-nb-stage-narrow">
+        <div class="tdh-nb-stage-top tdh-nb-stage-top-end">
+          <div class="tdh-nb-seg tdh-nb-seg-sm">
+            <button type="button" class="tdh-nb-seg-btn${nb.study.inputKind === "type" ? " is-active" : ""}" data-nb-input-kind="type">⌨ Gõ</button>
+            <button type="button" class="tdh-nb-seg-btn${nb.study.inputKind === "tiles" ? " is-active" : ""}" data-nb-input-kind="tiles">🧩 Ghép</button>
           </div>
         </div>
         <div class="tdh-nb-recall-prompt">
           <div class="tdh-nb-stage-vi">${escapeHtml(w.vi)}</div>
-          ${w.exampleVi ? `<p class="tdh-nb-quick-hint">Ngữ cảnh: ${escapeHtml(w.exampleVi)}</p>` : ""}
+          ${w.exampleVi ? `<p class="tdh-nb-quick-hint">${escapeHtml(w.exampleVi)}</p>` : ""}
           ${hintText ? `<div class="tdh-nb-hint-pill">${escapeHtml(hintText)}</div>` : ""}
         </div>
         ${tilesHtml}
         <div class="tdh-nb-recall-acts">
           ${!s.p3Feedback ? `
             <button type="button" class="btn-pill" data-nb-p3-hint>💡 Gợi ý</button>
-            <button type="button" class="btn-pill" data-nb-p3-mic="${escapeHtml(w.hanzi)}" ${isSpeechRecognitionSupported() ? "" : "disabled title=\"Trình duyệt chưa hỗ trợ nhận giọng\""}>🎤 Nói thử</button>
-            <button type="button" class="tdh-cta" data-nb-p3-check>Kiểm tra ✓</button>` : ""}
+            <button type="button" class="btn-pill" data-nb-p3-mic="${escapeHtml(w.hanzi)}" ${isSpeechRecognitionSupported() ? "" : "disabled title=\"Trình duyệt chưa hỗ trợ nhận giọng\""}>🎤 Nói</button>
+            <button type="button" class="tdh-cta" data-nb-p3-check>Kiểm tra</button>` : ""}
           <span id="nbMicResult" class="tdh-say-res" aria-live="polite"></span>
         </div>
         ${s.p3Feedback ? `
           <div class="tdh-nb-fb ${s.p3Feedback.ok ? "is-ok" : "is-bad"}">
             <div>
-              <strong>${s.p3Feedback.ok ? "Chuẩn xác!" : "Chưa khớp — từ này sẽ quay lại cuối pha."}</strong>
+              <strong>${s.p3Feedback.ok ? "Chuẩn xác!" : "Chưa khớp · sẽ hỏi lại"}</strong>
               <p><span class="zh">${escapeHtml(w.hanzi)}</span> (${escapeHtml(w.pinyin)}) — ${escapeHtml(w.vi)}</p>
             </div>
-            <button type="button" class="tdh-cta" data-nb-p3-next>Tiếp tục →</button>
+            <button type="button" class="tdh-cta" data-nb-p3-next>Tiếp →</button>
           </div>` : ""}
       </div>`;
   }
@@ -2617,11 +2783,11 @@ function nbRenderSrsRun(s) {
     return `
       <div class="tdh-nb-done">
         <div class="tdh-nb-done-seal zh" aria-hidden="true">温</div>
-        <h3>Đã ôn xong ${s.rated} thẻ SRS!</h3>
-        <p>Quên: <b>${s.tally.again}</b> · Nhớ: <b>${s.tally.good}</b> · Quá dễ: <b>${s.tally.easy}</b>${s.xpGain ? ` · <b>+${s.xpGain} XP</b>` : ""}</p>
+        <h3>Đã ôn xong ${s.rated} thẻ</h3>
+        <p>Quên <b>${s.tally.again}</b> · Nhớ <b>${s.tally.good}</b> · Dễ <b>${s.tally.easy}</b>${s.xpGain ? ` · <b>+${s.xpGain} XP</b>` : ""}</p>
         <div class="tdh-nb-done-acts">
-          <button type="button" class="tdh-cta" data-nb-start-mode="srs">Ôn tiếp lượt mới</button>
-          <button type="button" class="btn-pill" data-nb-study-hub>Về phòng học</button>
+          <button type="button" class="tdh-cta" data-nb-start-mode="srs">Ôn tiếp →</button>
+          <button type="button" class="btn-pill" data-nb-study-hub>Về danh sách</button>
         </div>
       </div>`;
   }
@@ -2633,38 +2799,54 @@ function nbRenderSrsRun(s) {
   const nextGood = computeSrsNext(curEntry, "good", today);
   const nextEasy = computeSrsNext(curEntry, "easy", today);
   const hv = getHanVietLabel(w.hanzi);
+  const canShuffle = s.cards.length - s.idx >= 2;
+  const shufCls = nb.study.justShuffled ? " is-shuffled-in" : "";
+
+  const liveDirs = [["zh2vi", "Chữ→Nghĩa"], ["vi2zh", "Nghĩa→Chữ"], ["audio", "🎧"]].map(([v, lbl]) =>
+    `<button type="button" class="tdh-nb-seg-btn${dir === v ? " is-active" : ""}" data-nb-srs-dir-live="${v}">${lbl}</button>`
+  ).join("");
 
   let frontHtml = "";
-  if (dir === "vi2zh") frontHtml = `<div class="tdh-nb-stage-vi">${escapeHtml(w.vi)}</div><p class="tdh-nb-quick-hint">Nhớ lại chữ Hán và cách đọc trước khi lật thẻ!</p>`;
-  else if (dir === "audio") frontHtml = `<div class="tdh-nb-audio-prompt"><button type="button" class="tdh-cta tdh-nb-big-audio" data-speak="${escapeHtml(w.hanzi)}">🔊 Nghe lại từ này</button><button type="button" class="btn-pill" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65">🐢 Chậm</button></div><p class="tdh-nb-quick-hint">Bạn nghe ra chữ gì và nghĩa là gì?</p>`;
-  else frontHtml = `<div class="tdh-nb-big-hz zh">${escapeHtml(w.hanzi)}</div><p class="tdh-nb-quick-hint">Chạm vào thẻ (hoặc phím Space) để lật xem nghĩa &amp; phát âm.</p>`;
+  if (dir === "vi2zh") frontHtml = `<div class="tdh-nb-srs-front-vi">${escapeHtml(w.vi)}</div>`;
+  else if (dir === "audio") frontHtml = `<div class="tdh-nb-audio-prompt"><button type="button" class="tdh-nb-round-audio" data-speak="${escapeHtml(w.hanzi)}" data-no-flip="1" aria-label="Nghe">🔊</button><button type="button" class="btn-pill" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65" data-no-flip="1">🐢</button></div>`;
+  else frontHtml = `<button type="button" class="audio-btn tdh-nb-card-audio" data-speak="${escapeHtml(w.hanzi)}" data-no-flip="1" aria-label="Nghe" title="Nghe (R)">🔊</button><div class="tdh-nb-srs-front-hz zh">${escapeHtml(w.hanzi)}</div>`;
 
   return `
-    <div class="tdh-nb-run-head">
+    <div class="tdh-nb-run-head tdh-nb-srs-head">
       <button type="button" class="btn-pill" data-nb-study-hub>← Thoát</button>
-      <span class="tdh-nb-run-cnt">Thẻ SRS · ${s.idx + 1}/${s.cards.length}</span>
-      <button type="button" class="btn-pill" data-nb-srs-prev ${s.idx > 0 ? "" : "disabled"}>‹ Trước</button>
+      <div class="tdh-nb-seg tdh-nb-dir-seg" role="group" aria-label="Chiều ôn">${liveDirs}</div>
+      <div class="tdh-nb-run-right">
+        <span class="tdh-nb-run-cnt">${s.idx + 1} / ${s.cards.length}</span>
+        <button type="button" class="btn-pill tdh-nb-shuf-mini${s.shuffled ? " is-on" : ""}" data-nb-srs-shuffle title="Trộn thẻ còn lại (S)" ${canShuffle ? "" : "disabled"}>🔀 Trộn</button>
+        <button type="button" class="btn-pill tdh-nb-ico-btn" data-nb-srs-prev title="Thẻ trước (←)" aria-label="Thẻ trước" ${s.idx > 0 ? "" : "disabled"}>‹</button>
+      </div>
     </div>
-    <div class="tdh-nb-srs-card${s.flipped ? " is-flipped" : ""}" data-nb-srs-flip="1">
-      ${!s.flipped ? frontHtml : `
-        ${nbMiniTianziHtml(w)}
-        ${hv ? `<span class="hanviet-badge">${escapeHtml(hv)}</span>` : ""}
-        <div class="tdh-nb-stage-vi">${escapeHtml(w.vi)}</div>
-        ${w.example ? `<div class="tdh-nb-stage-ex"><span class="zh">${escapeHtml(w.example)}</span>${w.exampleVi ? `<small>${escapeHtml(w.exampleVi)}</small>` : ""}</div>` : ""}
-        ${w.note ? `<div class="tdh-nb-note">💡 ${escapeHtml(w.note)}</div>` : ""}
-        <div class="toolbar-row" style="justify-content:center;">
-          <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" data-no-flip="1">🔊 Đọc</button>
-          ${isSpeechRecognitionSupported() ? `<button type="button" class="btn-pill" data-nb-p3-mic="${escapeHtml(w.hanzi)}" data-no-flip="1">🎤 Nói thử</button>` : ""}
-        </div>
-        <span id="nbMicResult" class="tdh-say-res" aria-live="polite"></span>`}
+    ${nbProgressBarHtml(s.idx + 1, s.cards.length)}
+    <div class="tdh-nb-srs-wrap">
+      <div class="tdh-nb-srs-card${s.flipped ? " is-flipped" : ""}${shufCls}" data-nb-srs-flip="1">
+        ${!s.flipped ? frontHtml : `
+          <div class="tdh-nb-srs-back">
+            ${nbMiniTianziHtml(w)}
+            ${hv ? `<span class="hanviet-badge">${escapeHtml(hv)}</span>` : ""}
+            <div class="tdh-nb-stage-vi">${escapeHtml(w.vi)}</div>
+            ${w.example ? `<div class="tdh-nb-stage-ex"><span class="zh">${escapeHtml(w.example)}</span><button type="button" class="audio-btn" data-speak="${escapeHtml(w.example)}" data-no-flip="1" aria-label="Nghe câu ví dụ">🔊</button>${w.exampleVi ? `<small>${escapeHtml(w.exampleVi)}</small>` : ""}</div>` : ""}
+            ${w.note ? `<div class="tdh-nb-note">💡 ${escapeHtml(w.note)}</div>` : ""}
+            <div class="tdh-nb-back-acts">
+              <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" data-no-flip="1" title="Nghe (R)">🔊</button>
+              <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65" data-no-flip="1" title="Nghe chậm">🐢</button>
+              ${isSpeechRecognitionSupported() ? `<button type="button" class="btn-pill" data-nb-p3-mic="${escapeHtml(w.hanzi)}" data-no-flip="1" title="Nói thử">🎤</button>` : ""}
+            </div>
+            <span id="nbMicResult" class="tdh-say-res" aria-live="polite"></span>
+          </div>`}
+      </div>
     </div>
     <div class="tdh-nb-srs-rate">
-      ${!s.flipped ? `<button type="button" class="tdh-cta" data-nb-srs-flip="1">Lật thẻ (Space)</button>` : (card.outcome
-        ? `<button type="button" class="tdh-cta" data-nb-srs-next>Thẻ tiếp →</button>`
+      ${!s.flipped ? `<button type="button" class="tdh-cta tdh-nb-flip-btn" data-nb-srs-flip="1">Lật thẻ</button>` : (card.outcome
+        ? `<button type="button" class="tdh-cta" data-nb-srs-next>Tiếp →</button>`
         : `
-          <button type="button" class="btn-pill tdh-nb-rate-again" data-nb-srs-rate="again"><kbd>1</kbd> Quên <span>Ôn lại ngay</span></button>
-          <button type="button" class="btn-pill tdh-nb-rate-good" data-nb-srs-rate="good"><kbd>2</kbd> Nhớ <span>${nextGood.days} ngày</span></button>
-          <button type="button" class="btn-pill tdh-nb-rate-easy" data-nb-srs-rate="easy"><kbd>3</kbd> Quá dễ <span>${nextEasy.days} ngày</span></button>`)}
+          <button type="button" class="btn-pill tdh-nb-rate-again" data-nb-srs-rate="again"><kbd>1</kbd><b>Quên</b><span>Lặp lại</span></button>
+          <button type="button" class="btn-pill tdh-nb-rate-good" data-nb-srs-rate="good"><kbd>2</kbd><b>Nhớ</b><span>${nextGood.days} ngày</span></button>
+          <button type="button" class="btn-pill tdh-nb-rate-easy" data-nb-srs-rate="easy"><kbd>3</kbd><b>Dễ</b><span>${nextEasy.days} ngày</span></button>`)}
     </div>`;
 }
 
@@ -2698,9 +2880,13 @@ function nbRenderReflexRun(s) {
       <div class="tdh-nb-run-head">
         <button type="button" class="btn-pill" data-nb-study-hub>← Thoát</button>
         <span class="tdh-nb-run-cnt">Vòng ${s.round + 1}/${s.rounds.length}</span>
-        <span class="tdh-nb-clock" id="nbMatchClock">0:00</span>
+        <div class="tdh-nb-run-right">
+          <button type="button" class="btn-pill tdh-nb-shuf-mini" data-nb-match-shuffle title="Trộn vị trí">🔀 Trộn</button>
+          <span class="tdh-nb-clock" id="nbMatchClock">0:00</span>
+        </div>
       </div>
-      <div class="tdh-nb-match-grid">
+      ${nbProgressBarHtml(s.round + 1, s.rounds.length)}
+      <div class="tdh-nb-match-grid${nb.study.justShuffled ? " is-shuffled-in" : ""}">
         <div class="tdh-nb-match-col">${leftHtml}</div>
         <div class="tdh-nb-match-col">${rightHtml}</div>
       </div>`;
@@ -2710,29 +2896,29 @@ function nbRenderReflexRun(s) {
     return `
       <div class="tdh-nb-done">
         <div class="tdh-nb-done-seal zh" aria-hidden="true">速</div>
-        <h3>Kết quả Đoán nhanh Combo!</h3>
-        <p>Điểm: <b>${s.score}</b>${s.isRecord ? " 🏆 Kỷ lục mới!" : ""} · Đúng <b>${s.right}</b> · Sai <b>${s.wrong}</b> · Combo cao nhất <b>${s.bestCombo}</b>${s.xpGain ? ` · <b>+${s.xpGain} XP</b>` : ""}</p>
+        <h3>Hoàn thành!</h3>
+        <p>Điểm <b>${s.score}</b>${s.isRecord ? " 🏆" : ""} · Đúng <b>${s.right}</b> · Sai <b>${s.wrong}</b> · Combo <b>x${s.bestCombo}</b>${s.xpGain ? ` · <b>+${s.xpGain} XP</b>` : ""}</p>
         <div class="tdh-nb-done-acts">
-          <button type="button" class="tdh-cta" data-nb-start-mode="reflex">Chơi ván mới →</button>
-          <button type="button" class="btn-pill" data-nb-study-hub>Về phòng học</button>
+          <button type="button" class="tdh-cta" data-nb-start-mode="reflex">Chơi lại →</button>
+          <button type="button" class="btn-pill" data-nb-study-hub>Về danh sách</button>
         </div>
       </div>`;
   }
   const q = s.qs[s.idx];
   const w = q.w;
   const prompt = q.kind === "audio"
-    ? `<div class="tdh-nb-audio-prompt"><button type="button" class="tdh-cta tdh-nb-big-audio" data-speak="${escapeHtml(w.hanzi)}">🔊 Nghe từ này</button></div>`
+    ? `<div class="tdh-nb-audio-prompt"><button type="button" class="tdh-cta tdh-nb-big-audio" data-speak="${escapeHtml(w.hanzi)}">🔊 Nghe</button></div>`
     : q.kind === "vi2zh"
       ? `<div class="tdh-nb-stage-vi">${escapeHtml(w.vi)}</div>`
       : `<div class="tdh-nb-big-hz zh">${escapeHtml(w.hanzi)}</div>`;
   return `
     <div class="tdh-nb-run-head">
       <button type="button" class="btn-pill" data-nb-study-hub>← Thoát</button>
-      <span class="tdh-nb-run-cnt">${s.combo >= 2 ? `🔥 x${s.combo} · ` : ""}${s.score} điểm</span>
+      <span class="tdh-nb-run-cnt">${s.combo >= 2 ? `🔥 x${s.combo} · ` : ""}${s.score}đ</span>
       <span class="tdh-nb-run-cnt">${s.idx + 1}/${s.qs.length}</span>
     </div>
-    <div class="tdh-nb-stage-card">
-      <span class="tdh-nb-kicker">${q.kind === "audio" ? "Nghe → Chọn chữ Hán" : (q.kind === "vi2zh" ? "Nghĩa Việt → Chọn chữ Hán" : "Chữ Hán → Chọn nghĩa Việt")}</span>
+    ${nbProgressBarHtml(s.idx + 1, s.qs.length)}
+    <div class="tdh-nb-stage-card tdh-nb-stage-narrow">
       ${prompt}
       <div class="tdh-nb-opts-grid">
         ${q.opts.map((o, i) => {
@@ -2768,25 +2954,30 @@ function nbRenderDictRun(s) {
   }
   const q = s.qs[s.idx];
   const w = q.w;
+  const canShuffle = s.qs.length - (q.feedback ? s.idx + 1 : s.idx) >= 2;
   return `
     <div class="tdh-nb-run-head">
       <button type="button" class="btn-pill" data-nb-study-hub>← Thoát</button>
-      <span class="tdh-nb-run-cnt">Nghe &amp; Chính tả · ${s.idx + 1}/${s.qs.length}</span>
-      <div class="toolbar-row">
-        <button type="button" class="btn-pill${nb.study.inputKind === "type" ? " primary" : ""}" data-nb-input-kind="type">⌨ Gõ</button>
-        <button type="button" class="btn-pill${nb.study.inputKind === "tiles" ? " primary" : ""}" data-nb-input-kind="tiles">🧩 Ghép</button>
+      <div class="tdh-nb-seg tdh-nb-seg-sm">
+        <button type="button" class="tdh-nb-seg-btn${nb.study.inputKind === "type" ? " is-active" : ""}" data-nb-input-kind="type">⌨ Gõ</button>
+        <button type="button" class="tdh-nb-seg-btn${nb.study.inputKind === "tiles" ? " is-active" : ""}" data-nb-input-kind="tiles">🧩 Ghép</button>
+      </div>
+      <div class="tdh-nb-run-right">
+        ${canShuffle ? `<button type="button" class="btn-pill tdh-nb-shuf-mini" data-nb-dict-shuffle title="Trộn câu còn lại">🔀 Trộn</button>` : ""}
+        <span class="tdh-nb-run-cnt">${s.idx + 1}/${s.qs.length}</span>
       </div>
     </div>
-    <div class="tdh-nb-stage-card">
+    ${nbProgressBarHtml(s.idx + 1, s.qs.length)}
+    <div class="tdh-nb-stage-card tdh-nb-stage-narrow${nb.study.justShuffled ? " is-shuffled-in" : ""}">
       <div class="tdh-nb-audio-prompt">
-        <button type="button" class="tdh-cta tdh-nb-big-audio" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="1.0">🔊 Nghe chuẩn</button>
-        <button type="button" class="btn-pill" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65">🐢 Nghe chậm</button>
+        <button type="button" class="tdh-cta tdh-nb-big-audio" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="1.0">🔊 Nghe</button>
+        <button type="button" class="btn-pill" data-speak="${escapeHtml(w.hanzi)}" data-speak-rate="0.65">🐢 Chậm</button>
       </div>
       ${nb.study.inputKind === "tiles" ? `
-        <div class="tdh-nb-tiles-ans">${q.picked.length ? q.picked.map((t, k) => `<button type="button" class="tdh-nb-tile is-picked zh" data-nb-dict-unpick="${k}">${escapeHtml(t.ch)}</button>`).join("") : `<span class="tdh-nb-quick-hint">Chạm chữ Hán theo đúng thứ tự bạn nghe</span>`}</div>
+        <div class="tdh-nb-tiles-ans">${q.picked.length ? q.picked.map((t, k) => `<button type="button" class="tdh-nb-tile is-picked zh" data-nb-dict-unpick="${k}">${escapeHtml(t.ch)}</button>`).join("") : `<span class="tdh-nb-quick-hint">Chạm ghép chữ</span>`}</div>
         <div class="tdh-nb-tiles-pool">${q.tiles.map((ch, k) => `<button type="button" class="tdh-nb-tile zh" data-nb-dict-pick="${k}" ${q.picked.some((p) => p.i === k) ? "disabled" : ""}>${escapeHtml(ch)}</button>`).join("")}</div>` : `
-        <input type="text" id="nbDictInput" class="text-input tdh-nb-recall-inp" data-pinyin-ime="true" value="${escapeHtml(q.input || "")}" placeholder="Gõ chữ Hán hoặc Pinyin số..." autocomplete="off" ${q.feedback ? "disabled" : ""} />`}
-      ${!q.feedback ? `<div class="tdh-nb-recall-acts"><button type="button" class="tdh-cta" data-nb-dict-check>Kiểm tra ✓</button></div>` : `
+        <input type="text" id="nbDictInput" class="text-input tdh-nb-recall-inp" data-pinyin-ime="true" value="${escapeHtml(q.input || "")}" placeholder="Gõ chữ Hán hoặc Pinyin..." autocomplete="off" ${q.feedback ? "disabled" : ""} />`}
+      ${!q.feedback ? `<div class="tdh-nb-recall-acts"><button type="button" class="tdh-cta" data-nb-dict-check>Kiểm tra</button></div>` : `
         <div class="tdh-nb-fb ${q.feedback.ok ? "is-ok" : "is-bad"}">
           <div>
             <strong>${q.feedback.ok ? "Nghe chuẩn lắm!" : "Chưa chính xác!"}</strong>
@@ -2820,28 +3011,34 @@ function nbRenderWriteRun(s) {
     }
   }
 
+  const canShuffle = s.words.length - s.idx >= 2;
+  const writeMsg = ws.msg || (!sData ? "Viết tự do" : "");
   return `
     <div class="tdh-nb-run-head">
       <button type="button" class="btn-pill" data-nb-study-hub>← Thoát</button>
-      <span class="tdh-nb-run-cnt">Tập viết · ${s.idx + 1}/${s.words.length}</span>
-      <span class="tdh-nb-run-cnt">${sData ? `Chấm nét (${ws.done}/${sData.s.length})` : "Viết tự do"}</span>
+      <span class="tdh-nb-run-cnt">${sData ? `${ws.done}/${sData.s.length} nét` : "Viết tự do"}</span>
+      <div class="tdh-nb-run-right">
+        ${canShuffle ? `<button type="button" class="btn-pill tdh-nb-shuf-mini" data-nb-write-shuffle title="Trộn từ còn lại">🔀 Trộn</button>` : ""}
+        <span class="tdh-nb-run-cnt">${s.idx + 1}/${s.words.length}</span>
+      </div>
     </div>
-    <div class="tdh-nb-write-wrap">
+    ${nbProgressBarHtml(s.idx + 1, s.words.length)}
+    <div class="tdh-nb-write-wrap${nb.study.justShuffled ? " is-shuffled-in" : ""}">
       <div class="tdh-nb-write-info">
         <div class="tdh-nb-write-word zh">${escapeHtml(w.hanzi)}</div>
         <div class="vocab-py">${escapeHtml(w.pinyin || "")} ${hv ? `<span class="hanviet-badge">${escapeHtml(hv)}</span>` : ""}</div>
         <div class="tdh-nb-stage-vi">${escapeHtml(w.vi || "")}</div>
         ${chars.length > 1 ? `<div class="tdh-nb-char-tabs">${chars.map((c, i) => `<button type="button" class="tdh-nb-char-tab zh${i === ws.charIdx ? " is-active" : ""}" data-nb-write-char="${i}">${escapeHtml(c)}</button>`).join("")}</div>` : ""}
-        <p class="tdh-nb-write-msg${ws.tone ? " is-" + ws.tone : ""}">${escapeHtml(ws.msg || (sData ? "Viết đúng thứ tự từng nét trong khung giấy điền tự bên cạnh." : "Chữ này chưa có dữ liệu nét động — bạn cứ tự do luyện nét trên khung nhé!"))}</p>
+        ${writeMsg ? `<p class="tdh-nb-write-msg${ws.tone ? " is-" + ws.tone : ""}">${escapeHtml(writeMsg)}</p>` : ""}
         <div class="tdh-nb-write-acts">
           <button type="button" class="btn-pill" data-nb-write-clear>↺ Viết lại</button>
-          ${sData ? `<button type="button" class="btn-pill" data-nb-write-ghost>${ws.ghost ? "Ẩn nét mờ" : "Hiện nét mờ"}</button>` : ""}
-          ${sData ? `<button type="button" class="btn-pill" data-nb-write-hint>💡 Gợi ý nét</button>` : ""}
-          <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}">🔊 Nghe</button>
+          ${sData ? `<button type="button" class="btn-pill" data-nb-write-ghost>${ws.ghost ? "Ẩn mẫu" : "Hiện mẫu"}</button>` : ""}
+          ${sData ? `<button type="button" class="btn-pill" data-nb-write-hint>💡 Gợi ý</button>` : ""}
+          <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe">🔊</button>
         </div>
         <div class="tdh-nb-write-nav">
-          <button type="button" class="btn-pill" data-nb-write-nav="-1" ${s.idx === 0 && ws.charIdx === 0 ? "disabled" : ""}>‹ Chữ trước</button>
-          <button type="button" class="tdh-cta" data-nb-write-nav="1">${s.idx + 1 >= s.words.length && ws.charIdx + 1 >= chars.length ? "Hoàn thành ✓" : "Chữ tiếp →"}</button>
+          <button type="button" class="btn-pill" data-nb-write-nav="-1" ${s.idx === 0 && ws.charIdx === 0 ? "disabled" : ""}>‹ Trước</button>
+          <button type="button" class="tdh-cta" data-nb-write-nav="1">${s.idx + 1 >= s.words.length && ws.charIdx + 1 >= chars.length ? "Xong ✓" : "Tiếp →"}</button>
         </div>
       </div>
       <div class="tdh-nb-pad-box">
@@ -2919,10 +3116,10 @@ function renderNotebook() {
   }
 
   const tabsHtml = `
-    <div class="tdh-nb-tabs" role="tablist" aria-label="Sổ tay từ vựng">
-      <button type="button" role="tab" class="tdh-nb-tab${nb.tab === "list" ? " is-active" : ""}" data-nb-tab="list" aria-selected="${nb.tab === "list"}">📚 Kho từ của tôi <span>${allWords.length}</span></button>
-      <button type="button" role="tab" class="tdh-nb-tab${nb.tab === "import" ? " is-active" : ""}" data-nb-tab="import" aria-selected="${nb.tab === "import"}">📥 Nhập từ file / Dán</button>
-      <button type="button" role="tab" class="tdh-nb-tab${nb.tab === "study" ? " is-active" : ""}" data-nb-tab="study" aria-selected="${nb.tab === "study"}">🚀 Học thông minh${stats.due ? ` <em class="tdh-nb-due-dot">${stats.due}</em>` : ""}</button>
+    <div class="tdh-nb-tabs" role="tablist" aria-label="Sổ tay">
+      <button type="button" role="tab" class="tdh-nb-tab${nb.tab === "list" ? " is-active" : ""}" data-nb-tab="list" aria-selected="${nb.tab === "list"}">Kho từ <span>${allWords.length}</span></button>
+      <button type="button" role="tab" class="tdh-nb-tab${nb.tab === "import" ? " is-active" : ""}" data-nb-tab="import" aria-selected="${nb.tab === "import"}">Nhập file</button>
+      <button type="button" role="tab" class="tdh-nb-tab${nb.tab === "study" ? " is-active" : ""}" data-nb-tab="study" aria-selected="${nb.tab === "study"}">Luyện tập${stats.due ? ` <em class="tdh-nb-due-dot">${stats.due}</em>` : ""}</button>
     </div>
     <input type="file" id="nbFileInput" class="hidden" accept=".xlsx,.xlsm,.xls,.ods,.docx,.csv,.tsv,.txt,.md,.json" />`;
 
@@ -2935,6 +3132,7 @@ function renderNotebook() {
   const activeId = document.activeElement && document.activeElement.id;
   const selStart = activeId && typeof document.activeElement.selectionStart === "number" ? document.activeElement.selectionStart : -1;
   body.innerHTML = tabsHtml + `<div class="tdh-nb-panel">${contentHtml}</div>`;
+  nb.study.justShuffled = false;
   if (activeId && (activeId === "nbSearchInput" || activeId === "nbPasteInput" || activeId === "nbDeckNameInput" || activeId === "nbNoteInput")) {
     const el = document.getElementById(activeId);
     if (el) {
@@ -3176,6 +3374,9 @@ function handleNotebookClick(e) {
     nb.filter = "all";
     nb.query = "";
     nb.limit = NB_PAGE_SIZE;
+    nb.addFormOpen = false;
+    nb.shuffled = false;
+    nb.shuffleOrder = [];
     nb.editIdx = -1;
     nb.exportMenu = false;
     nb.delDeckConfirm = "";
@@ -3246,6 +3447,14 @@ function handleNotebookClick(e) {
 
   // Các nút ở màn Kho từ
   if (e.target.closest("[data-nb-toggle-quick]")) { nb.quickOpen = !nb.quickOpen; renderNotebook(); return true; }
+  if (e.target.closest("[data-nb-toggle-add]")) {
+    nb.addFormOpen = !nb.addFormOpen;
+    renderNotebook();
+    if (nb.addFormOpen) { const inp = document.getElementById("cwHanzi"); if (inp) inp.focus(); }
+    return true;
+  }
+  if (e.target.closest("[data-nb-shuffle-list]")) { nbShuffleList(); return true; }
+  if (e.target.closest("[data-nb-unshuffle-list]")) { nbUnshuffleList(); return true; }
   if (e.target.closest("[data-nb-dismiss-toast]")) { nb.toast = null; renderNotebook(); return true; }
   if (e.target.closest("[data-nb-toggle-export]")) { nb.exportMenu = !nb.exportMenu; renderNotebook(); return true; }
   if (e.target.closest("[data-nb-audio-loop]")) { nbToggleAudioLoop(); return true; }
@@ -3404,9 +3613,37 @@ function handleNotebookClick(e) {
   // Học thông minh
   const studyDeckBtn = e.target.closest("[data-nb-study-deck]");
   if (studyDeckBtn) { nbStartStudy("deep", studyDeckBtn.dataset.nbStudyDeck); return true; }
+  const studyDeckShufBtn = e.target.closest("[data-nb-study-deck-shuffle]");
+  if (studyDeckShufBtn) { nbStartStudy("srs", studyDeckShufBtn.dataset.nbStudyDeckShuffle, { shuffle: true }); return true; }
   const qStudyBtn = e.target.closest("[data-nb-quick-study]");
-  if (qStudyBtn) { nbStartStudy(qStudyBtn.dataset.nbQuickStudy, qStudyBtn.dataset.nbScope); return true; }
+  if (qStudyBtn) {
+    nbStartStudy(qStudyBtn.dataset.nbQuickStudy, qStudyBtn.dataset.nbScope, nb.shuffled ? { shuffle: true } : undefined);
+    return true;
+  }
   if (e.target.closest("[data-nb-study-hub]")) { nbStopTimer(); nbStopMiniStrokeAnim(); nb.study.screen = "hub"; renderNotebook(); return true; }
+  const orderBtn = e.target.closest("[data-nb-study-order]");
+  if (orderBtn) {
+    nb.study.shuffle = orderBtn.dataset.nbStudyOrder === "shuffle";
+    const p = nbLoadPrefs(); p.shuffle = nb.study.shuffle; nbSavePrefs(p);
+    renderNotebook();
+    return true;
+  }
+  const liveDirBtn = e.target.closest("[data-nb-srs-dir-live]");
+  if (liveDirBtn) {
+    nb.study.srsDir = liveDirBtn.dataset.nbSrsDirLive;
+    const p = nbLoadPrefs(); p.srsDir = nb.study.srsDir; nbSavePrefs(p);
+    const s = nb.study.session;
+    if (s && s.mode === "srs") {
+      s.flipped = false;
+      if (nb.study.srsDir === "audio" && s.cards[s.idx]) speak(s.cards[s.idx].w.hanzi);
+    }
+    renderNotebook();
+    return true;
+  }
+  if (e.target.closest("[data-nb-srs-shuffle]") || e.target.closest("[data-nb-deep-shuffle]") || e.target.closest("[data-nb-dict-shuffle]") || e.target.closest("[data-nb-write-shuffle]") || e.target.closest("[data-nb-match-shuffle]")) {
+    nbShuffleActiveSession();
+    return true;
+  }
   const sizeBtn = e.target.closest("[data-nb-study-size]");
   if (sizeBtn) {
     nb.study.size = Number(sizeBtn.dataset.nbStudySize);
@@ -3586,6 +3823,7 @@ function initNotebook() {
   nb.study.size = prefs.size;
   nb.study.srsDir = prefs.srsDir;
   nb.study.inputKind = prefs.inputKind;
+  nb.study.shuffle = Boolean(prefs.shuffle);
 
   // Submit: Thêm nhanh 1 từ + Sửa inline
   document.addEventListener("submit", (e) => {
@@ -3781,6 +4019,7 @@ function initNotebook() {
       else if (s.flipped && e.key === "2") nbSrsRateCard("good");
       else if (s.flipped && e.key === "3") nbSrsRateCard("easy");
       else if (e.key.toLowerCase() === "r" && s.cards[s.idx]) speak(s.cards[s.idx].w.hanzi);
+      else if (e.key.toLowerCase() === "s") nbShuffleActiveSession();
       else if (e.key === "ArrowLeft" && s.idx > 0) { s.idx -= 1; s.flipped = true; renderNotebook(); }
     } else if (s.mode === "deep" && s.phase === 2 && /^[1-4]$/.test(e.key)) {
       const q = s.p2Qs[s.idx];

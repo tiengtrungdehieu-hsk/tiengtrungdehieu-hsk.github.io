@@ -381,11 +381,10 @@
   <div class="modal-backdrop hidden" id="notebookModal" role="dialog" aria-modal="true" aria-labelledby="lblNotebookTitle">
     <div class="modal-card wide tdh-nb-modal">
       <div class="modal-head">
-        <strong id="lblNotebookTitle" class="tdh-nb-head-title"><span class="tdh-seal sm">词</span><span>Sổ tay từ vựng</span><span class="tdh-nb-head-stat" id="nbHeadStat"></span></strong>
+        <strong id="lblNotebookTitle" class="tdh-nb-head-title"><span class="tdh-seal sm">词</span><span>Sổ tay</span><span class="tdh-nb-head-stat" id="nbHeadStat"></span></strong>
         <div class="toolbar-row">
-          <button type="button" class="btn-pill" data-nb-tab="import">📥 Nhập file</button>
-          <button type="button" class="btn-pill" id="btnPrintNotebook">In phiếu A4</button>
-          <button type="button" class="btn-pill" id="btnCloseNotebook">✕ Đóng</button>
+          <button type="button" class="btn-pill" id="btnPrintNotebook">In A4</button>
+          <button type="button" class="btn-pill tdh-nb-close-btn" id="btnCloseNotebook" aria-label="Đóng" title="Đóng (Esc)">✕</button>
         </div>
       </div>
       <div class="modal-body tdh-nb-body" id="notebookBody"></div>

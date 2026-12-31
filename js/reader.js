@@ -51,49 +51,249 @@ function readerSavePrefs() {
   } catch (e) {}
 }
 
+function readerPickZhVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  // Ưu tiên giọng zh-CN cài sẵn trên máy (localService) vì hỗ trợ onboundary khớp từng từ 100% và chạy offline.
+  const localCn = voices.find((v) => v.localService && /^zh(-cn|-hans)?$/i.test(v.lang || ""));
+  if (localCn) return localCn;
+  const localZh = voices.find((v) => v.localService && /^zh\b/i.test(v.lang || ""));
+  if (localZh) return localZh;
+  return typeof pickZhVoice === "function"
+    ? pickZhVoice()
+    : (voices.find((v) => /^zh/i.test(v.lang || "")) || null);
+}
+
+function readerSyncSpeechUi() {
+  if (!readerState) return;
+  const isAll = Boolean(readerState.speaking && readerState.speakMode === "all");
+  const playBtn = document.querySelector("[data-rd-act='speak-all']");
+  if (playBtn) {
+    playBtn.textContent = isAll ? "■ Dừng đọc" : "▶ Đọc cả đoạn";
+    playBtn.classList.toggle("is-speaking", isAll);
+    playBtn.setAttribute("aria-pressed", isAll ? "true" : "false");
+  }
+  document.querySelectorAll("[data-rd-rate]").forEach((btn) => {
+    const isAct = Number(btn.dataset.rdRate) === readerState.rate;
+    btn.classList.toggle("active", isAct);
+    btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+  });
+}
+
+function readerClearSpeechHighlight() {
+  const paper = document.getElementById("readerRenderedPaper");
+  if (paper) {
+    paper.querySelectorAll(".tdh-rd-sent.is-speaking").forEach((el) => el.classList.remove("is-speaking"));
+    paper.querySelectorAll(".tdh-rd-sent-play.is-speaking").forEach((el) => el.classList.remove("is-speaking"));
+    paper.querySelectorAll(".is-reading").forEach((el) => el.classList.remove("is-reading"));
+  }
+  if (readerState) {
+    readerState.activeSentIdx = -1;
+    readerState.activeCharStart = -1;
+    readerState.activeCharEnd = -1;
+  }
+}
+
+function readerScrollElIntoViewIfNeeded(el) {
+  if (!el || typeof el.getBoundingClientRect !== "function") return;
+  const modalCard = document.querySelector("#readerModal .modal-card");
+  const rect = el.getBoundingClientRect();
+  if (modalCard) {
+    const cRect = modalCard.getBoundingClientRect();
+    const padTop = 76;
+    const padBot = 36;
+    if (rect.top < cRect.top + padTop || rect.bottom > cRect.bottom - padBot) {
+      try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+    }
+  } else if (rect.top < 60 || rect.bottom > window.innerHeight - 40) {
+    try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+  }
+}
+
+function readerApplySpeechHighlight(sentIdx, charStart, charEnd, shouldScroll) {
+  if (!readerState) return;
+  readerState.activeSentIdx = sentIdx;
+  readerState.activeCharStart = typeof charStart === "number" ? charStart : -1;
+  readerState.activeCharEnd = typeof charEnd === "number" ? charEnd : -1;
+
+  const paper = document.getElementById("readerRenderedPaper");
+  if (!paper) return;
+
+  const sentEl = paper.querySelector(`.tdh-rd-sent[data-rd-sent-idx="${sentIdx}"]`);
+  paper.querySelectorAll(".tdh-rd-sent.is-speaking").forEach((el) => {
+    if (el !== sentEl) el.classList.remove("is-speaking");
+  });
+  paper.querySelectorAll(".tdh-rd-sent-play.is-speaking").forEach((el) => el.classList.remove("is-speaking"));
+  if (!sentEl) return;
+  sentEl.classList.add("is-speaking");
+  const sentPlayBtn = sentEl.querySelector(".tdh-rd-sent-play");
+  if (sentPlayBtn) sentPlayBtn.classList.add("is-speaking");
+
+  if (typeof charStart !== "number" || charStart < 0) {
+    paper.querySelectorAll(".is-reading").forEach((el) => el.classList.remove("is-reading"));
+    if (shouldScroll) readerScrollElIntoViewIfNeeded(sentEl.querySelector("[data-rd-cs]") || sentEl);
+    return;
+  }
+
+  let rangeStart = charStart;
+  let rangeEnd = typeof charEnd === "number" && charEnd > charStart ? charEnd : charStart;
+  const units = sentEl.querySelectorAll(".tdh-rd-cell[data-rd-cs], .tdh-rd-plain-word[data-rd-cs]");
+  const matched = [];
+
+  if (rangeEnd > rangeStart) {
+    for (let i = 0; i < units.length; i++) {
+      const cs = Number(units[i].dataset.rdCs);
+      const ce = Number(units[i].dataset.rdCe);
+      if (cs < rangeEnd && ce > rangeStart) matched.push(units[i]);
+    }
+  } else {
+    // Fallback khi trình duyệt phát onboundary nhưng không trả về charLength (>0)
+    const toks = sentEl.querySelectorAll(".tdh-rd-tok[data-rd-cs]");
+    for (let i = 0; i < toks.length; i++) {
+      const tcs = Number(toks[i].dataset.rdCs);
+      const tce = Number(toks[i].dataset.rdCe);
+      if (tcs === rangeStart && tce > tcs) {
+        rangeEnd = tce;
+        break;
+      }
+    }
+    for (let i = 0; i < units.length; i++) {
+      const cs = Number(units[i].dataset.rdCs);
+      const ce = Number(units[i].dataset.rdCe);
+      if (rangeEnd > rangeStart) {
+        if (cs < rangeEnd && ce > rangeStart) matched.push(units[i]);
+      } else if (cs <= rangeStart && rangeStart < ce) {
+        matched.push(units[i]);
+      }
+    }
+  }
+
+  if (!matched.length) return;
+  paper.querySelectorAll(".is-reading").forEach((el) => el.classList.remove("is-reading"));
+  for (let i = 0; i < matched.length; i++) matched[i].classList.add("is-reading");
+  if (shouldScroll) readerScrollElIntoViewIfNeeded(matched[0]);
+}
+
 function readerStopSpeech() {
   if (readerState) {
     readerState.speaking = false;
+    readerState.speakMode = "";
     readerState.speakSeq = (readerState.speakSeq || 0) + 1;
+    readerState._activeUtter = null;
+    if (readerState._speakTimer) {
+      clearTimeout(readerState._speakTimer);
+      readerState._speakTimer = null;
+    }
   }
+  readerClearSpeechHighlight();
+  readerSyncSpeechUi();
   if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }
 }
 
-function readerSpeakSentenceList(sentences, rate) {
+function readerSpeakFrom(startIdx, singleOnly) {
   readerStopSpeech();
-  const list = (sentences || []).map((s) => String(s || "").trim()).filter((s) => /[\u4e00-\u9fff]/.test(s));
-  if (!list.length || !readerState) return;
+  if (!readerState) return;
+  const list = Array.isArray(readerState.sentences) ? readerState.sentences : [];
+  const start = Math.max(0, Number(startIdx) || 0);
+  if (!list.length || start >= list.length) return;
+
+  const spd = Number(readerState.rate) === 0.8 ? 0.8 : 1.0;
   if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-    speak(list.join(" "), rate);
+    const txt = singleOnly ? list[start] : list.slice(start).join(" ");
+    if (typeof speak === "function") speak(txt, spd);
     return;
   }
+
+  if (typeof touchStudyDay === "function") touchStudyDay();
+  if (typeof stopDialoguePlayback === "function") stopDialoguePlayback(true);
+
   const seq = ++readerState.speakSeq;
   readerState.speaking = true;
-  const spd = Number(rate) === 0.8 ? 0.8 : 1.0;
-  const voice = typeof pickZhVoice === "function" ? pickZhVoice() : null;
-  let i = 0;
-  const next = () => {
-    if (!readerState || readerState.speakSeq !== seq || i >= list.length) {
-      if (readerState && readerState.speakSeq === seq) {
-        readerState.speaking = false;
-        const btn = document.querySelector("[data-rd-act='speak-all']");
-        if (btn) btn.textContent = "▶ Đọc cả đoạn";
-      }
+  readerState.speakMode = singleOnly ? "sent" : "all";
+  readerSyncSpeechUi();
+
+  const voice = readerPickZhVoice();
+  let curIdx = start;
+
+  const finishIfCurrent = () => {
+    if (!readerState || readerState.speakSeq !== seq) return;
+    readerState.speaking = false;
+    readerState.speakMode = "";
+    readerState._activeUtter = null;
+    readerClearSpeechHighlight();
+    readerSyncSpeechUi();
+  };
+
+  const speakNext = () => {
+    if (!readerState || readerState.speakSeq !== seq) return;
+    if (curIdx >= list.length || (singleOnly && curIdx > start)) {
+      finishIfCurrent();
       return;
     }
-    const u = new SpeechSynthesisUtterance(list[i++]);
+    const idx = curIdx;
+    const text = String(list[idx] || "");
+    if (!/[\u4e00-\u9fff]/.test(text)) {
+      curIdx += 1;
+      speakNext();
+      return;
+    }
+
+    const u = new SpeechSynthesisUtterance(text);
     u.lang = "zh-CN";
     u.rate = spd;
     if (voice) u.voice = voice;
-    u.onend = next;
-    u.onerror = next;
-    try { window.speechSynthesis.speak(u); } catch (e) { next(); }
+    readerState._activeUtter = u;
+
+    u.onstart = () => {
+      if (!readerState || readerState.speakSeq !== seq) return;
+      readerApplySpeechHighlight(idx, -1, -1, true);
+    };
+    u.onboundary = (ev) => {
+      if (!readerState || readerState.speakSeq !== seq) return;
+      if (ev && ev.name === "sentence") return;
+      const ci = ev && typeof ev.charIndex === "number" ? ev.charIndex : -1;
+      if (ci < 0) return;
+      const cl = ev && typeof ev.charLength === "number" && ev.charLength > 0 ? ev.charLength : 0;
+      readerApplySpeechHighlight(idx, ci, cl > 0 ? ci + cl : ci, true);
+    };
+    u.onend = () => {
+      if (!readerState || readerState.speakSeq !== seq) return;
+      curIdx += 1;
+      if (singleOnly || curIdx >= list.length) {
+        finishIfCurrent();
+      } else {
+        readerState._speakTimer = setTimeout(speakNext, 45);
+      }
+    };
+    u.onerror = () => {
+      if (!readerState || readerState.speakSeq !== seq) return;
+      curIdx += 1;
+      if (singleOnly || curIdx >= list.length) {
+        finishIfCurrent();
+      } else {
+        readerState._speakTimer = setTimeout(speakNext, 45);
+      }
+    };
+
+    try {
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      finishIfCurrent();
+    }
   };
-  const btn = document.querySelector("[data-rd-act='speak-all']");
-  if (btn) btn.textContent = "■ Dừng đọc";
-  next();
+
+  readerState._speakTimer = setTimeout(speakNext, 35);
+}
+
+function readerSpeakSentenceList(sentences, rate) {
+  if (!readerState) return;
+  if (typeof rate === "number") readerState.rate = rate === 0.8 ? 0.8 : 1.0;
+  if (Array.isArray(sentences) && sentences !== readerState.sentences) {
+    readerState.sentences = sentences.map((s) => String(s || ""));
+  }
+  readerSpeakFrom(0, false);
 }
 
 function initReader() {
@@ -106,7 +306,13 @@ function initReader() {
     highlightUnknown: p.highlightUnknown,
     rate: p.rate,
     speaking: false,
+    speakMode: "",
     speakSeq: 0,
+    activeSentIdx: -1,
+    activeCharStart: -1,
+    activeCharEnd: -1,
+    _activeUtter: null,
+    _speakTimer: null,
     sentences: [],
     storyId: p.storyId,
     libOpen: false,
@@ -271,10 +477,23 @@ function renderReaderOutputHtml() {
         ? segmentChineseWithDict(sentStr)
         : [{ text: sentStr, isWord: false }];
       const tokHtmlParts = [];
+      let utf16Offset = 0;
       for (let ti = 0; ti < toks.length; ti++) {
         const tk = toks[ti];
         if (!tk.isWord && !/[\u4e00-\u9fff]/.test(tk.text)) {
-          tokHtmlParts.push(`<span class="tdh-rd-plain">${escapeHtml(tk.text)}</span>`);
+          const segRe = /[A-Za-z0-9]+|[^A-Za-z0-9]+/g;
+          let sm;
+          while ((sm = segRe.exec(tk.text)) !== null) {
+            const part = sm[0];
+            const cs = utf16Offset;
+            const ce = cs + part.length;
+            utf16Offset = ce;
+            if (/^[A-Za-z0-9]+$/.test(part)) {
+              tokHtmlParts.push(`<span class="tdh-rd-plain tdh-rd-plain-word" data-rd-cs="${cs}" data-rd-ce="${ce}">${escapeHtml(part)}</span>`);
+            } else {
+              tokHtmlParts.push(`<span class="tdh-rd-plain">${escapeHtml(part)}</span>`);
+            }
+          }
           continue;
         }
         const entry = dictMap.get(tk.text) || null;
@@ -290,11 +509,15 @@ function renderReaderOutputHtml() {
           unknownList.push({ hanzi: tk.text, pinyin: entry.pinyin || "", vi: entry.vi || "", hv: meta.hvWord });
         }
 
+        const tokStart = utf16Offset;
         const charSpans = [];
         for (let ci = 0; ci < meta.chars.length; ci++) {
           const item = meta.chars[ci];
+          const cs = utf16Offset;
+          const ce = cs + item.ch.length;
+          utf16Offset = ce;
           if (!item.isCjk) {
-            charSpans.push(`<span class="tdh-rd-cell"><span class="tdh-rd-hz">${escapeHtml(item.ch)}</span></span>`);
+            charSpans.push(`<span class="tdh-rd-cell" data-rd-cs="${cs}" data-rd-ce="${ce}"><span class="tdh-rd-hz">${escapeHtml(item.ch)}</span></span>`);
           } else {
             const pyHtml = readerState.showPinyin
               ? `<span class="tdh-rd-py ${item.tone || "tone-t0"}">${escapeHtml(item.py || "")}</span>`
@@ -302,22 +525,24 @@ function renderReaderOutputHtml() {
             const hvHtml = readerState.showHanViet
               ? `<span class="tdh-rd-hv">${escapeHtml(item.hv || "·")}</span>`
               : "";
-            charSpans.push(`<span class="tdh-rd-cell">${pyHtml}<span class="tdh-rd-hz zh ${item.tone || "tone-t0"}">${escapeHtml(item.ch)}</span>${hvHtml}</span>`);
+            charSpans.push(`<span class="tdh-rd-cell" data-rd-cs="${cs}" data-rd-ce="${ce}">${pyHtml}<span class="tdh-rd-hz zh ${item.tone || "tone-t0"}">${escapeHtml(item.ch)}</span>${hvHtml}</span>`);
           }
         }
+        const tokEnd = utf16Offset;
         const unknownCls = (!isKnown && readerState.highlightUnknown) ? " is-unknown" : "";
         if (tk.isWord && entry) {
-          tokHtmlParts.push(`<span class="hz-dict-word tdh-rd-tok${unknownCls}" data-dict-word="${escapeHtml(tk.text)}" title="Chạm xem nghĩa &amp; lưu: ${escapeHtml(tk.text)}">${charSpans.join("")}</span>`);
+          tokHtmlParts.push(`<span class="hz-dict-word tdh-rd-tok${unknownCls}" data-rd-cs="${tokStart}" data-rd-ce="${tokEnd}" data-dict-word="${escapeHtml(tk.text)}" title="Chạm xem nghĩa &amp; lưu: ${escapeHtml(tk.text)}">${charSpans.join("")}</span>`);
         } else {
           const firstCh = (meta.chars.find((c) => c.isCjk) || {}).ch || tk.text;
-          tokHtmlParts.push(`<span class="tdh-rd-tok is-nodict${unknownCls}" data-inspect-char="${escapeHtml(firstCh)}" title="Bấm xem chữ ${escapeHtml(firstCh)}">${charSpans.join("")}</span>`);
+          tokHtmlParts.push(`<span class="tdh-rd-tok is-nodict${unknownCls}" data-rd-cs="${tokStart}" data-rd-ce="${tokEnd}" data-inspect-char="${escapeHtml(firstCh)}" title="Bấm xem chữ ${escapeHtml(firstCh)}">${charSpans.join("")}</span>`);
         }
       }
 
       const speakBtn = speakIdx >= 0
         ? `<button type="button" class="tdh-rd-sent-play" data-rd-speak-sent="${speakIdx}" title="Đọc câu này" aria-label="Đọc câu ${speakIdx + 1}">🔊</button>`
         : "";
-      sentHtmlParts.push(`<span class="tdh-rd-sent">${tokHtmlParts.join("")}${speakBtn}</span>`);
+      const sentAttr = speakIdx >= 0 ? ` data-rd-sent-idx="${speakIdx}"` : "";
+      sentHtmlParts.push(`<span class="tdh-rd-sent"${sentAttr}>${tokHtmlParts.join("")}${speakBtn}</span>`);
     }
     paraHtmlParts.push(`<div class="tdh-rd-para">${sentHtmlParts.join("")}</div>`);
   }
@@ -363,11 +588,11 @@ function renderReaderOutputHtml() {
         <label class="tdh-rd-chk"><input type="checkbox" id="rdOptPinyin" ${readerState.showPinyin ? "checked" : ""}> Pinyin</label>
         <label class="tdh-rd-chk"><input type="checkbox" id="rdOptHanViet" ${readerState.showHanViet ? "checked" : ""}> Hán-Việt</label>
         <label class="tdh-rd-chk"><input type="checkbox" id="rdOptUnknown" ${readerState.highlightUnknown ? "checked" : ""}> Tô nhạt từ mới</label>
-        <div class="tdh-rd-rate">
-          <button type="button" class="btn-pill${readerState.rate === 0.8 ? " active" : ""}" data-rd-rate="0.8">0.8×</button>
-          <button type="button" class="btn-pill${readerState.rate === 1.0 ? " active" : ""}" data-rd-rate="1.0">1.0×</button>
+        <div class="tdh-rd-rate" role="group" aria-label="Tốc độ đọc">
+          <button type="button" class="btn-pill tdh-rd-rate-btn${readerState.rate === 0.8 ? " active" : ""}" data-rd-rate="0.8" aria-pressed="${readerState.rate === 0.8 ? "true" : "false"}" title="Đọc chậm 0.8×">0.8×</button>
+          <button type="button" class="btn-pill tdh-rd-rate-btn${readerState.rate === 1.0 ? " active" : ""}" data-rd-rate="1.0" aria-pressed="${readerState.rate === 1.0 ? "true" : "false"}" title="Đọc bình thường 1.0×">1.0×</button>
         </div>
-        <button type="button" class="btn-pill primary" data-rd-act="speak-all" ${sentencesForSpeech.length ? "" : "disabled"}>${readerState.speaking ? "■ Dừng đọc" : "▶ Đọc cả đoạn"}</button>
+        <button type="button" class="btn-pill primary${readerState.speaking && readerState.speakMode === "all" ? " is-speaking" : ""}" data-rd-act="speak-all" aria-pressed="${readerState.speaking && readerState.speakMode === "all" ? "true" : "false"}" ${sentencesForSpeech.length ? "" : "disabled"}>${readerState.speaking && readerState.speakMode === "all" ? "■ Dừng đọc" : "▶ Đọc cả đoạn"}</button>
       </div>
     </div>
     ${tradWarn}
@@ -384,6 +609,9 @@ function renderReaderOutputOnly() {
   out.innerHTML = renderReaderOutputHtml();
   const head = document.getElementById("readerStoryHost");
   if (head) head.innerHTML = renderReaderStoryHeadHtml();
+  if (readerState.speaking && readerState.activeSentIdx >= 0) {
+    readerApplySpeechHighlight(readerState.activeSentIdx, readerState.activeCharStart, readerState.activeCharEnd, false);
+  }
 }
 
 // ===== Thư viện truyện theo cấp (phiếu 036) =====
@@ -522,22 +750,31 @@ function handleReaderClick(e) {
 
   const rateBtn = e.target.closest("[data-rd-rate]");
   if (rateBtn) {
-    readerState.rate = Number(rateBtn.dataset.rdRate) === 0.8 ? 0.8 : 1.0;
+    const nextRate = Number(rateBtn.dataset.rdRate) === 0.8 ? 0.8 : 1.0;
+    const changed = readerState.rate !== nextRate;
+    readerState.rate = nextRate;
     readerSavePrefs();
-    renderReaderOutputOnly();
+    readerSyncSpeechUi();
+    if (changed && readerState.speaking && readerState.activeSentIdx >= 0) {
+      readerSpeakFrom(readerState.activeSentIdx, readerState.speakMode === "sent");
+    }
     return true;
   }
 
   const sentBtn = e.target.closest("[data-rd-speak-sent]");
   if (sentBtn) {
     const idx = Number(sentBtn.dataset.rdSpeakSent);
-    const txt = readerState.sentences && readerState.sentences[idx];
-    if (txt) speak(txt, readerState.rate);
+    if (readerState.speaking && readerState.speakMode === "sent" && readerState.activeSentIdx === idx) {
+      readerStopSpeech();
+    } else if (readerState.sentences && readerState.sentences[idx]) {
+      readerSpeakFrom(idx, true);
+    }
     return true;
   }
 
   const wordSpeakBtn = e.target.closest("[data-rd-speak-word]");
   if (wordSpeakBtn) {
+    readerStopSpeech();
     speak(wordSpeakBtn.dataset.rdSpeakWord, readerState.rate);
     return true;
   }
@@ -632,11 +869,10 @@ function handleReaderClick(e) {
         readerEnsureStories().then(() => { if (isReaderOpen()) renderReaderLibraryOnly(); });
       }
     } else if (act === "speak-all") {
-      if (readerState.speaking) {
+      if (readerState.speaking && readerState.speakMode === "all") {
         readerStopSpeech();
-        actBtn.textContent = "▶ Đọc cả đoạn";
       } else {
-        readerSpeakSentenceList(readerState.sentences, readerState.rate);
+        readerSpeakFrom(0, false);
       }
     }
     return true;

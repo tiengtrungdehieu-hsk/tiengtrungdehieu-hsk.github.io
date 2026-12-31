@@ -17,6 +17,7 @@
 /* Study Memo Overlay Drawing */
 let memoDrawingActive = false;
 let charMiniDrawing = false;
+let charPairDrawingSlot = -1;
 
 function memoKey() {
   return `${lessonKey(state.bookId, state.lessonNum)}-t${studyTextState.textIdx || 0}`;
@@ -121,6 +122,24 @@ function redrawCharMiniPad() {
   });
 }
 
+function redrawCharPairPad(slot) {
+  const cv = document.getElementById(`charPairPad_${slot}`);
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 11;
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--text-main").trim() || "#111";
+  const list = (charInspectorState.pairStrokes && charInspectorState.pairStrokes[slot]) || [];
+  list.forEach((st) => {
+    ctx.beginPath();
+    st.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    if (st.length === 1) ctx.lineTo(st[0].x + 0.1, st[0].y);
+    ctx.stroke();
+  });
+}
+
 // ↳ (đoạn lệnh chạy ngay ở đây được dời vào initTools())
 const endWriteStroke = () => {
   const endedWriteKey = writeDrawing;
@@ -131,6 +150,7 @@ const endWriteStroke = () => {
     saveMemoStore();
   }
   charMiniDrawing = false;
+  charPairDrawingSlot = -1;
 };
 
 // ↳ (đoạn lệnh chạy ngay ở đây được dời vào initTools())
@@ -667,9 +687,10 @@ function renderWordPeekHtml(word) {
   const charChips = chars.length > 1 ? `
           <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
             <span style="font-size:11.5px;color:var(--text-muted);align-self:center;">Xem nét:</span>
+            <button type="button" class="btn-pill tdh-peek-pair-chip" data-inspect-word="${escapeHtml(word)}" style="padding:2px 8px;font-size:12px;" title="Xem nét ${chars.length} chữ cùng lúc"><span class="zh" style="font-weight:700;">${escapeHtml(chars.slice(0, 2).join("·"))}${chars.length > 2 ? "…" : ""}</span> <span style="font-size:10.5px;">(${chars.length} chữ)</span></button>
             ${chars.map((c) => {
         const ce = lookupDictEntry(c);
-        return `<button type="button" class="btn-pill" data-inspect-char="${escapeHtml(c)}" style="padding:2px 8px;font-size:12px;" title="${ce ? escapeHtml(ce.pinyin + " — " + ce.vi) : "Xem chữ " + c}"><span class="zh" style="font-weight:700;">${escapeHtml(c)}</span>${ce && ce.pinyin ? ` <span style="color:var(--primary);font-size:11px;">${escapeHtml(ce.pinyin)}</span>` : ""}</button>`;
+        return `<button type="button" class="btn-pill" data-inspect-char="${escapeHtml(c)}" data-inspect-word-ctx="${escapeHtml(word)}" style="padding:2px 8px;font-size:12px;" title="${ce ? escapeHtml(ce.pinyin + " — " + ce.vi) : "Xem chữ " + c}"><span class="zh" style="font-weight:700;">${escapeHtml(c)}</span>${ce && ce.pinyin ? ` <span style="color:var(--primary);font-size:11px;">${escapeHtml(ce.pinyin)}</span>` : ""}</button>`;
       }).join("")}
           </div>
         ` : "";
@@ -694,7 +715,9 @@ function renderWordPeekHtml(word) {
               <button type="button" class="audio-btn" data-speak="${escapeHtml(word)}" style="padding:4px 10px;font-size:12px;">Nghe</button>
               <button type="button" class="btn-pill ${saved ? "" : "primary"}" data-save-word="${savePayload}" style="padding:4px 10px;font-size:12px;">${saved ? "★ Đã lưu" : "☆ Lưu Sổ tay"}</button>
             </div>
-            <button type="button" class="btn-pill" data-inspect-char="${escapeHtml(firstCh)}" style="padding:4px 10px;font-size:12px;">Nét viết</button>
+            ${chars.length > 1
+              ? `<button type="button" class="btn-pill tdh-peek-pair-btn" data-inspect-word="${escapeHtml(word)}" style="padding:4px 10px;font-size:12px;" title="Xem thứ tự nét viết ${chars.length} chữ cùng lúc">Nét viết (${chars.length})</button>`
+              : `<button type="button" class="btn-pill" data-inspect-char="${escapeHtml(firstCh)}" style="padding:4px 10px;font-size:12px;">Nét viết</button>`}
           </div>
         `;
 }
@@ -975,6 +998,21 @@ function renderHanziFamilySection(ch, rad, pyList) {
 }
 
 let strokeAnimState = { rafId: 0, timerId: 0, runId: 0 };
+let pairStrokeAnim = { rafIds: [0, 0], timerIds: [0, 0], runId: 0 };
+
+function stopPairStrokeAnim() {
+  pairStrokeAnim.runId += 1;
+  [0, 1].forEach((slot) => {
+    if (pairStrokeAnim.rafIds[slot]) {
+      cancelAnimationFrame(pairStrokeAnim.rafIds[slot]);
+      pairStrokeAnim.rafIds[slot] = 0;
+    }
+    if (pairStrokeAnim.timerIds[slot]) {
+      clearTimeout(pairStrokeAnim.timerIds[slot]);
+      pairStrokeAnim.timerIds[slot] = 0;
+    }
+  });
+}
 
 function getCharStrokeData(ch) {
   const dict = window.HANZI_STROKE_DATA || {};
@@ -991,6 +1029,7 @@ function stopStrokeAnim() {
     clearTimeout(strokeAnimState.timerId);
     strokeAnimState.timerId = 0;
   }
+  stopPairStrokeAnim();
 }
 
 function medianPathD(pts) {
@@ -1336,7 +1375,346 @@ function playStrokeSequence(hostId, labelId, stripAttr, ch, startIdx, playAll, o
   animateOne(idx);
 }
 
+function getCharPairPages(wordChars) {
+  const arr = Array.isArray(wordChars) ? wordChars : [];
+  const pages = [];
+  for (let i = 0; i < arr.length; i += 2) {
+    pages.push(arr.slice(i, i + 2));
+  }
+  return pages;
+}
+
+function getCharPairSlice() {
+  const pages = getCharPairPages(charInspectorState.wordChars);
+  if (!pages.length) return [];
+  const p = Math.max(0, Math.min(pages.length - 1, charInspectorState.pairPage || 0));
+  charInspectorState.pairPage = p;
+  return pages[p];
+}
+
+function getCharWordMeta(word) {
+  if (!word) return null;
+  const entry = lookupDictEntry(word);
+  const srcLabel = entry ? (entry.source || entry.level || "Tra nhanh") : "Tra nhanh";
+  return {
+    word,
+    pinyin: entry ? entry.pinyin : "",
+    vi: entry ? entry.vi : "",
+    level: entry ? entry.level : "",
+    source: srcLabel,
+    saved: isWordSaved(word),
+  };
+}
+
+function buildPairStrokeStepStripHtml(ch, activeIdx, slot) {
+  const d = getCharStrokeData(ch);
+  if (!d || !Array.isArray(d.s) || !d.s.length) return "";
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  const prevCol = isDark ? "#94a3b8" : "#334155";
+  const newCol = "#c2410c";
+  const ghostCol = isDark ? "#334155" : "#cbd5e1";
+
+  return `
+    <div class="char-pair-strip-wrap">
+      <div class="char-pair-strip-head">
+        <strong>Thứ tự nét (${d.s.length})</strong>
+        <span>${d.r && d.r.length ? "Cam: nét bộ thủ · " : ""}Chạm từng ô để xem</span>
+      </div>
+      <div class="char-pair-strip">
+        ${d.s.map((_, step) => {
+          const isAct = step === activeIdx;
+          return `
+            <button type="button" class="stroke-step-box char-pair-step-box ${isAct ? "active" : ""}" data-pair-stroke-slot="${slot}" data-pair-stroke-step="${step}" title="Xem nét ${step + 1} của ${escapeHtml(ch)}">
+              <span class="stroke-step-num">${step + 1}</span>
+              <svg viewBox="0 0 1024 1024" style="width:100%;height:100%;display:block;">
+                <g transform="scale(1, -1) translate(0, -900)">
+                  ${d.s.map((p) => `<path d="${p}" fill="${ghostCol}" opacity="0.35"/>`).join("")}
+                  ${d.s.slice(0, step).map((p) => `<path d="${p}" fill="${prevCol}"/>`).join("")}
+                  <path d="${d.s[step]}" fill="${newCol}"/>
+                </g>
+              </svg>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function setPairStripActive(slot, activeIdx) {
+  document.querySelectorAll(`[data-pair-stroke-slot="${slot}"]`).forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.getAttribute("data-pair-stroke-step")) === activeIdx);
+  });
+}
+
+function animatePairSlot(runId, slot, ch, startIdx, playAll, onDone) {
+  const d = getCharStrokeData(ch);
+  const hostId = `charPairHost_${slot}`;
+  const labelId = `charPairLabel_${slot}`;
+  const hostEl = document.getElementById(hostId);
+  if (!d || !Array.isArray(d.s) || !d.s.length || !hostEl) {
+    if (hostEl) renderStrokeFrame(hostEl, ch, 0, 1);
+    if (onDone && pairStrokeAnim.runId === runId) onDone();
+    return;
+  }
+  const total = d.s.length;
+  const start = Math.max(0, Math.min(total - 1, startIdx || 0));
+
+  function stepStroke(cur) {
+    if (pairStrokeAnim.runId !== runId) return;
+    const h = document.getElementById(hostId);
+    if (!h) return;
+    if (!charInspectorState.pairSteps) charInspectorState.pairSteps = [0, 0];
+    charInspectorState.pairSteps[slot] = cur;
+    const lbl = document.getElementById(labelId);
+    if (lbl) lbl.textContent = `Nét ${cur + 1}/${total}`;
+    setPairStripActive(slot, cur);
+    const mLen = medianLength(d.m[cur] || []);
+    const dur = Math.max(320, Math.min(680, Math.round(mLen * 0.6)));
+    const t0 = performance.now();
+
+    function frame(now) {
+      if (pairStrokeAnim.runId !== runId) return;
+      const curHost = document.getElementById(hostId);
+      if (!curHost) return;
+      const t = Math.min(1, (now - t0) / dur);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      renderStrokeFrame(curHost, ch, cur, eased);
+      if (t < 1) {
+        pairStrokeAnim.rafIds[slot] = requestAnimationFrame(frame);
+      } else if (playAll && cur + 1 < total) {
+        pairStrokeAnim.timerIds[slot] = setTimeout(() => stepStroke(cur + 1), 130);
+      } else if (onDone) {
+        pairStrokeAnim.timerIds[slot] = setTimeout(() => {
+          if (pairStrokeAnim.runId === runId) onDone();
+        }, 160);
+      }
+    }
+    pairStrokeAnim.rafIds[slot] = requestAnimationFrame(frame);
+  }
+
+  stepStroke(start);
+}
+
+function playPairStrokeSequence(mode, opts) {
+  const pairChars = getCharPairSlice();
+  if (!pairChars.length) return;
+  if (mode === "single") {
+    const slot = opts && Number.isInteger(opts.slot) ? opts.slot : 0;
+    const ch = pairChars[slot];
+    if (!ch) return;
+    if (pairStrokeAnim.rafIds[slot]) {
+      cancelAnimationFrame(pairStrokeAnim.rafIds[slot]);
+      pairStrokeAnim.rafIds[slot] = 0;
+    }
+    if (pairStrokeAnim.timerIds[slot]) {
+      clearTimeout(pairStrokeAnim.timerIds[slot]);
+      pairStrokeAnim.timerIds[slot] = 0;
+    }
+    const runId = pairStrokeAnim.runId;
+    animatePairSlot(runId, slot, ch, opts.startIdx || 0, Boolean(opts.playAll));
+    return;
+  }
+
+  stopStrokeAnim();
+  const runId = pairStrokeAnim.runId;
+  // Reset both stages to clean initial frame before starting
+  pairChars.forEach((ch, slot) => {
+    const card = document.querySelector(`[data-pair-card="${slot}"]`);
+    if (card) card.classList.remove("is-animating");
+  });
+
+  if (mode === "sync") {
+    pairChars.forEach((ch, slot) => {
+      const card = document.querySelector(`[data-pair-card="${slot}"]`);
+      if (card) card.classList.add("is-animating");
+      animatePairSlot(runId, slot, ch, 0, true, () => {
+        const c = document.querySelector(`[data-pair-card="${slot}"]`);
+        if (c) c.classList.remove("is-animating");
+      });
+    });
+    return;
+  }
+
+  // Sequential: write slot 0 first, then slot 1
+  pairChars.forEach((ch, slot) => {
+    const d = getCharStrokeData(ch);
+    const h = document.getElementById(`charPairHost_${slot}`);
+    const lbl = document.getElementById(`charPairLabel_${slot}`);
+    if (slot > 0 && d && h) {
+      charInspectorState.pairSteps[slot] = 0;
+      renderStrokeFrame(h, ch, 0, 0);
+      if (lbl) lbl.textContent = `Chờ viết · ${d.s.length} nét`;
+      setPairStripActive(slot, -1);
+    }
+  });
+
+  function playNext(slot) {
+    if (pairStrokeAnim.runId !== runId || slot >= pairChars.length) return;
+    const card = document.querySelector(`[data-pair-card="${slot}"]`);
+    if (card) card.classList.add("is-animating");
+    animatePairSlot(runId, slot, pairChars[slot], 0, true, () => {
+      const c = document.querySelector(`[data-pair-card="${slot}"]`);
+      if (c) c.classList.remove("is-animating");
+      playNext(slot + 1);
+    });
+  }
+  playNext(0);
+}
+
+function renderCharWordBarHtml() {
+  const wc = charInspectorState.wordChars || [];
+  if (wc.length < 2) return "";
+  const pages = getCharPairPages(wc);
+  const meta = getCharWordMeta(charInspectorState.word || wc.join(""));
+  const isPair = charInspectorState.viewMode === "pair";
+  const curPage = charInspectorState.pairPage || 0;
+  const curCh = charInspectorState.char;
+  const uniqueChars = [];
+  wc.forEach((c) => { if (!uniqueChars.includes(c)) uniqueChars.push(c); });
+
+  return `
+    <div class="tdh-char-word-bar">
+      <div class="tdh-char-word-info">
+        <span class="zh tdh-char-word-zh">${escapeHtml(meta.word)}</span>
+        ${meta.pinyin ? `<span class="tdh-char-word-py">${renderColoredPinyin(meta.pinyin)}</span>` : ""}
+        ${meta.vi ? `<span class="tdh-char-word-vi">${escapeHtml(meta.vi)}</span>` : ""}
+        <button type="button" class="tdh-char-mini-audio" data-speak="${escapeHtml(meta.word)}" title="Nghe cả từ ${escapeHtml(meta.word)}" aria-label="Nghe cả từ ${escapeHtml(meta.word)}">${ico("volume")}</button>
+      </div>
+      <div class="tdh-char-word-tabs" role="tablist" aria-label="Chế độ xem nét chữ ghép">
+        ${pages.map((pg, pi) => {
+          const isAct = isPair && curPage === pi;
+          const label = pg.join(" · ");
+          return `<button type="button" class="tdh-char-wtab is-pair ${isAct ? "active" : ""}" data-char-pair-page="${pi}" role="tab" aria-selected="${isAct ? "true" : "false"}" title="Xem nét ${escapeHtml(pg.join(" và "))} cùng lúc"><span class="zh">${escapeHtml(label)}</span>${pg.length > 1 ? ` <small>2 chữ</small>` : ""}</button>`;
+        }).join("")}
+        <span class="tdh-char-wtab-sep" aria-hidden="true"></span>
+        ${uniqueChars.map((c) => {
+          const isAct = !isPair && curCh === c;
+          return `<button type="button" class="tdh-char-wtab ${isAct ? "active" : ""}" data-char-single="${escapeHtml(c)}" role="tab" aria-selected="${isAct ? "true" : "false"}" title="Xem chi tiết, bộ thủ &amp; họ chữ của ${escapeHtml(c)}"><span class="zh">${escapeHtml(c)}</span></button>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderCharPairModalBody() {
+  const host = document.getElementById("charModalBody");
+  if (!host) return;
+  const pairChars = getCharPairSlice();
+  const idxData = getCharIndex();
+  const wordStr = charInspectorState.word || (charInspectorState.wordChars || []).join("");
+  const meta = getCharWordMeta(wordStr);
+  const savePayload = escapeHtml(JSON.stringify({
+    hanzi: meta.word,
+    pinyin: meta.pinyin,
+    vi: meta.vi,
+    source: meta.source,
+  }));
+  const curLesson = getCurrentLesson();
+  const inCurVocabIdx = curLesson ? curLesson.vocab.findIndex((v) => v.hanzi === wordStr || v.hanzi.includes(wordStr)) : -1;
+  const anyStroke = pairChars.some((c) => {
+    const info = getCharStrokeData(c);
+    return Boolean(info && info.s && info.s.length);
+  });
+  const isDrawAll = charInspectorState.mode === "draw" || !anyStroke;
+  const playMode = charInspectorState.pairPlayMode || "seq";
+
+  const cardsHtml = pairChars.map((ch, slot) => {
+    const rad = idxData.radicalByChar[ch];
+    const singleEntry = idxData.wordExact[ch];
+    const pyList = singleEntry
+      ? [singleEntry.pinyin]
+      : (idxData.pinyinHints[ch] || (rad ? [rad.py] : []));
+    const hv = getFamilyCharHanViet(ch) || (rad && rad.hv ? String(rad.hv).toUpperCase() : "");
+    const strokeInfo = getCharStrokeData(ch);
+    const hasStrokeData = Boolean(strokeInfo && strokeInfo.s && strokeInfo.s.length);
+    const isStroke = !isDrawAll && hasStrokeData;
+    const stepIdx = (charInspectorState.pairSteps && charInspectorState.pairSteps[slot]) || 0;
+    const subParts = [];
+    if (hasStrokeData) subParts.push(`${strokeInfo.s.length} nét`);
+    if (rad) subParts.push(`Bộ ${rad.hv} (${rad.ex ? String(rad.ex).slice(0, 1) : ""})`);
+    else if (singleEntry && singleEntry.vi) subParts.push(singleEntry.vi.split(/[;,/]/)[0].trim());
+
+    return `
+      <article class="char-pair-card" data-pair-card="${slot}">
+        <div class="char-pair-card-head">
+          <div class="char-pair-card-title">
+            <span class="zh char-pair-glyph">${escapeHtml(ch)}</span>
+            <div class="char-pair-meta">
+              <div class="char-pair-py-row">
+                <span class="char-pair-py">${pyList.length ? renderColoredPinyin(pyList[0]) : '<span style="color:var(--text-muted);font-size:12px;">—</span>'}</span>
+                ${hv ? `<span class="tdh-char-hv-pill">${escapeHtml(hv)}</span>` : ""}
+              </div>
+              <div class="char-pair-sub">${escapeHtml(subParts.join(" · ") || "Chữ Hán")}</div>
+            </div>
+          </div>
+          <div class="char-pair-head-btns">
+            <button type="button" class="audio-btn char-pair-icon-btn" data-speak="${escapeHtml(ch)}" title="Nghe chữ ${escapeHtml(ch)}" aria-label="Nghe chữ ${escapeHtml(ch)}">${ico("volume")}</button>
+            <button type="button" class="btn-pill char-pair-detail-btn" data-char-single="${escapeHtml(ch)}" title="Xem chi tiết, bộ thủ &amp; họ chữ của ${escapeHtml(ch)}">Chi tiết →</button>
+          </div>
+        </div>
+
+        <div class="char-mini-stage char-pair-stage">
+          ${isStroke
+            ? `<span class="char-stroke-pill" id="charPairLabel_${slot}">Nét ${Math.min(strokeInfo.s.length, stepIdx + 1)}/${strokeInfo.s.length}</span>
+               <div id="charPairHost_${slot}" class="char-pair-svg-host"></div>`
+            : `${charInspectorState.showGhost ? `<div class="char-mini-ghost char-pair-ghost">${escapeHtml(ch)}</div>` : ""}
+               <canvas class="char-pair-pad" id="charPairPad_${slot}" data-pair-pad="${slot}" width="380" height="380"></canvas>`}
+        </div>
+
+        <div class="char-pair-card-ctrl">
+          ${isStroke ? `
+            <button type="button" class="btn-pill" data-pair-replay="${slot}">▶ Viết lại</button>
+            <button type="button" class="btn-pill" data-pair-step="${slot}">⏭ Nét tiếp</button>
+          ` : `
+            <button type="button" class="btn-pill" data-pair-clear="${slot}">Xóa nét</button>
+            ${!hasStrokeData && !isDrawAll ? `<span class="char-pair-nodata">Chưa có nét mẫu</span>` : `<button type="button" class="btn-pill" data-pair-ghost="1">${charInspectorState.showGhost ? "Ẩn mờ" : "Hiện mờ"}</button>`}
+          `}
+        </div>
+
+        ${hasStrokeData ? buildPairStrokeStepStripHtml(ch, isStroke ? stepIdx : -1, slot) : ""}
+      </article>
+    `;
+  }).join("");
+
+  host.innerHTML = `
+    ${renderCharWordBarHtml()}
+    <div class="char-pair-toolbar">
+      <div class="char-pair-toolbar-group">
+        ${anyStroke ? `
+          <button type="button" class="btn-pill ${!isDrawAll && playMode === "seq" ? "primary" : ""}" id="btnPairPlaySeq">▶ Viết lần lượt</button>
+          <button type="button" class="btn-pill ${!isDrawAll && playMode === "sync" ? "primary" : ""}" id="btnPairPlaySync">⚡ Viết song song</button>
+          <button type="button" class="btn-pill ${isDrawAll ? "primary" : ""}" id="btnPairToggleMode">${isDrawAll ? "▶ Xem nét viết" : "Tự tập tô"}</button>
+        ` : `<button type="button" class="btn-pill" data-pair-ghost="1">${charInspectorState.showGhost ? "Ẩn chữ mờ" : "Hiện chữ mờ"}</button>`}
+      </div>
+      <div class="char-pair-toolbar-actions">
+        <button type="button" class="btn-pill ${meta.saved ? "" : "primary"}" data-save-word="${savePayload}">${meta.saved ? "★ Đã lưu Sổ tay" : `☆ Lưu “${escapeHtml(meta.word)}”`}</button>
+        ${inCurVocabIdx >= 0 ? `<button type="button" class="btn-pill" id="btnPairJumpWrite" data-vidx="${inCurVocabIdx}">Mở Tập Viết bài này</button>` : ""}
+      </div>
+    </div>
+
+    <div class="char-pair-grid ${pairChars.length === 1 ? "is-single" : ""}">
+      ${cardsHtml}
+    </div>
+  `;
+
+  pairChars.forEach((ch, slot) => {
+    const strokeInfo = getCharStrokeData(ch);
+    const hasStrokeData = Boolean(strokeInfo && strokeInfo.s && strokeInfo.s.length);
+    if (!isDrawAll && hasStrokeData) {
+      const stepIdx = (charInspectorState.pairSteps && charInspectorState.pairSteps[slot]) || 0;
+      renderStrokeFrame(document.getElementById(`charPairHost_${slot}`), ch, stepIdx, 1);
+    } else {
+      redrawCharPairPad(slot);
+    }
+  });
+}
+
 function renderCharModalBody() {
+  if (charInspectorState.viewMode === "pair" && (charInspectorState.wordChars || []).length > 1) {
+    renderCharPairModalBody();
+    return;
+  }
   const ch = charInspectorState.char;
   const idxData = getCharIndex();
   const rad = idxData.radicalByChar[ch];
@@ -1363,6 +1741,7 @@ function renderCharModalBody() {
 
   const host = document.getElementById("charModalBody");
   host.innerHTML = `
+          ${renderCharWordBarHtml()}
           ${prevCh ? `
             <div class="tdh-char-nav-bar">
               <button type="button" class="btn-pill tdh-char-back-btn" data-char-back="1">← Quay lại chữ <span class="zh">${escapeHtml(prevCh)}</span>${prevHv ? ` (${escapeHtml(prevHv)})` : ""}</button>
@@ -1470,26 +1849,58 @@ function renderCharModalBody() {
   }
 }
 
-function openCharModal(ch, opts) {
-  if (!ch || !/[\u4e00-\u9fff]/.test(ch)) return;
+function openCharModal(target, opts) {
+  const chars = Array.from(String(target || "")).filter((c) => /[\u4e00-\u9fff]/.test(c));
+  if (!chars.length) return;
   touchStudyDay();
   stopStrokeAnim();
   const modal = document.getElementById("charModal");
   const wasOpen = modal && !modal.classList.contains("hidden");
   const isBack = Boolean(opts && opts.fromBack);
+  const optWord = opts && opts.word ? String(opts.word) : "";
+  const ctxChars = optWord ? Array.from(optWord).filter((c) => /[\u4e00-\u9fff]/.test(c)) : [];
+  const wantsPair = Boolean((opts && opts.viewMode === "pair" && chars.length > 1) || (chars.length > 1 && !(opts && opts.viewMode === "single")));
+  const ch = chars[0];
+
   if (!wasOpen) {
     charFamilyUiState.history = [];
-  } else if (!isBack && charInspectorState.char && charInspectorState.char !== ch) {
+  } else if (!isBack && charInspectorState.viewMode === "single" && !wantsPair && charInspectorState.char && charInspectorState.char !== ch) {
     charFamilyUiState.history.push(charInspectorState.char);
     if (charFamilyUiState.history.length > 8) charFamilyUiState.history.shift();
   }
   charFamilyUiState.filter = "all";
   charFamilyUiState.expanded = false;
-  charInspectorState.char = ch;
-  const needLazy = !strokeDataReadyFor(ch) || !window.EXTENDED_DICT || !window.PINYIN_REF || !window.HANVIET_CHAR_MAP || BOOK_ORDER.some((id) => !curriculum[id]);
-  charInspectorState.mode = getCharStrokeData(ch) ? "stroke" : "draw";
+
+  if (wantsPair) {
+    charInspectorState.word = String(target);
+    charInspectorState.wordChars = chars;
+    charInspectorState.viewMode = "pair";
+    charInspectorState.pairPage = 0;
+    charInspectorState.pairSteps = [0, 0];
+    charInspectorState.pairStrokes = [[], []];
+    charInspectorState.char = ch;
+    const anyStroke = chars.some((c) => !!getCharStrokeData(c));
+    charInspectorState.mode = anyStroke ? "stroke" : "draw";
+  } else {
+    charInspectorState.viewMode = "single";
+    if (ctxChars.length > 1) {
+      charInspectorState.word = optWord;
+      charInspectorState.wordChars = ctxChars;
+      const pos = ctxChars.indexOf(ch);
+      charInspectorState.pairPage = pos >= 0 ? Math.floor(pos / 2) : 0;
+    } else if (!isBack && !(opts && opts.keepWordCtx)) {
+      charInspectorState.word = "";
+      charInspectorState.wordChars = [];
+      charInspectorState.pairPage = 0;
+    }
+    charInspectorState.char = ch;
+    charInspectorState.mode = getCharStrokeData(ch) ? "stroke" : "draw";
+  }
   charInspectorState.stepIdx = 0;
   charInspectorState.strokes = [];
+
+  const loadChars = wantsPair ? chars : (ctxChars.length > 1 ? ctxChars : [ch]);
+  const needLazy = !strokeDataReadyFor(loadChars) || !window.EXTENDED_DICT || !window.PINYIN_REF || !window.HANVIET_CHAR_MAP || BOOK_ORDER.some((id) => !curriculum[id]);
   renderCharModalBody();
   if (modal) {
     modal.classList.remove("hidden");
@@ -1497,13 +1908,32 @@ function openCharModal(ch, opts) {
     if (bodyEl) bodyEl.scrollTop = 0;
   }
   if (charInspectorState.mode === "stroke") {
-    playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", ch, 0, true);
+    if (wantsPair) {
+      playPairStrokeSequence(charInspectorState.pairPlayMode || "seq");
+    } else {
+      playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", ch, 0, true);
+    }
   }
   if (needLazy) {
-    const hadStrokes = !!getCharStrokeData(ch);
-    Promise.all([ensureStrokeData(ch), ensureExtendedDict(), ensureReferenceData(), ensureHanVietData(), ensureAllBooksLoaded()]).then(() => {
+    const hadStrokes = wantsPair ? chars.some((c) => !!getCharStrokeData(c)) : !!getCharStrokeData(ch);
+    Promise.all([ensureStrokeData(loadChars), ensureExtendedDict(), ensureReferenceData(), ensureHanVietData(), ensureAllBooksLoaded()]).then(() => {
       const curModal = document.getElementById("charModal");
-      if (!curModal || curModal.classList.contains("hidden") || charInspectorState.char !== ch) return;
+      if (!curModal || curModal.classList.contains("hidden")) return;
+      if (wantsPair) {
+        if (charInspectorState.viewMode !== "pair" || charInspectorState.word !== String(target)) return;
+        const nowHas = chars.some((c) => !!getCharStrokeData(c));
+        const hasUserInk = charInspectorState.pairStrokes && (charInspectorState.pairStrokes[0].length || charInspectorState.pairStrokes[1].length);
+        if (!hadStrokes && nowHas && !hasUserInk) {
+          charInspectorState.mode = "stroke";
+          charInspectorState.pairSteps = [0, 0];
+        }
+        renderCharModalBody();
+        if (charInspectorState.mode === "stroke" && !hadStrokes && nowHas) {
+          playPairStrokeSequence(charInspectorState.pairPlayMode || "seq");
+        }
+        return;
+      }
+      if (charInspectorState.viewMode !== "single" || charInspectorState.char !== ch) return;
       if (!hadStrokes && getCharStrokeData(ch) && !charInspectorState.strokes.length) {
         charInspectorState.mode = "stroke";
         charInspectorState.stepIdx = 0;
@@ -2369,6 +2799,16 @@ function initTools() {
       charInspectorState.strokes.push([canvasPoint(ev.target, ev)]);
       charMiniDrawing = true;
       redrawCharMiniPad();
+    } else if (ev.target.classList && ev.target.classList.contains("char-pair-pad")) {
+      ev.preventDefault();
+      const slot = Number(ev.target.dataset.pairPad);
+      if (slot === 0 || slot === 1) {
+        try { ev.target.setPointerCapture(ev.pointerId); } catch (err) {}
+        if (!charInspectorState.pairStrokes) charInspectorState.pairStrokes = [[], []];
+        charInspectorState.pairStrokes[slot].push([canvasPoint(ev.target, ev)]);
+        charPairDrawingSlot = slot;
+        redrawCharPairPad(slot);
+      }
     }
   });
   document.addEventListener("pointermove", (ev) => {
@@ -2390,6 +2830,11 @@ function initTools() {
       if (!arr.length) return;
       arr[arr.length - 1].push(canvasPoint(ev.target, ev));
       redrawCharMiniPad();
+    } else if (charPairDrawingSlot >= 0 && ev.target.id === `charPairPad_${charPairDrawingSlot}`) {
+      const arr = charInspectorState.pairStrokes && charInspectorState.pairStrokes[charPairDrawingSlot];
+      if (!arr || !arr.length) return;
+      arr[arr.length - 1].push(canvasPoint(ev.target, ev));
+      redrawCharPairPad(charPairDrawingSlot);
     }
   });
   document.addEventListener("pointerup", endWriteStroke);
@@ -2514,17 +2959,169 @@ function handleMemoClick(e) {
 // Click: cửa sổ tra chữ Hán (mở, nét viết động, ô viết mini, lưu Sổ tay, nhảy tới bài).
 // Gọi từ listener click trong initMain() (js/main.js) theo đúng thứ tự cũ; trả về true khi đã xử lý xong (listener dừng).
 function handleCharModalClick(e) {
+  // Compound word multi-character stroke inspector
+  const wordSpan = e.target.closest("[data-inspect-word]");
+  if (wordSpan) {
+    closeWordPeekPopover();
+    openCharModal(wordSpan.dataset.inspectWord, { viewMode: "pair" });
+    return true;
+  }
   // Character Quick Inspector controls
   const charSpan = e.target.closest("[data-inspect-char]");
   if (charSpan) {
+    const wordCtx = charSpan.dataset.inspectWordCtx || "";
     closeWordPeekPopover();
-    openCharModal(charSpan.dataset.inspectChar);
+    openCharModal(charSpan.dataset.inspectChar, wordCtx ? { word: wordCtx, viewMode: "single" } : undefined);
     return true;
   }
   if (e.target.id === "btnCloseCharModal" || e.target.id === "charModal") {
     stopStrokeAnim();
     charFamilyUiState.history = [];
     document.getElementById("charModal").classList.add("hidden");
+    return true;
+  }
+  const pairPageBtn = e.target.closest("[data-char-pair-page]");
+  if (pairPageBtn) {
+    stopStrokeAnim();
+    charInspectorState.viewMode = "pair";
+    charInspectorState.pairPage = Number(pairPageBtn.dataset.charPairPage) || 0;
+    charInspectorState.pairSteps = [0, 0];
+    charInspectorState.pairStrokes = [[], []];
+    const slice = getCharPairSlice();
+    const anyStroke = slice.some((c) => !!getCharStrokeData(c));
+    charInspectorState.mode = anyStroke ? "stroke" : "draw";
+    renderCharModalBody();
+    if (charInspectorState.mode === "stroke") {
+      playPairStrokeSequence(charInspectorState.pairPlayMode || "seq");
+    }
+    return true;
+  }
+  const singleTabBtn = e.target.closest("[data-char-single]");
+  if (singleTabBtn) {
+    const targetCh = singleTabBtn.dataset.charSingle;
+    if (targetCh) {
+      stopStrokeAnim();
+      charInspectorState.viewMode = "single";
+      charInspectorState.char = targetCh;
+      charInspectorState.stepIdx = 0;
+      charInspectorState.strokes = [];
+      charInspectorState.mode = getCharStrokeData(targetCh) ? "stroke" : "draw";
+      charFamilyUiState.filter = "all";
+      charFamilyUiState.expanded = false;
+      renderCharModalBody();
+      if (charInspectorState.mode === "stroke") {
+        playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", targetCh, 0, true);
+      } else if (!strokeDataReadyFor(targetCh)) {
+        ensureStrokeData(targetCh).then(() => {
+          const curModal = document.getElementById("charModal");
+          if (!curModal || curModal.classList.contains("hidden") || charInspectorState.viewMode !== "single" || charInspectorState.char !== targetCh) return;
+          if (getCharStrokeData(targetCh) && !charInspectorState.strokes.length) {
+            charInspectorState.mode = "stroke";
+            renderCharModalBody();
+            playStrokeSequence("charStrokeHost", "charStrokeLabel", "data-stroke-step", targetCh, 0, true);
+          }
+        });
+      }
+    }
+    return true;
+  }
+  if (e.target.closest("#btnPairPlaySeq")) {
+    charInspectorState.pairPlayMode = "seq";
+    if (charInspectorState.mode !== "stroke") {
+      charInspectorState.mode = "stroke";
+      charInspectorState.pairSteps = [0, 0];
+      renderCharModalBody();
+    } else {
+      document.getElementById("btnPairPlaySeq")?.classList.add("primary");
+      document.getElementById("btnPairPlaySync")?.classList.remove("primary");
+    }
+    playPairStrokeSequence("seq");
+    return true;
+  }
+  if (e.target.closest("#btnPairPlaySync")) {
+    charInspectorState.pairPlayMode = "sync";
+    if (charInspectorState.mode !== "stroke") {
+      charInspectorState.mode = "stroke";
+      charInspectorState.pairSteps = [0, 0];
+      renderCharModalBody();
+    } else {
+      document.getElementById("btnPairPlaySync")?.classList.add("primary");
+      document.getElementById("btnPairPlaySeq")?.classList.remove("primary");
+    }
+    playPairStrokeSequence("sync");
+    return true;
+  }
+  if (e.target.closest("#btnPairToggleMode")) {
+    stopStrokeAnim();
+    charInspectorState.mode = charInspectorState.mode === "draw" ? "stroke" : "draw";
+    renderCharModalBody();
+    if (charInspectorState.mode === "stroke") {
+      playPairStrokeSequence(charInspectorState.pairPlayMode || "seq");
+    }
+    return true;
+  }
+  const pairReplayBtn = e.target.closest("[data-pair-replay]");
+  if (pairReplayBtn) {
+    const slot = Number(pairReplayBtn.dataset.pairReplay);
+    if (slot === 0 || slot === 1) {
+      playPairStrokeSequence("single", { slot, startIdx: 0, playAll: true });
+    }
+    return true;
+  }
+  const pairStepBtn = e.target.closest("[data-pair-step]");
+  if (pairStepBtn) {
+    const slot = Number(pairStepBtn.dataset.pairStep);
+    const ch = getCharPairSlice()[slot];
+    const d = getCharStrokeData(ch);
+    if ((slot === 0 || slot === 1) && d && d.s.length) {
+      const cur = (charInspectorState.pairSteps && charInspectorState.pairSteps[slot]) || 0;
+      const nextIdx = (cur + 1) % d.s.length;
+      playPairStrokeSequence("single", { slot, startIdx: nextIdx, playAll: false });
+    }
+    return true;
+  }
+  const pairClearBtn = e.target.closest("[data-pair-clear]");
+  if (pairClearBtn) {
+    const slot = Number(pairClearBtn.dataset.pairClear);
+    if ((slot === 0 || slot === 1) && charInspectorState.pairStrokes) {
+      charInspectorState.pairStrokes[slot] = [];
+      redrawCharPairPad(slot);
+    }
+    return true;
+  }
+  if (e.target.closest("[data-pair-ghost]")) {
+    charInspectorState.showGhost = !charInspectorState.showGhost;
+    renderCharModalBody();
+    return true;
+  }
+  const pairStrokeStepBtn = e.target.closest("[data-pair-stroke-step]");
+  if (pairStrokeStepBtn) {
+    const slot = Number(pairStrokeStepBtn.dataset.pairStrokeSlot);
+    const step = Number(pairStrokeStepBtn.dataset.pairStrokeStep);
+    if (slot === 0 || slot === 1) {
+      if (charInspectorState.mode !== "stroke") {
+        charInspectorState.mode = "stroke";
+        charInspectorState.pairSteps[slot] = step;
+        renderCharModalBody();
+      }
+      playPairStrokeSequence("single", { slot, startIdx: step, playAll: false });
+    }
+    return true;
+  }
+  if (e.target.closest("#btnPairJumpWrite")) {
+    const btn = e.target.closest("#btnPairJumpWrite");
+    const vIdx = Number(btn.dataset.vidx);
+    const l = getCurrentLesson();
+    if (l && l.vocab[vIdx]) {
+      vocabLabState.writeIdx = vIdx;
+      vocabLabState.writeCharIdx = 0;
+    }
+    stopStrokeAnim();
+    vocabLabState.subMode = "write";
+    state.activeTab = "vocab";
+    document.getElementById("charModal").classList.add("hidden");
+    saveState();
+    renderTabContent();
     return true;
   }
   if (e.target.closest("[data-char-back]")) {

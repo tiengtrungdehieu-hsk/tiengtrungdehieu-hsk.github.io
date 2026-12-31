@@ -550,6 +550,13 @@ const charInspectorState = {
   stepIdx: 0,
   showGhost: true,
   strokes: [],
+  word: "",
+  wordChars: [],
+  viewMode: "single", // "single" | "pair"
+  pairPage: 0,
+  pairSteps: [0, 0],
+  pairStrokes: [[], []],
+  pairPlayMode: "seq", // "seq" | "sync"
 };
 
 const printStudioState = {

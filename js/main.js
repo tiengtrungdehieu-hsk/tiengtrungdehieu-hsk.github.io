@@ -349,6 +349,7 @@ function initMain() {
       document.getElementById("searchModal").classList.add("hidden");
       closeNotebookModal();
       document.getElementById("toolsModal").classList.add("hidden");
+      if (typeof stopStrokeAnim === "function") stopStrokeAnim();
       document.getElementById("charModal").classList.add("hidden");
       document.getElementById("printStudioModal").classList.add("hidden");
       document.getElementById("settingsModal").classList.add("hidden");

@@ -61,10 +61,13 @@ function nbDefaultState() {
     limit: NB_PAGE_SIZE,
     quickOpen: false,
     addFormOpen: false,
+    newDeckOpen: false,
+    pendingDeck: "",
     shuffled: false,
     shuffleOrder: [],
     exportMenu: false,
     editIdx: -1,
+    editKind: "",
     delDeckConfirm: "",
     audioLoop: { active: false, idx: 0, timer: 0, list: [] },
     toast: null,          // { kind: "ok"|"bad"|"info", msg: "", deck: "" }
@@ -1421,15 +1424,18 @@ function nbComputeStats(words) {
 
 function nbGetDecks(words) {
   const map = new Map();
-  words.forEach((w) => {
+  words.forEach((w, orderIdx) => {
     const name = String(w.source || "Tự thêm").trim() || "Tự thêm";
-    if (!map.has(name)) map.set(name, { name, count: 0, due: 0, customCount: 0 });
+    const ts = Number(w.addedAt) || 0;
+    if (!map.has(name)) map.set(name, { name, count: 0, due: 0, customCount: 0, savedCount: 0, lastAt: ts, firstOrder: orderIdx });
     const d = map.get(name);
     d.count += 1;
     if (w.custom) d.customCount += 1;
+    else d.savedCount += 1;
+    if (ts > d.lastAt) d.lastAt = ts;
     if (nbWordSrsInfo(w.hanzi).isDue) d.due += 1;
   });
-  return Array.from(map.values());
+  return Array.from(map.values()).sort((a, b) => (b.lastAt - a.lastAt) || (a.firstOrder - b.firstOrder));
 }
 
 function nbShuffleDifferent(arr, keyFn) {
@@ -1644,22 +1650,24 @@ function nbMasteryRingSvg(known, total) {
     </div>`;
 }
 
-function nbWordCardHtml(w) {
+function nbWordCardHtml(w, opts) {
+  const inGroup = Boolean(opts && opts.inGroup);
   const info = nbWordSrsInfo(w.hanzi);
   const enrolled = isUserSrsEnrolled(w.hanzi);
   const hv = getHanVietLabel(w.hanzi);
   const colorHz = w.pinyin ? renderColoredHanzi(w.hanzi, w.pinyin) : escapeHtml(w.hanzi);
   const dots = [1, 2, 3, 4].map((n) => `<i class="${info.box >= n ? "is-on" : ""}${info.isDue && info.box >= n ? " is-due" : ""}"></i>`).join("");
   const playing = nb.audioLoop.active && nb.audioLoop.list[nb.audioLoop.idx] && nb.audioLoop.list[nb.audioLoop.idx].hanzi === w.hanzi;
+  const wKind = w.custom ? "custom" : "saved";
 
-  if (w.custom && nb.editIdx === w.idx) {
+  if (nb.editIdx === w.idx && nb.editKind === wKind) {
     return `
-      <form class="vocab-card tdh-nb-card is-editing" id="nbEditWordForm" data-edit-idx="${w.idx}">
+      <form class="vocab-card tdh-nb-card is-editing" id="nbEditWordForm" data-edit-idx="${w.idx}" data-edit-kind="${wKind}">
         <div class="tdh-nb-edit-grid">
           <input type="text" class="text-input" id="nbEdHanzi" value="${escapeHtml(w.hanzi)}" placeholder="Chữ Hán *" required />
           <input type="text" class="text-input" id="nbEdPinyin" data-pinyin-ime="true" value="${escapeHtml(w.pinyin || "")}" placeholder="Pinyin" />
           <input type="text" class="text-input" id="nbEdVi" value="${escapeHtml(w.vi || "")}" placeholder="Nghĩa tiếng Việt *" required />
-          <input type="text" class="text-input" id="nbEdSource" list="nbDeckOptions" value="${escapeHtml(w.source || "Tự thêm")}" placeholder="Bộ từ" />
+          <input type="text" class="text-input" id="nbEdSource" list="nbDeckOptions" value="${escapeHtml(w.source || "Tự thêm")}" placeholder="Bài / Bộ từ" />
           <input type="text" class="text-input tdh-nb-span2" id="nbEdExample" value="${escapeHtml(w.example || "")}" placeholder="Câu ví dụ (chữ Hán)" />
           <input type="text" class="text-input tdh-nb-span2" id="nbEdNote" value="${escapeHtml(w.note || "")}" placeholder="Ghi chú / Mẹo nhớ riêng" />
         </div>
@@ -1683,15 +1691,15 @@ function nbWordCardHtml(w) {
         <div class="toolbar-row tdh-nb-card-acts">
           <button type="button" class="audio-btn" data-speak="${escapeHtml(w.hanzi)}" aria-label="Nghe ${escapeHtml(w.hanzi)}">🔊</button>
           <button type="button" class="btn-pill tdh-nb-srs-btn${enrolled ? " is-on" : ""}" data-srs-user="${escapeHtml(w.hanzi)}" aria-pressed="${enrolled ? "true" : "false"}" title="${enrolled ? "Bỏ khỏi lịch ôn" : "Thêm vào lịch ôn"}">${enrolled ? "✓ Đang ôn" : "＋ Ôn"}</button>
-          ${w.custom ? `<button type="button" class="btn-pill tdh-nb-ico-btn tdh-nb-quiet-btn" data-nb-edit="${w.idx}" title="Sửa" aria-label="Sửa ${escapeHtml(w.hanzi)}">✎</button>` : ""}
-          <button type="button" class="btn-pill tdh-nb-ico-btn tdh-nb-quiet-btn" data-del-notebook="${w.custom ? "custom" : "saved"}" data-idx="${w.idx}" title="Xóa" aria-label="Xóa ${escapeHtml(w.hanzi)}">✕</button>
+          <button type="button" class="btn-pill tdh-nb-ico-btn tdh-nb-quiet-btn" data-nb-edit="${w.idx}" data-nb-edit-kind="${wKind}" title="Sửa / Chuyển bài" aria-label="Sửa ${escapeHtml(w.hanzi)}">✎</button>
+          <button type="button" class="btn-pill tdh-nb-ico-btn tdh-nb-quiet-btn" data-del-notebook="${wKind}" data-idx="${w.idx}" title="Xóa" aria-label="Xóa ${escapeHtml(w.hanzi)}">✕</button>
         </div>
       </div>
       <div class="vocab-vi">${escapeHtml(w.vi || "")}</div>
       ${w.example ? `<div class="tdh-nb-ex"><span class="zh">${escapeHtml(w.example)}</span>${w.exampleVi ? `<small>${escapeHtml(w.exampleVi)}</small>` : ""}</div>` : ""}
       ${w.note ? `<div class="tdh-nb-note">💡 ${escapeHtml(w.note)}</div>` : ""}
       <div class="tdh-nb-card-foot">
-        ${!nb.deck ? `<span class="tdh-nb-deck-tag">${escapeHtml(w.source || "Tự thêm")}</span>` : `<span class="tdh-nb-deck-spacer"></span>`}
+        ${!nb.deck && !inGroup ? `<span class="tdh-nb-deck-tag">${escapeHtml(w.source || "Tự thêm")}</span>` : `<span class="tdh-nb-deck-spacer"></span>`}
         <span class="tdh-nb-meter is-${info.status}" title="Hộp ${info.box}/4">
           <span class="tdh-nb-dots">${dots}</span>
           <span>${escapeHtml(info.label)}</span>
@@ -1705,6 +1713,7 @@ function nbDeckOptionsHtml(decks) {
 }
 
 function nbQuickFormHtml(decks) {
+  const defaultDeckVal = nb.pendingDeck || nb.deck || "";
   return `
     <form class="tdh-nb-quick-form" id="customWordForm">
       <div class="tdh-nb-quick-row">
@@ -1717,16 +1726,64 @@ function nbQuickFormHtml(decks) {
         <button type="submit" class="btn-pill primary tdh-nb-add-btn">＋ Thêm</button>
       </div>
       <div class="tdh-nb-quick-extra${nb.quickOpen ? "" : " hidden"}" id="nbQuickExtra">
-        <input type="text" class="text-input" id="cwDeck" list="nbDeckOptions" value="${escapeHtml(nb.deck || "")}" placeholder="Bộ từ" />
+        <input type="text" class="text-input" id="cwDeck" list="nbDeckOptions" value="${escapeHtml(defaultDeckVal)}" placeholder="Tên bài / Bộ từ" />
         <input type="text" class="text-input" id="cwExample" placeholder="Ví dụ" />
         <input type="text" class="text-input" id="cwNote" placeholder="Ghi chú" />
       </div>
       <div class="tdh-nb-quick-meta">
-        <button type="button" class="tdh-textlink tdh-nb-mini-link" data-nb-toggle-quick>${nb.quickOpen ? "Thu gọn" : "+ Bộ từ, ví dụ, ghi chú"}</button>
+        <button type="button" class="tdh-textlink tdh-nb-mini-link" data-nb-toggle-quick>${nb.quickOpen ? "Thu gọn" : "+ Chọn bài, ví dụ, ghi chú"}</button>
         <button type="button" class="tdh-nb-close-mini" data-nb-toggle-add aria-label="Đóng khung thêm từ">✕</button>
       </div>
       ${nbDeckOptionsHtml(decks)}
     </form>`;
+}
+
+function nbRenderWordsAreaHtml(filtered, decks) {
+  if (!filtered.length) {
+    return `<div class="tdh-empty"><p class="tdh-empty-msg">Không có từ khớp bộ lọc.</p><button type="button" class="btn-pill" data-nb-reset-filter>Xóa lọc</button></div>`;
+  }
+  const canGroup = !nb.deck && !nb.shuffled && !String(nb.query || "").trim();
+  if (canGroup) {
+    const byDeck = new Map();
+    filtered.forEach((w) => {
+      const dName = String(w.source || "Tự thêm").trim() || "Tự thêm";
+      if (!byDeck.has(dName)) byDeck.set(dName, []);
+      byDeck.get(dName).push(w);
+    });
+    if (byDeck.size >= 2) {
+      const orderNames = (decks || []).map((d) => d.name).filter((n) => byDeck.has(n));
+      byDeck.forEach((_, n) => { if (!orderNames.includes(n)) orderNames.push(n); });
+      const GROUP_PREVIEW = 6;
+      const sectionsHtml = orderNames.map((name) => {
+        const list = byDeck.get(name) || [];
+        const dueCnt = list.filter((w) => nbWordSrsInfo(w.hanzi).isDue).length;
+        const preview = list.slice(0, GROUP_PREVIEW);
+        const hiddenCnt = list.length - preview.length;
+        return `
+          <section class="tdh-nb-group">
+            <div class="tdh-nb-group-head">
+              <button type="button" class="tdh-nb-group-title" data-nb-deck="${escapeHtml(name)}" title="Mở riêng bài ${escapeHtml(name)}">
+                <span class="tdh-nb-group-ico" aria-hidden="true">📖</span>
+                <strong class="tdh-nb-group-name">${escapeHtml(name)}</strong>
+                <span class="tdh-nb-group-cnt">${list.length} từ</span>
+                ${dueCnt ? `<span class="tdh-nb-chip-due" title="${dueCnt} từ cần ôn">${dueCnt} cần ôn</span>` : ""}
+              </button>
+              <div class="tdh-nb-group-acts">
+                <button type="button" class="btn-pill" data-nb-study-deck="${escapeHtml(name)}">Học bài này</button>
+                <button type="button" class="btn-pill" data-nb-deck="${escapeHtml(name)}">Mở bài →</button>
+              </div>
+            </div>
+            <div class="vocab-grid tdh-nb-grid">${preview.map((w) => nbWordCardHtml(w, { inGroup: true })).join("")}</div>
+            ${hiddenCnt > 0 ? `<div class="tdh-nb-group-more"><button type="button" class="btn-pill" data-nb-deck="${escapeHtml(name)}">Xem đủ ${list.length} từ của bài “${escapeHtml(name)}” →</button></div>` : ""}
+          </section>`;
+      }).join("");
+      return `<div class="tdh-nb-groups">${sectionsHtml}</div>`;
+    }
+  }
+  const shown = filtered.slice(0, nb.limit);
+  const hasMore = filtered.length > shown.length;
+  return `<div class="vocab-grid tdh-nb-grid">${shown.map((w) => nbWordCardHtml(w)).join("")}</div>
+    ${hasMore ? `<div class="tdh-nb-more"><button type="button" class="btn-pill" data-nb-show-more>Xem thêm ${Math.min(NB_PAGE_SIZE, filtered.length - shown.length)} từ</button></div>` : ""}`;
 }
 
 function nbRenderListTab() {
@@ -1785,24 +1842,31 @@ function nbRenderListTab() {
   }
 
   const activeDeckObj = decks.find((d) => d.name === nb.deck);
-  const deckBarHtml = activeDeckObj && activeDeckObj.customCount > 0 ? `
+  const deckBarHtml = activeDeckObj ? `
     <div class="tdh-nb-deckbar">
       <div class="tdh-nb-deckbar-acts">
-        <button type="button" class="btn-pill primary" data-nb-study-deck="${escapeHtml(activeDeckObj.name)}">Học bộ này</button>
+        <button type="button" class="btn-pill primary" data-nb-study-deck="${escapeHtml(activeDeckObj.name)}">Học bài này</button>
         <button type="button" class="btn-pill" data-nb-study-deck-shuffle="${escapeHtml(activeDeckObj.name)}">🔀 Trộn &amp; Ôn</button>
         <button type="button" class="btn-pill" data-nb-enroll-deck="${escapeHtml(activeDeckObj.name)}">Bật lịch ôn</button>
         <button type="button" class="btn-pill" data-nb-rename-deck="${escapeHtml(activeDeckObj.name)}">Đổi tên</button>
         ${nb.delDeckConfirm === activeDeckObj.name
-          ? `<button type="button" class="btn-pill tdh-nb-danger" data-nb-delete-deck-yes="${escapeHtml(activeDeckObj.name)}">Xác nhận xóa (${activeDeckObj.customCount})</button><button type="button" class="btn-pill" data-nb-delete-deck-no>Hủy</button>`
-          : `<button type="button" class="btn-pill tdh-nb-quiet-del" data-nb-delete-deck="${escapeHtml(activeDeckObj.name)}">Xóa</button>`}
+          ? `<button type="button" class="btn-pill tdh-nb-danger" data-nb-delete-deck-yes="${escapeHtml(activeDeckObj.name)}">Xác nhận xóa (${activeDeckObj.count})</button><button type="button" class="btn-pill" data-nb-delete-deck-no>Hủy</button>`
+          : `<button type="button" class="btn-pill tdh-nb-quiet-del" data-nb-delete-deck="${escapeHtml(activeDeckObj.name)}">Xóa bài</button>`}
       </div>
     </div>` : "";
 
   const deckChipsHtml = `
-    <div class="tdh-nb-decks" aria-label="Bộ từ">
-      <button type="button" class="tdh-nb-chip${!nb.deck ? " is-active" : ""}" data-nb-deck=""><span>Tất cả</span><span class="tdh-nb-chip-cnt">${allWords.length}</span></button>
+    <div class="tdh-nb-decks" aria-label="Bài / Bộ từ">
+      <button type="button" class="tdh-nb-chip${!nb.deck ? " is-active" : ""}" data-nb-deck=""><span>Tất cả</span><span class="tdh-nb-chip-cnt">${decks.length > 1 ? `${decks.length} bài · ` : ""}${allWords.length}</span></button>
       ${decks.map((d) => `<button type="button" class="tdh-nb-chip${nb.deck === d.name ? " is-active" : ""}" data-nb-deck="${escapeHtml(d.name)}"><span>${escapeHtml(d.name)}</span><span class="tdh-nb-chip-cnt">${d.count}</span>${d.due ? `<span class="tdh-nb-chip-due" title="${d.due} từ cần ôn">${d.due}</span>` : ""}</button>`).join("")}
-    </div>`;
+      <button type="button" class="tdh-nb-chip tdh-nb-chip-add${nb.newDeckOpen ? " is-active" : ""}" data-nb-toggle-new-deck title="Tạo 1 bài riêng mới trong Sổ tay">＋ Bài mới</button>
+    </div>
+    ${nb.newDeckOpen ? `
+      <form class="tdh-nb-newdeck-form" id="nbNewDeckForm">
+        <input type="text" class="text-input" id="nbNewDeckInput" placeholder="Đặt tên bài mới (vd: Bài đọc: 去旅游)..." maxlength="80" required />
+        <button type="submit" class="btn-pill primary">Tạo bài &amp; thêm từ →</button>
+        <button type="button" class="btn-pill" data-nb-toggle-new-deck>Hủy</button>
+      </form>` : ""}`;
 
   const filterChips = [
     ["all", `Tất cả`, stats.total],
@@ -1818,7 +1882,7 @@ function nbRenderListTab() {
       <div class="tdh-nb-hero-left">
         ${nbMasteryRingSvg(stats.known, stats.total)}
         <div class="tdh-nb-hero-copy">
-          <div class="tdh-nb-hero-title"><b>${stats.total}</b> từ${nb.deck ? ` · <span>${escapeHtml(nb.deck)}</span>` : ""}</div>
+          <div class="tdh-nb-hero-title">${nb.deck ? `<span>${escapeHtml(nb.deck)}</span> · <b>${stats.total}</b> từ` : `${decks.length > 1 ? `<b>${decks.length}</b> bài · ` : ""}<b>${stats.total}</b> từ`}</div>
           <div class="tdh-nb-filters">${filterChips}</div>
         </div>
       </div>
@@ -1851,12 +1915,10 @@ function nbRenderListTab() {
     ${nb.addFormOpen ? nbQuickFormHtml(decks) : ""}
     ${deckChipsHtml}
     ${deckBarHtml}
+    ${!nb.addFormOpen ? nbDeckOptionsHtml(decks) : ""}
 
     <div id="notebookList">
-      ${filtered.length
-        ? `<div class="vocab-grid tdh-nb-grid">${shown.map(nbWordCardHtml).join("")}</div>
-           ${hasMore ? `<div class="tdh-nb-more"><button type="button" class="btn-pill" data-nb-show-more>Xem thêm ${Math.min(NB_PAGE_SIZE, filtered.length - shown.length)} từ</button></div>` : ""}`
-        : `<div class="tdh-empty"><p class="tdh-empty-msg">Không có từ khớp bộ lọc.</p><button type="button" class="btn-pill" data-nb-reset-filter>Xóa lọc</button></div>`}
+      ${nbRenderWordsAreaHtml(filtered, decks)}
     </div>`;
 }
 
@@ -3107,11 +3169,12 @@ function renderNotebook() {
   if (!body) return;
 
   const allWords = getAllNotebookWords();
+  const decks = nbGetDecks(allWords);
   const stats = nbComputeStats(allWords);
   const headStat = document.getElementById("nbHeadStat");
   if (headStat) {
     headStat.textContent = allWords.length
-      ? `${allWords.length} từ${stats.due ? ` · ${stats.due} cần ôn` : ""}`
+      ? `${decks.length > 1 ? `${decks.length} bài · ` : ""}${allWords.length} từ${stats.due ? ` · ${stats.due} cần ôn` : ""}`
       : "";
   }
 
@@ -3149,15 +3212,28 @@ function nbRenderListOnly() {
   const listEl = document.getElementById("notebookList");
   if (!listEl || nb.tab !== "list") { renderNotebook(); return; }
   const allWords = getAllNotebookWords();
+  const decks = nbGetDecks(allWords);
   const filtered = nbFilterWords(allWords);
-  const shown = filtered.slice(0, nb.limit);
-  const hasMore = filtered.length > shown.length;
   const cntEl = document.querySelector(".tdh-nb-count");
   if (cntEl) cntEl.textContent = `${filtered.length} từ`;
-  listEl.innerHTML = filtered.length
-    ? `<div class="vocab-grid tdh-nb-grid">${shown.map(nbWordCardHtml).join("")}</div>
-       ${hasMore ? `<div class="tdh-nb-more"><button type="button" class="btn-pill" data-nb-show-more>Hiện thêm ${Math.min(NB_PAGE_SIZE, filtered.length - shown.length)} từ (còn ${filtered.length - shown.length})</button></div>` : ""}`
-    : `<div class="tdh-empty"><p class="tdh-empty-msg">Không có từ nào khớp bộ lọc hiện tại.</p><button type="button" class="btn-pill" data-nb-reset-filter>Xóa bộ lọc</button></div>`;
+  listEl.innerHTML = nbRenderWordsAreaHtml(filtered, decks);
+}
+
+function nbOpenDeckInNotebook(deckName) {
+  if (!nb) nb = nbDefaultState();
+  nb.tab = "list";
+  nb.deck = String(deckName || "").trim();
+  nb.filter = "all";
+  nb.query = "";
+  nb.shuffled = false;
+  nb.shuffleOrder = [];
+  nb.limit = NB_PAGE_SIZE;
+  nb.delDeckConfirm = "";
+  nb.editIdx = -1;
+  nb.editKind = "";
+  const m = document.getElementById("notebookModal");
+  if (m) m.classList.remove("hidden");
+  renderNotebook();
 }
 
 function closeNotebookModal() {
@@ -3426,6 +3502,7 @@ function handleNotebookClick(e) {
       setUserSrsEnrolled(delHz, false);
     }
     nb.editIdx = -1;
+    nb.editKind = "";
     saveState();
     updateHeaderStats();
     renderNotebook();
@@ -3449,8 +3526,15 @@ function handleNotebookClick(e) {
   if (e.target.closest("[data-nb-toggle-quick]")) { nb.quickOpen = !nb.quickOpen; renderNotebook(); return true; }
   if (e.target.closest("[data-nb-toggle-add]")) {
     nb.addFormOpen = !nb.addFormOpen;
+    if (!nb.addFormOpen) nb.pendingDeck = "";
     renderNotebook();
     if (nb.addFormOpen) { const inp = document.getElementById("cwHanzi"); if (inp) inp.focus(); }
+    return true;
+  }
+  if (e.target.closest("[data-nb-toggle-new-deck]")) {
+    nb.newDeckOpen = !nb.newDeckOpen;
+    renderNotebook();
+    if (nb.newDeckOpen) { const inp = document.getElementById("nbNewDeckInput"); if (inp) inp.focus(); }
     return true;
   }
   if (e.target.closest("[data-nb-shuffle-list]")) { nbShuffleList(); return true; }
@@ -3490,8 +3574,13 @@ function handleNotebookClick(e) {
   if (filterBtn) { nb.filter = filterBtn.dataset.nbFilter; nb.limit = NB_PAGE_SIZE; renderNotebook(); return true; }
 
   const editBtn = e.target.closest("[data-nb-edit]");
-  if (editBtn) { nb.editIdx = Number(editBtn.dataset.nbEdit); renderNotebook(); return true; }
-  if (e.target.closest("[data-nb-edit-cancel]")) { nb.editIdx = -1; renderNotebook(); return true; }
+  if (editBtn) {
+    nb.editIdx = Number(editBtn.dataset.nbEdit);
+    nb.editKind = editBtn.dataset.nbEditKind || "custom";
+    renderNotebook();
+    return true;
+  }
+  if (e.target.closest("[data-nb-edit-cancel]")) { nb.editIdx = -1; nb.editKind = ""; renderNotebook(); return true; }
 
   const enrollDeck = e.target.closest("[data-nb-enroll-deck]");
   if (enrollDeck) {
@@ -3514,10 +3603,11 @@ function handleNotebookClick(e) {
   const renDeck = e.target.closest("[data-nb-rename-deck]");
   if (renDeck) {
     const oldName = renDeck.dataset.nbRenameDeck;
-    const nextName = window.prompt("Nhập tên mới cho bộ từ:", oldName);
+    const nextName = window.prompt("Nhập tên mới cho bài / bộ từ:", oldName);
     if (nextName && nextName.trim() && nextName.trim() !== oldName) {
-      const clean = nextName.trim();
-      state.customWords.forEach((w) => { if (w && (String(w.source || "Tự thêm").trim() || "Tự thêm") === oldName) w.source = clean; });
+      const clean = nextName.trim().slice(0, 80);
+      (state.customWords || []).forEach((w) => { if (w && (String(w.source || "Tự thêm").trim() || "Tự thêm") === oldName) w.source = clean; });
+      (state.savedWords || []).forEach((w) => { if (w && (String(w.source || "Tự thêm").trim() || "Tự thêm") === oldName) w.source = clean; });
       nb.deck = clean;
       saveState();
       renderNotebook();
@@ -3531,12 +3621,16 @@ function handleNotebookClick(e) {
   if (delDeckYes) {
     const dName = delDeckYes.dataset.nbDeleteDeckYes;
     const removedHz = [];
-    state.customWords = state.customWords.filter((w) => {
+    state.customWords = (state.customWords || []).filter((w) => {
+      if (w && (String(w.source || "Tự thêm").trim() || "Tự thêm") === dName) { removedHz.push(w.hanzi); return false; }
+      return true;
+    });
+    state.savedWords = (state.savedWords || []).filter((w) => {
       if (w && (String(w.source || "Tự thêm").trim() || "Tự thêm") === dName) { removedHz.push(w.hanzi); return false; }
       return true;
     });
     removedHz.forEach((hz) => {
-      if (!state.savedWords.some((s) => s && s.hanzi === hz)) {
+      if (!state.savedWords.some((s) => s && s.hanzi === hz) && !state.customWords.some((c) => c && c.hanzi === hz)) {
         const k = srsUserKey(hz);
         if (state.vocabSrs && state.vocabSrs[k]) {
           const prev = normalizeSrsEntry(state.vocabSrs[k]);
@@ -3549,6 +3643,7 @@ function handleNotebookClick(e) {
     saveState();
     updateHeaderStats();
     renderNotebook();
+    if (state.activeTab === "study" || state.activeTab === "vocab") renderTabContent();
     return true;
   }
 
@@ -3825,27 +3920,45 @@ function initNotebook() {
   nb.study.inputKind = prefs.inputKind;
   nb.study.shuffle = Boolean(prefs.shuffle);
 
-  // Submit: Thêm nhanh 1 từ + Sửa inline
+  // Submit: Thêm nhanh 1 từ + Tạo bài mới + Sửa inline
   document.addEventListener("submit", (e) => {
     if (!e.target) return;
+    if (e.target.id === "nbNewDeckForm") {
+      e.preventDefault();
+      const name = (document.getElementById("nbNewDeckInput")?.value || "").trim().slice(0, 80);
+      if (!name) return;
+      nb.newDeckOpen = false;
+      nb.pendingDeck = name;
+      nb.addFormOpen = true;
+      nb.quickOpen = true;
+      nb.toast = { kind: "info", msg: `Đã tạo tên bài “${name}” — nhập từ đầu tiên bên dưới để lưu bài.` };
+      renderNotebook();
+      const hzInp = document.getElementById("cwHanzi");
+      if (hzInp) hzInp.focus();
+      return;
+    }
     if (e.target.id === "customWordForm") {
       e.preventDefault();
       const hz = (document.getElementById("cwHanzi")?.value || "").trim();
       const py = convertPinyinNumbers((document.getElementById("cwPinyin")?.value || "").trim());
       const vi = (document.getElementById("cwMeaning")?.value || "").trim();
-      const deck = (document.getElementById("cwDeck")?.value || nb.deck || "").trim() || "Tự thêm";
+      const deck = (document.getElementById("cwDeck")?.value || nb.pendingDeck || nb.deck || "").trim() || "Tự thêm";
       const example = (document.getElementById("cwExample")?.value || "").trim();
       const note = (document.getElementById("cwNote")?.value || "").trim();
       if (!hz || !py || !vi) return;
       if (!Array.isArray(state.customWords)) state.customWords = [];
       const dup = state.customWords.find((w) => w && w.hanzi === hz);
       if (dup) {
-        dup.pinyin = py; dup.vi = vi; dup.source = deck;
+        dup.pinyin = py; dup.vi = vi; dup.source = deck; dup.addedAt = Date.now();
         if (example) dup.example = example;
         if (note) dup.note = note;
-        nb.toast = { kind: "info", msg: `Đã cập nhật từ “${hz}” trong Sổ tay.` };
+        nb.toast = { kind: "info", msg: `Đã cập nhật từ “${hz}” trong bài “${deck}”.` };
       } else {
         state.customWords.unshift({ hanzi: hz, pinyin: py, vi, source: deck, example, exampleVi: "", note, addedAt: Date.now() });
+      }
+      if (nb.pendingDeck && nb.pendingDeck === deck) {
+        nb.deck = deck;
+        nb.pendingDeck = "";
       }
       saveState();
       updateHeaderStats();
@@ -3855,7 +3968,9 @@ function initNotebook() {
     if (e.target.id === "nbEditWordForm") {
       e.preventDefault();
       const idx = Number(e.target.dataset.editIdx);
-      const w = state.customWords[idx];
+      const kind = e.target.dataset.editKind || "custom";
+      const list = kind === "saved" ? state.savedWords : state.customWords;
+      const w = list && list[idx];
       if (!w) return;
       const hz = (document.getElementById("nbEdHanzi")?.value || "").trim();
       const py = convertPinyinNumbers((document.getElementById("nbEdPinyin")?.value || "").trim());
@@ -3867,7 +3982,9 @@ function initNotebook() {
       w.source = (document.getElementById("nbEdSource")?.value || "").trim() || "Tự thêm";
       w.example = (document.getElementById("nbEdExample")?.value || "").trim();
       w.note = (document.getElementById("nbEdNote")?.value || "").trim();
+      w.addedAt = Date.now();
       nb.editIdx = -1;
+      nb.editKind = "";
       saveState();
       updateHeaderStats();
       renderNotebook();

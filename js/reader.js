@@ -31,10 +31,12 @@ function readerLoadPrefs() {
         highlightUnknown: raw.highlightUnknown !== false,
         rate: Number(raw.rate) === 0.8 ? 0.8 : 1.0,
         storyId: String(raw.storyId || "").slice(0, 60),
+        saveDeck: String(raw.saveDeck || "").slice(0, 80),
+        saveDeckFor: String(raw.saveDeckFor || "").slice(0, 60),
       };
     }
   } catch (e) {}
-  return { text: "", showPinyin: true, showHanViet: false, highlightUnknown: true, rate: 1.0, storyId: "" };
+  return { text: "", showPinyin: true, showHanViet: false, highlightUnknown: true, rate: 1.0, storyId: "", saveDeck: "", saveDeckFor: "" };
 }
 
 function readerSavePrefs() {
@@ -47,8 +49,66 @@ function readerSavePrefs() {
       highlightUnknown: Boolean(readerState.highlightUnknown),
       rate: Number(readerState.rate) === 0.8 ? 0.8 : 1.0,
       storyId: String(readerState.storyId || ""),
+      saveDeck: String(readerState.saveDeck || "").slice(0, 80),
+      saveDeckFor: String(readerState.saveDeckFor || "").slice(0, 60),
     }));
   } catch (e) {}
+}
+
+function readerPassageKey(text) {
+  return String(text || "").replace(/\s+/g, " ").trim().slice(0, 48);
+}
+
+function readerDefaultDeckName() {
+  if (!readerState) return "Đọc bất kỳ";
+  const txt = String(readerState.renderedText || readerState.text || "").trim();
+  const st = readerFindStory(readerState.storyId);
+  if (st && st.title && String(readerState.renderedText || "") === String(st.zh || "")) {
+    return `Bài đọc: ${st.title}`;
+  }
+  if (!txt) return "Đọc bất kỳ";
+  const firstLine = txt.split(/\r?\n/).map((s) => s.trim()).find(Boolean) || txt;
+  const cleaned = firstLine.replace(/^[“"「『《【(\s]+/, "").trim();
+  const clauseMatch = cleaned.match(/^([^。！？!?；;，,]{3,16})/);
+  const snippet = (clauseMatch ? clauseMatch[1] : cleaned.slice(0, 14)).trim();
+  return snippet ? `Bài đọc: ${snippet}${cleaned.length > snippet.length && !clauseMatch ? "…" : ""}` : "Đọc bất kỳ";
+}
+
+function readerGetSaveDeckName() {
+  if (!readerState) return "Đọc bất kỳ";
+  const curKey = readerPassageKey(readerState.renderedText || readerState.text);
+  const custom = String(readerState.saveDeck || "").trim();
+  if (custom && (!readerState.saveDeckFor || readerState.saveDeckFor === curKey)) {
+    return custom;
+  }
+  return readerDefaultDeckName();
+}
+
+function readerSetSaveDeckName(name) {
+  if (!readerState) return;
+  const clean = String(name || "").trim().slice(0, 80);
+  readerState.saveDeck = clean;
+  readerState.saveDeckFor = clean ? readerPassageKey(readerState.renderedText || readerState.text) : "";
+  readerSavePrefs();
+  readerSyncDeckBarUi();
+}
+
+function readerCountWordsInDeck(deckName) {
+  const target = String(deckName || "").trim();
+  if (!target || typeof getAllNotebookWords !== "function") return 0;
+  return getAllNotebookWords().filter((w) => (String(w.source || "Tự thêm").trim() || "Tự thêm") === target).length;
+}
+
+function readerSyncDeckBarUi() {
+  if (!readerState || !isReaderOpen()) return;
+  const deck = readerGetSaveDeckName();
+  const inp = document.getElementById("rdSaveDeckInput");
+  if (inp && document.activeElement !== inp) inp.value = deck;
+  const btn = document.getElementById("rdOpenDeckNbBtn");
+  if (btn) {
+    const cnt = readerCountWordsInDeck(deck);
+    btn.textContent = cnt ? `Xem bài (${cnt})` : "Mở Sổ tay";
+  }
 }
 
 function readerPickZhVoice() {
@@ -315,13 +375,16 @@ function initReader() {
     _speakTimer: null,
     sentences: [],
     storyId: p.storyId,
+    saveDeck: p.saveDeck || "",
+    saveDeckFor: p.saveDeckFor || "",
     libOpen: false,
     libLevel: 0,
   };
   if (!_readerInputWired) {
     _readerInputWired = true;
     document.addEventListener("input", (e) => {
-      if (e.target && e.target.id === "readerTextInput" && readerState) {
+      if (!e.target || !readerState) return;
+      if (e.target.id === "readerTextInput") {
         let val = String(e.target.value || "");
         if (val.length > READER_MAX_CHARS) {
           val = val.slice(0, READER_MAX_CHARS);
@@ -330,6 +393,16 @@ function initReader() {
         readerState.text = val;
         readerSavePrefs();
         refreshReaderCounter();
+      } else if (e.target.id === "rdSaveDeckInput") {
+        const clean = String(e.target.value || "").slice(0, 80);
+        readerState.saveDeck = clean;
+        readerState.saveDeckFor = clean.trim() ? readerPassageKey(readerState.renderedText || readerState.text) : "";
+        readerSavePrefs();
+        const btn = document.getElementById("rdOpenDeckNbBtn");
+        if (btn) {
+          const cnt = readerCountWordsInDeck(readerGetSaveDeckName());
+          btn.textContent = cnt ? `Xem bài (${cnt})` : "Mở Sổ tay";
+        }
       }
     });
     document.addEventListener("keydown", (e) => {
@@ -553,11 +626,25 @@ function renderReaderOutputHtml() {
     ? `<div class="tdh-rd-warn" role="status">⚠ Phát hiện chữ <b>Phồn thể</b> — web ưu tiên giáo trình HSK Giản thể nên chưa hỗ trợ đầy đủ, nhưng vẫn tách các từ có trong từ điển.</div>`
     : "";
 
+  const activeSaveDeck = readerGetSaveDeckName();
+  const savedInDeckCount = readerCountWordsInDeck(activeSaveDeck);
+  const deckSuggestions = typeof getNotebookDeckNames === "function" ? getNotebookDeckNames() : [];
+  const deckBarHtml = `
+    <div class="tdh-rd-deckbar">
+      <label class="tdh-rd-deckbar-lbl" for="rdSaveDeckInput">📁 Lưu từ bài này vào:</label>
+      <div class="tdh-rd-deckbar-ctrl">
+        <input type="text" id="rdSaveDeckInput" class="text-input tdh-rd-deck-input" list="rdDeckDatalist" value="${escapeHtml(activeSaveDeck)}" placeholder="Nhập tên bài riêng trong Sổ tay..." maxlength="80" autocomplete="off" />
+        <datalist id="rdDeckDatalist">${deckSuggestions.map((d) => `<option value="${escapeHtml(d)}">`).join("")}</datalist>
+        <button type="button" class="btn-pill tdh-rd-new-deck-btn" data-rd-act="new-deck" title="Tạo tên bài mới cho bài đọc này">＋ Bài mới</button>
+        <button type="button" class="btn-pill tdh-rd-open-nb-btn" id="rdOpenDeckNbBtn" data-rd-act="open-deck-nb" title="Mở bài này trong Sổ tay">${savedInDeckCount ? `Xem bài (${savedInDeckCount})` : "Mở Sổ tay"}</button>
+      </div>
+    </div>`;
+
   const unknownCards = unknownList.length ? `
     <section class="tdh-rd-unknown-box">
       <div class="tdh-rd-unknown-head">
         <strong>Từ mới trong đoạn (${unknownList.length}${unknownList.length >= 60 ? "+" : ""} từ)</strong>
-        <span class="tdh-rd-unknown-sub">Bấm ☆ để lưu vào Sổ tay tự ôn</span>
+        <span class="tdh-rd-unknown-sub">Bấm ☆ để lưu ngay vào bài “<b>${escapeHtml(activeSaveDeck)}</b>”</span>
       </div>
       <div class="tdh-rd-unknown-grid">
         ${unknownList.map((w) => {
@@ -572,7 +659,7 @@ function renderReaderOutputHtml() {
               </div>
               <div class="tdh-rd-uitem-acts">
                 <button type="button" class="tdh-rd-mini-btn" data-rd-speak-word="${escapeHtml(w.hanzi)}" title="Nghe đọc ${escapeHtml(w.hanzi)}" aria-label="Nghe đọc">🔊</button>
-                <button type="button" class="tdh-rd-save-btn${saved ? " is-saved" : ""}" data-rd-save="${escapeHtml(w.hanzi)}" title="${saved ? "Bỏ khỏi Sổ tay" : "Lưu vào Sổ tay"}" aria-label="Lưu vào Sổ tay">${saved ? "★" : "☆"}</button>
+                <button type="button" class="tdh-rd-save-btn${saved ? " is-saved" : ""}" data-rd-save="${escapeHtml(w.hanzi)}" title="${saved ? "Bỏ khỏi Sổ tay" : `Lưu vào bài “${escapeHtml(activeSaveDeck)}”`}" aria-label="Lưu vào Sổ tay">${saved ? "★" : "☆"}</button>
               </div>
             </div>`;
         }).join("")}
@@ -595,11 +682,12 @@ function renderReaderOutputHtml() {
         <button type="button" class="btn-pill primary${readerState.speaking && readerState.speakMode === "all" ? " is-speaking" : ""}" data-rd-act="speak-all" aria-pressed="${readerState.speaking && readerState.speakMode === "all" ? "true" : "false"}" ${sentencesForSpeech.length ? "" : "disabled"}>${readerState.speaking && readerState.speakMode === "all" ? "■ Dừng đọc" : "▶ Đọc cả đoạn"}</button>
       </div>
     </div>
+    ${deckBarHtml}
     ${tradWarn}
     <article class="tdh-rd-paper" id="readerRenderedPaper" aria-label="Văn bản có Pinyin">
       ${paraHtmlParts.join("")}
     </article>
-    <p class="tdh-rd-hint">Mẹo: chạm bất kỳ từ nào để xem nghĩa + lưu Sổ tay, hoặc bấm 🔊 cuối mỗi câu để nghe riêng câu đó.</p>
+    <p class="tdh-rd-hint">Mẹo: chạm bất kỳ từ nào để xem nghĩa + chọn/tạo bài lưu Sổ tay, hoặc bấm 🔊 cuối mỗi câu để nghe riêng câu đó.</p>
     ${unknownCards}`;
 }
 
@@ -788,11 +876,13 @@ function handleReaderClick(e) {
         state.savedWords.splice(idx, 1);
       } else {
         const entry = typeof lookupDictEntry === "function" ? lookupDictEntry(hz) : null;
+        const deckName = readerGetSaveDeckName();
         state.savedWords.unshift({
           hanzi: hz,
           pinyin: entry ? entry.pinyin : "",
           vi: entry ? entry.vi : "",
-          source: "Đọc bất kỳ",
+          source: deckName,
+          addedAt: Date.now(),
         });
       }
       saveState();
@@ -818,6 +908,8 @@ function handleReaderClick(e) {
       readerState.text = String(st.zh || "").slice(0, READER_MAX_CHARS);
       readerState.renderedText = readerState.text;
       readerState.storyId = st.id;
+      readerState.saveDeck = "";
+      readerState.saveDeckFor = "";
       readerState.libOpen = false;
       const inp = document.getElementById("readerTextInput");
       if (inp) inp.value = readerState.text;
@@ -840,8 +932,13 @@ function handleReaderClick(e) {
     if (act === "render") {
       readerStopSpeech();
       const raw = inp ? inp.value : readerState.text;
-      readerState.text = String(raw || "").slice(0, READER_MAX_CHARS);
-      readerState.renderedText = readerState.text;
+      const nextText = String(raw || "").slice(0, READER_MAX_CHARS);
+      if (readerPassageKey(nextText) !== readerPassageKey(readerState.renderedText)) {
+        readerState.saveDeck = "";
+        readerState.saveDeckFor = "";
+      }
+      readerState.text = nextText;
+      readerState.renderedText = nextText;
       readerSavePrefs();
       refreshReaderCounter();
       renderReaderOutputOnly();
@@ -849,6 +946,8 @@ function handleReaderClick(e) {
       readerStopSpeech();
       readerState.text = READER_SAMPLE_TEXT;
       readerState.renderedText = READER_SAMPLE_TEXT;
+      readerState.saveDeck = "";
+      readerState.saveDeckFor = "";
       if (inp) inp.value = READER_SAMPLE_TEXT;
       readerSavePrefs();
       refreshReaderCounter();
@@ -857,10 +956,31 @@ function handleReaderClick(e) {
       readerStopSpeech();
       readerState.text = "";
       readerState.renderedText = "";
+      readerState.saveDeck = "";
+      readerState.saveDeckFor = "";
       if (inp) inp.value = "";
       readerSavePrefs();
       refreshReaderCounter();
       renderReaderOutputOnly();
+    } else if (act === "new-deck") {
+      const dInp = document.getElementById("rdSaveDeckInput");
+      if (dInp) {
+        dInp.value = "";
+        dInp.focus();
+        dInp.placeholder = "Gõ tên bài mới (vd: Bài đọc 1)...";
+      }
+      readerState.saveDeck = "";
+      readerState.saveDeckFor = "";
+      readerSavePrefs();
+    } else if (act === "open-deck-nb") {
+      const targetDeck = readerGetSaveDeckName();
+      closeReaderModal();
+      if (typeof nbOpenDeckInNotebook === "function") {
+        nbOpenDeckInNotebook(readerCountWordsInDeck(targetDeck) ? targetDeck : "");
+      } else {
+        const openBtn = document.getElementById("btnOpenNotebook");
+        if (openBtn) openBtn.click();
+      }
     } else if (act === "library") {
       readerState.libOpen = !readerState.libOpen;
       actBtn.setAttribute("aria-expanded", readerState.libOpen ? "true" : "false");

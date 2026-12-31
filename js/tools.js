@@ -554,7 +554,55 @@ function getCharIndex() {
 
 /* Extended Chinese-Vietnamese Dictionary Lookup & Tap-to-Peek Popover */
 let _dictMapCache = null;
-const wordPeekState = { word: "" };
+const wordPeekState = { word: "", saveOpen: false, draftDeck: "", lastDeck: "", anchorEl: null };
+
+function findNotebookWordByHanzi(hanzi) {
+  const hz = String(hanzi || "").trim();
+  if (!hz) return null;
+  const savedIdx = Array.isArray(state.savedWords) ? state.savedWords.findIndex((w) => w && w.hanzi === hz) : -1;
+  if (savedIdx >= 0) return { kind: "saved", idx: savedIdx, word: state.savedWords[savedIdx] };
+  const customIdx = Array.isArray(state.customWords) ? state.customWords.findIndex((w) => w && w.hanzi === hz) : -1;
+  if (customIdx >= 0) return { kind: "custom", idx: customIdx, word: state.customWords[customIdx] };
+  return null;
+}
+
+function getNotebookDeckNames() {
+  const map = new Map();
+  getAllNotebookWords().forEach((w, orderIdx) => {
+    const name = String(w && w.source ? w.source : "Tự thêm").trim() || "Tự thêm";
+    const ts = Number(w && w.addedAt) || 0;
+    const prev = map.get(name);
+    if (!prev) map.set(name, { name, lastAt: ts, firstOrder: orderIdx });
+    else if (ts > prev.lastAt) prev.lastAt = ts;
+  });
+  return Array.from(map.values())
+    .sort((a, b) => (b.lastAt - a.lastAt) || (a.firstOrder - b.firstOrder))
+    .map((d) => d.name);
+}
+
+function getContextReadingDeckName(entry) {
+  if (typeof isReaderOpen === "function" && isReaderOpen() && typeof readerGetSaveDeckName === "function") {
+    return readerGetSaveDeckName();
+  }
+  if (state && state.view === "shadowing" && typeof getActiveShadowingVideo === "function") {
+    const vid = getActiveShadowingVideo();
+    if (vid && vid.title) {
+      const shortT = String(vid.title).trim().slice(0, 32);
+      return `Shadowing: ${shortT}${String(vid.title).trim().length > 32 ? "…" : ""}`;
+    }
+    return "Shadowing";
+  }
+  if (state && state.view === "lesson") {
+    const b = typeof getCurrentBook === "function" ? getCurrentBook() : null;
+    const l = typeof getCurrentLesson === "function" ? getCurrentLesson() : null;
+    if (b && l) {
+      return `${b.shortName} B${formatLessonDisplayNum(b.id, l.lesson)}`;
+    }
+  }
+  if (wordPeekState.lastDeck) return wordPeekState.lastDeck;
+  if (entry && entry.source) return entry.source;
+  return "Tra nhanh";
+}
 
 function getDictLookupMap() {
   if (_dictMapCache) return _dictMapCache;
@@ -668,22 +716,124 @@ function renderDictClickableChinese(text) {
 
 function closeWordPeekPopover() {
   wordPeekState.word = "";
+  wordPeekState.saveOpen = false;
+  wordPeekState.draftDeck = "";
+  wordPeekState.anchorEl = null;
   document.querySelectorAll(".hz-dict-word.active-peek").forEach((el) => el.classList.remove("active-peek"));
   const pop = document.getElementById("wordPeekPopover");
   if (pop) pop.classList.add("hidden");
+}
+
+function repositionWordPeekPopover() {
+  const pop = document.getElementById("wordPeekPopover");
+  if (!pop || pop.classList.contains("hidden")) return;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const popRect = pop.getBoundingClientRect();
+  const pw = popRect.width || 330;
+  const ph = popRect.height || 180;
+  const anchorEl = wordPeekState.anchorEl;
+  let left = Math.round((vw - pw) / 2);
+  let top = Math.round(vh * 0.22);
+  if (anchorEl && anchorEl.getBoundingClientRect && document.body.contains(anchorEl)) {
+    const r = anchorEl.getBoundingClientRect();
+    left = Math.max(12, Math.min(vw - pw - 12, Math.round(r.left + r.width / 2 - pw / 2)));
+    top = r.bottom + 8;
+    if (top + ph > vh - 12) {
+      top = Math.max(12, r.top - ph - 8);
+    }
+  } else {
+    top = Math.max(12, Math.min(vh - ph - 12, top));
+  }
+  if (top + ph > vh - 12) top = Math.max(12, vh - ph - 12);
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+function commitPeekSaveWord(rawDeckName) {
+  const word = wordPeekState.word;
+  if (!word) return;
+  const entry = lookupDictEntry(word);
+  const deckName = String(rawDeckName || "").trim().slice(0, 80) || getContextReadingDeckName(entry) || "Tự thêm";
+  const found = findNotebookWordByHanzi(word);
+  const now = Date.now();
+  if (found) {
+    found.word.source = deckName;
+    found.word.addedAt = now;
+  } else {
+    state.savedWords.unshift({
+      hanzi: word,
+      pinyin: entry ? entry.pinyin : "",
+      vi: entry ? entry.vi : "",
+      source: deckName,
+      addedAt: now,
+    });
+    addXp(5);
+  }
+  wordPeekState.lastDeck = deckName;
+  wordPeekState.saveOpen = false;
+  wordPeekState.draftDeck = deckName;
+  if (typeof isReaderOpen === "function" && isReaderOpen() && typeof readerSetSaveDeckName === "function") {
+    readerSetSaveDeckName(deckName);
+  }
+  saveState();
+  updateHeaderStats();
+  if (typeof isReaderOpen === "function" && isReaderOpen() && typeof renderReaderOutputOnly === "function") {
+    renderReaderOutputOnly();
+  }
+  if (state.view === "lesson") renderTabContent();
+  if (state.view === "shadowing") {
+    const vStrip = document.getElementById("shVocabStripCard");
+    const activeVid = typeof getActiveShadowingVideo === "function" ? getActiveShadowingVideo() : null;
+    if (vStrip && activeVid) vStrip.innerHTML = renderShadowingVocabStripHtml(activeVid);
+    if (typeof refreshShadowingCoverageUi === "function") refreshShadowingCoverageUi();
+  }
+  const pop = document.getElementById("wordPeekPopover");
+  if (pop && !pop.classList.contains("hidden")) {
+    pop.innerHTML = renderWordPeekHtml(word);
+    repositionWordPeekPopover();
+  }
+}
+
+function unsavePeekWord() {
+  const word = wordPeekState.word;
+  if (!word) return;
+  const sIdx = state.savedWords.findIndex((w) => w && w.hanzi === word);
+  if (sIdx >= 0) state.savedWords.splice(sIdx, 1);
+  else {
+    const cIdx = state.customWords.findIndex((w) => w && w.hanzi === word);
+    if (cIdx >= 0) state.customWords.splice(cIdx, 1);
+  }
+  wordPeekState.saveOpen = false;
+  saveState();
+  updateHeaderStats();
+  if (typeof isReaderOpen === "function" && isReaderOpen() && typeof renderReaderOutputOnly === "function") {
+    renderReaderOutputOnly();
+  }
+  if (state.view === "lesson") renderTabContent();
+  const pop = document.getElementById("wordPeekPopover");
+  if (pop && !pop.classList.contains("hidden")) {
+    pop.innerHTML = renderWordPeekHtml(word);
+    repositionWordPeekPopover();
+  }
 }
 
 function renderWordPeekHtml(word) {
   const entry = lookupDictEntry(word);
   const chars = Array.from(word).filter((c) => /[\u4e00-\u9fff]/.test(c));
   const firstCh = chars[0] || word;
-  const saved = isWordSaved(word);
-  const savePayload = escapeHtml(JSON.stringify({
-    hanzi: word,
-    pinyin: entry ? entry.pinyin : "",
-    vi: entry ? entry.vi : "",
-    source: entry ? (entry.source || "Tra nhanh") : "Tra nhanh",
-  }));
+  const found = findNotebookWordByHanzi(word);
+  const saved = Boolean(found);
+  const savedDeck = found ? (String(found.word.source || "Tự thêm").trim() || "Tự thêm") : "";
+  const suggestedDeck = getContextReadingDeckName(entry);
+  const draftDeck = wordPeekState.saveOpen ? (wordPeekState.draftDeck !== "" ? wordPeekState.draftDeck : (savedDeck || suggestedDeck)) : (savedDeck || suggestedDeck);
+  const existingDecks = getNotebookDeckNames();
+  const quickDecks = [];
+  if (suggestedDeck && !quickDecks.includes(suggestedDeck)) quickDecks.push(suggestedDeck);
+  existingDecks.forEach((d) => {
+    if (quickDecks.length < 6 && !quickDecks.includes(d)) quickDecks.push(d);
+  });
+
   const charChips = chars.length > 1 ? `
           <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
             <span style="font-size:11.5px;color:var(--text-muted);align-self:center;">Xem nét:</span>
@@ -692,6 +842,32 @@ function renderWordPeekHtml(word) {
         const ce = lookupDictEntry(c);
         return `<button type="button" class="btn-pill" data-inspect-char="${escapeHtml(c)}" data-inspect-word-ctx="${escapeHtml(word)}" style="padding:2px 8px;font-size:12px;" title="${ce ? escapeHtml(ce.pinyin + " — " + ce.vi) : "Xem chữ " + c}"><span class="zh" style="font-weight:700;">${escapeHtml(c)}</span>${ce && ce.pinyin ? ` <span style="color:var(--primary);font-size:11px;">${escapeHtml(ce.pinyin)}</span>` : ""}</button>`;
       }).join("")}
+          </div>
+        ` : "";
+
+  const savedBadgeHtml = saved && !wordPeekState.saveOpen ? `
+          <div class="tdh-peek-saved-row">
+            <span class="tdh-peek-saved-badge" title="Đang lưu trong bài ${escapeHtml(savedDeck)}">📁 ${escapeHtml(savedDeck)}</span>
+            <button type="button" class="tdh-peek-link-btn" data-peek-open-nb="${escapeHtml(savedDeck)}">Mở bài →</button>
+          </div>
+        ` : "";
+
+  const savePanelHtml = wordPeekState.saveOpen ? `
+          <div class="tdh-peek-save-panel">
+            <div class="tdh-peek-save-head">
+              <label for="peekSaveDeckInput">${saved ? "Chuyển từ sang bài:" : "Lưu vào bài riêng:"}</label>
+              <button type="button" class="tdh-peek-new-btn" data-peek-new-deck="1" title="Đặt tên bài mới">＋ Bài mới</button>
+            </div>
+            <input type="text" id="peekSaveDeckInput" class="text-input tdh-peek-deck-input" value="${escapeHtml(draftDeck)}" placeholder="Nhập tên bài mới (vd: Bài đọc 1)..." maxlength="80" autocomplete="off" />
+            ${quickDecks.length ? `
+              <div class="tdh-peek-deck-chips">
+                ${quickDecks.map((d) => `<button type="button" class="tdh-peek-dchip${d === draftDeck ? " is-active" : ""}" data-peek-pick-deck="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join("")}
+              </div>` : ""}
+            <div class="tdh-peek-save-acts">
+              <button type="button" class="btn-pill primary" data-peek-save-confirm="1">${saved ? "✓ Lưu chuyển bài" : "✓ Lưu vào bài này"}</button>
+              ${saved ? `<button type="button" class="btn-pill tdh-peek-unsave-btn" data-peek-unsave="1">Bỏ lưu</button>` : ""}
+              <button type="button" class="btn-pill" data-peek-save-cancel="1">Hủy</button>
+            </div>
           </div>
         ` : "";
 
@@ -710,15 +886,17 @@ function renderWordPeekHtml(word) {
             ${escapeHtml(entry ? entry.vi : "Chưa có nghĩa sẵn trong từ điển — bấm Xem nét để tra từng chữ.")}
           </div>
           ${charChips}
+          ${savedBadgeHtml}
           <div class="toolbar-row" style="margin-top:10px;justify-content:space-between;">
             <div class="toolbar-row" style="gap:6px;">
               <button type="button" class="audio-btn" data-speak="${escapeHtml(word)}" style="padding:4px 10px;font-size:12px;">Nghe</button>
-              <button type="button" class="btn-pill ${saved ? "" : "primary"}" data-save-word="${savePayload}" style="padding:4px 10px;font-size:12px;">${saved ? "★ Đã lưu" : "☆ Lưu Sổ tay"}</button>
+              <button type="button" class="btn-pill ${saved ? "" : "primary"}" data-peek-save-open="1" style="padding:4px 10px;font-size:12px;">${saved ? "★ Đổi bài" : "☆ Lưu Sổ tay"}</button>
             </div>
             ${chars.length > 1
               ? `<button type="button" class="btn-pill tdh-peek-pair-btn" data-inspect-word="${escapeHtml(word)}" style="padding:4px 10px;font-size:12px;" title="Xem thứ tự nét viết ${chars.length} chữ cùng lúc">Nét viết (${chars.length})</button>`
               : `<button type="button" class="btn-pill" data-inspect-char="${escapeHtml(firstCh)}" style="padding:4px 10px;font-size:12px;">Nét viết</button>`}
           </div>
+          ${savePanelHtml}
         `;
 }
 
@@ -732,32 +910,19 @@ function openWordPeekPopover(word, anchorEl) {
       const curPop = document.getElementById("wordPeekPopover");
       if (ok && curPop && !curPop.classList.contains("hidden") && wordPeekState.word === word) {
         curPop.innerHTML = renderWordPeekHtml(word);
+        repositionWordPeekPopover();
       }
     });
   }
   document.querySelectorAll(".hz-dict-word.active-peek").forEach((el) => el.classList.remove("active-peek"));
   if (anchorEl && anchorEl.classList) anchorEl.classList.add("active-peek");
   wordPeekState.word = word;
+  wordPeekState.saveOpen = false;
+  wordPeekState.draftDeck = "";
+  wordPeekState.anchorEl = anchorEl || null;
   pop.innerHTML = renderWordPeekHtml(word);
   pop.classList.remove("hidden");
-
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const popRect = pop.getBoundingClientRect();
-  const pw = popRect.width || 330;
-  const ph = popRect.height || 180;
-  let left = Math.round((vw - pw) / 2);
-  let top = Math.round(vh * 0.22);
-  if (anchorEl && anchorEl.getBoundingClientRect) {
-    const r = anchorEl.getBoundingClientRect();
-    left = Math.max(12, Math.min(vw - pw - 12, Math.round(r.left + r.width / 2 - pw / 2)));
-    top = r.bottom + 8;
-    if (top + ph > vh - 12) {
-      top = Math.max(12, r.top - ph - 8);
-    }
-  }
-  pop.style.left = `${left}px`;
-  pop.style.top = `${top}px`;
+  repositionWordPeekPopover();
 }
 
 /* Phiếu 009: Bản đồ "Học 1 biết 5" (Họ chữ HSK 1-4B & Hán-Việt) */
@@ -1608,7 +1773,9 @@ function renderCharPairModalBody() {
     hanzi: meta.word,
     pinyin: meta.pinyin,
     vi: meta.vi,
-    source: meta.source,
+    source: (typeof isReaderOpen === "function" && isReaderOpen() && typeof readerGetSaveDeckName === "function")
+      ? readerGetSaveDeckName()
+      : meta.source,
   }));
   const curLesson = getCurrentLesson();
   const inCurVocabIdx = curLesson ? curLesson.vocab.findIndex((v) => v.hanzi === wordStr || v.hanzi.includes(wordStr)) : -1;
@@ -2843,9 +3010,16 @@ function initTools() {
     if (ev.key === "Escape") {
       const scModal = document.getElementById("shareCardModal");
       if (scModal && !scModal.classList.contains("hidden")) closeShareCardModal();
+    } else if (ev.key === "Enter" && ev.target && ev.target.id === "peekSaveDeckInput") {
+      ev.preventDefault();
+      commitPeekSaveWord(ev.target.value);
     }
   });
   document.addEventListener("input", (ev) => {
+    if (ev.target && ev.target.id === "peekSaveDeckInput") {
+      wordPeekState.draftDeck = String(ev.target.value || "").slice(0, 80);
+      return;
+    }
     if (ev.target && ev.target.id === "shareCardNameInput") {
       shareCardState.nameTouched = true;
       shareCardState.learnerName = String(ev.target.value || "").slice(0, 28);
@@ -2869,6 +3043,82 @@ function initTools() {
 function handleWordPeekClick(e) {
   if (e.target.closest("#btnCloseWordPeek")) {
     closeWordPeekPopover();
+    return true;
+  }
+  if (e.target.closest("[data-peek-save-open]")) {
+    if (!wordPeekState.word) return true;
+    const found = findNotebookWordByHanzi(wordPeekState.word);
+    const entry = lookupDictEntry(wordPeekState.word);
+    wordPeekState.saveOpen = !wordPeekState.saveOpen;
+    if (wordPeekState.saveOpen) {
+      wordPeekState.draftDeck = found
+        ? (String(found.word.source || "Tự thêm").trim() || "Tự thêm")
+        : getContextReadingDeckName(entry);
+    }
+    const pop = document.getElementById("wordPeekPopover");
+    if (pop) {
+      pop.innerHTML = renderWordPeekHtml(wordPeekState.word);
+      repositionWordPeekPopover();
+      if (wordPeekState.saveOpen) {
+        const inp = document.getElementById("peekSaveDeckInput");
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+    return true;
+  }
+  if (e.target.closest("[data-peek-new-deck]")) {
+    wordPeekState.draftDeck = "";
+    const inp = document.getElementById("peekSaveDeckInput");
+    if (inp) {
+      inp.value = "";
+      inp.focus();
+      inp.placeholder = "Gõ tên bài mới (vd: Bài đọc 1)...";
+    }
+    document.querySelectorAll("#wordPeekPopover .tdh-peek-dchip.is-active").forEach((el) => el.classList.remove("is-active"));
+    return true;
+  }
+  const pickDeckBtn = e.target.closest("[data-peek-pick-deck]");
+  if (pickDeckBtn) {
+    const val = pickDeckBtn.dataset.peekPickDeck || "";
+    wordPeekState.draftDeck = val;
+    const inp = document.getElementById("peekSaveDeckInput");
+    if (inp) { inp.value = val; inp.focus(); }
+    document.querySelectorAll("#wordPeekPopover .tdh-peek-dchip").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.peekPickDeck === val);
+    });
+    return true;
+  }
+  if (e.target.closest("[data-peek-save-confirm]")) {
+    const inp = document.getElementById("peekSaveDeckInput");
+    commitPeekSaveWord(inp ? inp.value : wordPeekState.draftDeck);
+    return true;
+  }
+  if (e.target.closest("[data-peek-save-cancel]")) {
+    wordPeekState.saveOpen = false;
+    const pop = document.getElementById("wordPeekPopover");
+    if (pop && wordPeekState.word) {
+      pop.innerHTML = renderWordPeekHtml(wordPeekState.word);
+      repositionWordPeekPopover();
+    }
+    return true;
+  }
+  if (e.target.closest("[data-peek-unsave]")) {
+    unsavePeekWord();
+    return true;
+  }
+  const openNbDeckBtn = e.target.closest("[data-peek-open-nb]");
+  if (openNbDeckBtn) {
+    const targetDeck = openNbDeckBtn.dataset.peekOpenNb || "";
+    closeWordPeekPopover();
+    if (typeof isReaderOpen === "function" && isReaderOpen() && typeof closeReaderModal === "function") {
+      closeReaderModal();
+    }
+    if (typeof nbOpenDeckInNotebook === "function") {
+      nbOpenDeckInNotebook(targetDeck);
+    } else {
+      const nbBtn = document.getElementById("btnOpenNotebook");
+      if (nbBtn) nbBtn.click();
+    }
     return true;
   }
   const dictWordEl = e.target.closest("[data-dict-word]");
@@ -2899,6 +3149,8 @@ function handleSaveWordClick(e) {
     const idx = state.savedWords.findIndex((w) => w.hanzi === obj.hanzi);
     if (idx >= 0) state.savedWords.splice(idx, 1);
     else {
+      if (!obj.source) obj.source = getContextReadingDeckName(obj) || "Tra nhanh";
+      if (!obj.addedAt) obj.addedAt = Date.now();
       state.savedWords.unshift(obj);
       addXp(5);
     }
@@ -2911,10 +3163,14 @@ function handleSaveWordClick(e) {
       if (vStrip && activeVid) vStrip.innerHTML = renderShadowingVocabStripHtml(activeVid);
       if (typeof refreshShadowingCoverageUi === "function") refreshShadowingCoverageUi();
     }
+    if (typeof isReaderOpen === "function" && isReaderOpen() && typeof renderReaderOutputOnly === "function") {
+      renderReaderOutputOnly();
+    }
     if (!document.getElementById("charModal").classList.contains("hidden")) renderCharModalBody();
     const pop = document.getElementById("wordPeekPopover");
     if (pop && !pop.classList.contains("hidden") && wordPeekState.word) {
       pop.innerHTML = renderWordPeekHtml(wordPeekState.word);
+      repositionWordPeekPopover();
     }
     return true;
   }
@@ -3229,7 +3485,10 @@ function handleCharModalClick(e) {
     const existingIdx = state.savedWords.findIndex((w) => w.hanzi === ch);
     if (existingIdx >= 0) state.savedWords.splice(existingIdx, 1);
     else {
-      state.savedWords.unshift({ hanzi: ch, pinyin: py, vi, source: "Tra chữ nhanh" });
+      const ctxDeck = (typeof isReaderOpen === "function" && isReaderOpen() && typeof readerGetSaveDeckName === "function")
+        ? readerGetSaveDeckName()
+        : "Tra chữ nhanh";
+      state.savedWords.unshift({ hanzi: ch, pinyin: py, vi, source: ctxDeck, addedAt: Date.now() });
       addXp(5);
     }
     saveState();
